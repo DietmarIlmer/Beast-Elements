@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Beast Elements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+  <div id="dmg"></div><div id="flash"></div>
+  <div class="hud">
+    <div class="topbar"><span class="lvb"><small>Lv.</small><b id="lvl">1</b></span><div class="xpw"><div class="bar" id="xpb"><i id="xpi" style="width:0%"></i></div><span id="xpt"></span></div><span id="gold" class="goldp">🪙 40</span></div>
+    <div class="hrow">
+    <div class="lchips"><div class="chip" id="heroChip"><span class="ci">❤️</span><div class="bar"><i id="hpb" style="width:100%"></i></div></div><div class="chip" id="baseChip"><span class="ci">🏕️</span><div class="bar base"><i id="baseb" style="width:100%"></i></div></div><span class="chip kc" id="kills">0 besiegt</span><div id="sups3"></div></div>
+    <div class="wavep"><span class="disp" id="wave">Welle 1/3</span></div>
+    <div class="tbtns">
+      <button class="tb on" id="look">🎨 Comic</button>
+      <button class="tb" id="animBtn">🎬 Animationen</button>
+      <button class="tb" id="spd">⏩ x1,5</button>
+      <select class="tb" id="heroBtn" style="color:inherit;border:0;appearance:none;-webkit-appearance:none;text-align:center"></select>
+      <button class="tb" id="staffBtn">🪄 Gewöhnlich</button>
+      <button class="tb" id="skinBtn">🎨 Kein Skin</button>
+      <button class="tb" id="elemBtn">⚡ Blitz</button>
+      <button class="tb on" id="autoBtn">🤖 Auto-Bau</button>
+      <button class="tb" id="autoF">🎮 Auto-Kampf</button>
+      <button class="tb" id="bvBtn">📋 Bauvorlage</button>
+      <button class="tb" id="weltBtn">🗺️ Karte</button>
+      <button class="tb" id="labBtn">👾 Gegner-Test</button>
+      <button class="tb" id="metaBtn">🏠 Menüs</button>
+      <button class="tb" id="quitBtn">✕ Aufgeben</button>
+    </div>
+    </div>
+  </div>
+  <div id="slots"></div>
+  <div id="anims"></div>
+  <div id="lab"></div>
+  <div id="joy"><div id="knob"></div></div><div id="hint">👆 Irgendwo tippen und ziehen zum Laufen</div><div id="autoLbl">🎮 Auto-Kampf läuft …</div>
+  <div class="skills">
+    <button class="sk big" id="ult"><span class="g">⛈️</span>Gewitter<span class="cd" id="cdU"></span></button>
+    <button class="sk" id="sk1"><span class="g">⚡</span>Blitzkette<span class="cd" id="cd1"></span></button>
+  </div>
+  <div id="toast"></div>
+  <div id="lvup"><h3 id="lvT">Level!</h3><div id="lvOwn"></div><div id="lvC"></div><button id="lvR">🎲 Neu würfeln</button></div>
+  <div id="near"></div>
+  <div id="fight"><button class="btn" id="fightB">⚔️ Kampf starten</button></div>
+  <div id="bau"><h3 id="bauT">Turm bauen</h3><div id="bauC" class="tgrid"></div><span id="bauG" style="font-size:13px;font-weight:800;color:var(--gold)"></span><button class="pill" id="bauX">Schließen</button></div>
+  <div id="bv"><h3>📋 Bauvorlage</h3><div style="font-size:12px;color:var(--muted);text-align:center;max-width:300px">Lege fest, welcher Turm auf welchen Turmplatz kommt und ob zuerst Wirtschaft (Minen, Lager) oder Türme ausgebaut werden. Der Auto-Bau baut in jeder Bauphase danach und startet dann den Kampf.</div><div id="bvC" class="tgrid"></div><button class="pill" id="bvP"></button><button class="pill" id="bvA"></button><button class="pill" id="bvX">Fertig</button></div>
+  <div id="over"><div class="box"><h2 class="disp" id="ovT">Sieg!</h2><div id="ovStars"></div><div id="ovS" style="font-size:14px"></div><div id="ovB"></div></div></div>
+  <div id="home"><h1>Beast<br>Elements</h1><small>3D-Test</small><button class="btn" id="playBtn">▶ Spielen</button></div>
+  <div id="map"></div>
+  <div id="load"><b class="disp" style="font-size:22px">Beast Elements · 3D-Test</b><div class="bar"><i id="lp"></i></div><span style="font-size:12px;color:var(--muted)" id="lt">Schimpanse wird geladen …</span></div>
+</div>
+<div id="meta">
+<div class="phone" id="phone">
+  <div class="top">
+    <button class="ava" id="topAva" aria-label="Profil"><canvas width="92" height="92" id="avaCv"></canvas><span class="lv num" id="pLv">Lv 12</span><span style="position:absolute;left:4px;right:4px;bottom:-12px;height:3px;border-radius:2px;background:rgba(0,0,0,.5);overflow:hidden"><i id="pXpBar" style="display:block;height:100%;width:0;background:var(--sky)"></i></span></button>
+    <div class="pinfo"><span class="nm" id="topNm">Dietmar</span><span class="kk num" id="kk">KK 0</span></div>
+    <div class="res">
+      <div class="res-row">
+        <span class="chip"><img class="rico" src="img/i_coin.webp" alt=""><span class="num" id="rGold">0</span><button class="plus" data-plus="gold" aria-label="Gold holen">+</button></span>
+        <span class="chip"><img class="rico" src="img/i_gem.webp" alt=""><span class="num" id="rDia">0</span><button class="plus" data-plus="dia" aria-label="Diamanten holen">+</button></span>
+      </div>
+      <div class="res-row">
+        <button class="chip fbtn" id="topFr" aria-label="Freunde"><img class="ii" src="img/i_friends.webp" alt=""></button>
+        <button class="chip fbtn" id="topPost" aria-label="Postfach" style="position:relative"><img class="ii" src="img/i_mail.webp" alt=""><i class="dot" style="width:9px;height:9px;top:-2px;right:-2px"></i></button>
+        <span class="chip"><img class="rico" src="img/i_energy.webp" alt=""><span class="num" id="rSta">0/70</span><button class="plus" data-plus="sta" aria-label="Ausdauer kaufen">+</button></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view"></div>
+
+  <nav class="nav" id="nav">
+    <button class="tab" data-tab="fa"><span class="g"><img class="ii" src="img/i_scroll.webp" alt=""></span>Fähigkeiten</button>
+    <button class="tab" data-tab="ausr"><span class="g"><img class="ii" src="img/i_helm.webp" alt=""></span>Ausrüstung</button>
+    <button class="tab big on" data-tab="home"><span class="g"><img class="ii" src="img/i_swords.webp" alt=""></span>Kampf</button>
+    <button class="tab" data-tab="zieh"><span class="g"><img class="ii" src="img/i_cards.webp" alt=""></span>Ziehungen</button>
+    <button class="tab" data-tab="unter"><span class="g"><img class="ii" src="img/i_pick.webp" alt=""></span>Untergrund</button>
+    <button class="tab" data-tab="gilde"><span class="g"><img class="ii" src="img/i_shield.webp" alt=""></span>Gilde</button>
+  </nav>
+
+  <div id="battle" class="hidden">
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <div class="stack" style="gap:4px">
+        <div class="hpill"><span class="num" id="hWave">Welle 1/5</span><div class="bar"><i id="hBase" style="width:100%"></i></div><span class="sm muted" id="hBaseL">Lager</span></div>
+        <div class="hpill"><span class="row" style="gap:4px"><i class="ico i-gold"></i><span class="num" id="hGold">100</span></span><span class="sm muted" id="hGoldL">Baugold</span></div>
+        <div class="hpill"><span class="sm">Fähigkeiten-EP</span><div class="bar"><i id="hXp" style="width:0%;background:linear-gradient(90deg,#b47dff,#e0c8ff)"></i></div><div class="faslots" id="hFa"></div></div>
+        <div class="sups" id="hSups"></div>
+      </div>
+      <div class="rt">
+        <button class="tog" id="bExit">✕ Verlassen</button>
+        <button class="tog" id="bAuto">Auto</button>
+        <button class="tog" id="bSpeed">×1</button>
+      </div>
+    </div>
+    <div class="skills" id="skillBtns">
+      <button class="sk ult" id="sUlt"><span class="g">⛈️</span><span id="sUltN">Ultimate</span><i class="cdv" id="pcdU"></i></button>
+      <button class="sk" id="sOne"><span class="g">⚡</span><span id="sOneN">Skill</span><i class="cdv" id="pcd1"></i></button>
+    </div>
+    <div class="bpanel" id="bPanel">
+      <p id="bHint">Tippe auf einen freien Bauplatz, um ein Gebäude zu setzen.</p>
+      <button class="btn" id="bStart">Kampf starten</button>
+    </div>
+    <div id="bOver"></div>
+  </div>
+
+  <div id="eventScr" class="screen hidden"></div>
+  <div id="villScr" class="screen hidden"></div>
+  <div id="modalRoot"></div>
+  <div id="toastRoot"></div>
+
+  <div class="starter" id="starter">
+    <h1>Beast Elements</h1>
+    <p>Wähle deinen ersten Helden. Die anderen beiden bekommst du später in der Story.</p>
+    <div class="picks" id="picks"></div>
+    <p class="sm" id="pickInfo"></p>
+    <button class="btn gold" id="pickGo">Abenteuer starten</button>
+    <p class="sm" style="opacity:.7">Testversion · gekämpft wird in 3D</p>
+  </div>
+</div>
+
+</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script src="js/modell-lader.js"></script>
+<script type="module" src="js/kampf3d.js"></script>
+<script src="js/menues.js"></script>
+</body>
+</html>
