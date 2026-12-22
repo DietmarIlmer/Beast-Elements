@@ -312,6 +312,48 @@ def dorffragmente(pg, url):
     assert pg.evaluate("BEMETA.S.vil.coins===250 && BEMETA.S.hfr.hase===5")
 
 
+def rueckkampf(pg, url):
+    fehler = []
+    pg.on("pageerror", lambda e: fehler.append(str(e)))
+    pg.goto(url)
+    pg.locator("#pickGo").tap()
+    pg.locator("#tSkip").tap()
+    pg.wait_for_function("window.BE3D && BE3D.ready", timeout=60000)
+    # Eine echte Niederlage über die 3D-Brücke auslösen.
+    pg.evaluate("""() => {
+        const s=BEMETA.S;
+        s.gold=1120;s.stones=2;s.gear[1].rar=2;
+        document.querySelector('#enter').click();
+    }""")
+    pg.wait_for_function("BE3D.playing && __g.st==='play'")
+    pg.evaluate("() => {__g.startKampf();__g.base.hp=0;__g.sim(.1)}")
+    pg.wait_for_selector("#retryForge")
+    assert pg.locator("#retryForge").get_attribute("data-slot") == "1"
+    pg.evaluate("""() => {
+        const button=document.querySelector('#retryForge');
+        button.click();button.click();
+    }""")
+    assert pg.locator("#retryForge").is_disabled()
+    assert pg.evaluate("""() => {
+        const s=JSON.parse(localStorage.be_meta_v1);
+        return s.gold===0 && s.stones===0 && s.gear[1].lvl===7 && s.spirit['1-1']===1;
+    }""")
+    pg.locator(".retryLinks summary").tap()
+    assert pg.locator("#ovRetry").evaluate("b=>b.getBoundingClientRect().bottom<=innerHeight")
+    sta = pg.evaluate("BEMETA.S.sta")
+    pg.locator("#ovRetry").tap()
+    pg.wait_for_function("BE3D.playing && __g.st==='play'")
+    assert pg.evaluate("BEMETA.S.sta") == sta-5
+    pg.evaluate("() => {__g.startKampf();__g.base.hp=0;__g.sim(.1)}")
+    pg.wait_for_selector("#ovRetry")
+    assert pg.locator("#retryForge").count() == 0
+    assert pg.locator(".retryLinks[open] [data-pu]").count() == 4
+    assert "6 %" in pg.locator(".retrySpirit").text_content()
+    pg.locator('[data-pu="ausr"]').tap()
+    assert pg.evaluate("BEMETA.S.tab==='ausr'")
+    assert not fehler, fehler
+
+
 def einstieg(pg, url):
     pg.goto(url)
     pg.locator("#pickGo").tap()
@@ -349,6 +391,9 @@ if __name__ == "__main__":
                 test(page, url)
                 page.close()
                 print(test.__name__, "OK")
+            page = b.new_page(viewport=dict(width=360, height=640), is_mobile=True, has_touch=True)
+            rueckkampf(page, url)
+            print("rueckkampf OK")
             b.close()
     finally:
         srv.shutdown()

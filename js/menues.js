@@ -496,7 +496,7 @@ let pvRAF=0;
 function render(){
   cancelAnimationFrame(pvRAF);
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
-  {const nb={zieh:S.bpChoices||S.ticketsH>0||S.ticketsB>0||S.faT>=10,ausr:S.stones>=30};document.querySelectorAll('.tab').forEach(b=>{let d=b.querySelector('.tdot');const on=!!nb[b.dataset.tab]&&b.dataset.tab!==S.tab;if(on&&!d){d=document.createElement('i');d.className='dot tdot';b.appendChild(d);}else if(!on&&d)d.remove();});}
+  {const nb={zieh:S.bpChoices||S.ticketsH>0||S.ticketsB>0||S.faT>=10,ausr:S.gear.some(canUp)};document.querySelectorAll('.tab').forEach(b=>{let d=b.querySelector('.tdot');const on=!!nb[b.dataset.tab]&&b.dataset.tab!==S.tab;if(on&&!d){d=document.createElement('i');d.className='dot tdot';b.appendChild(d);}else if(!on&&d)d.remove();});}
   const v=$('#view'); v.scrollTop=0; v.dataset.tab=S.tab;
   ({fa:viewFa,home:viewHome,ausr:viewAusrHub,zieh:viewZieh,unter:viewUnter,gilde:viewGilde,shop:viewShop})[S.tab](v);
   const heading={fa:'Fähigkeiten',ausr:'Ausrüstung',zieh:'Ziehungen',shop:'Shop'}[S.tab];
@@ -2865,15 +2865,27 @@ function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
   const done=chInfo(S.ch),boss=isBossLv(S.lvl);
   const trophy=win&&S.ch<=8&&S.lvl===10?S.ch:0;
   const guest=win&&S.ch<=8&&S.lvl===7?visitors[S.ch-1]:null;
-  const buddy=guest?`<div class="resultBuddy happy"><img src="${heroArt(guest[0])}" alt=""><span><b>${HEROES[guest[0]].n} besucht das Dorf</b><br>„${guest[2]}“</span></div>`:trophy?`<button class="sagaWin" id="sagaWin">${relicIcon(trophy-1)}<b>${relics[trophy-1][0]} · ${trophy}/8</b>Chronik ›</button>`:`<div data-mood="${heroMood()}" class="resultBuddy ${win?'happy':'brave'}"><img src="${heroArt(S.main)}" alt="">${win?victoryLine(boss,r,key):'Ich bleib bei dir.'}</div>`;
+  const buddy=guest?`<div class="resultBuddy happy"><img src="${heroArt(guest[0])}" alt=""><span><b>${HEROES[guest[0]].n} besucht das Dorf</b><br>„${guest[2]}“</span></div>`:trophy?`<button class="sagaWin" id="sagaWin">${relicIcon(trophy-1)}<b>${relics[trophy-1][0]} · ${trophy}/8</b>Chronik ›</button>`:`<div data-mood="${heroMood()}" class="resultBuddy ${win?'happy':'brave'}"><img src="${heroArt(S.main)}" alt="">${win?victoryLine(boss,r,key):retryTip(r)}</div>`;
   let html;if(win)ft('win');let chUp=0;if(!win)S.spirit[key]=(S.spirit[key]||0)+1;
   const drop=win?bpLevelDrop(S.ch,S.lvl):'';
   let winGold=0,winFa=0,levelGain=r.entryLevels||0;
   if(win){delete S.spirit[key];const g=1800+S.lvl*150+(boss?1500:0);S.gold+=g;S.faT+=2+(boss?2:0);winGold=g;winFa=2+(boss?2:0);S.lvl++;if(S.lvl>lvPer(S.ch)){S.lvl=1;S.ch++;chUp=1;levelGain+=addPxp(100*(S.ch-1),true);}dq(0);
     html=`<div class="over win storyPrize ${trophy?'chapterPrize':''}">${winDeco(chUp?40:boss?24:12)}<div class="ocard wcard"><div class="wbig">${chUp?'WELTSIEG!':boss?'BOSS-SIEG!':'SIEG!'}</div><div class="wsub">${chUp&&finales[S.ch-2]||'Level '+key+' geschafft'}</div><span class="sm muted">${boss?'👹 '+done[3]+' besiegt · ':''}${r.kills} Gegner · Lager ${Math.round(r.base*100)} %</span>${buddy}${chestRow}<div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+${2+(boss?2:0)}</b></div><div class="row"><span class="grow">Spieler-EP beim Start</span><b class="num">+${r.entryXP??5*epSta()}</b></div>${drop?`<div class="row"><span class="grow planPrize ${chUp?'worldPlan':''}">${drop}</span></div>`:''}${levelGain?`<div class="levelGain"><b>★ Level ${S.lv-levelGain} → ${S.lv}</b> · +${50*levelGain} 💎 · +${levelGain} Helden-Ticket · +${levelGain} % ATK und HP${[10,15,20,25,35,40,50].includes(S.lv)?' · Neuer Modus!':''}${S.lv%10===0?' · Neuer Avatarrahmen!':''}</div>`:''}${chUp?`<div class="row"><span class="grow">Bonus-EP</span><b class="num">+${100*(S.ch-1)}</b></div><div class="row"><span class="grow">Neue Welt</span><b>${chName(S.ch)[0]} ${chName(S.ch)[1]}</b></div>`:''}</div><div class="row wacts" style="gap:8px;justify-content:center">${chapterAction(key)?`<button class="btn small blue" id="chapterAct">${chapterAction(key)}</button>`:`<button class="btn small blue" id="ovAd" ${adWinLeft()?'':'disabled'}>${S.adFree?'✨':'📺'} Belohnung ×2 <small class="num">${adWinLeft()}/5</small></button>`}<button class="btn small" id="ovOk">Zurück</button></div><button class="btn gold wgo" id="ovNext">⚔️ Nächstes Level <small style="font-size:13px">⚡5</small></button></div></div>`;}
-  else html=`<div class="over"><div class="ocard"><h3 style="color:var(--danger)">Lager gefallen</h3><span class="sm muted">Welle ${r.wave}/${r.waves} erreicht · +${r.entryXP??5*epSta()} Spieler-EP${levelGain?' · Level '+S.lv+' erreicht · +'+50*levelGain+' 💎 · +'+levelGain+' Helden-Ticket':''}</span><span class="sm" style="color:var(--gold)">🔥 Kampfgeist: beim nächsten Versuch +${Math.round(spiritOf()*100)} % ATK und HP (max. +30 %)</span>${buddy}${chestRow}${powerUpBox()}<div class="row" style="gap:8px;justify-content:center"><button class="btn small gold" id="ovRetry">🔄 Nochmal <small>⚡5</small></button><button class="btn small" id="ovOk">Zurück</button></div></div></div>`;
+  else html=`<div class="over retry"><div class="ocard">
+    <div class="retryBody">
+      <h3>Lager gefallen</h3>
+      <div class="retryStats">Level ${key} · Welle ${r.wave}/${r.waves} · +${r.entryXP??5*epSta()} Spieler-EP</div>
+      ${levelGain?`<div class="sm">Level ${S.lv} erreicht · +${50*levelGain} 💎 · +${levelGain} Helden-Ticket</div>`:''}
+      ${buddy}
+      <div class="retryLoot">${chestRow}</div>
+      <div class="retrySpirit">Kampfgeist · +${Math.round(spiritOf()*100)} % Angriff und Leben</div>
+      ${powerUpBox()}
+    </div>
+    <div class="retryActions"><button class="btn gold" id="ovRetry">Nochmal · ⚡5</button><button class="btn blue" id="ovOk">Zurück</button></div>
+  </div></div>`;
   saveGame();render();showResult(html,chUp?(S.ch-2)%8:null);
   const R=document.getElementById('resOver');if(!R)return;const play=()=>{if(R.isConnected){R.remove();enterStory();}};
+  if(!win)bindRetryUpgrade(R);
   if(trophy)R.querySelector('#sagaWin').onclick=()=>chronicle(trophy-1);
   const act=R.querySelector('#chapterAct');
   if(act)act.onclick=()=>{
@@ -2889,14 +2901,48 @@ function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
     if(S.adFree)return give();const o=document.createElement('div');o.className='whl-ad';o.style.cssText='position:fixed;z-index:99';o.innerHTML='<b>📺 Werbung</b><span>Im echten Spiel läuft hier ein kurzes Video.</span><i>3</i>';R.appendChild(o);let t=3;const iv=setInterval(()=>{t--;o.querySelector('i').textContent=t;if(t<=0){clearInterval(iv);o.remove();give();}},1000);};
   R.querySelectorAll('[data-pu]').forEach(x=>x.onclick=()=>{R.remove();const k=x.dataset.pu;if(k==='begl'){render();MODALS.begl();}else document.querySelector('[data-tab='+k+']').click();});}
 function adWinLeft(){const d=new Date().toDateString();if(!S.adWin||S.adWin.d!==d)S.adWin={d,n:0};return Math.max(0,5-S.adWin.n);}
-// Nach einer Niederlage: konkrete Wege, stärker zu werden, mit direktem Sprung dorthin
-function powerUpBox(){const r=reqKK(S.ch,S.lvl),k=stats().kk,gap=Math.max(0,r-k),nc=S.comp.filter(Boolean).length;
-  const fq=Object.values(S.fa).filter(f=>f&&f.q>=1).length;
-  const opts=[['ausr','🛡️','Ausrüstung aufwerten',S.stones>=30?'Schmiedesteine bereit: '+fmt(S.stones):'Mehr ATK und HP',S.stones>=30],
-    ['begl','🐝','Begleiter verbessern','Aktiv: '+nc+'/3',nc<3],
-    ['fa','📜','Fähigkeiten stärken',fq+' Episch oder besser',false],
-    ['zieh','🎟️','Ziehen',S.ticketsH+S.ticketsB>0||S.faT>=10?'Tickets bereit':'Helden, Begleiter, Skills',S.ticketsH+S.ticketsB>0||S.faT>=10]];
-  return `<div class="pu-box"><div class="pu-h">${gap?`Dir fehlen <b class="num">${fmt(gap)} KK</b> zur Empfehlung`:'Deine KK reicht. Probier andere Fähigkeiten oder baue früher Minen und Türme.'}</div><div class="pu-g">${opts.map(o=>`<button class="pu-o ${o[4]?'hot':''}" data-pu="${o[0]}"><span class="pu-i">${o[1]}</span><b>${o[2]}</b><small>${o[3]}</small>${o[4]?'<i class="dot"></i>':''}</button>`).join('')}</div></div>`;}
+function retryTip(r){
+  if(isBossLv(S.lvl)&&r.wave===r.waves){
+    const world=chInfo(S.ch);
+    return world[3]+' · '+BOSS_MOVES[world[2]][0][1];
+  }
+  if(r.wave===1)return 'Ich halte sie auf. Bau zuerst einen Turm beim Wall!';
+  if(r.wave===r.waves)return 'Fast geschafft! Verstärke vor der letzten Welle das Lager.';
+  return 'Wir schaffen das. Bau in der Pause den Wall aus!';
+}
+
+// Günstigstes Teil zuerst, bei gleichem Preis bringt höhere Seltenheit mehr KK.
+function retryGear(){
+  return S.gear.filter(canUp).sort((a,b)=>a.lvl-b.lvl||b.rar-a.rar)[0];
+}
+function bindRetryUpgrade(root){
+  const button=root.querySelector('#retryForge');
+  if(!button)return;
+  const item=S.gear[Number(button.dataset.slot)],level=item.lvl;
+  button.onclick=()=>{
+    if(!root.isConnected||button.disabled||item.lvl!==level||!canUp(item))return;
+    button.disabled=true;
+    const before=stats().kk;
+    payUp(item);item.lvl++;dq(7);saveGame();render();
+    const after=stats().kk;
+    button.querySelector('small').textContent='Verstärkt · +'+fmt(after-before)+' KK';
+    root.querySelector('.retryPower').textContent=retryPower(after);
+  };
+}
+function retryPower(kk){
+  return fmt(kk)+' KK · empfohlen '+fmt(reqKK(S.ch,S.lvl));
+}
+function powerUpBox(){
+  const item=retryGear(),slot=S.gear.indexOf(item);
+  const links=[['ausr','Ausrüstung'],['begl','Begleiter'],['fa','Fähigkeiten'],['zieh','Ziehungen']];
+  return `<div class="retryPower" aria-live="polite">${retryPower(stats().kk)}</div>
+    ${item?`<button id="retryForge" data-slot="${slot}">${SLOTS[slot][1]}
+      <span>${SLOTS[slot][0]} +${item.lvl+1}<small>${fmt(goldCost(item))} Gold · ${upCost(item)} Schmiedestein${upCost(item)===1?"":"e"}</small></span>
+      <strong>Verstärken</strong></button>`:''}
+    <details class="retryLinks" ${item?'':'open'}><summary>Team vorbereiten</summary>
+      <div>${links.map(([tab,name])=>`<button data-pu="${tab}">${name} ›</button>`).join('')}</div>
+    </details>`;
+}
 
 /* ---------- Klick-Gefühl: Ring, Funken, kurzer Ton, leichtes Vibrieren ---------- */
 (function(){let AC=null,M=null,SB=null,MB=null,MG=null,mute=false,musOff=false;try{mute=localStorage.getItem('be_mute')==='1';musOff=localStorage.getItem('be_mus')==='0';}catch(e){}
