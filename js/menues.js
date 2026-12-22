@@ -133,7 +133,7 @@ const S={
   pz:{fa:120,held:17,begl:9,waffe:4,hP:17,bP:9,wP:4}, wheel:{free:true,ads:3}, code:{used:{}}, invite:{n:2,claimed:{}}, linked:{g:false,a:false}, book:{claimed:{}}, gHelp:[['Lina','Wassermühle Stufe 3',2,5],['Koko','Rathaus Stufe 4',4,5],['Tiki','Lehmofen Stufe 2',0,5]], newsSeen:false,
   dun:{gold:[5,3],dia:[3,3],stein:[4,3],kern:[2,3],juwel:[2,3]}, tower:{floor:12,best:12}, kerne:40,
   statues:{blitz:2,feuer:1,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0}, mastery:{blitz:3,feuer:0,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0},
-  calendarDay:0, calendarWeek:0, pxp:340, login:{day:3,claimed:{1:1,2:1}}, season:{lv:7,xp:40,prem:false,claimed:{}}, fund:{bought:false,claimed:{}}, achClaimed2:{}, tut:0,
+  fullHome:false, calendarDay:0, calendarWeek:0, pxp:340, login:{day:3,claimed:{1:1,2:1}}, season:{lv:7,xp:40,prem:false,claimed:{}}, fund:{bought:false,claimed:{}}, achClaimed2:{}, tut:0,
   arena:{pts:1240,ruhm:180,fights:5,done:0,chest:false,tab:'kampf',opps:null,log:[],bought:{}},
   wb:{tries:3,best:0,honored:false,ehre:0,likes:0},
   ev:{day:2,tickets:9,draws:23,coins:140,pity:23,stage:0,feat:'gorilla',tab:'zieh',claimed:{},tasks:[['Login heute',1,1,1],['5 Story-Level betreten',3,5,1],['100 Ausdauer verbrauchen',60,100,1],['3× Weltboss angreifen',1,3,1],['10× Schmieden',10,10,1],['2 Arena-Kämpfe',0,2,1],['Alle 6 Aufgaben erledigt',2,6,1]],last:'',bought:{}},
@@ -510,19 +510,24 @@ function mqTag(){const m=mq(),p=Math.max(0,Math.min(1,m.cur/m.goal));
   return `<button class="mqtag ${m.done?'ok':''}" id="mqT"><span class="mq-g">${m.g}</span><span class="mq-b"><b>Mission ${m.i+1}: ${m.tx}</b><span class="mq-bar"><i style="width:${p*100}%"></i></span></span><span class="mq-r">${m.done?'Abholen!':m.rw[0]+' '+fmt(m.rw[1])}</span></button>`;}
 function dailyDot(){try{const n=Object.keys(S.dailyClaimed).length;return S.dailies.some((d,i)=>d[1]>=d[2]&&!S.dailyClaimed[i])||[3,6,9].some(c=>n>=c&&!S.dcm[c]);}catch(e){return false;}}
 function viewHome(v){
+  const first=S.ch===1, quiet=first&&!S.fullHome;
+  const h=heroOf(),el=elOf();
+  const ready=FT.some(f=>S.ftue.c[f[0]]&&!S.ftue.cl[f[0]]);
+  const goal=ready||first&&S.lvl===1?`<button class="tag sm ftuetag" data-m="ftue">${ready?'Startgeschenk abholen':'Verteidige die Lichtung'}</button>`:mqTag();
   const om=offlineMin();
-  v.innerHTML=`<div class="home">
+  v.innerHTML=`<div class="home ${quiet?'calm':''}">
    <div class="side">
-     <button class="sbtn" data-m="events"><span class="g"><img class="ii" src="img/i_gift.webp" alt=""></span>Events<span class="cd num">5 aktiv</span><i class="dot"></i></button>
+     <button class="sbtn" data-m="events"><span class="g"><img class="ii" src="img/i_gift.webp" alt=""></span>Events<span class="cd num">Übersicht</span><i class="dot"></i></button>
      <button class="sbtn" data-m="tagesshop"><span class="g"><img class="ii" src="img/i_shop.webp" alt=""></span>Shop${S.freePack?'':'<i class="dot"></i>'}</button>
      <button class="sbtn" data-m="pass"><span class="g"><img class="ii" src="img/i_crown.webp" alt=""></span>Pässe</button>
      <button class="sbtn" data-m="rang"><span class="g"><img class="ii" src="img/i_trophy.webp" alt=""></span>Rang</button>
    </div>
    <div class="center">
-     <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><img src="img/w_${(S.ch-1)%8}.webp" alt="" draggable="false"></div>
+     <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><img src="img/w_${(S.ch-1)%8}.webp" alt="" draggable="false">
+      <button id="friend" aria-label="${h.n} begrüßen" style="--shine:${el.c}"><img src="img/h_${h.m3}.webp" alt="${h.n}"></button></div>
 <div class="pv-top hd"><div class="wtag">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch}</div><div class="wtitle">${chName(S.ch)[1]}</div>
    <button class="lvpath" data-m="karte">${Array.from({length:lvPer(S.ch)},(_,i)=>{const L=i+1,b=isBossLv(L);return `<i class="${L<S.lvl?'ok':L===S.lvl?'cur':''} ${b?'boss':''}">${L<S.lvl?'✓':b?'👹':L}</i>`;}).join('<u></u>')}</button></div>
-       <div class="pv-bottom"><button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"👹 Boss":"⚔️ Start"):"3D lädt …"}</span><span class="bs-c">⚡5</span></button>${Object.keys(S.ftue.cl).length<FT.length?`<button class="tag sm ftuetag" data-m="ftue">🎯 Startziele ${Object.keys(S.ftue.cl).length}/${FT.length}${FT.some(f=>S.ftue.c[f[0]]&&!S.ftue.cl[f[0]])?' · abholen!':''}</button>`:''}${mqTag()}<button class="tag sm en-open">${isBossLv(S.lvl)?'👹 Boss-Level: '+chInfo(S.ch)[3]:'🐾 '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · 🔥 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
+       <div class="pv-bottom"><button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"👹 Boss":"⚔️ Start"):"3D lädt …"}</span><span class="bs-c">⚡5</span></button>${goal}${!first&&Object.keys(S.ftue.cl).length<FT.length?'<button class="tag sm ftuetag" data-m="ftue">Startziele</button>':''}<button class="tag sm en-open">${isBossLv(S.lvl)?'👹 Boss-Level: '+chInfo(S.ch)[3]:'🐾 '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · 🔥 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
      </div>
      <div class="quick">
        <button class="qbtn" data-m="offline"><span class="g"><img class="ii" src="img/i_chest.webp" alt=""></span><span>Offline<small class="num">${Math.floor(om/60)} h ${om%60} min</small></span>${om>60?'<i class="dot"></i>':''}</button>
@@ -531,12 +536,21 @@ function viewHome(v){
      </div>
    </div>
    <div class="side">
-     <button class="sbtn" data-m="daily"><span class="g"><img class="ii" src="img/i_clip.webp" alt=""></span>Daily${dailyDot()?'<i class="dot"></i>':''}</button>
+     <button class="sbtn" data-m="daily"><span class="g"><img class="ii" src="img/i_clip.webp" alt=""></span>Ziele${dailyDot()?'<i class="dot"></i>':''}</button>
      <button class="sbtn" data-m="rad"><span class="g"><img class="ii" src="img/i_wheel.webp" alt=""></span>Glücksrad${S.wheel.free?'<i class="dot"></i>':''}</button>
      <button class="sbtn" data-m="beutel"><span class="g"><img class="ii" src="img/i_bag.webp" alt=""></span>Beutel${S.bag.truheG+S.bag.truheJ>0?'<i class="dot"></i>':''}</button>
      <button class="sbtn" data-m="news"><span class="g"><img class="ii" src="img/i_mega.webp" alt=""></span>News${S.newsSeen?'':'<i class="dot"></i>'}</button>
    </div></div>
-   <button class="chatbar wide" data-m="chat"><span class="ln"><span class="ch">[Erfolg]</span><span class="tx">${(()=>{const f=S.serverFeed[0];return f.who+' '+f.tx+(S.achClaimed[f.id]?'':' · Tippe für 💎');})()}</span></span><span class="ln"><span class="ch" style="color:var(--sky)">[Server]</span><span class="tx">Lina: Früh eine Goldmine bauen, dann 2 Türme vorne.</span></span></button>`;
+   <div class="trail"><button class="tag" data-m="daily">Ziele${dailyDot()?' •':''}</button>
+   <button class="tag" data-m="ftue">Startziele</button>
+   ${first?`<button class="tag" id="moreHome">${quiet?'Alle Menüs':'Weniger'}</button>`:'<button class="tag" data-m="chat">Chat</button>'}</div>`;
+  if(first)$('#moreHome').onclick=()=>{S.fullHome=!S.fullHome;saveGame();render();};
+  const friend=$('#friend');
+  friend.onclick=()=>{
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      friend.animate?.([{transform:'translateY(0)'},{transform:'translateY(-13%) rotate(-7deg)'},{transform:'translateY(0)'}],{duration:420});
+    toast(h.n+' · '+faOf(h.sig)[1]);
+  };
   v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>MODALS[b.dataset.m]());
   {const mt=$('#mqT');if(mt)mt.onclick=mqClaim;}
   $('#enter').onclick=()=>{if(!window.BE3D||!BE3D.ready){toast('Der 3D-Kampf lädt noch …');return;}if(S.sta<5){MODALS.staBuy();return;}S.sta-=5;addPxp(5*epSta());refreshTop();startStory();};
@@ -1398,7 +1412,7 @@ function buildStarter(){const p=$('#picks');p.innerHTML='';['schimpanse','luchs'
   const h=HEROES[chosen];$('#pickInfo').textContent='Signatur-Fähigkeit: '+(faOf(h.sig)||['',''])[1]+' · Passive: '+h.pas;}
 $('#pickGo').onclick=()=>{delete S.owned[S.starter];S.starter=chosen;S.main=chosen;S.owned[chosen]=Math.max(S.owned[chosen]||0,2);S.sup=S.sup.map(s=>s===chosen?null:s);
   S.weapon.el=HEROES[chosen].el;S.weapon.n=chosen==='schimpanse'?'Blitzstab':chosen==='luchs'?'Flammenstab':'Wasserstab';S.fa={};const sg=HEROES[chosen].sig;S.fa[sg]={q:1,st:0,fr:0};['kette','meteor','zapfen','pfeil','hagel'].filter(k=>k!==sg).slice(0,3).forEach(k=>S.fa[k]={q:0,st:0,fr:0});S.weapon.bon[0]=ELEM[HEROES[chosen].el].n+'schaden +10 %';$('#starter').classList.add('hidden');S.tab='home';S.tut=1;S.starterReady=true;saveGame();render();coach();};
-const TUT=[['Willkommen in Beast Elements! Ich zeige dir kurz das Wichtigste.'],['In der Mitte siehst du dein nächstes Level. Tippe auf „Start“, um zu kämpfen – das kostet 5 Ausdauer.'],['Im Level baust du zuerst Wall, Türme und Goldminen. Dann startest du die Welle und kämpfst selbst – oder schaltest „Auto“ ein.'],['Besiegte Gegner geben EP. Bei jedem Level-up wählst du 1 von 3 Fähigkeiten.'],['Unter dem Start-Knopf findest du deine 🎯 Startziele: 5 kurze Aufgaben mit Belohnung. Viel Spass!']];
+const TUT=[['Hörst du das Rascheln? Die Käfer sind am Tor! Tippe auf „Start“ und hilf mir, die Lichtung zu retten.']];
 function coach(){let el=$('#coachEl');if(!el){el=document.createElement('div');el.id='coachEl';$('#phone').appendChild(el);}
   if(!S.tut||S.tut>TUT.length){el.remove();return;}
   el.className='coach';el.innerHTML=`<canvas width="112" height="112"></canvas><div class="grow"><p>${TUT[S.tut-1][0]}</p><div class="row" style="gap:8px"><button class="btn small" id="tNext">${S.tut<TUT.length?'Weiter':'Los geht’s'}</button><button class="btn small blue" id="tSkip">Überspringen</button><span class="sm muted num">${S.tut}/${TUT.length}</span></div></div>`;
@@ -2201,7 +2215,7 @@ window.BEMETA={MODALS,gbEnd,gbVictory,storyEnd,FT,mq,get S(){return S},stats,req
 /* Ausdauer: 1 alle 3 Minuten, läuft auch weiter, wenn das Spiel zu ist (volle 70 nach 3,5 Std) */
 const STA_MS=180000;function staTick(){const now=Date.now();if(!S.staT||S.sta>=S.staMax){S.staT=now;return;}const n=Math.floor((now-S.staT)/STA_MS);if(n>0){S.sta=Math.min(S.staMax,S.sta+n);S.staT+=n*STA_MS;if(S.sta>=S.staMax)S.staT=now;refreshTop();saveGame();}}
 setInterval(staTick,15000);setTimeout(staTick,500);
-setTimeout(()=>{if(bpDaily())toast('🌟 +2 Turm-Event-Tickets für heute');},2500);
+setTimeout(()=>{if(bpDaily()&&S.ch>1)toast('🌟 +2 Turm-Event-Tickets für heute');},2500);
 WINFO.forEach(w=>{if(BOSSES[w[2]])BOSSES[w[2]][0]=w[3];if(AREA_EN[w[2]])AREA_EN[w[2]][0]=w[4];});
 loadHeroImgs();if(loadGame()){$('#starter').classList.add('hidden');
   const away=S.lastSeen?(Date.now()-S.lastSeen)/864e5:0;if(away>=7){S.sta+=70;S.faT+=10;S.ticketsH=(S.ticketsH||0)+3;S.dia+=200;S.lastSeen=Date.now();saveGame();
