@@ -705,11 +705,23 @@ function chronicle(selected=Math.min(S.ch-1,7)){
       else body.querySelector('#sagaHero').onclick=()=>heroDetail(sagaProgress().k);
     });
 }
+const returnLines=[
+  'Pip trommelt. Der Dschungel antwortet.',
+  'Lumi wärmt sich am Schmiedefeuer.',
+  'Zwei Lichter spiegeln sich im Wasser.',
+  'Die Brücke hält. Auch bei Gegenwind.',
+  'Zwei winzige Spuren im Neuschnee!',
+  'Vom Mühlrad winken Pip und Lumi.',
+  'Pip putzt die goldene Feder.',
+  'Heute leuchten fünf Laternen.'
+];
 function viewHome(v){
-  const first=S.ch===1, scenic=S.ch<=8, quiet=scenic&&S.homeLayoutSet&&!S.fullHome;
-  v.dataset.land=scenic&&S.ch>=3?String(S.ch):'';
-  v.dataset.volcano=S.ch===2?"yes":"no";
-  v.dataset.jungle=scenic?"yes":"no";
+  const first=S.ch===1,world=(S.ch-1)%8+1,quiet=S.homeLayoutSet&&!S.fullHome;
+  v.dataset.land=world>=3?String(world):'';
+  v.dataset.volcano=world===2?'yes':'no';
+  v.dataset.jungle='yes';
+  const storyLine=S.ch<=8?travelLines[world-1][S.lvl-1]:
+    isBossLv(S.lvl)?chInfo(S.ch)[3]+' kehrt zurück!':returnLines[world-1];
   const h=heroOf(),el=elOf();
   const ready=FT.some(f=>S.ftue.c[f[0]]&&!S.ftue.cl[f[0]]);
   const goal=friendPending()?'<button class="tag sm ftuetag" id="rescue">Freund retten</button>':ready||first&&S.lvl===1?`<button class="tag sm ftuetag" data-m="ftue">${ready?'Startgeschenk abholen':'Verteidige die Lichtung'}</button>`:mqTag();
@@ -722,11 +734,11 @@ function viewHome(v){
      <button class="sbtn" data-m="rang"><span class="g"><img class="ii" src="img/i_trophy.webp" alt=""></span>Rang</button>
    </div>
    <div class="center">
-     <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio">${scenic?`<span aria-hidden="true" class="weather weather-${S.ch}">${Array.from({length:9},(_,i)=>`<i style="left:${5+(i*37)%90}%;animation-delay:-${i*1.73}s;animation-duration:${4+i%4}s"></i>`).join('')}</span>`:`<i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><img src="img/w_${(S.ch-1)%8}.webp" alt="" draggable="false">`}
+     <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio"><span aria-hidden="true" class="weather weather-${world}">${Array.from({length:9},(_,i)=>`<i style="left:${5+(i*37)%90}%;animation-delay:-${i*1.73}s;animation-duration:${4+i%4}s"></i>`).join('')}</span>
       <button id="friend" aria-label="${h.n} begrüßen" style="--shine:${el.c}"><img src="${heroArt(S.main)}" alt="${h.n}"></button></div>
 <div class="pv-top hd"><button class="wtag" id="sagaOpen">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch} · Chronik ${sagaProgress().total?'✦':'›'}</button><div class="wtitle">${chName(S.ch)[1]}</div>
    <button class="lvpath" data-m="karte">${Array.from({length:lvPer(S.ch)},(_,i)=>{const L=i+1,b=isBossLv(L);return `<i class="${L<S.lvl?'ok':L===S.lvl?'cur':''} ${b?'boss':''}">${L<S.lvl?'✓':b?'👹':L}</i>`;}).join('<u></u>')}</button></div>
-       <div class="pv-bottom">${scenic?`<span class="forestLine">${travelLines[S.ch-1][S.lvl-1]}</span>`:''}<button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"👹 Boss":"⚔️ Start"):"3D lädt …"}</span><span class="bs-c">⚡5</span></button>${goal}${!scenic&&Object.keys(S.ftue.cl).length<FT.length?'<button class="tag sm ftuetag" data-m="ftue">Startziele</button>':''}<button class="tag sm en-open">${isBossLv(S.lvl)?'👹 Boss-Level: '+chInfo(S.ch)[3]:'🐾 '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · 🔥 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
+       <div class="pv-bottom"><span class="forestLine">${storyLine}</span><button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"👹 Boss":"⚔️ Start"):"3D lädt …"}</span><span class="bs-c">⚡5</span></button>${goal}<button class="tag sm en-open">${isBossLv(S.lvl)?'👹 Boss-Level: '+chInfo(S.ch)[3]:'🐾 '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · 🔥 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
      </div>
      <div class="quick">
        <button class="qbtn" data-m="offline"><span class="g"><img class="ii" src="img/i_chest.webp" alt=""></span><span>Offline<small class="num">${Math.floor(om/60)} h ${om%60} min</small></span>${om>60?'<i class="dot"></i>':''}</button>
@@ -740,11 +752,11 @@ function viewHome(v){
      <button class="sbtn" data-m="beutel"><span class="g"><img class="ii" src="img/i_bag.webp" alt=""></span>Beutel${S.bag.truheG+S.bag.truheJ>0?'<i class="dot"></i>':''}</button>
      <button class="sbtn" data-m="news"><span class="g"><img class="ii" src="img/i_mega.webp" alt=""></span>News${S.newsSeen?'':'<i class="dot"></i>'}</button>
    </div></div>
-   <div class="trail">${quiet?'<button class="tag" data-m="daily">Ziele</button>':scenic?'<button class="tag en-open">Gegner</button>':''}
-   ${scenic&&!first?'<button class="tag" data-m="chat">Chat</button>':''}
+   <div class="trail">${quiet?'<button class="tag" data-m="daily">Ziele</button>':'<button class="tag en-open">Gegner</button>'}
+   ${!first?'<button class="tag" data-m="chat">Chat</button>':''}
    <button class="tag" data-m="ftue">Startziele</button>
-   ${scenic?`<button class="tag" id="moreHome">${quiet?'Seitenleisten':'Kompakt'}</button>`:'<button class="tag" data-m="chat">Chat</button>'}</div>`;
-  if(scenic)$('#moreHome').onclick=()=>{S.homeLayoutSet=true;S.fullHome=quiet;saveGame();render();};
+   <button class="tag" id="moreHome">${quiet?'Seitenleisten':'Kompakt'}</button></div>`;
+  $('#moreHome').onclick=()=>{S.homeLayoutSet=true;S.fullHome=quiet;saveGame();render();};
   if(friendPending())$('#rescue').onclick=rescue;
   $('#sagaOpen').onclick=()=>chronicle();
   const friend=$('#friend');

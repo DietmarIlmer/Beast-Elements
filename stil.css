@@ -1626,7 +1626,7 @@ body.story #map,body.story #home{display:none!important}
   box-shadow:inset 0 0 0 1.5px #ffe696ae,0 3px 0 #270f1ebb,0 5px 9px #24111b77!important
 }
 #meta .view[data-tab=home][data-volcano=yes] :is(.forestLine,.lvpath,.trail button,.pv-bottom .tag){background:#301226df!important}
-#meta .view[data-tab=home][data-volcano=yes] .trail button{padding-inline:7px;font-size:12px}
+#meta .view[data-tab=home] .trail:has([data-m=chat]) button{padding-inline:7px;font-size:12px}
 
 #dodgeHint{
   position:absolute;z-index:12;left:50%;bottom:22%;transform:translateX(-50%);
@@ -1670,7 +1670,6 @@ body.story #map,body.story #home{display:none!important}
 }
 #meta .view[data-tab=home][data-land]:not([data-land=""]) .side .sbtn .g{background:linear-gradient(155deg,var(--trim),var(--ink))!important}
 #meta .view[data-tab=home][data-land]:not([data-land=""]) :is(.forestLine,.lvpath,.trail button,.pv-bottom .tag){background:var(--ink)!important}
-#meta .view[data-tab=home][data-land]:not([data-land=""]) .trail button{padding-inline:7px;font-size:12px}
 
 #meta #bpPay,#meta #bpClaim{width:100%;margin:12px 0;min-height:46px}
 #meta .bn-btns .zbtn[data-low]{filter:saturate(.38)}
