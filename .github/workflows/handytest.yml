@@ -1,0 +1,61 @@
+name: Hochformat
+on:
+  push:
+    branches: [codex/probe-31-63d19e13]
+permissions:
+  contents: read
+jobs:
+  mobil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check js/menues.js
+          node --input-type=module --check < js/kampf3d.js
+          python -m pip install playwright
+          python -m playwright install chromium --only-shell
+          mkdir -p schnelltest_bilder
+      - run: python werkzeuge/fortschritt.py
+      - run: python werkzeuge/schnelltest.py
+      - name: Grafik
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,"werkzeuge")
+          from schnelltest import *
+          srv,url=server()
+          with sync_playwright() as p:
+              b=browser(p)
+              for w in (360,412,430):
+                  pg=b.new_page(viewport=dict(width=w,height=w*2+40),is_mobile=True,has_touch=True)
+                  errors=[]
+                  pg.on("pageerror",lambda e: errors.append(str(e)))
+                  pg.goto(url)
+                  pg.locator("#picks button").nth([360,412,430].index(w)).tap()
+                  pg.locator("#pickGo").tap()
+                  pg.locator("#tSkip").tap()
+                  pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
+                  pg.wait_for_timeout(650)
+                  pg.evaluate("()=>{const s=BEMETA.S;s.lvl=10;s.owned[s.main]=5;BEMETA.render();document.querySelector('#enter').click()}")
+                  pg.wait_for_function("()=>__g.st==='play' && !!__g.scene.getObjectByName('Heldenzeichen')",timeout=60000)
+                  pg.evaluate("()=>{window.__hold=true;__g.startKampf();__g.sim(.5)}")
+                  pg.evaluate("""()=>{let g=__g;g.spawn('normal',3);g.hero.ult=100;g.ult();g.sim(.12)}""")
+                  pg.wait_for_timeout(450)
+                  pg.screenshot(path=f'schnelltest_bilder/siegel{w}.png')
+                  assert pg.evaluate("()=>!!__g.scene.getObjectByName('Randlicht') && __g.hero.ult<100")
+                  pg.evaluate("()=>__g.sim(1.3)")
+                  pg.wait_for_timeout(300)
+                  pg.screenshot(path=f'schnelltest_bilder/treffer{w}.png')
+                  assert not errors,errors
+                  pg.close()
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Handytest
+          path: schnelltest_bilder/
+          retention-days: 2
