@@ -1729,3 +1729,10 @@ body.story #map,body.story #home{display:none!important}
 @keyframes fallSnow{0%{transform:translate(-12px,-26dvh)}35%,70%{opacity:.85}55%{transform:translate(10px,-12dvh)}100%{transform:translateY(0)}}
 @keyframes driftEast{0%{transform:translate(-60px,-12dvh) rotate(-35deg)}40%,70%{opacity:.8}100%{transform:translate(60px,-4dvh) rotate(185deg)}}
 @media(prefers-reduced-motion:reduce){#meta .weather{display:none}#meta .weather i{animation:none}}
+
+#meta .formPanel{padding:9px 12px;border-radius:14px;text-align:center;background:linear-gradient(155deg,#352445,#141a36);color:#fff3dc;font-size:13px;line-height:1.28;box-shadow:inset 0 0 0 1px #e6bc71}
+#meta .formPanel b{color:#ffdc81;font-size:17px}
+#meta .formPanel div{margin:5px 0}
+#meta .formPanel small{color:#c6efff;font-weight:800}
+@media(prefers-reduced-motion:no-preference){#meta .hd-img.formUp{animation:spiritArrives .55s both}}
+@media(prefers-reduced-motion:reduce){#meta .hd-img img{animation:none}}
