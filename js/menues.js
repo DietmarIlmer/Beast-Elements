@@ -116,8 +116,9 @@ const SLOTS=[['Helm','<img class="gi" src="img/i_helm.webp" alt="">'],['Brust','
 const BONI=['Krit +3 %','Kombo +2 %','Bossschaden +5 %','Blitzschaden +6 %','Ausweichen +2 %','Lebensraub +2 %','Angriffstempo +3 %','Betäubung +2 %'];
 const GEMS=[['Rubin','ATK','#ff4d5e'],['Saphir','HP','#3d7bff'],['Smaragd','Krit-Chance','#2fd17a'],['Topas','Krit-Schaden','#ffb02e'],['Onyx','Bossschaden','#5b5f73'],['Mondstein','Kombo','#d9e6ff'],['Perle','Begleiter-Werte','#f6eef0'],['Achat','Gebäudeschaden','#c86b3c']];
 
+// Musterwerte aus v136 bleiben für lokale Tests verfügbar.
 const S={
-  name:'Dietmar',renames:0,
+  name:'Dietmar',renames:0,starterReady:false,
   starter:'schimpanse', main:'schimpanse', owned:{schimpanse:1,erdmann:1,pinguin:1}, sup:[null,null,null],
   gold:18450, dia:1260, sta:45, staMax:70, lv:12, ch:1, lvl:1, sp:34, ticketsH:3, ticketsB:2, hammers:12, marks:23, pity:57, eventPity:12,
   train:{atk:18,hp:15,def:9,spd:6}, skills:{chain:3,one:2,ult:1,pas:2},
@@ -144,6 +145,33 @@ const S={
   kerker:{cells:[{n:'Koko',kk:12400},{n:'Tiki',kk:15100},null,null,null],coins:420,last:Date.now()},
   friends:[['Lina',1,0],['MaxPower',1,0],['Koko',0,0],['Tiki',0,0],['Rumo',0,0],['Pip',0,0],['Zara',1,0],['Bo',0,0]], giftsSent:0, giftsRecv:12, giftsClaimed:0
 };
+// Nur vor der ersten Wahl aufrufen. Geladene Profile bleiben unangetastet.
+function newPlayer(){
+  Object.assign(S,{
+    name:'Abenteurer',lv:1,pxp:0,sta:70,gold:500,dia:0,sp:0,offline:Date.now(),
+    ticketsH:1,ticketsB:0,hammers:3,marks:0,pity:0,eventPity:0,faT:0,stones:0,
+    owned:{schimpanse:1},comp:[null,null,null],compOwn:{},essenz:0,stash:[],
+    bag:{truheG:0,truheJ:0,bombs:0},train:{atk:0,hp:0,def:0,spd:0},
+    gear:SLOTS.map(()=>({rar:1,lvl:6,bon:[],gems:[]})),
+    weapon:{n:'Blitzstab',rar:1,lvl:10,bon:['Blitzschaden +10 %'],gems:[]},
+    extra:{wing:'',cost:'Standard',veh:'',frame:''},gear2:{wing:{lv:1,st:0},veh:{lv:1,st:0}},
+    tower:{floor:1,best:0},kerne:0,crystals:0,erz:0,
+    login:{day:1,claimed:{}},season:{lv:1,xp:0,prem:false,claimed:{}},giftsRecv:0
+  });
+  for(const obj of [S.pz,S.statues,S.mastery,S.gems,S.guild.tech])
+    for(const k of Object.keys(obj))obj[k]=0;
+  S.gemLv.Rubin=1;
+  S.guild.coins=S.invite.n=S.mine.depth=S.mine.bombs=S.mine.drills=0;
+  S.kerker.cells=[null,null,null];S.kerker.coins=0;
+  S.arena.pts=S.arena.ruhm=0;
+  S.vil.lv=1;S.vil.coins=0;
+  S.vil.plots=S.vil.plots.map(p=>({b:p.b==='rathaus'?'rathaus':null,lv:1}));
+  for(const task of [...S.dailies,...S.weekly])task[1]=0;
+  for(const ev of [S.ev,S.pev]){
+    Object.assign(ev,{day:1,tickets:0,draws:0,coins:0,pity:0,stage:0});
+    ev.tasks.forEach((t,i)=>t[1]=i===0?1:0);
+  }
+}
 const heroOf=()=>HEROES[S.main];
 const elOf=()=>ELEM[heroOf().el];
 // Training entfernt: die Grundwerte wachsen jetzt automatisch mit dem Spielerlevel (Stand Lv 12 ≈ alte Trainingswerte)
@@ -1348,7 +1376,7 @@ let chosen='schimpanse';
 function buildStarter(){const p=$('#picks');p.innerHTML='';['schimpanse','luchs','otter'].forEach(k=>{const h=HEROES[k],el=ELEM[h.el];const b=document.createElement('button');b.className='pick'+(k===chosen?' on':'');b.innerHTML=`<canvas width="192" height="192"></canvas><b>${h.n}</b><span class="el" style="background:${el.c}22;color:${el.c}">${el.g} ${el.n}</span>`;b.onclick=()=>{chosen=k;buildStarter();};p.appendChild(b);portrait(b.querySelector('canvas'),k,'#29368c');});
   const h=HEROES[chosen];$('#pickInfo').textContent='Signatur-Fähigkeit: '+(faOf(h.sig)||['',''])[1]+' · Passive: '+h.pas;}
 $('#pickGo').onclick=()=>{delete S.owned[S.starter];S.starter=chosen;S.main=chosen;S.owned[chosen]=Math.max(S.owned[chosen]||0,2);S.sup=S.sup.map(s=>s===chosen?null:s);
-  S.weapon.n=chosen==='schimpanse'?'Blitzstab':chosen==='luchs'?'Flammenstab':'Wasserstab';S.fa={};const sg=HEROES[chosen].sig;S.fa[sg]={q:1,st:0,fr:0};['kette','meteor','zapfen','pfeil','hagel'].filter(k=>k!==sg).slice(0,3).forEach(k=>S.fa[k]={q:0,st:0,fr:0});S.weapon.bon[0]=ELEM[HEROES[chosen].el].n+'schaden +10 %';$('#starter').classList.add('hidden');S.tab='home';render();S.tut=1;coach();};
+  S.weapon.el=HEROES[chosen].el;S.weapon.n=chosen==='schimpanse'?'Blitzstab':chosen==='luchs'?'Flammenstab':'Wasserstab';S.fa={};const sg=HEROES[chosen].sig;S.fa[sg]={q:1,st:0,fr:0};['kette','meteor','zapfen','pfeil','hagel'].filter(k=>k!==sg).slice(0,3).forEach(k=>S.fa[k]={q:0,st:0,fr:0});S.weapon.bon[0]=ELEM[HEROES[chosen].el].n+'schaden +10 %';$('#starter').classList.add('hidden');S.tab='home';S.tut=1;S.starterReady=true;saveGame();render();coach();};
 const TUT=[['Willkommen in Beast Elements! Ich zeige dir kurz das Wichtigste.'],['In der Mitte siehst du dein nächstes Level. Tippe auf „Start“, um zu kämpfen – das kostet 5 Ausdauer.'],['Im Level baust du zuerst Wall, Türme und Goldminen. Dann startest du die Welle und kämpfst selbst – oder schaltest „Auto“ ein.'],['Besiegte Gegner geben EP. Bei jedem Level-up wählst du 1 von 3 Fähigkeiten.'],['Unter dem Start-Knopf findest du deine 🎯 Startziele: 5 kurze Aufgaben mit Belohnung. Viel Spass!']];
 function coach(){let el=$('#coachEl');if(!el){el=document.createElement('div');el.id='coachEl';$('#phone').appendChild(el);}
   if(!S.tut||S.tut>TUT.length){el.remove();return;}
@@ -1918,12 +1946,21 @@ function endBattle(win,quit){
 
 /* ---------- Spielstand ---------- */
 const SAVE_KEY='be_meta_v1';
-function saveGame(){try{S.lastSeen=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
-function loadGame(){try{const t=localStorage.getItem(SAVE_KEY);if(!t)return false;const o=JSON.parse(t);Object.keys(o).forEach(k=>{S[k]=o[k];});
+let saveBlocked=false;
+function saveGame(){if(!S.starterReady||saveBlocked)return;try{S.lastSeen=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){if(!saveGame.warned){saveGame.warned=true;toast('Speichern fehlgeschlagen. Prüfe deinen Browserspeicher.');}}}
+function loadGame(){try{const t=localStorage.getItem(SAVE_KEY);if(!t)return false;const o=JSON.parse(t);
+    if(!o||!o.fa||!o.owned||!HEROES[o.main])throw Error('Spielstand ungültig');
+    // Alte Spielstände haben kein Kennzeichen. Im Zweifel Fortschritt erhalten.
+    if(o.starterReady===false)return false;
+    Object.keys(o).forEach(k=>{S[k]=o[k];});S.starterReady=true;
     // alte Fähigkeiten-Schlüssel übernehmen
-    const MAPK={welle:'flut',schild:'nova',puls:'stoss'};Object.keys(S.fa).forEach(k=>{if(MAPK[k]){S.fa[MAPK[k]]=S.fa[k];delete S.fa[k];}if(!faOf(k)&&!MAPK[k])delete S.fa[k];});return true;}catch(e){return false;}}
+    const MAPK={welle:'flut',schild:'nova',puls:'stoss'};Object.keys(S.fa).forEach(k=>{if(MAPK[k]){S.fa[MAPK[k]]=S.fa[k];delete S.fa[k];}if(!faOf(k)&&!MAPK[k])delete S.fa[k];});return true;}catch(e){
+    saveBlocked=true;
+    setTimeout(()=>toast('Spielstand nicht lesbar. Speichern zum Schutz deaktiviert.'),500);
+    return false;
+  }}
 setInterval(saveGame,4000);addEventListener('pagehide',saveGame);addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
-function resetGame(){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem('be_prog');}catch(e){}location.reload();}
+function resetGame(){saveBlocked=true;try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem('be_prog');}catch(e){}location.reload();}
 
 /* ---------- Story im 3D-Kampf ---------- */
 function faDetail(k,tab){const fd=faOf(k),f=S.fa[k],el=ELEM[fd[2]];if(!f){toast(fd[1]+': noch nicht gezogen · bei Ziehungen erhältlich');return;}
@@ -2143,6 +2180,11 @@ WINFO.forEach(w=>{if(BOSSES[w[2]])BOSSES[w[2]][0]=w[3];if(AREA_EN[w[2]])AREA_EN[
 loadHeroImgs();if(loadGame()){$('#starter').classList.add('hidden');
   const away=S.lastSeen?(Date.now()-S.lastSeen)/864e5:0;if(away>=7){S.sta+=70;S.faT+=10;S.ticketsH=(S.ticketsH||0)+3;S.dia+=200;S.lastSeen=Date.now();saveGame();
     setTimeout(()=>{const d=document.createElement('div');d.id='resOver';d.innerHTML=`<div class="over win">${winDeco()}<div class="ocard wcard"><div class="wbig" style="font-size:44px;margin-top:-40px">Willkommen!</div><div class="wsub">Schön, dass du wieder da bist</div><span class="sm muted">Du warst ${Math.floor(away)} Tage weg. Dein Rückkehrer-Paket:</span><div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">⚡ Ausdauer</span><b class="num">+70</b></div><div class="row"><span class="grow">📜 Fähigkeiten-Tickets</span><b class="num">+10</b></div><div class="row"><span class="grow">🐒 Helden-Tickets</span><b class="num">+3</b></div><div class="row"><span class="grow">💎 Diamanten</span><b class="num">+200</b></div></div><button class="btn gold wgo" id="ovOk">Abholen</button></div></div>`;$('#phone').appendChild(d);d.querySelector('#ovOk').onclick=()=>{d.remove();render();};},600);}}
-else buildStarter();render();
+else {
+  const localTest=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('testprofil');
+  if(!localTest)newPlayer();
+  buildStarter();
+}
+render();
 })();
 
