@@ -1695,8 +1695,8 @@ function warmEnemies(){try{const G=new THREE.Group();for(const t of Object.keys(
 
 // Der Vorspann hält die Simulation an. Die Gegner bleiben an ihrem echten Standort.
 // Seitliche Kamerafahrt, Augenhöhe und Abstand je Wächter
-const bossFraming=[[1.6,1.04,2.35],[-2,.84,2.6],[1.3,1,2.8],[-1.4,.74,2.65],
-  [2,.86,2.8],[-2.2,1.1,2.5],[1.8,.93,3.2],[-1.6,.96,3]];
+const bossFraming=[[1.6,1.04,2.86],[-2,.84,3.15],[1.3,1,3.45],[-1.4,.74,3.1],
+  [2,.86,3.2],[-2.2,1.1,2.85],[1.8,.93,3.2],[-1.6,.96,3.75]];
 function bossFlair(p,h){
   const el=W().el,c=ELC[el];
   const burst=(x,y,n,spd,lift,col=c)=>emit(p.clone().add(new THREE.Vector3(x,y,0)),{n,col,spd,lift,life:.82,size:.45,end:.04});

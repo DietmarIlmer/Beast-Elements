@@ -194,12 +194,40 @@ def chronik(pg, url):
     }""")
 
 
+def dorflager(pg, url):
+    pg.goto(url)
+    pg.locator("#pickGo").tap()
+    pg.locator("#tSkip").tap()
+    pg.evaluate("""() => {
+        const {S, MODALS}=BEMETA, v=S.vil;
+        let now=Date.now();
+        Date.now=()=>now;
+        v.coins=500;
+        v.plots[0]={b:'banane',lv:1,t:now-9*3600000};
+        v.plots[1]={b:'muehle',lv:1,t:now-30000};
+        MODALS.dorf();
+        const click=q=>document.querySelector(q).click();
+        click('#vAll');
+        if(v.coins!==500+8*6*12)throw Error('Lagergrenze');
+        now+=30000;
+        click('#vAll');
+        click('#vAll');
+        if(v.coins!==1077)throw Error('Restmenge oder Doppelklick');
+        now+=600000;
+        click('.vplot[data-p="0"]');
+        click('#vUp');
+        const before=v.coins;
+        click('#vAll');
+        if(v.plots[0].lv!==2||v.coins-before!==22)throw Error('Rückwirkende Produktion');
+    }""")
+
+
 if __name__ == "__main__":
     srv, url = server()
     try:
         with sync_playwright() as p:
             b = browser(p)
-            for test in (pruefen, kombi, wasser, patrouille, chronik):
+            for test in (pruefen, kombi, wasser, patrouille, chronik, dorflager):
                 page = b.new_page(viewport=dict(width=360, height=760), is_mobile=True, has_touch=True)
                 test(page, url)
                 page.close()
