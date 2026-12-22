@@ -1978,3 +1978,11 @@ body.story #map,body.story #home{display:none!important}
 #meta .hearth .lumi{box-shadow:0 0 8px 4px #69eaff}
 #meta #vShelf .pipLight{margin:8px}
 @media(max-height:700px){#meta .sc-dorf .stage{top:48%}#meta #vTalk{font-size:11.5px}}
+
+/* Aktiver Rang und Vorschau verwenden das Kampfzeichen des Helden. */
+#meta .hd-img{position:relative;width:clamp(128px,23dvh,190px);height:auto;aspect-ratio:1}
+#meta .hd-img canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 5px #ffe2af88)}
+#meta .hd-img img{position:relative;height:90%}
+#meta .formSelect button{min-height:44px;font-variant-numeric:tabular-nums}
+#meta .hdet .practice{font-size:13px;font-weight:900;color:#4a291c;text-align:center}
+@media(max-height:700px){#meta .hdet{gap:7px}#meta .formPanel{padding:5px}}

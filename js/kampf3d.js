@@ -1768,6 +1768,7 @@ function startKampf(){if(phase!=='bau'||state!=='play')return;
   if(autoBau&&fightT===0)autoBuildAll();
   const intro=firstBuild();
   closeBau();phase='kampf';fightT=0;$('#fight').style.display='none';$('.skills').style.visibility='';nextWave();
+  if(STORY?.ch&&!WB&&!ARENA)window.SFX?.refrain?.(WI,wave);
   if(intro)toast(autoF?'Auto kämpft. Ziehen übernimmt die Steuerung.':'Ziehen zum Laufen · Angriff automatisch',3200);
 }
 $('#fightB').onclick=startKampf;
@@ -2469,12 +2470,10 @@ function clearCrest(){
   if(!crest)return;
   scene.remove(crest);crest.geometry.dispose();crest.material.map.dispose();crest.material.dispose();crest=null;
 }
-function makeCrest(rank,el){
-  clearCrest();
-  if(!rank)return;
+function crestArt(rank,color='#fff'){
   const cv=document.createElement('canvas');cv.width=cv.height=256;
   const c=cv.getContext('2d');c.translate(128,128);
-  c.fillStyle=c.strokeStyle='#fff';c.lineWidth=5;
+  c.fillStyle=c.strokeStyle=color;c.lineWidth=5;
   c.beginPath();c.arc(0,0,94,0,2*Math.PI);c.stroke();
   const count=[0,3,5,8,12][rank];
   for(let i=0;i<count;i++){
@@ -2483,6 +2482,12 @@ function makeCrest(rank,el){
     if(rank>=2){c.beginPath();c.arc(0,0,108,.13,2*Math.PI/count-.13);c.stroke();}
   }
   if(rank>=3){c.lineWidth=3;c.beginPath();c.arc(0,0,76,0,Math.PI*2);c.stroke();}
+  return cv;
+}
+function makeCrest(rank,el){
+  clearCrest();
+  if(!rank)return;
+  const cv=crestArt(rank);
   const material=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),color:ELC[el]||0xffdf74,transparent:true,opacity:.85,depthWrite:false});
   crest=new THREE.Mesh(new THREE.PlaneGeometry(2.35,2.35),material);
   crest.rotation.x=-Math.PI/2;crest.name='Heldenzeichen';scene.add(crest);
@@ -2726,7 +2731,7 @@ let HVID=0;async function heroView(cv,k,opt={}){heroViewStop();const my=++HVID;c
     if(!visible||document.hidden||document.getElementById('scrim')){raf=requestAnimationFrame(loop);return;}
     idleT+=dt;if(drag==null){vel*=.93;rot+=vel;if(idleT>2.5)rot+=dt*.4;}pv.rotation.y=rot;if(mnt){pv.position.y=Math.sin(t/520)*h*.03;try{mnt.userData.tick(t/1000);}catch(_){}}mx.update(dt);r.render(sc,cam);raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
   const stop=()=>{observer?.disconnect();cancelAnimationFrame(raf);mx.stopAllAction();cv.removeEventListener('pointerdown',down);cv.removeEventListener('pointermove',move);try{r.dispose();r.forceContextLoss();}catch(_){}};HV={stop,my};}
-window.BE3D={ready:false,get worldIndex(){return WI},heroView,heroViewStop,bossAlive:()=>enemies.some(e=>e.type==='boss'&&e.hp>0&&!e.lab),
+window.BE3D={ready:false,crestArt,get worldIndex(){return WI},heroView,heroViewStop,bossAlive:()=>enemies.some(e=>e.type==='boss'&&e.hp>0&&!e.lab),
   async boss(o){if(lab)labClose();coverOn('👹 '+o.name);STORY={fa:o.fa,st:o.st,cs:o.cs,req:8000,spirit:0,pow:1};document.body.classList.add('story');$('#home').style.display='none';$('#map').style.display='none';
     try{await storyHero(o);}catch(e){console.warn(e);}
     CUR={w:o.w,l:9};WAVES=[['n',1]];if(o.w!==WI)await setWorld(o.w);
