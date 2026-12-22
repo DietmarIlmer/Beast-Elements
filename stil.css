@@ -1606,3 +1606,35 @@ body.story #map,body.story #home{display:none!important}
 #meta .forestLine{color:#fff4c9;font-weight:800;text-align:center;font-size:clamp(12px,1.8dvh,15px);text-shadow:0 2px 3px #033}
 #meta #chapterAct{white-space:normal;min-width:0;font-size:13px}
 @media(max-height:680px){#meta .forestLine{display:none}}
+
+/* Die Lichtung füllt Welt 1 bis unter die beiden Tastenreihen. */
+#meta .view[data-tab=home][data-jungle=yes]{
+  background:linear-gradient(#021d20a8,transparent 23% 45%,#021c1388 72%,#041f1ad9),url(img/donnerlichtung.webp) center/cover no-repeat #124932;
+}
+#meta [data-jungle=yes] .home{gap:4px!important}
+#meta .view[data-tab=home][data-jungle=yes] .preview{
+  background:none!important;box-shadow:none!important;border:none!important;border-radius:0;overflow:visible
+}
+#meta [data-jungle=yes] .preview:before,#meta [data-jungle=yes] .pv-bottom .en-open{display:none}
+#meta [data-jungle=yes] .side{padding-top:clamp(54px,10dvh,102px);gap:clamp(8px,1.8dvh,21px)!important}
+#meta [data-jungle=yes] .side .sbtn{min-height:50px;color:#fffbdf;font-size:10px!important;isolation:isolate;text-shadow:0 2px 3px #001c15}
+#meta [data-jungle=yes] .side .sbtn .g{
+  background:linear-gradient(155deg,#286356d9,#062b28eb)!important;border-radius:15px;
+  box-shadow:inset 0 0 0 1.5px #ffe696ae,0 3px 0 #041f1dbb,0 5px 9px #00191177!important;margin-bottom:3px!important
+}
+#meta [data-jungle=yes] .sbtn .g .ii,#meta [data-jungle=yes] .quick .g .ii{animation:none}
+#meta [data-jungle=yes] .wtitle{color:#fff3c9;overflow:visible;text-shadow:0 3px #152b24,0 0 9px #062421}
+#meta [data-jungle=yes] .lvpath{background:#082c2acf;padding:5px 8px}
+#meta [data-jungle=yes] .dio{width:100%;margin:1px auto!important;min-height:36px}
+#meta [data-jungle=yes] #friend{height:min(78%,215px);bottom:3%;background:none}
+#meta [data-jungle=yes] #friend:before{content:"";position:absolute;inset:84% 9% -2%;background:radial-gradient(ellipse,#281e08a8,transparent 70%)}
+#meta [data-jungle=yes] #friend img{filter:drop-shadow(1px 3px 3px #30281373)}
+#meta [data-jungle=yes] .forestLine{background:#062823cf;border-radius:16px;padding:4px 10px;line-height:1.15;color:#fff4ce}
+#meta [data-jungle=yes] .pv-bottom{padding:0 0 4px;gap:4px!important}
+#meta [data-jungle=yes] .pv-bottom .tag{background:#08271fd9!important}
+#meta [data-jungle=yes] .quick{align-self:center;width:min(78vw,320px)}
+#meta [data-jungle=yes] .trail button{background:#082a27bb;border-color:#ffe2a34d;border-radius:20px;min-height:38px;font-weight:800}
+#meta .pollen{position:absolute;width:4px;height:4px;background:#ffefa1;border-radius:50%;left:18%;bottom:16%;box-shadow:0 0 6px #ffed75,23px -64px #fff3ac,120px -19px #fff4ad,139px -98px #fff6bd,77px -128px #fff7c5;animation:bePollen 6s ease-in-out infinite alternate}
+@keyframes bePollen{from{opacity:.3}to{opacity:.95;transform:translate(8px,-20px)}}
+@media(max-height:710px){#meta [data-jungle=yes] .pv-bottom .tag.num{display:none}#meta [data-jungle=yes] .side{padding-top:38px}}
+@media(prefers-reduced-motion:reduce){#meta .pollen{animation:none}}

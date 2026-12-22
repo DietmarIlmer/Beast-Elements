@@ -133,7 +133,7 @@ const S={
   pz:{fa:120,held:17,begl:9,waffe:4,hP:17,bP:9,wP:4}, wheel:{free:true,ads:3}, code:{used:{}}, invite:{n:2,claimed:{}}, linked:{g:false,a:false}, book:{claimed:{}}, gHelp:[['Lina','Wassermühle Stufe 3',2,5],['Koko','Rathaus Stufe 4',4,5],['Tiki','Lehmofen Stufe 2',0,5]], newsSeen:false,
   dun:{gold:[5,3],dia:[3,3],stein:[4,3],kern:[2,3],juwel:[2,3]}, tower:{floor:12,best:12}, kerne:40,
   statues:{blitz:2,feuer:1,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0}, mastery:{blitz:3,feuer:0,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0},
-  arenaStreak:0, arenaRecord:0, forestFriend:null, fullHome:false, calendarDay:0, calendarWeek:0, pxp:340, login:{day:3,claimed:{1:1,2:1}}, season:{lv:7,xp:40,prem:false,claimed:{}}, fund:{bought:false,claimed:{}}, achClaimed2:{}, tut:0,
+  arenaStreak:0, arenaRecord:0, forestFriend:null, fullHome:true, homeLayoutSet:false, calendarDay:0, calendarWeek:0, pxp:340, login:{day:3,claimed:{1:1,2:1}}, season:{lv:7,xp:40,prem:false,claimed:{}}, fund:{bought:false,claimed:{}}, achClaimed2:{}, tut:0,
   arena:{pts:1240,ruhm:180,fights:5,done:0,chest:false,tab:'kampf',opps:null,log:[],bought:{}},
   wb:{tries:3,best:0,honored:false,ehre:0,likes:0},
   ev:{day:2,tickets:9,draws:23,coins:140,pity:23,stage:0,feat:'gorilla',tab:'zieh',claimed:{},tasks:[['Login heute',1,1,1],['5 Story-Level betreten',3,5,1],['100 Ausdauer verbrauchen',60,100,1],['3× Weltboss angreifen',1,3,1],['10× Schmieden',10,10,1],['2 Arena-Kämpfe',0,2,1],['Alle 6 Aufgaben erledigt',2,6,1]],last:'',bought:{}},
@@ -542,20 +542,21 @@ const forestLines=[
   'Halt durch! Wir holen dich da raus.'
 ];
 function viewHome(v){
-  const first=S.ch===1, quiet=first&&!S.fullHome;
+  const first=S.ch===1, quiet=first&&S.homeLayoutSet&&!S.fullHome;
+  v.dataset.jungle=first?"yes":"no";
   const h=heroOf(),el=elOf();
   const ready=FT.some(f=>S.ftue.c[f[0]]&&!S.ftue.cl[f[0]]);
   const goal=friendPending()?'<button class="tag sm ftuetag" id="rescue">Freund retten</button>':ready||first&&S.lvl===1?`<button class="tag sm ftuetag" data-m="ftue">${ready?'Startgeschenk abholen':'Verteidige die Lichtung'}</button>`:mqTag();
   const om=offlineMin();
   v.innerHTML=`<div class="home ${quiet?'calm':''}">
    <div class="side">
-     <button class="sbtn" data-m="events"><span class="g"><img class="ii" src="img/i_gift.webp" alt=""></span>Events<span class="cd num">Übersicht</span><i class="dot"></i></button>
+     <button class="sbtn" data-m="events"><span class="g"><img class="ii" src="img/i_gift.webp" alt=""></span>Events</button>
      <button class="sbtn" data-m="tagesshop"><span class="g"><img class="ii" src="img/i_shop.webp" alt=""></span>Shop${S.freePack?'':'<i class="dot"></i>'}</button>
      <button class="sbtn" data-m="pass"><span class="g"><img class="ii" src="img/i_crown.webp" alt=""></span>Pässe</button>
      <button class="sbtn" data-m="rang"><span class="g"><img class="ii" src="img/i_trophy.webp" alt=""></span>Rang</button>
    </div>
    <div class="center">
-     <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><img src="img/w_${(S.ch-1)%8}.webp" alt="" draggable="false">
+     <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio">${first?'<i class="pollen"></i>':`<i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><img src="img/w_${(S.ch-1)%8}.webp" alt="" draggable="false">`}
       <button id="friend" aria-label="${h.n} begrüßen" style="--shine:${el.c}"><img src="img/h_${h.m3}.webp" alt="${h.n}"></button></div>
 <div class="pv-top hd"><div class="wtag">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch}</div><div class="wtitle">${chName(S.ch)[1]}</div>
    <button class="lvpath" data-m="karte">${Array.from({length:lvPer(S.ch)},(_,i)=>{const L=i+1,b=isBossLv(L);return `<i class="${L<S.lvl?'ok':L===S.lvl?'cur':''} ${b?'boss':''}">${L<S.lvl?'✓':b?'👹':L}</i>`;}).join('<u></u>')}</button></div>
@@ -563,7 +564,7 @@ function viewHome(v){
      </div>
      <div class="quick">
        <button class="qbtn" data-m="offline"><span class="g"><img class="ii" src="img/i_chest.webp" alt=""></span><span>Offline<small class="num">${Math.floor(om/60)} h ${om%60} min</small></span>${om>60?'<i class="dot"></i>':''}</button>
-       <button class="qbtn" data-m="modi"><span class="g"><img class="ii" src="img/i_compass.webp" alt=""></span><span>Abenteuer<small>Turm · Dungeons · Arena</small></span><i class="dot"></i></button>
+       <button class="qbtn" data-m="modi"><span class="g"><img class="ii" src="img/i_compass.webp" alt=""></span><span>Abenteuer<small>Modi</small></span><i class="dot"></i></button>
        <button class="qbtn" data-m="begl"><span class="g"><img class="ii" src="img/c_drache.webp" alt="" style="border-radius:8px"></span><span>Begleiter<small class="num">${S.comp.filter(Boolean).length}/3 aktiv</small></span></button>
      </div>
    </div>
@@ -573,10 +574,10 @@ function viewHome(v){
      <button class="sbtn" data-m="beutel"><span class="g"><img class="ii" src="img/i_bag.webp" alt=""></span>Beutel${S.bag.truheG+S.bag.truheJ>0?'<i class="dot"></i>':''}</button>
      <button class="sbtn" data-m="news"><span class="g"><img class="ii" src="img/i_mega.webp" alt=""></span>News${S.newsSeen?'':'<i class="dot"></i>'}</button>
    </div></div>
-   <div class="trail"><button class="tag" data-m="daily">Ziele${dailyDot()?' •':''}</button>
+   <div class="trail">${quiet?'<button class="tag" data-m="daily">Ziele</button>':first?'<button class="tag en-open">Gegner</button>':''}
    <button class="tag" data-m="ftue">Startziele</button>
-   ${first?`<button class="tag" id="moreHome">${quiet?'Alle Menüs':'Weniger'}</button>`:'<button class="tag" data-m="chat">Chat</button>'}</div>`;
-  if(first)$('#moreHome').onclick=()=>{S.fullHome=!S.fullHome;saveGame();render();};
+   ${first?`<button class="tag" id="moreHome">${quiet?'Seitenleisten':'Kompakt'}</button>`:'<button class="tag" data-m="chat">Chat</button>'}</div>`;
+  if(first)$('#moreHome').onclick=()=>{S.homeLayoutSet=true;S.fullHome=quiet;saveGame();render();};
   if(friendPending())$('#rescue').onclick=rescue;
   const friend=$('#friend');
   friend.onclick=()=>{
