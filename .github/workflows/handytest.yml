@@ -1,0 +1,68 @@
+name: Hochformat
+on:
+  push:
+    branches: [codex/probe-44-ea293f92]
+permissions:
+  contents: read
+jobs:
+  mobil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check js/menues.js
+          node --input-type=module --check < js/kampf3d.js
+          python -m pip install playwright
+          python -m playwright install chromium --only-shell
+          mkdir -p schnelltest_bilder
+      - run: python werkzeuge/fortschritt.py
+      - run: python werkzeuge/schnelltest.py
+      - name: Grafik
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,"werkzeuge")
+          from schnelltest import *
+          srv,url=server()
+          with sync_playwright() as p:
+              b=browser(p)
+              for w in (360,412,430):
+                  pg=b.new_page(viewport=dict(width=w,height=640 if w==360 else w*2+40),is_mobile=True,has_touch=True)
+                  errors=[]
+                  pg.on("pageerror",lambda e: errors.append(str(e)))
+                  pg.goto(url)
+                  pg.locator("#picks button").nth([360,412,430].index(w)).tap()
+                  pg.locator("#pickGo").tap()
+                  pg.locator("#tSkip").tap()
+                  pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
+                  pg.wait_for_timeout(650)
+                  pg.evaluate("""()=>{let s=BEMETA.S;s.tab='zieh';s.ticketsH=11;BEMETA.render();s.pity2.held=99}""")
+                  pg.locator('.zbtn[data-p="held"][data-n="1"]').tap()
+                  pg.wait_for_timeout(2000)
+                  pg.screenshot(path=f'schnelltest_bilder/ruf{w}.png')
+                  assert pg.locator('#reveal.rareArrival .arrivalName').count()==1
+                  assert pg.evaluate("()=>BEMETA.S.ticketsH===10&&document.querySelector('.spirit img').naturalWidth>0")
+                  pg.locator('#rvOk').tap()
+                  pg.locator('.zbtn[data-p="held"][data-n="10"]').tap()
+                  pg.wait_for_selector('.allPrizes')
+                  pg.wait_for_timeout(1100)
+                  pg.screenshot(path=f'schnelltest_bilder/zehn{w}.png')
+                  assert pg.locator('.prize').count()==10
+                  pg.locator('#rvOk').tap()
+                  assert pg.evaluate("BEMETA.S.ticketsH===0")
+                  pg.evaluate("()=>{let s=BEMETA.S;s.tab='ausr';s.asub='ruest';s.pendingForge={slot:0,rar:3,bon:['HP +3 %']};BEMETA.render();document.querySelector('#forge').click()}")
+                  pg.wait_for_timeout(1700)
+                  pg.screenshot(path=f'schnelltest_bilder/episch{w}.png')
+                  assert not errors,errors
+                  pg.close()
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Handytest
+          path: schnelltest_bilder/
+          retention-days: 2
