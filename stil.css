@@ -1629,10 +1629,16 @@ body.story #map,body.story #home{display:none!important}
 #meta .view[data-tab=home] .trail:has([data-m=chat]) button{padding-inline:7px;font-size:12px}
 
 #dodgeHint{
-  position:absolute;z-index:12;left:50%;bottom:22%;transform:translateX(-50%);
+  /* Rechts bleiben 112 px für die große Kampftaste frei. */
+  position:absolute;z-index:12;left:min(50%,calc(100% - 222px));bottom:22%;transform:translateX(-50%);
   pointer-events:none;white-space:nowrap;overflow:hidden;padding:7px 12px 10px;
   background:#380f20ed;border:1px solid #ffc176;border-radius:12px;
   color:#fff9da;font-size:13px;font-weight:900;box-shadow:0 3px 8px #210c1880
+}
+#dodgeHint.directed:before{
+  content:"";display:inline-block;width:17px;height:17px;margin-right:8px;
+  vertical-align:-4px;background:#95ffd1;transform:rotate(var(--turn));
+  clip-path:polygon(50% 0,100% 51%,79% 70%,63% 54%,63% 100%,37% 100%,37% 54%,21% 70%,0 51%)
 }
 #dodgeHint:after{content:"";position:absolute;inset:auto auto 0 0;height:4px;width:var(--rest);background:#ffbb45}
 

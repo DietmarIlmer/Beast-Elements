@@ -598,6 +598,42 @@ const dodgeHint=document.createElement('div');
 dodgeHint.id='dodgeHint';
 dodgeHint.hidden=true;
 document.getElementById('app').appendChild(dodgeHint);
+// Acht Joystickrichtungen. Nur einen Weg zeigen, der bei vollem Ausschlag
+// vor dem Einschlag frei wird. Die Zielsuche des Auto-Kampfs bleibt separat.
+const exits=Array.from({length:8},(_,i)=>({
+  x:Math.sin(i*Math.PI/4),z:-Math.cos(i*Math.PI/4),turn:i*45+'deg',
+  label:['oben','rechts oben','rechts','rechts unten','unten','links unten','links','links oben'][i]
+}));
+const probe=new THREE.Vector3();
+function escapeHint(p,risk){
+  if(hero.rootT>0||hero.state==='cast'||risk.track&&1-risk.t/risk.T<risk.track)return null;
+  const reach=Math.min(7,risk.t*moveSpeed(hero));
+  let best=null,bestCost=Infinity;
+  for(const dir of exits){
+    // Bei nahezu gleich langen Wegen die bisherige Richtung beibehalten.
+    const bonus=dir===risk.exit ? .25 : 0;
+    let prevZ=p.z;
+    for(let d=.2;d<=reach&&d-bonus<bestCost;d+=.2){
+      const x=p.x+dir.x*d,z=p.z+dir.z*d;
+      probe.set(x,0,z);
+      keepIn(probe);
+      palisade(probe,prevZ);
+      if(Math.abs(probe.x-x)+Math.abs(probe.z-z)>.001)break;
+      prevZ=z;
+      if(groundDanger(x,z,.2))break;
+      let free=true,blocked=false;
+      for(const o of teles){
+        if(o.src&&o.src.hp<=0||!teleIn(o,x,z,.2))continue;
+        if(o!==risk&&!teleIn(o,p.x,p.z,.2)){blocked=true;break;}
+        free=false;
+      }
+      if(blocked)break;
+      if(free){best=dir;bestCost=d-bonus;break;}
+    }
+  }
+  risk.exit=best;
+  return best;
+}
 function updateDodgeHint(hp){
   let risk=null;
   if(STORY&&!autoF&&hero.dead<=0){
@@ -608,7 +644,10 @@ function updateDodgeHint(hp){
   }
   dodgeHint.hidden=!risk;
   if(!risk)return;
-  const cue=risk.k==='donut'?'Ring verlassen':risk.k==='circ'?'Raus aus dem Kreis':'Seitlich ausweichen';
+  const exit=escapeHint(hp,risk);
+  dodgeHint.classList.toggle('directed',!!exit);
+  if(exit)dodgeHint.style.setProperty('--turn',exit.turn);
+  const cue=hero.rootT>0?'Festgehalten':exit?'Nach '+exit.label:risk.k==='donut'?'Ring verlassen':risk.k==='circ'?'Raus aus dem Kreis':'Seitlich ausweichen';
   const label=(risk.src.mini?'':'Phase '+(risk.src.bph+1)+' · ')+cue;
   if(dodgeHint.textContent!==label)dodgeHint.textContent=label;
   dodgeHint.style.setProperty('--rest',Math.round(100*risk.t/risk.T)+'%');
@@ -625,6 +664,8 @@ function breath(o,cols,x={}){const dir=new THREE.Vector3(Math.sin(o.a),.04,Math.
 function rockFall(q,T,col=0xb89a70,sz=1.3){later(()=>{const s=spr(false,TEX.rock);s.material.color.set(col);s.material.opacity=1;s.scale.setScalar(sz);s.position.set(q.x+rnd(-1,1),13,q.z-2.5);scene.add(s);fallers.push({s,from:s.position.clone(),to:q.clone().setY(.3),t:0,T:.45,spin:5,done:()=>{}});},Math.max(0,(T-.45)*1000));}
 // --- Auto-Kampf: Gefahr erkennen und ausweichen ---
 function dangerAt(x,z,m=.45){for(const o of teles){if(!o.auto||o.T-o.t<o.rx)continue;if(teleIn(o,x,z,m))return true;}
+  return groundDanger(x,z,m);}
+function groundDanger(x,z,m){
   for(const h of hazards){if(h.danger&&h.danger(x,z,m))return true;}
   for(const f of fields){if(Math.hypot(x-f.p.x,z-f.p.z)<1.6+m*.5)return true;}
   for(const k of marks){if(Math.hypot(x-k.p.x,z-k.p.z)<1.6+m)return true;}return false;}
@@ -2100,6 +2141,7 @@ const camTgt=new THREE.Vector3(0,0,0);
 function palisade(p,pz0){if(!wallUp()||WB||lab)return;const W0=WALL_Z-.5,W1=WALL_Z+.5;if(Math.abs(p.x)<GATE_HW-.28)return;
   if(pz0<=W0&&p.z>W0)p.z=W0;else if(pz0>=W1&&p.z<W1)p.z=W1;else if(pz0>W0&&pz0<W1&&p.z>W0&&p.z<W1)p.z=pz0<WALL_Z?W0:W1;}
 function keepIn(p){if(ARENA){const dx=p.x-ARENA.x,dz=p.z-ARENA.z,d=Math.hypot(dx,dz),R=ARENA.r-.8;if(d>R){p.x=ARENA.x+dx/d*R;p.z=ARENA.z+dz/d*R;}return;}arClamp(p,.45);}
+function moveSpeed(h){return 4.6*ST.move*(h.slowT>0?.55:1);}
 function heroUpdate(dt){
   const h=hero,o=h.obj;
   // Aufstehen startet schon während der 4 s Ausfallzeit: kurz liegen, dann langsam (1,3 s) hoch
@@ -2121,7 +2163,7 @@ function heroUpdate(dt){
   else if(held&&h.state==='run')h.go=.12;
   else h.go=0;
   const moving=h.go>0&&h.dx!=null&&h.state!=='cast'&&!(h.rootT>0);
-  if(moving){const sp=4.6*ST.move*(h.slowT>0?.55:1);const pz0=o.position.z;o.position.x+=h.dx*sp*dt;o.position.z+=h.dz*sp*dt;keepIn(o.position);palisade(o.position,pz0);h.face=Math.atan2(h.dx,h.dz);
+  if(moving){const sp=moveSpeed(h);const pz0=o.position.z;o.position.x+=h.dx*sp*dt;o.position.z+=h.dz*sp*dt;keepIn(o.position);palisade(o.position,pz0);h.face=Math.atan2(h.dx,h.dz);
     const motion=ride?'idle':'run';
     if(h.state!==motion){h.lock=0;play(motion,.2,{speed:ride?1:curModel==='ente'?1.42:curModel==='panda'?1.17:1.25});}}
   else if(!busy()&&h.state!=='idle')play('idle',.3);
