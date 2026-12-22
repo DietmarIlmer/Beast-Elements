@@ -2044,3 +2044,7 @@ body.story #map,body.story #home{display:none!important}
 #meta .firstGoals small{display:block;font-size:12px;margin-top:3px;color:#71471c}
 #meta .firstGoals .btn,#meta .coach #tSkip{min-height:44px;padding:6px 10px;font-size:13px}
 #meta .staminaTimer{background:#e2f5cd;color:#20532e;border-radius:10px;padding:9px;text-align:center}
+
+#meta .storyPrize .planPrize{display:flex;align-items:center;gap:8px}
+#meta .storyPrize .planPrize img{flex:none;object-fit:contain;background:#272041;border-radius:8px}
+#meta .storyPrize .planPrize small{display:block;font-size:12px;margin-top:2px}
