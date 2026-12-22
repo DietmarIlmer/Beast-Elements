@@ -118,7 +118,7 @@ const GEMS=[['Rubin','ATK','#ff4d5e'],['Saphir','HP','#3d7bff'],['Smaragd','Krit
 
 // Musterwerte aus v136 bleiben für lokale Tests verfügbar.
 const S={
-  name:'Dietmar',renames:0,starterReady:false,bpChoices:0,
+  name:'Dietmar',renames:0,starterReady:false,bpChoices:0,quickUsed:0,patrolMinutes:0,
   starter:'schimpanse', main:'schimpanse', owned:{schimpanse:1,erdmann:1,pinguin:1}, sup:[null,null,null],
   gold:18450, dia:1260, sta:45, staMax:70, lv:12, ch:1, lvl:1, sp:34, ticketsH:3, ticketsB:2, hammers:12, marks:23, pity:57, eventPity:12,
   train:{atk:18,hp:15,def:9,spd:6}, skills:{chain:3,one:2,ult:1,pas:2},
@@ -511,7 +511,14 @@ function lootFx(out,r){const L=fxLayer();out.slice(0,3).forEach((t,i)=>{const d=
   d.animate([{transform:'translate(-50%,10px) scale(.5)',opacity:0},{transform:'translate(-50%,-26px) scale(1.1)',opacity:1,offset:.25},{transform:'translate(-50%,-40px) scale(1)',opacity:1,offset:.75},{transform:'translate(-50%,-70px) scale(.9)',opacity:0}],{duration:1500,delay:i*180,easing:'ease-out',fill:'backwards'}).onfinish=()=>d.remove();});}
 /* Patrouille: Gold pro Minute wächst mit dem Kapitel (wie die Level-Truhen: +15 % je Kapitel) */
 const patGold=()=>38*(1+(S.ch-1)*.15);
-function offlineMin(){return Math.min(720,Math.floor((Date.now()-S.offline)/60000));}
+const offlineHours=()=>S.priv?24:12;
+function offlineMin(){return Math.max(0,Math.min(offlineHours()*60,Math.floor((Date.now()-S.offline)/60000)));}
+function patrolReward(minutes,carry=0){
+  return {gold:Math.round(minutes*patGold()),ham:Math.floor((minutes+carry%20)/20),tk:Math.floor((minutes+carry)/60)};
+}
+function grantPatrol({gold,ham,tk}){
+  S.gold+=gold;S.hammers+=ham;S.faT+=tk;
+}
 
 
 /* ---------- Hauptmissionen: endlose Zielkette, immer genau ein nächstes Ziel ---------- */
@@ -1218,13 +1225,35 @@ const MODALS={
      <div class="row"><span class="grow sm">Täglich: <b class="num">+${r[5]} 💎</b></span><button class="btn small ${own&&!cl?'':''}" data-cl="${r[0]}" ${!own||cl?'disabled':''}>${cl?'✓ Heute abgeholt':own?'Abholen':'Erst kaufen'}</button></div></div>`;}).join('')}</div><p class="sm muted">Prototyp: „Kaufen“ schaltet den Pass direkt frei.</p>`;
    modal('Pässe',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-buy]').forEach(x=>x.onclick=()=>{rows.find(r=>r[0]===x.dataset.buy)[7]();toast('Prototyp: gekauft');refreshTop();b.innerHTML=seg+g();m(b);});
      b.querySelectorAll('[data-cl]').forEach(x=>x.onclick=()=>{const r=rows.find(r=>r[0]===x.dataset.cl);if(!r[6]()||P[r[8]])return;P[r[8]]=true;S.dia+=r[5];toast('+'+r[5]+' Diamanten');refreshTop();b.innerHTML=seg+g();m(b);});});},
-  offline(){const om=offlineMin();const gold=Math.round(om*patGold()),ep=om*12,ham=Math.floor(om/20),tk=Math.floor(om/60),mx=S.priv?24:12;
-   const R=[['img/i_coin.webp',fmt(gold),'Gold'],['img/i_medal.webp',fmt(ep),'Helden-EP'],['img/i_scroll.webp',tk,'Tickets'],['img/i_hammer.webp',ham,'Hämmer']];
+  offline(){
+   calendar();staTick();
+   const om=offlineMin(),mx=offlineHours(),{gold,ham,tk}=patrolReward(om,S.patrolMinutes);
+   const free=S.quickUsed===0;
+   const R=[['img/i_coin.webp',fmt(gold),'Gold'],['img/i_scroll.webp',tk,'Fähigkeiten-Tickets'],['img/i_hammer.webp',ham,'Hämmer']];
    popup('Offline-Belohnung',`<div class="off-top"><div class="off-chest"><img src="img/i_chest.webp" alt=""><i></i></div><div class="off-time"><small>Dein Trupp hat gesammelt</small><b class="num">${Math.floor(om/60)} Std ${om%60} Min</b><div class="bar gold"><i style="width:${Math.min(100,om/(mx*60)*100)}%"></i></div><small>Speicher voll nach ${mx} Std${S.priv?'':' · 24 Std mit Privilegienpass'}</small></div></div>
     <div class="off-rw">${R.map(r=>`<div><img src="${r[0]}" alt=""><b class="num">+${r[1]}</b><small>${r[2]}</small></div>`).join('')}</div>
-    <div class="off-btns"><button class="btn gold" id="claim">Abholen</button><button class="btn blue" id="quick">⚡ Schnell-Patrouille<small>sofort 2 Std · 10 Ausdauer</small></button></div>`,b=>{
-    b.querySelector('#claim').onclick=()=>{S.gold+=gold;S.hammers+=ham;S.faT+=tk;S.offline=Date.now();closeModal();if(window.SFX)SFX.reward();toast('Abgeholt: +'+fmt(gold)+' Gold');render();};
-    b.querySelector('#quick').onclick=()=>{if(S.sta<10){toast('Nicht genug Ausdauer.');return;}spendEnergy(10);dq(5);addPxp(100);{const qg=Math.round(120*patGold());S.gold+=qg;S.hammers+=6;closeModal();toast('Schnell-Patrouille: +'+fmt(qg)+' Gold, +6 Hämmer');}render();};});},
+    <div class="off-btns"><button class="btn gold" id="claim" ${om?'':'disabled'}>Abholen</button><button class="btn blue" id="quick">Schnell-Patrouille<small>2 Std · ${free?'Heute gratis':'10 Ausdauer'}</small></button></div>`,b=>{
+    b.querySelector('#claim').onclick=()=>{
+      if(!b.isConnected||!om)return;
+      grantPatrol({gold,ham,tk});
+      S.patrolMinutes=(S.patrolMinutes+om)%60;
+      S.offline=om===mx*60?Date.now():S.offline+om*60000;
+      saveGame();closeModal();window.SFX?.reward();toast('Abgeholt: +'+fmt(gold)+' Gold');render();
+    };
+    b.querySelector('#quick').onclick=()=>{
+      if(!b.isConnected)return;
+      calendar();staTick();
+      if(S.quickUsed){
+        if(free)return;
+        if(S.sta<10){toast('Nicht genug Ausdauer.');return;}
+        spendEnergy(10);addPxp(10*epSta());
+      }
+      S.quickUsed=1;dq(5);
+      const goods=patrolReward(120);
+      grantPatrol(goods);saveGame();closeModal();window.SFX?.reward();
+      toast('+'+fmt(goods.gold)+' Gold · +6 Hämmer · +2 Tickets');render();
+    };
+   });},
   skills(){
    const need=f=>100*(f.st+1)*(f.q+1);
    const qc=q=>QUAL[q][1];
@@ -1520,7 +1549,7 @@ function calendar(){
   if(day<=S.calendarDay)return false;
   if(S.calendarDay){
     S.login.day=Math.min(7,S.login.day+1);
-    S.staBuys=0;S.wheel.free=true;S.wheel.ads=3;
+    S.staBuys=0;S.quickUsed=0;S.wheel.free=true;S.wheel.ads=3;
     S.guild.boss.tries=2;S.guild.gt.d={};S.gHelp.forEach(x=>x[4]=false);
     for(const ev of [S.ev,S.pev]){
       ev.day=1+(ev.day-1+day-S.calendarDay)%6;
@@ -1549,7 +1578,7 @@ function eventProgress(ev,i,n=1){
   if(ev===S.ev)tallyEvent();
 }
 function spendEnergy(n){
-  calendar();S.sta-=n;
+  calendar();if(S.sta>=S.staMax)S.staT=Date.now();S.sta-=n;
   eventProgress(S.ev,2,n);eventProgress(S.pev,3,n);
 }
 function contribute(i,n=1){
@@ -2436,7 +2465,9 @@ setInterval(staTick,15000);setTimeout(staTick,500);
 setTimeout(()=>{if(bpDaily()&&S.ch>1)toast('🌟 +2 Turm-Event-Tickets für heute');},2500);
 WINFO.forEach(w=>{if(BOSSES[w[2]])BOSSES[w[2]][0]=w[3];if(AREA_EN[w[2]])AREA_EN[w[2]][0]=w[4];});
 loadHeroImgs();if(loadGame()){$('#starter').classList.add('hidden');
-  const away=S.lastSeen?(Date.now()-S.lastSeen)/864e5:0;if(away>=7){S.sta+=70;S.faT+=10;S.ticketsH=(S.ticketsH||0)+3;S.dia+=200;S.lastSeen=Date.now();saveGame();
+  const away=S.lastSeen?(Date.now()-S.lastSeen)/864e5:0;
+  staTick();
+  if(away>=7){S.sta+=70;S.faT+=10;S.ticketsH=(S.ticketsH||0)+3;S.dia+=200;S.lastSeen=Date.now();saveGame();
     setTimeout(()=>{const d=document.createElement('div');d.id='resOver';d.innerHTML=`<div class="over win">${winDeco()}<div class="ocard wcard"><div class="wbig" style="font-size:44px;margin-top:-40px">Willkommen!</div><div class="wsub">Schön, dass du wieder da bist</div><span class="sm muted">Du warst ${Math.floor(away)} Tage weg. Dein Rückkehrer-Paket:</span><div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">⚡ Ausdauer</span><b class="num">+70</b></div><div class="row"><span class="grow">📜 Fähigkeiten-Tickets</span><b class="num">+10</b></div><div class="row"><span class="grow">🐒 Helden-Tickets</span><b class="num">+3</b></div><div class="row"><span class="grow">💎 Diamanten</span><b class="num">+200</b></div></div><button class="btn gold wgo" id="ovOk">Abholen</button></div></div>`;$('#phone').appendChild(d);d.querySelector('#ovOk').onclick=()=>{d.remove();render();};},600);}}
 else {
   const localTest=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('testprofil');
@@ -2449,6 +2480,7 @@ if(vacant&&S.vil.coins<100&&!S.vil.plots.some(p=>vRate(p)>0))
   Object.assign(vacant,{b:'banane',lv:1,t:Date.now()});
 calendar();tallyEvent();saveGame();
 function checkDate(){
+  if(!document.hidden)staTick();
   if(!document.hidden&&calendar()){
     saveGame();
     if(S.starterReady&&!$('#meta').classList.contains('off')){
