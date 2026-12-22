@@ -1776,7 +1776,7 @@ body.story #map,body.story #home{display:none!important}
 #meta [data-light=night] .stage>img{filter:brightness(.58) saturate(.72)}
 #meta [data-light=night] .villLife{background:linear-gradient(#2c509766,#10103988)}
 #meta .villLife span{position:absolute;top:73%;left:28%;width:13%;animation:villageWalk 11s ease-in-out infinite alternate}
-#meta .villLife span:nth-child(2){top:36.4%;left:34%;width:8%;animation-delay:-7s}
+#meta .villLife span:nth-child(2){top:14%;left:34%;width:8%;animation-delay:-7s}
 #meta .villLife span:nth-child(3){top:54%;left:25%;width:9%;animation-delay:-4s}
 #meta .villLife img{width:100%;filter:drop-shadow(0 4px 2px #24140899);animation:villageHop .58s ease-in-out infinite alternate}
 #meta :is([data-light=night],[data-light=dusk]) .villLife i{position:absolute;width:4px;height:4px;background:#fffcc1;box-shadow:0 0 7px 3px #ffd54b;border-radius:50%;animation:villageGlow 5s ease-in-out infinite}
@@ -1814,3 +1814,5 @@ body.story #map,body.story #home{display:none!important}
   #meta #starter .pipCall{font-size:13px}
   #meta #starter #pickGo{padding-block:8px}
 }
+/* Zwischen den beiden oberen Grundstücksreihen bleibt Platz für die Ertragsanzeige. */
+#meta .sc-dorf :is([data-p="3"],[data-p="4"],[data-p="5"]) .vb{height:min(16cqw,10cqh);object-fit:contain;object-position:center bottom}
