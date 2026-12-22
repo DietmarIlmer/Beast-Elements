@@ -1,0 +1,85 @@
+name: Hochformat
+on:
+  push:
+    branches: [codex/probe-65-98caabd5]
+permissions:
+  contents: read
+jobs:
+  mobil:
+    strategy:
+      matrix:
+        hero: [0,1,2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check js/menues.js
+          node --input-type=module --check < js/kampf3d.js
+          python -m pip install playwright
+          python -m playwright install chromium --only-shell
+          mkdir -p schnelltest_bilder
+      - name: Grafik
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,"werkzeuge")
+          from schnelltest import *
+          srv,url=server()
+          with sync_playwright() as p:
+              b=browser(p)
+              import json
+              pg=b.new_page(viewport=dict(width=360,height=640),is_mobile=True,has_touch=True)
+              errors=[]
+              pg.on('pageerror',lambda e: errors.append(str(e)))
+              pg.goto(url)
+              pg.wait_for_timeout(900)
+              pg.screenshot(path='schnelltest_bilder/start.png')
+              pg.locator('#picks button').nth(${{ matrix.hero }}).tap()
+              pg.locator('#pickGo').tap()
+              pg.wait_for_timeout(580)
+              pg.screenshot(path='schnelltest_bilder/coach.png')
+              pg.locator('#tSkip').tap()
+              pg.wait_for_function("window.BE3D&&BE3D.ready",timeout=60000)
+              pg.wait_for_timeout(500)
+              pg.screenshot(path='schnelltest_bilder/home.png')
+              log=[]
+              def record(obj):
+                  log.append(obj)
+                  with open('schnelltest_bilder/run.json','w') as f: json.dump([log,errors],f,ensure_ascii=False)
+              record(pg.evaluate("""()=>{const r=performance.getEntriesByType('resource');return [r.length,r.reduce((n,x)=>n+x.transferSize,0),performance.memory?.usedJSHeapSize,r.sort((a,b)=>b.transferSize-a.transferSize).slice(0,5).map(x=>[x.name.split('/').pop(),x.transferSize])]}"""))
+              pg.evaluate("""()=>{let seed=435;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);window.__noAnim=true;window.elapsed=0;const epoch=Date.now();Date.now=()=>epoch+elapsed*1000}""")
+              for turn in range(10):
+                  if pg.evaluate("BEMETA.S.sta<5"):
+                      pg.evaluate("()=>{while(elapsed<1800&&BEMETA.S.sta<5){elapsed+=1;document.dispatchEvent(new Event('visibilitychange'))}}")
+                      record(pg.evaluate("[elapsed,'regen',BEMETA.S.sta]"))
+                  if pg.evaluate("elapsed>=1800"):break
+                  pg.evaluate("()=>document.querySelector('#enter').click()")
+                  pg.wait_for_function("__g.st==='play'&&BE3D.playing",timeout=18000)
+                  if turn==0: pg.evaluate("()=>{let b=document.querySelector('#autoF');if(!b.classList.contains('on'))b.click()}")
+                  run=pg.evaluate("""()=>{let g=__g,start=elapsed,n=0;
+                      while(elapsed<1800&&elapsed-start<350){
+                        if(g.st==='choose'){document.querySelector('#lvC .lc').click();n++;elapsed+=2;continue}
+                        if(g.st!=='play')break;
+                        if(g.phase==='bau')g.startKampf();
+                        g.sim(.5);elapsed+=.5;
+                      }
+                      let s=BEMETA.S;return [elapsed,s.ch,s.lvl,g.st,g.wave,g.kills,Math.round(g.base.hp),s.sta,n,performance.memory?.usedJSHeapSize]}""")
+                  record(run)
+                  print('VERGLEICH',pg.evaluate('BEMETA.S.main'),run,errors,flush=True)
+                  if run[3] not in ['win','lose']:break
+                  pg.locator('#ovOk').wait_for(timeout=9000)
+                  pg.wait_for_timeout(1200) if turn<3 else None
+                  if turn<3:pg.screenshot(path=f'schnelltest_bilder/result{turn}.png')
+                  pg.evaluate("""()=>{document.querySelector('#chapterAct')?.click();document.querySelector('#ovOk')?.click();document.querySelector('#mx')?.click();elapsed+=8;document.dispatchEvent(new Event('visibilitychange'));}""")
+              pg.close()
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Handytest-${{ matrix.hero }}
+          path: schnelltest_bilder/
+          retention-days: 2
