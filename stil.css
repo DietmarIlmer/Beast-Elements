@@ -1821,3 +1821,40 @@ body.story #map,body.story #home{display:none!important}
 #meta .sc-dorf .vplot .vbub{top:-11px;right:-2%;font-size:11px;padding:1px 5px 1px 2px}
 #meta .sc-dorf .vbub img{width:15px;height:15px}
 #meta .sc-dorf .villLife span:nth-child(2){left:39%;top:17%}
+
+/* Nur bisher ungeöffnete Truhen feiern. Die Buttons bleiben sofort bedienbar. */
+.lootTrack .treasure{width:100%;background-position:100% 100%}
+.lootTrack .owned .treasure{filter:saturate(.6)}
+.lootTrack .fresh .treasure{filter:drop-shadow(0 0 5px #ffe078)}
+.lootTrack .fresh:last-child .treasure{filter:drop-shadow(0 0 7px #65f6ff)}
+.lootTrack .fresh .shut{position:absolute;opacity:0}
+#meta .storyPrize .ocard{background:radial-gradient(ellipse at top,#266658,#123636 48%,#112325)!important}
+#meta .chapterPrize .ocard{background:radial-gradient(ellipse at top,#644f88,#312452 48%,#171832)!important}
+#meta .storyPrize .wbig{font-size:clamp(42px,12vw,60px);margin-top:-40px}
+#meta .storyPrize .wsub{color:#ffebaf;line-height:1.15}
+#meta .storyPrize .resultBuddy{max-width:29ch;align-self:center;line-height:1.2}
+#meta .storyPrize .wrew .row{animation-delay:.45s}
+#meta .storyPrize .wrew .row b{text-shadow:none}
+#meta .storyPrize .wrew{gap:3px;padding:8px 11px;font-size:13px}
+#meta .storyPrize .planPrize{position:relative;overflow:hidden;padding:5px 8px;line-height:1.2}
+#meta .storyPrize .planPrize:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 34%,#ffffffc0 49%,transparent 64%);transform:translateX(-110%);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .lootTrack .fresh .shut{animation:unlockChest .32s var(--wait) both}
+ .lootTrack .fresh .treasure{animation:showTreasure .48s calc(var(--wait) + .21s) both}
+ #meta .storyPrize .planPrize:after{animation:blueprintShine 1.15s 1.05s both}
+ #meta .storyPrize .sagaWin .relicIcon{animation:showTreasure .6s .35s both}
+}
+@keyframes unlockChest{0%,55%{opacity:1}55%{transform:rotate(-9deg) scale(1.05,.87)}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes showTreasure{from{transform:scale(.3);opacity:0}55%{transform:scale(1.12) translateY(-4px);opacity:1}to{transform:scale(1)}}
+@keyframes blueprintShine{to{transform:translateX(110%)}}
+@media(max-height:740px){
+ #meta .storyPrize{padding-block:44px 12px}
+ #meta .storyPrize .wcard{gap:4px;padding-inline:10px}
+ #meta .storyPrize .wbig{font-size:37px;margin-top:-30px}
+ #meta .storyPrize .wgo{font-size:17px!important;padding:9px!important}
+ #meta .lootTrack .treasure{width:38px}
+}
+#meta .storyPrize .levelGain{padding:4px 6px;border-radius:6px;color:#114238;background:#b8ebd3;line-height:1.2;font-size:12px}
+#meta .storyPrize .levelGain b{color:#104236}
+#meta .storyPrize .wrew .row{line-height:1.2}
+#meta .storyPrize .wacts{flex-shrink:0}
