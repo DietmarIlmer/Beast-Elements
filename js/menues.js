@@ -599,7 +599,7 @@ function rescue(){
 }
 const forestLines=[
   'Die Käfer sind am Tor. Hilf mir!',
-  'Hörst du das Klopfen? Da ist jemand!',
+  'Pip klopft am Tor. Sein Licht ist aus!',
   'Zwei Kräfte, ein Element. Versuch es!',
   'Flügel über den Bäumen! Schau nach oben.',
   'Die Spur führt zum Bambushain.',
@@ -610,7 +610,7 @@ const forestLines=[
   'Halt durch! Wir holen dich da raus.'
 ];
 const forgeLines=[
-  'Die Schmiede ist kalt. Wo ist das Feuer?',
+  'Pip friert. Wer hat die Glut versteckt?',
   'Schau! Glühende Spuren im Staub.',
   'Sie führen zur alten Brücke.',
   'Vorsicht, die Planken glühen!',
@@ -622,14 +622,50 @@ const forgeLines=[
   'Hol die Glut für die Schmiede zurück!'
 ];
 const travelLines=[forestLines,forgeLines,
-  ['Eine Flasche treibt ans Ufer.','Da steckt eine Karte drin!','Folge den rosa Seerosen.','Der Steg ist verschwunden.','Der Nebel schluckt jede Spur.','Hörst du die kleine Glocke?','Sie klingt unter dem Wasser.','Da! Das Dach des Pavillons!','Ein Schuppenschwanz am Steg …','Befreien wir den Pavillon!'],
+  ['Pip hat eine Flaschenpost entdeckt!','Da steckt eine Karte drin!','Folge den rosa Seerosen.','Der Steg ist verschwunden.','Der Nebel schluckt jede Spur.','Hörst du die kleine Glocke?','Sie klingt unter dem Wasser.','Da! Das Dach des Pavillons!','Ein Schuppenschwanz am Steg …','Befreien wir den Pavillon!'],
   ['Die Brücke hängt schief.','Jemand hat die Seile gelöst.','Hier liegt ein Stück davon.','Pfoten im roten Sand!','Der ganze Fels vibriert.','Das Seil führt in den Spalt.','Ziehen wir zusammen!','Etwas zieht zurück …','Ein Finger aus Stein!','Golem, lass das Seil los!'],
-  ['Ein Handschuh im Schnee.','Ganz schön groß für eine Pfote.','Eine Spur führt bergauf.','Das Eis knackt unter uns.','Siehst du das Nordlicht?','Da oben leuchtet ein Fenster.','Jemand winkt uns zu!','Die Tür ist zugeschneit.','Ein Rüssel ragt aus dem Schnee.','Machen wir den Eingang frei!'],
-  ['Die Mühle steht still.','Dabei weht so viel Wind!','Sand rieselt aus dem Getriebe.','Der Boden hebt sich …','Schnell, auf die Steine!','Ein Tunnel unter der Mühle!','Da unten knirscht es.','Jetzt wackelt das ganze Haus.','Achtung, er taucht gleich auf!','Rettet das Mühlrad!'],
-  ['Die Sonnenuhr hat keinen Schatten.','Eine goldene Feder!','Sie zeigt zur großen Treppe.','Noch eine, hinter der Säule.','Die Federn werden heiß.','Ein Flügelschlag über uns!','Die Sonne wird dunkel.','Siehst du die Glut im Nest?','Aus der Asche steigt ein Vogel.','Bring das Licht zurück!'],
-  ['Drei Laternen sind erloschen.','Folge den blauen Funken.','Hier ist der erste Docht.','Eine Laterne leuchtet wieder!','Zwei Augen im Wasser …','Die zweite Flamme brennt!','Die letzte Laterne fehlt.','Drei Schatten, ein Körper.','Die Hydra bewacht das Licht.','Ein letztes Licht für den Heimweg!']
+  ['Lumis Handschuh! Wo steckt sie?','Ganz schön groß für eine Pfote.','Eine Spur führt bergauf.','Das Eis knackt unter uns.','Siehst du das Nordlicht?','Da oben leuchtet ein Fenster.','Jemand winkt uns zu!','Die Tür ist zugeschneit.','Ein Rüssel ragt aus dem Schnee.','Machen wir den Eingang frei!'],
+  ['Ohne Wind schafft Pip es nicht.','Dabei weht so viel Wind!','Sand rieselt aus dem Getriebe.','Der Boden hebt sich …','Schnell, auf die Steine!','Ein Tunnel unter der Mühle!','Da unten knirscht es.','Jetzt wackelt das ganze Haus.','Achtung, er taucht gleich auf!','Rettet das Mühlrad!'],
+  ['Pip sucht ein Stück Sonne für Lumi.','Eine goldene Feder!','Sie zeigt zur großen Treppe.','Noch eine, hinter der Säule.','Die Federn werden heiß.','Ein Flügelschlag über uns!','Die Sonne wird dunkel.','Siehst du die Glut im Nest?','Aus der Asche steigt ein Vogel.','Bring das Licht zurück!'],
+  ['Drei Laternen sind erloschen.','Folge den blauen Funken.','Hier ist der erste Docht.','Eine Laterne leuchtet wieder!','Zwei Augen im Wasser …','Die zweite Flamme brennt!','Die letzte Laterne fehlt.','Drei Schatten, ein Körper.','Die Hydra bewacht das Licht.','Lumi ist in der Laterne! Hilf ihr!']
 ];
 const finales=['','Das Schmiedefeuer lodert wieder!','Der Steg ist wieder frei!','Die Brücke hält!','Die Tür ist frei!','Die Mühle dreht sich!','Die Sonnenuhr läuft wieder!','Alle drei Laternen leuchten!'];
+// Die acht Trophäen gehören zum ersten Durchlauf. Der Kapitelstand genügt als Nachweis.
+const relics=[
+  ['Donnertrommel','Pip, das kleinste Glühwürmchen der Lichtung, hat sein Licht verloren. Seitdem klopft es nachts am Tor. Wer antwortet aus dem Dschungel?',
+   'Donnerkong legt die Trommel vor Pip. „Ich habe dich gehört. Wir alle haben dich gehört.“ Auf dem Fell glimmt der Abdruck eines Hammers.'],
+  ['Gluthammer','Die Trommel ruft nach dem Schmied. Doch in der Esse liegt nur kalte Asche. Pip kriecht in deine Tasche und zittert.',
+   'Der Salamander niest die letzte Glut aus. Der Schmied schlägt den Hammer auf den Amboss. Im Funkenregen hörst du das Rauschen des Meeres.'],
+  ['Gezeitenmuschel','„Vielleicht ist mein Licht ins Wasser gefallen“, flüstert Pip. Eine Flaschenpost führt euch zum versunkenen Steg.',
+   'In der Muschel hörst du Pips Stimme. Dann eine zweite. Sie ruft aus einer Schlucht weit hinter dem Nebel.'],
+  ['Felsenfaust','Jenseits der Brücke ruft jemand um Hilfe. Pip will vorausfliegen. Doch der Golem hält das letzte Seil fest.',
+   'Der Golem öffnet seine Faust. Darin liegt ein winziger Handschuh. „Das ist der von meiner Schwester Lumi!“, ruft Pip.'],
+  ['Frostglocke','Lumis Spuren enden vor einer zugeschneiten Tür. Die Glocke dahinter ist eingefroren. Das Mammut scharrt schon im Schnee.',
+   'Die Tür springt auf. Ein Mäuschen gibt euch Lumis Glocke. „Sie wollte die Mühle retten. Damit der Wind euch nach Hause trägt.“'],
+  ['Windrad','Ohne Wind kommt Pip kaum noch voran. Du trägst es bis zur Mühle. Unter euren Füßen knirscht der Sand.',
+   'Das kleine Windrad dreht sich. Es zeigt geradewegs nach oben. Am Himmel zieht ein goldener Vogel seine Kreise.'],
+  ['Sonnenfeder','Pip hält sich an deinem Ohr fest. „Wenn wir schon so hoch oben sind, könnten wir ein Stück Sonne mitnehmen?“',
+   'Der Phönix schenkt Pip eine Feder. In ihrem Licht seht ihr unter den Wolken drei Laternen. Eine blinkt in Pips altem Klopfrhythmus.'],
+  ['Heimlicht','Die Hydra hat die letzte Laterne umschlungen. Aus ihrem Inneren hörst du drei leise Schläge. Pip klopft zurück.',
+   'Lumi purzelt aus der Laterne. Pip schließt sie in die Arme. Erst leuchtet ein winziger Punkt, dann der ganze Sumpf. Auf dem Heimweg fliegen zwei kleine Lichter vor dir her.']
+];
+function relicIcon(i){
+  return `<i class="relicIcon" aria-hidden="true" style="background-position:${i%4*100/3}% ${i<4?0:100}%"></i>`;
+}
+function chronicle(selected=Math.min(S.ch-1,7)){
+  const count=Math.min(S.ch-1,8),won=selected<count;
+  const [name,opening,ending]=relics[selected],world=WINFO[selected];
+  modal('Pips Heimweg',`<div class="chronicle">
+    <div class="relicGrid">${relics.map(([n],i)=>`<button data-relic="${i}" aria-label="Welt ${i+1} · ${n}" aria-pressed="${i===selected}" ${i>count?'disabled':''}>
+      ${relicIcon(i)}<small>${i<count?'✓':i+1}</small></button>`).join('')}</div>
+    <div class="sagaScene" style="--vista:url(img/${['donnerlichtung','glutvulkan'][selected]||'heim'+(selected+1)}.webp)">
+      <b>${selected+1} · ${world[1]}</b>${relicIcon(selected)}
+      <strong>${name}</strong><small>${won?'Gesammelt · '+count+'/8':'Besiege '+world[3]+' in '+(selected+1)+'-10'}</small>
+    </div>
+    <div class="card sagaText"><p>${opening}</p>${won?`<p>${ending}</p>`:''}</div>
+    ${won&&selected<7?`<button class="btn gold" data-relic="${selected+1}">Weiter · ${WINFO[selected+1][1]}</button>`:''}
+    </div>`,body=>body.querySelectorAll('[data-relic]').forEach(b=>b.onclick=()=>chronicle(+b.dataset.relic)));
+}
 function viewHome(v){
   const first=S.ch===1, scenic=S.ch<=8, quiet=scenic&&S.homeLayoutSet&&!S.fullHome;
   v.dataset.land=scenic&&S.ch>=3?String(S.ch):'';
@@ -649,7 +685,7 @@ function viewHome(v){
    <div class="center">
      <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio">${scenic?`<span aria-hidden="true" class="weather weather-${S.ch}">${Array.from({length:9},(_,i)=>`<i style="left:${5+(i*37)%90}%;animation-delay:-${i*1.73}s;animation-duration:${4+i%4}s"></i>`).join('')}</span>`:`<i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><img src="img/w_${(S.ch-1)%8}.webp" alt="" draggable="false">`}
       <button id="friend" aria-label="${h.n} begrüßen" style="--shine:${el.c}"><img src="${heroArt(S.main)}" alt="${h.n}"></button></div>
-<div class="pv-top hd"><div class="wtag">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch}</div><div class="wtitle">${chName(S.ch)[1]}</div>
+<div class="pv-top hd"><button class="wtag" id="sagaOpen">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch} · Chronik ›</button><div class="wtitle">${chName(S.ch)[1]}</div>
    <button class="lvpath" data-m="karte">${Array.from({length:lvPer(S.ch)},(_,i)=>{const L=i+1,b=isBossLv(L);return `<i class="${L<S.lvl?'ok':L===S.lvl?'cur':''} ${b?'boss':''}">${L<S.lvl?'✓':b?'👹':L}</i>`;}).join('<u></u>')}</button></div>
        <div class="pv-bottom">${scenic?`<span class="forestLine">${travelLines[S.ch-1][S.lvl-1]}</span>`:''}<button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"👹 Boss":"⚔️ Start"):"3D lädt …"}</span><span class="bs-c">⚡5</span></button>${goal}${!scenic&&Object.keys(S.ftue.cl).length<FT.length?'<button class="tag sm ftuetag" data-m="ftue">Startziele</button>':''}<button class="tag sm en-open">${isBossLv(S.lvl)?'👹 Boss-Level: '+chInfo(S.ch)[3]:'🐾 '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · 🔥 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
      </div>
@@ -671,6 +707,7 @@ function viewHome(v){
    ${scenic?`<button class="tag" id="moreHome">${quiet?'Seitenleisten':'Kompakt'}</button>`:'<button class="tag" data-m="chat">Chat</button>'}</div>`;
   if(scenic)$('#moreHome').onclick=()=>{S.homeLayoutSet=true;S.fullHome=quiet;saveGame();render();};
   if(friendPending())$('#rescue').onclick=rescue;
+  $('#sagaOpen').onclick=()=>chronicle();
   const friend=$('#friend');
   friend.onclick=()=>{
     window.SFX?.greet(h.m3);
@@ -2287,7 +2324,8 @@ function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
   }).join('')}</div>
   <div class="sm lootList">${newC?CHR.slice(prev,got).map(([icon,name])=>`<div>${icon} ${name}</div>`).join(''):prev?'Bereits abgeholt · '+prev+'/3':'Schaffe die Hälfte der Wellen für die erste Truhe'}</div>`;
   const done=chInfo(S.ch),boss=isBossLv(S.lvl);
-  const buddy=`<div class="resultBuddy ${win?'happy':'brave'}"><img src="${heroArt(S.main)}" alt="">${win?(boss?'Zusammen sind wir stark!':'Gib mir fünf!'):'Ich bleib bei dir.'}</div>`;
+  const trophy=win&&S.ch<=8&&S.lvl===10?S.ch:0;
+  const buddy=trophy?`<button class="sagaWin" id="sagaWin">${relicIcon(trophy-1)}<b>${relics[trophy-1][0]} · ${trophy}/8</b>Chronik ›</button>`:`<div class="resultBuddy ${win?'happy':'brave'}"><img src="${heroArt(S.main)}" alt="">${win?(boss?'Zusammen sind wir stark!':'Gib mir fünf!'):'Ich bleib bei dir.'}</div>`;
   let html;if(win)ft('win');let chUp=0;if(!win)S.spirit[key]=(S.spirit[key]||0)+1;
   const drop=win?bpLevelDrop(S.ch,S.lvl):'';
   let winGold=0,winFa=0;
@@ -2296,6 +2334,7 @@ function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
   else html=`<div class="over"><div class="ocard"><h3 style="color:var(--danger)">Lager gefallen</h3><span class="sm muted">Welle ${r.wave}/${r.waves} erreicht · die 5 Ausdauer haben trotzdem ${5*epSta()} Spieler-EP gebracht.</span><span class="sm" style="color:var(--gold)">🔥 Kampfgeist: beim nächsten Versuch +${Math.round(spiritOf()*100)} % ATK und HP (max. +30 %)</span>${buddy}${chestRow}${powerUpBox()}<div class="row" style="gap:8px;justify-content:center"><button class="btn small gold" id="ovRetry">🔄 Nochmal <small>⚡5</small></button><button class="btn small" id="ovOk">Zurück</button></div></div></div>`;
   saveGame();render();showResult(html);
   const R=document.getElementById('resOver');if(!R)return;const play=()=>{R.remove();if(S.sta<5){render();MODALS.staBuy();return;}spendEnergy(5);addPxp(5*epSta());refreshTop();startStory();};
+  if(trophy)R.querySelector('#sagaWin').onclick=()=>chronicle(trophy-1);
   const act=R.querySelector('#chapterAct');
   if(act)act.onclick=()=>{
     if(act.disabled)return;
