@@ -1,0 +1,80 @@
+name: Handytest Beast Elements
+on:
+  push:
+    branches: [codex/probe-7c681ed3]
+permissions:
+  contents: read
+jobs:
+  hochformat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Syntax prüfen
+        run: |
+          node --check js/menues.js
+          node --input-type=module --check < js/kampf3d.js
+      - run: |
+          python -m pip install playwright pillow
+          python -m playwright install chromium --only-shell
+      - run: python werkzeuge/fortschritt.py
+      - run: python werkzeuge/schnelltest.py
+      - name: Hochformat und Reittiere
+        run: |
+          python - <<'PY'
+          import sys,os,base64,io
+          sys.path.insert(0,"werkzeuge")
+          from schnelltest import *
+          from PIL import Image
+          srv,url=server()
+          with sync_playwright() as p:
+              b=browser(p)
+              for width,ride,level in [(360,'Fliegender Teppich',1),(412,'Gewitterwolke',5),(430,'Wirbelsturm',10)]:
+                  pg=b.new_page(viewport=dict(width=width,height=width*2+40),is_mobile=True,has_touch=True)
+                  errors=[]
+                  pg.on('pageerror',lambda e: errors.append(str(e)))
+                  pg.goto(url)
+                  pg.locator('#picks button').nth([360,412,430].index(width)).tap()
+                  pg.locator('#pickGo').tap()
+                  pg.locator('#tSkip').tap()
+                  pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
+                  pg.evaluate('([n,l])=>{BEMETA.S.extra.veh=n;BEMETA.S.lvl=l;BEMETA.render()}',[ride,level])
+                  pg.wait_for_timeout(600)
+                  pg.screenshot(path=f'schnelltest_bilder/start{width}.png')
+                  assert pg.locator('#friend img').evaluate('e=>e.naturalWidth>0')
+                  assert pg.locator('.side .sbtn:visible').count()==8
+                  assert pg.evaluate("()=>[...document.querySelectorAll('.side .sbtn')].every(e=>{let b=e.getBoundingClientRect();return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('button')===e})")
+                  pg.locator('#moreHome').tap()
+                  assert pg.locator('.side .sbtn:visible').count()==0
+                  pg.locator('#moreHome').tap()
+                  assert pg.locator('.side .sbtn:visible').count()==8
+                  box=pg.locator('#enter').bounding_box()
+                  pg.touchscreen.tap(box['x']+box['width']/2,box['y']+box['height']/2)
+                  pg.wait_for_function("() => __g.st==='play' && __g.hero.obj.parent.name.startsWith('Reittier ')")
+                  pg.evaluate("()=>{__g.startKampf();__g.sim(1);__g.bossNow({chase:1});__g.sim(0.5)}")
+                  before=pg.evaluate("__g.hero.obj.position.x")
+                  pg.mouse.move(60,540)
+                  pg.mouse.down()
+                  pg.mouse.move(104,540)
+                  pg.evaluate("()=>__g.sim(.35)")
+                  pg.mouse.up()
+                  after=pg.evaluate("__g.hero.obj.position.x")
+                  print("Bewegung",width, before, after)
+                  assert after>before
+                  pg.evaluate("()=>{__g.sim(.2);window.__hold=true}")
+                  pg.wait_for_timeout(500)
+                  pg.wait_for_function('window.__hold')
+                  pic=pg.screenshot(path=f'schnelltest_bilder/handy{width}.png')
+                  assert not errors,errors
+                  pg.close()
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Handytest
+          path: schnelltest_bilder/
+          retention-days: 2
