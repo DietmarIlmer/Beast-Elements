@@ -2134,9 +2134,9 @@ function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
       <img src="img/i_chest.webp" alt="">${owned?`<b>${fresh?icon:'✓'}</b>`:''}</span>`;
   }).join('')}</div>
   <div class="sm lootList">${newC?CHR.slice(prev,got).map(([icon,name])=>`<div>${icon} ${name}</div>`).join(''):prev?'Bereits abgeholt · '+prev+'/3':'Schaffe die Hälfte der Wellen für die erste Truhe'}</div>`;
+  const done=chInfo(S.ch),boss=isBossLv(S.lvl);
   const buddy=`<div class="resultBuddy ${win?'happy':'brave'}"><img src="img/h_${heroOf().m3}.webp" alt="">${win?(boss?'Zusammen sind wir stark!':'Gib mir fünf!'):'Ich bleib bei dir.'}</div>`;
   let html;if(win)ft('win');let chUp=0;if(!win)S.spirit[key]=(S.spirit[key]||0)+1;
-  const done=chInfo(S.ch),boss=isBossLv(S.lvl);
   const drop=win?bpLevelDrop(S.ch,S.lvl):'';
   let winGold=0,winFa=0;
   if(win){delete S.spirit[key];const g=1800+S.lvl*150+(boss?1500:0);S.gold+=g;S.faT+=2+(boss?2:0);winGold=g;winFa=2+(boss?2:0);S.lvl++;if(S.lvl>lvPer(S.ch)){S.lvl=1;S.ch++;chUp=1;addPxp(100*(S.ch-1));}dq(0);
