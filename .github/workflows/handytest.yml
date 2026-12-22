@@ -1,0 +1,65 @@
+name: Handytest der drei Entwürfe
+on:
+  push:
+    branches: [codex/handytest-1-2-3]
+permissions:
+  contents: read
+jobs:
+  hochformat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Drei geprüfte Stände lokal zusammenführen
+        run: |
+          git -c user.name=Handytest -c user.email=test@example.invalid merge --no-edit 71bee00a9cd25ea5865307b3e2fae4f63c93fe3a
+          git -c user.name=Handytest -c user.email=test@example.invalid merge --no-edit 52c19b9f8f13342a5934bd7264c6ecacf1b26695
+          node --check js/menues.js
+          node --input-type=module --check < js/kampf3d.js
+      - run: |
+          python -m pip install playwright pillow
+          python -m playwright install chromium --only-shell
+      - run: python werkzeuge/schnelltest.py
+      - name: Hochformat und Reittiere
+        run: |
+          python - <<'PY'
+          import sys,os,base64,io
+          sys.path.insert(0,"werkzeuge")
+          from schnelltest import *
+          from PIL import Image
+          srv,url=server()
+          with sync_playwright() as p:
+              b=browser(p)
+              for width,ride,level in [(360,'Fliegender Teppich',1),(412,'Gewitterwolke',5),(430,'Wirbelsturm',10)]:
+                  pg=b.new_page(viewport=dict(width=width,height=width*2+40),is_mobile=True,has_touch=True)
+                  errors=[]
+                  pg.on('pageerror',lambda e: errors.append(str(e)))
+                  pg.goto(url)
+                  pg.locator('#pickGo').tap()
+                  pg.locator('#tSkip').tap()
+                  pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
+                  pg.evaluate('([n,l])=>{BEMETA.S.extra.veh=n;BEMETA.S.lvl=l;BEMETA.render()}',[ride,level])
+                  pg.locator('#enter').tap()
+                  pg.wait_for_function("() => __g.st==='play' && __g.hero.obj.parent.name.startsWith('Reittier ')")
+                  pg.evaluate("()=>{__g.startKampf();__g.sim(1);__g.bossNow({chase:1});__g.sim(0.5)}")
+                  pg.touchscreen.tap(width//2,500)
+                  pg.wait_for_timeout(500)
+                  pg.evaluate('window.__hold=true')
+                  pic=pg.screenshot(path=f'schnelltest_bilder/handy{width}.png')
+                  out=io.BytesIO()
+                  Image.open(io.BytesIO(pic)).convert('RGB').save(out,'JPEG',quality=78)
+                  data=base64.b64encode(out.getvalue()).decode()
+                  for i in range(0,len(data),3000): print(f'BILD{width}='+data[i:i+3000])
+                  assert not errors,errors
+                  pg.close()
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Handytest
+          path: schnelltest_bilder/
+          retention-days: 2
