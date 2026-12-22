@@ -222,12 +222,50 @@ def dorflager(pg, url):
     }""")
 
 
+def schmiedestueck(pg, url):
+    pg.goto(url)
+    pg.locator("#pickGo").tap()
+    pg.locator("#tSkip").tap()
+    pg.evaluate("""() => {
+        const s=BEMETA.S;
+        s.hammers=1;s.tab='ausr';s.asub='ruest';
+        BEMETA.render();
+        document.querySelector('#forge').click();
+    }""")
+    teil = pg.evaluate("BEMETA.S.pendingForge")
+    assert teil and pg.evaluate("BEMETA.S.hammers===0")
+    pg.reload()
+    pg.wait_for_function("window.BEMETA && BEMETA.S.starterReady")
+    pg.evaluate("""() => {
+        const s=BEMETA.S;
+        s.tab='ausr';s.asub='ruest';
+        BEMETA.render();
+        document.querySelector('#forge').click();
+    }""")
+    assert pg.evaluate("BEMETA.S.pendingForge") == teil
+    pg.evaluate("""() => {
+        const s=BEMETA.S;
+        const click=q=>document.querySelector(q).click();
+        s.stash=Array.from({length:40},()=>({slot:2,rar:1,bon:[]}));
+        const before=JSON.stringify([s.stash,s.gear,s.pendingForge]);
+        click('#keep');click('#store');
+        if(before!==JSON.stringify([s.stash,s.gear,s.pendingForge]))throw Error('Lager voll');
+        s.stash=[];click('#store');
+    }""")
+    assert pg.evaluate("BEMETA.S.stash") == [teil]
+    assert pg.evaluate("!BEMETA.S.pendingForge && BEMETA.S.hammers===0")
+    pg.reload()
+    pg.wait_for_function("window.BEMETA && BEMETA.S.starterReady")
+    assert pg.evaluate("BEMETA.S.stash") == [teil]
+    assert pg.evaluate("!BEMETA.S.pendingForge && BEMETA.S.hammers===0")
+
+
 if __name__ == "__main__":
     srv, url = server()
     try:
         with sync_playwright() as p:
             b = browser(p)
-            for test in (pruefen, kombi, wasser, patrouille, chronik, dorflager):
+            for test in (pruefen, kombi, wasser, patrouille, chronik, dorflager, schmiedestueck):
                 page = b.new_page(viewport=dict(width=360, height=760), is_mobile=True, has_touch=True)
                 test(page, url)
                 page.close()

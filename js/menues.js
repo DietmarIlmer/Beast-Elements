@@ -1263,7 +1263,7 @@ function forge(){
   const g=warn=>`<div class="fgres" style="--rc:${RAR[rar].c}"><div class="anvil ${rar>=2?'rareMetal':''}"><div class="fg-ic"><i class="fg-rays"></i>${gIco(i,rar)}${kkArrow(dk)}</div>${Array.from({length:rar>=2?18:9},(_,j)=>`<i class="ember" style="--dx:${Math.cos(j*2.4)*108}px;--dy:${-36-j%5*12}px;--wait:${j%4*36}ms"></i>`).join('')}</div><b class="fg-n" style="color:${RAR[rar].c}">${RAR[rar].n} ${SLOTS[i][0]}</b>${kkArrow(dk,1)}
    <div class="fg-cmp"><div><span class="sm muted">Neu</span><b style="color:${RAR[rar].c}">${RAR[rar].n}</b><span class="sm">${it.bon.join(', ')}</span></div><i>${dk>0?'▲':dk<0?'▼':'⇄'}</i><div><span class="sm muted">Angelegt</span><b style="color:${RAR[old.rar].c}">${RAR[old.rar].n}</b><span class="sm">${old.bon.join(', ')}</span></div></div></div>
    ${warn?`<div class="card" style="margin-top:10px;box-shadow:inset 0 0 0 2px var(--danger)"><b style="color:var(--danger)">Achtung: Dieses Teil ist besser als dein angelegtes!</b><div class="sm muted">Wirklich zerlegen? Du kannst es auch einlagern.</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn small red" id="meltY">Ja, zerlegen</button><button class="btn small" id="meltN">Abbrechen</button></div></div>`
-   :`<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn small" id="keep">Anlegen</button><button class="btn small blue" id="store">Einlagern</button><button class="btn small red" id="melt">Zerlegen <span class="cost">+120 Gold</span></button></div>`}<p class="sm muted num">Hämmer übrig: ${S.hammers} · Lager ${S.stash.length}/${stashMax()}</p>`;
+   :`<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn small" id="keep">Anlegen</button><button class="btn small blue" id="store">Einlagern</button><button class="btn small red" id="melt">Zerlegen <span class="cost">+120 Gold</span></button></div>`}<div class="forgeStock num">Hämmer · ${S.hammers}　 Lager · ${S.stash.length}/${stashMax()}</div></div>`;
   modal(fresh?'Frisch geschmiedet':'Dein Schmiedestück',g(false),b=>{
     const bind=warn=>{
       if(warn){
@@ -1656,7 +1656,7 @@ const MODALS={
           nodes.forEach(p=>p.setAttribute('aria-pressed',String(+p.dataset.wn===n)));
           const info=chInfo(n);
           focus.innerHTML=`<b>${chName(n)[1]} · ${chests(n)}/${lvPer(n)*3} Truhen</b>
-            <span>${info[3]} · ${n>S.ch?'Ab Kapitel '+(n-1)+'-10':n<S.ch?'Besiegt':fmt(reqKK(n,S.lvl))+' KK empfohlen'}</span>
+            <span>${info[3]} · ${n>S.ch?'Nach Level '+(n-1)+'-10':n<S.ch?'Besiegt':fmt(reqKK(n,S.lvl))+' KK empfohlen'}</span>
             <small>${n===S.ch?'Level '+S.lvl+' · ':''}Baupläne in Level 5 und 10</small>`;
         }
         nodes.forEach(p=>p.onclick=()=>select(+p.dataset.wn));
