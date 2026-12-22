@@ -1963,3 +1963,18 @@ body.story #map,body.story #home{display:none!important}
 @keyframes heroSalute{32%{transform:scale(1.08,.87)}55%{transform:scale(.97,1.14) rotate(-6deg)}78%{transform:rotate(3deg)}}
 @keyframes heroSway{25%{transform:rotate(-12deg)}58%{transform:translateY(-3px) rotate(9deg)}80%{transform:rotate(-4deg)}}
 @keyframes rankGlow{45%{background:#ffefb0;box-shadow:0 0 12px #ffe792;transform:scale(1.025)}}
+
+/* Am Dorfplatz bleibt die Mitte für die neun Bauplätze frei. */
+#meta .hearth{position:absolute;inset:auto 8px 8px;display:flex;gap:6px;align-items:stretch}
+#meta .hearth button{background:linear-gradient(#1b4142f7,#0b232bf7);color:#fff7de;box-shadow:0 3px 6px #160e0a80;border:1px solid #e5ba68;border-radius:15px;display:flex;align-items:center;justify-content:center;padding:6px;font:800 12px/1.2 Nunito,sans-serif}
+#meta #vTalk{flex:1;text-align:left;gap:7px;min-height:64px}
+#meta #vTalk b,#meta #vShelf b{display:block;color:#ffdb88;font-size:13px}
+#meta #vTalk img{width:38px;height:44px;object-fit:contain}
+#meta #vTalk span{flex:1}
+#meta #vTalk strong{color:#ffdc81;font-size:24px}
+#meta #vShelf{flex-direction:column;width:60px}
+#meta .hearth .relicIcon{width:40px}
+#meta .hearth .pipLight{margin:0 9px;width:16px;height:16px;border-radius:50%;background:#fffad2;box-shadow:0 0 7px 3px #ffd859,0 0 15px 5px #ffa83b}
+#meta .hearth .lumi{box-shadow:0 0 8px 4px #69eaff}
+#meta #vShelf .pipLight{margin:8px}
+@media(max-height:700px){#meta .sc-dorf .stage{top:48%}#meta #vTalk{font-size:11.5px}}
