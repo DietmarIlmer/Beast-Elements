@@ -1858,3 +1858,21 @@ body.story #map,body.story #home{display:none!important}
 #meta .storyPrize .levelGain b{color:#104236}
 #meta .storyPrize .wrew .row{line-height:1.2}
 #meta .storyPrize .wacts{flex-shrink:0}
+
+#meta .heroHall{margin:12px auto;border-radius:20px;overflow:hidden;box-shadow:0 0 0 3px #55310d,0 0 0 5px #edba58;color:#fff4d8;background:linear-gradient(#051e22ed,transparent 35% 64%,#092b22ee),url(img/donnerlichtung.webp) center/cover}
+#meta .heroHall header,#meta .hallActions{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;gap:6px}
+#meta .heroHall header{font:900 13px Nunito,sans-serif;text-shadow:0 2px 3px #111}
+#meta .heroHall header b{font:22px var(--font-d)}
+#meta .hallStage{position:relative;height:clamp(182px,30dvh,310px);background:radial-gradient(ellipse 29% 7% at 44% 88%,#15200499,transparent)}
+#meta .hallStage>canvas,#meta #stillHero{position:absolute;height:100%;width:74%;left:6%;object-fit:contain}
+#meta .hallGear{position:absolute;right:4%;top:2%;bottom:2%;display:flex;flex-direction:column;justify-content:space-evenly}
+#meta .hallGear button{position:relative;width:49px;height:49px;padding:3px;background:linear-gradient(#41577a,#1b2038);border-radius:13px;border:2px solid #ffc867}
+#meta .hallGear img{width:100%;height:100%;object-fit:contain}
+#meta .hallGear b{position:absolute;right:0;bottom:-3px;background:#30201a;color:#ffdd73;padding:1px 5px;border-radius:7px;font-size:12px}
+#meta .hallActions button{flex:1}
+#meta .squad{display:flex;justify-content:space-evenly;gap:10px;padding:8px 0}
+#meta .squad .slot.sup{position:relative;inset:auto;width:min(22%,76px)}
+#meta .formSelect{display:flex;gap:5px}
+#meta .formSelect button{flex:1;padding:8px 2px;border-radius:10px;background:#ead3ab;color:#482518;border:1px solid #99692c;font-weight:900;font-size:13px}
+#meta .formSelect [aria-pressed=true]{background:#134540;color:#ffe4a0;border-color:#ffc144}
+#meta .formSelect small{display:block;font-size:10px}
