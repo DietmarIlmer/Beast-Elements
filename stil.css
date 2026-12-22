@@ -882,7 +882,7 @@ body.story #map,body.story #home{display:none!important}
 #meta .vtop img{width:26px;height:26px}
 #meta .vtop b{font-family:var(--font-d);font-weight:400;font-size:20px;color:#ffe680}
 #meta .vtop span{flex:1;font-size:10.5px;font-weight:800;color:#dfe3ff;min-width:0}
-#meta .sc-dorf .vb.vr{width:66%}
+.villageArt{display:block;aspect-ratio:1;background:url(img/dorfkunst.webp) no-repeat;background-size:300% 300%}
 #meta .sc-dorf .plate{max-width:118%;overflow:hidden;text-overflow:ellipsis}
 #meta .home{grid-template-columns:52px minmax(0,1fr) 52px!important;gap:6px!important}
 #meta .side{gap:5px!important;min-height:0;overflow:hidden}
@@ -1815,4 +1815,9 @@ body.story #map,body.story #home{display:none!important}
   #meta #starter #pickGo{padding-block:8px}
 }
 /* Zwischen den beiden oberen Grundstücksreihen bleibt Platz für die Ertragsanzeige. */
-#meta .sc-dorf :is([data-p="3"],[data-p="4"],[data-p="5"]) .vb{height:min(16cqw,10cqh);object-fit:contain;object-position:center bottom}
+#meta .sc-dorf :is([data-p="3"],[data-p="4"],[data-p="5"]) .vb{width:min(17cqw,10cqh)}
+#meta .sc-dorf .vplot:not(.empty) .plate{margin-top:-4px;background:linear-gradient(#573221,#2c1913);box-shadow:0 0 0 1px #e5b873,0 3px 4px #27130bb3}
+#meta .sc-dorf .vadd{background:radial-gradient(#49301ab8,#241709c4);box-shadow:0 0 0 2px #ffe2a8,0 3px 6px #331e0fa1}
+#meta .sc-dorf .vplot .vbub{top:-11px;right:-2%;font-size:11px;padding:1px 5px 1px 2px}
+#meta .sc-dorf .vbub img{width:15px;height:15px}
+#meta .sc-dorf .villLife span:nth-child(2){left:39%;top:17%}
