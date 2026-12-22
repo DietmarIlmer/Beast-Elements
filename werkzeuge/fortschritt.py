@@ -185,7 +185,7 @@ def chronik(pg, url):
     pg.evaluate("""() => {
         const {S,storyEnd}=BEMETA;
         document.querySelector('#mx').click();
-        S.calendarDay--;
+        const now=Date.now();Date.now=()=>now+86400000;
         storyEnd({win:true,wave:3,waves:3,base:1,kills:8});
         document.querySelector('#ovOk').click();
         document.querySelector('#sagaOpen').click();

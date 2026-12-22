@@ -1759,3 +1759,5 @@ body.story #map,body.story #home{display:none!important}
 #meta .sagaGoals img{width:58px}
 #meta .sagaGoals b{color:#ffdc81;font-size:15px}
 #meta .sagaGoals button{grid-column:1/-1;min-height:44px}
+#meta .sheet :is(.formPanel,.sagaScene,.relicGrid){--muted:#ffebb9}
+#meta .sheet .sagaScene small{background:#101026b8;padding:3px 8px;border-radius:12px}
