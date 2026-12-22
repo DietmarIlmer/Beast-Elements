@@ -1049,7 +1049,7 @@ function impact(e,critical){
   if(!autoF)hitStop=Math.max(hitStop,critical?.045:.03);
 }
 function kick(a){if(!reduced.matches)shake=Math.max(shake,Math.min(.46,a));}
-function flashScreen(o=.55){if(reduced.matches)return;const f=document.getElementById('flash');f.style.transition='none';f.style.opacity=o;requestAnimationFrame(()=>{f.style.transition='opacity .35s';f.style.opacity=0;});}
+function flashScreen(o=.55){if(reduced.matches)return;const f=document.getElementById('flash');f.style.transition='none';f.style.opacity=Math.min(.21,o);requestAnimationFrame(()=>{f.style.transition='opacity .35s';f.style.opacity=0;});}
 const YEL=[0xffe45c,0xffffff,0xfff27a];
 function hitFx(p,big){emit(p,{n:big?14:9,col:YEL,spd:big?7:5,life:.32,size:.28,end:.1,grav:6,drag:4});emit(p,{n:1,col:0xffffff,spd:0,life:.1,size:big?2:1.4,end:1.4});}
 // Test: simulierter Fortschritt (Heldenstufe, Sterne, bessere Baupläne), damit man jede Welt durchspielen kann
@@ -2284,6 +2284,11 @@ function followParty(dt){
   hero.obj.getWorldPosition(pip.position);
   pip.position.x+=-1.08+.16*Math.cos(t*2);
   pip.position.y+=1.46+.16*Math.sin(t*3)+(reduced.matches?0:party.pulse*.55);
+  if(state==='win'&&!reduced.matches){
+    pip.position.x+=1.08+1.24*Math.cos(t*4);
+    pip.position.y+=.46+.33*Math.sin(t*4);
+    pip.position.z+=.7*Math.sin(t*4);
+  }
   pip.rotation.y=Math.sin(t*2)*.36;
   wings.forEach((m,i)=>m.rotation.z=(i?1:-1)*(.46+.62*Math.sin(t*27)));
   lamp.material.color.setHex(party.pulse?0xfffdb0:0xffd238);

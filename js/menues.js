@@ -2393,6 +2393,14 @@ function chapterAction(key){
   if(key==='1-10'&&friendPending())return 'Hinter dem Tor nachsehen';
   return '';
 }
+function victoryLine(boss){
+  const voice={
+    schimpanse:['Hast du gehört, wie laut ich war?','Diesmal hat der Donner sich vor uns versteckt!'],
+    panda:['Ein Funke mehr fürs Lagerfeuer!','Heute Nacht bleibt das ganze Dorf warm.'],
+    ente:['Keiner ist nass geworden. Fast.','Auch kleine Flügel tragen uns weit.']
+  }[heroOf().m3];
+  return voice?voice[boss?1:0]:'Wir haben es zusammen geschafft!';
+}
 function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
   if(r.quit){render();toast('Level verlassen');return;}
   contribute(0,Math.max(0,r.kills|0));
@@ -2403,17 +2411,18 @@ function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
   const chestRow=`<div class="row lootTrack">${CHR.map(([icon,name],i)=>{
     const fresh=i>=prev&&i<got,owned=i<Math.max(prev,got);
     return `<span class="${fresh?'fresh':owned?'owned':'locked'}" style="--wait:${Math.max(0,i-prev)*180}ms" aria-label="${fresh?'Neu':owned?'Erhalten':'Gesperrt'} · ${name}">
-      <img src="img/i_chest.webp" alt="">${owned?`<b>${fresh?icon:'✓'}</b>`:''}</span>`;
+      ${!owned||fresh?'<img class="shut" src="img/i_chest.webp" alt="">':''}
+      ${owned?`<i class="villageArt treasure" aria-hidden="true"></i><b>${fresh?icon:'✓'}</b>`:''}</span>`;
   }).join('')}</div>
   <div class="sm lootList">${newC?CHR.slice(prev,got).map(([icon,name])=>`<div>${icon} ${name}</div>`).join(''):prev?'Bereits abgeholt · '+prev+'/3':'Schaffe die Hälfte der Wellen für die erste Truhe'}</div>`;
   const done=chInfo(S.ch),boss=isBossLv(S.lvl);
   const trophy=win&&S.ch<=8&&S.lvl===10?S.ch:0;
-  const buddy=trophy?`<button class="sagaWin" id="sagaWin">${relicIcon(trophy-1)}<b>${relics[trophy-1][0]} · ${trophy}/8</b>Chronik ›</button>`:`<div class="resultBuddy ${win?'happy':'brave'}"><img src="${heroArt(S.main)}" alt="">${win?(boss?'Zusammen sind wir stark!':'Gib mir fünf!'):'Ich bleib bei dir.'}</div>`;
+  const buddy=trophy?`<button class="sagaWin" id="sagaWin">${relicIcon(trophy-1)}<b>${relics[trophy-1][0]} · ${trophy}/8</b>Chronik ›</button>`:`<div class="resultBuddy ${win?'happy':'brave'}"><img src="${heroArt(S.main)}" alt="">${win?victoryLine(boss):'Ich bleib bei dir.'}</div>`;
   let html;if(win)ft('win');let chUp=0;if(!win)S.spirit[key]=(S.spirit[key]||0)+1;
   const drop=win?bpLevelDrop(S.ch,S.lvl):'';
   let winGold=0,winFa=0;
   if(win){delete S.spirit[key];const g=1800+S.lvl*150+(boss?1500:0);S.gold+=g;S.faT+=2+(boss?2:0);winGold=g;winFa=2+(boss?2:0);S.lvl++;if(S.lvl>lvPer(S.ch)){S.lvl=1;S.ch++;chUp=1;addPxp(100*(S.ch-1));}dq(0);
-    html=`<div class="over win">${winDeco()}<div class="ocard wcard"><div class="wbig">SIEG!</div><div class="wsub">${chUp&&finales[S.ch-2]||'Level '+key+' geschafft'}</div><span class="sm muted">${boss?'👹 '+done[3]+' besiegt · ':''}${r.kills} Gegner · Lager ${Math.round(r.base*100)} %</span>${buddy}${chestRow}<div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+${2+(boss?2:0)}</b></div><div class="row"><span class="grow">Spieler-EP (5 Ausdauer beim Eintritt)</span><b class="num">+${5*epSta()}</b></div>${drop?`<div class="row"><span class="grow planPrize">${drop}</span></div>`:''}${chUp?`<div class="row"><span class="grow">Welt geschafft: Bonus-EP</span><b class="num">+${100*(S.ch-1)}</b></div><div class="row"><span class="grow">Neue Welt</span><b>${chName(S.ch)[0]} ${chName(S.ch)[1]}</b></div>`:''}</div><div class="row wacts" style="gap:8px;justify-content:center">${chapterAction(key)?`<button class="btn small blue" id="chapterAct">${chapterAction(key)}</button>`:`<button class="btn small blue" id="ovAd" ${adWinLeft()?'':'disabled'}>${S.adFree?'✨':'📺'} Belohnung ×2 <small class="num">${adWinLeft()}/5</small></button>`}<button class="btn small" id="ovOk">Zurück</button></div><button class="btn gold wgo" id="ovNext">⚔️ Nächstes Level <small style="font-size:13px">⚡5</small></button></div></div>`;}
+    html=`<div class="over win storyPrize ${trophy?'chapterPrize':''}">${winDeco()}<div class="ocard wcard"><div class="wbig">${trophy?'WELTSIEG!':'SIEG!'}</div><div class="wsub">${chUp&&finales[S.ch-2]||'Level '+key+' geschafft'}</div><span class="sm muted">${boss?'👹 '+done[3]+' besiegt · ':''}${r.kills} Gegner · Lager ${Math.round(r.base*100)} %</span>${buddy}${chestRow}<div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+${2+(boss?2:0)}</b></div><div class="row"><span class="grow">Spieler-EP (5 Ausdauer beim Eintritt)</span><b class="num">+${5*epSta()}</b></div>${drop?`<div class="row"><span class="grow planPrize">${drop}</span></div>`:''}${chUp?`<div class="row"><span class="grow">Welt geschafft: Bonus-EP</span><b class="num">+${100*(S.ch-1)}</b></div><div class="row"><span class="grow">Neue Welt</span><b>${chName(S.ch)[0]} ${chName(S.ch)[1]}</b></div>`:''}</div><div class="row wacts" style="gap:8px;justify-content:center">${chapterAction(key)?`<button class="btn small blue" id="chapterAct">${chapterAction(key)}</button>`:`<button class="btn small blue" id="ovAd" ${adWinLeft()?'':'disabled'}>${S.adFree?'✨':'📺'} Belohnung ×2 <small class="num">${adWinLeft()}/5</small></button>`}<button class="btn small" id="ovOk">Zurück</button></div><button class="btn gold wgo" id="ovNext">⚔️ Nächstes Level <small style="font-size:13px">⚡5</small></button></div></div>`;}
   else html=`<div class="over"><div class="ocard"><h3 style="color:var(--danger)">Lager gefallen</h3><span class="sm muted">Welle ${r.wave}/${r.waves} erreicht · die 5 Ausdauer haben trotzdem ${5*epSta()} Spieler-EP gebracht.</span><span class="sm" style="color:var(--gold)">🔥 Kampfgeist: beim nächsten Versuch +${Math.round(spiritOf()*100)} % ATK und HP (max. +30 %)</span>${buddy}${chestRow}${powerUpBox()}<div class="row" style="gap:8px;justify-content:center"><button class="btn small gold" id="ovRetry">🔄 Nochmal <small>⚡5</small></button><button class="btn small" id="ovOk">Zurück</button></div></div></div>`;
   saveGame();render();showResult(html);
   const R=document.getElementById('resOver');if(!R)return;const play=()=>{R.remove();if(S.sta<5){render();MODALS.staBuy();return;}spendEnergy(5);addPxp(5*epSta());refreshTop();startStory();};
