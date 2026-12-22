@@ -1700,3 +1700,8 @@ body.story #map,body.story #home{display:none!important}
 #meta .view[data-tab=home][data-land]:not([data-land=""]) .side .sbtn .g{background:linear-gradient(155deg,var(--trim),var(--ink))!important}
 #meta .view[data-tab=home][data-land]:not([data-land=""]) :is(.forestLine,.lvpath,.trail button,.pv-bottom .tag){background:var(--ink)!important}
 #meta .view[data-tab=home][data-land]:not([data-land=""]) .trail button{padding-inline:7px;font-size:12px}
+
+#meta #bpPay,#meta #bpClaim{width:100%;margin:12px 0;min-height:46px}
+#meta .bn-btns .zbtn[data-low]{filter:saturate(.38)}
+#meta .bn-btns .zbtn[data-low] small{background:#591921}
+#meta .bn-btns .zbtn small{display:flex;align-items:center;gap:4px;background:#1a203aaf}
