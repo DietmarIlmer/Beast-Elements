@@ -1911,3 +1911,20 @@ body.story #map,body.story #home{display:none!important}
 }
 @keyframes anvilRise{from{transform:translateY(25%) scale(.3);opacity:0}65%{transform:translateY(-5%) scale(1.09)}}
 @keyframes emberFlight{from{opacity:0}14%{opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(105deg);opacity:0}}
+
+#meta .sheet .journey{background:linear-gradient(#172d2411,#10142420),url(img/reise.webp) center/100% 100%!important;height:992px;isolation:isolate}
+#meta .journey path{stroke:#fff1b5;fill:none;stroke-width:4;stroke-dasharray:3 8;stroke-linecap:round;filter:drop-shadow(0 1px 2px #281306)}
+#meta .journey path.visited{stroke:#ffd557;stroke-dasharray:none;stroke-width:5}
+#meta .journey .wnode{padding:0;background:none;border:0}
+#meta .journey .wnode b,#meta .journey .wnode small{background:#1b1721ed;line-height:1.28;padding:2px 7px;border-radius:8px;white-space:nowrap}
+#meta .journey .wnode b{font-size:14px}
+#meta .journey .wnode small{font-size:11px}
+#meta .journey .wnode[aria-pressed=true] b{background:#165340;outline:2px solid #ffd36d}
+#meta .journey .wnode.cur .wm{animation:none}
+#meta #mapFocus{position:sticky;z-index:3;top:0;display:grid;gap:3px;padding:8px 5px;text-align:center;background:linear-gradient(#19473c,#0d2525);border:2px solid var(--brass);border-radius:14px;box-shadow:0 3px 6px #260b0688;color:#fff4db;font:800 13px/1.26 Nunito,sans-serif}
+#meta #mapFocus b{color:#ffdc81;font-size:15px}
+#meta .mapGuide{font-size:14px;line-height:1.4}
+#meta .mapGuide summary{font-weight:900;padding:12px}
+#meta .journey .wnode{scroll-margin-block:110px 15px}
+@media(prefers-reduced-motion:no-preference){#meta .journey .wnode.cur .wm{animation:mapGlint 2s ease-in-out infinite}}
+@keyframes mapGlint{50%{filter:brightness(1.25) drop-shadow(0 0 9px #ffe178)}}
