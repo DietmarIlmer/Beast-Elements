@@ -1888,3 +1888,26 @@ body.story #map,body.story #home{display:none!important}
 #meta #backTogether{width:100%}
 #meta .pipLight.lumi{filter:hue-rotate(133deg);animation-delay:-1.6s}
 #meta #lumiGuide{position:absolute;left:8%;top:30%;pointer-events:auto;z-index:3;display:grid;place-items:center;width:44px;height:44px;border:0;background:none}
+
+/* Gemeinsamer Rahmen für Menüs und Dialoge */
+#meta{--bark:#362115;--brass:#e8bc73;--paper:#fff3d4;--pine:#103831}
+#meta .sheet>header,#meta .scr-head{background:linear-gradient(180deg,#26584b,var(--pine))!important;box-shadow:0 2px 0 var(--brass),0 4px 0 var(--bark),0 6px 12px #23110555!important}
+#meta .sheet>header:after{border:0}
+#meta .sheet>header h3,#meta .scr-head h2,#meta .menuTitle{color:var(--paper)!important;text-shadow:0 2px 2px #071915!important;-webkit-text-stroke:0!important}
+#meta :is(.sheet>header,.scr-head) .x{min-height:42px;min-width:42px}
+#meta :is(.btn,.zbtn,.up,.hcard,.wnode):focus-visible{outline:3px solid #6afff0;outline-offset:3px}
+#meta :is(.sheet .body,.view) .btn.small{min-height:40px}
+#meta .sheet .anvil{position:relative;display:grid;place-items:start center;overflow:hidden;width:100%;aspect-ratio:2.18;background:url(img/amboss.webp) center/cover;border-radius:16px;box-shadow:0 0 0 2px var(--bark),0 3px 6px #39201666}
+#meta .anvil .fg-ic{width:26%;height:62%;margin:1% 0 0}
+#meta .anvil .fg-ic .gi{height:94%!important;width:94%!important;object-fit:contain;filter:drop-shadow(0 3px 2px #1f1014)}
+#meta .sheet .fgres .fg-n{background:#281c28;padding:5px 12px;border:2px solid var(--rc);border-radius:14px;margin:9px auto 4px}
+#meta .fgres .fg-cmp>div>b{background:#241c2a;padding:3px 5px;border-radius:8px}
+#meta .fgres .btn{flex:1 1 auto}
+#meta .fgres .rareMetal{box-shadow:0 0 0 3px var(--rc),0 0 15px var(--rc)}
+@media(prefers-reduced-motion:no-preference){
+ #meta .forgeStrike .ember{position:absolute;left:50%;top:60%;width:4px;height:7px;border-radius:50%;background:#fffad2;box-shadow:0 0 6px 2px #ff8e16;animation:emberFlight .65s var(--wait) both}
+ #meta .forgeStrike .fg-ic{animation:anvilRise .48s both}
+ #meta .forgeStrike .rareMetal .fg-rays{animation:tpulse2 .65s 3}
+}
+@keyframes anvilRise{from{transform:translateY(25%) scale(.3);opacity:0}65%{transform:translateY(-5%) scale(1.09)}}
+@keyframes emberFlight{from{opacity:0}14%{opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(105deg);opacity:0}}
