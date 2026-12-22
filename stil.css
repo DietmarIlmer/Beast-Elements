@@ -1656,3 +1656,11 @@ body.story #map,body.story #home{display:none!important}
 }
 #meta .view[data-tab=home][data-volcano=yes] :is(.forestLine,.lvpath,.trail button,.pv-bottom .tag){background:#301226df!important}
 #meta .view[data-tab=home][data-volcano=yes] .trail button{padding-inline:7px;font-size:12px}
+
+#dodgeHint{
+  position:absolute;z-index:12;left:50%;bottom:22%;transform:translateX(-50%);
+  pointer-events:none;white-space:nowrap;overflow:hidden;padding:7px 12px 10px;
+  background:#380f20ed;border:1px solid #ffc176;border-radius:12px;
+  color:#fff9da;font-size:13px;font-weight:900;box-shadow:0 3px 8px #210c1880
+}
+#dodgeHint:after{content:"";position:absolute;inset:auto auto 0 0;height:4px;width:var(--rest);background:#ffbb45}
