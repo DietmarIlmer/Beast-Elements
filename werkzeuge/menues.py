@@ -38,6 +38,45 @@ with sync_playwright() as p:
             pg.tap(back)
             pg.wait_for_selector('#mbody '+selector)
             pg.tap('#mx')
+        pg.evaluate("()=>BEMETA.MODALS.profil()")
+        pg.wait_for_selector('[data-pm=menu]')
+        pg.eval_on_selector('#mbody', 'el=>el.scrollTop=120')
+        pg.tap('[data-pm=menu]')
+        assert pg.get_attribute('#scrim', 'data-motion') == 'forward'
+        for selector, key, off in [('#sndT', 'be_mute', '1'), ('#musT', 'be_mus', '0')]:
+            pg.tap(selector)
+            assert pg.get_attribute(selector, 'aria-checked') == 'false'
+            assert pg.evaluate('k=>localStorage.getItem(k)', key) == off
+            pg.tap(selector)
+            assert pg.get_attribute(selector, 'aria-checked') == 'true'
+        pg.tap('[data-mm=konto]')
+        pg.tap('#mx')
+        assert pg.is_visible('#musT')
+        pg.tap('.prefs summary')
+        pg.tap('#adf')
+        assert pg.is_visible('#prv')
+        assert pg.get_attribute('#scrim', 'data-motion') == 'refresh'
+        pg.tap('#adf')
+        pg.tap('#mx')
+        assert pg.is_visible('[data-pm=menu]')
+        assert pg.get_attribute('#scrim', 'data-motion') == 'back'
+        if w == 360:
+            assert pg.eval_on_selector('#mbody', 'el=>el.scrollTop') > 0
+        pg.tap('[data-pm=freunde]')
+        star = pg.locator('[data-f]').first
+        old = star.get_attribute('aria-pressed')
+        star.tap()
+        assert star.get_attribute('aria-pressed') != old
+        pg.tap('#mx')
+        assert pg.is_visible('[data-pm=menu]')
+        pg.tap('#mx')
+        assert not pg.is_visible('#mx')
+        pg.evaluate("()=>BEMETA.MODALS.daily()")
+        pg.tap('[data-go="3"]')
+        assert not pg.is_visible('#mx')
+        pg.tap('#aX')
+        pg.wait_for_selector('[data-go="3"]')
+        pg.tap('#mx')
         print(w, 'OK')
     assert not errors, errors
     b.close()

@@ -1757,6 +1757,47 @@ body.story #map,body.story #home{display:none!important}
 #meta .scene .sc-top{pointer-events:none}
 #meta .sc-modi .sc-top{display:none}
 #meta .whl-glow{inset:-9px}
+/* Gleiche Abstände und Rückwege in den Untermenüs */
+#meta .scrim[data-motion],#meta [data-motion] .sheet,#meta [data-motion] .sheet .body{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ #meta [data-motion=enter] .sheet{animation:menuStep .18s ease-out;--step-y:12px}
+ #meta [data-motion=forward] .sheet .body{animation:menuStep .16s ease-out;--step-x:16px}
+ #meta [data-motion=back] .sheet .body{animation:menuStep .16s ease-out;--step-x:-16px}
+}
+@keyframes menuStep{from{transform:translate(var(--step-x,0),var(--step-y,0));opacity:.6}}
+#meta .sheet .body :is(.prefs .card,.pf-card,.mail-it,.pf-st>div,.card:has(#quick,#cpy)){
+ background:linear-gradient(#fffaf0,#ffefcf)!important;border-radius:16px;
+ box-shadow:inset 0 0 0 2px #fff9e6,0 0 0 1.5px #bc8e4b,0 4px 0 #97653a!important
+}
+#meta .pf-id b{max-width:100%;overflow-wrap:anywhere}
+#meta .pf-id .btn{max-width:100%;flex-wrap:wrap}
+#meta .pf-st{gap:9px}
+#meta .pf-st small{font-size:12px}
+#meta .pf-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 9px;margin:16px 0}
+#meta .pf-g button{flex-direction:row;justify-content:flex-start;gap:7px;min-height:48px;padding:6px 8px;
+ background:var(--menu-pine);color:var(--paper);font:800 clamp(12px,3.55vw,15px)/1.2 var(--font-b);
+ box-shadow:inset 0 0 0 1px #ffe2a171,0 0 0 1px #153a34,0 4px #102f2a;text-shadow:0 1px 2px #081c1a}
+#meta .pf-g button span{font-size:20px}
+#meta .prefs,#meta .prefs section,#meta .testActions,#meta .invitePrizes{display:grid;gap:11px;grid-template-columns:minmax(0,1fr)}
+#meta .prefs{gap:16px}
+#meta .prefs .card{padding:12px}
+#meta .prefs h3,#meta .prefs summary{font:900 18px/1.3 var(--font-b);margin:0;color:#25493b}
+#meta .prefs summary{padding:10px 0;cursor:pointer}
+#meta .prefs small{text-align:center;font-size:13px}
+#meta .prefs .btn,#meta .invitePrizes .btn,#meta .giftActions .btn{min-height:45px;padding:7px 8px;font-size:15px}
+#meta .audioToggle{display:flex;align-items:center;justify-content:space-between;min-height:48px;
+ font:800 16px var(--font-b);color:#472e1c;border-top:1px solid #deb97f;background:none}
+#meta .audioToggle span{position:relative;width:78px;border-radius:20px;background:#645343;padding:8px 8px 8px 32px;color:#fff;font-size:14px;box-shadow:inset 0 2px 4px #0005}
+#meta .audioToggle span:before{content:"";position:absolute;left:4px;top:50%;margin-top:-13px;width:26px;height:26px;background:var(--menu-gold);border-radius:50%;box-shadow:0 2px 3px #20160bb0}
+#meta .audioToggle[aria-checked=true] span{background:#12634e;padding:8px 32px 8px 8px}
+#meta .audioToggle[aria-checked=true] span:before{transform:translateX(44px)}
+#meta .prefs :focus-visible,#meta .pf-g button:focus-visible{outline:3px solid #1597c9!important;outline-offset:2px}
+#meta .giftActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#meta .sheet .fr{grid-template-columns:44px 34px 1fr auto}
+#meta .fr .star{width:44px;height:44px;font-size:24px}
+#meta .fr .star.on{color:#d57c00}
+#meta .mail{gap:12px}
+#meta .mail-tx small{font-size:12px;line-height:1.35}
 @media(prefers-reduced-motion:reduce){
  #meta :is(.menuBar,.sheet,.sheet .body,.view.vin,.tab .g,.tab .g .ii){animation:none!important;transition:none!important}
 }

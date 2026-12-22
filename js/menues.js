@@ -363,15 +363,31 @@ function menuBar(title,id,extra=''){
 }
 function modal(title,html,mount){
   if(EMB&&EMB.title===title&&document.body.contains(EMB.el)){closeModal();EMB.el.innerHTML=html;if(mount)mount(EMB.el);return;}
-  {const open=!!document.querySelector('#modalRoot .scrim');if(open&&CURT&&CURT!==title&&DISPM&&!NOPUSH)MST.push(DISPM);if(!open)MST=[];CURT=title;if(PENDM)DISPM=PENDM;PENDM=null;}
-  const r=$('#modalRoot');r.innerHTML='<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-label="'+title+'">'+menuBar(title,'mx')+'<div class="body" id="mbody">'+html+'</div></div></div>';
-  if(window.SFX)SFX.open();  $('#mx').onclick=modalBack; $('#scrim').onclick=e=>{if(e.target.id==='scrim')closeModal();};
+  const previous=$('#mbody'),same=previous&&CURT===title;
+  if(!previous)MST=[];
+  else if(!same&&DISPM&&!NOPUSH)MST.push({show:DISPM,y:previous.scrollTop});
+  CURT=title;
+  if(PENDM)DISPM=PENDM;
+  PENDM=null;
+  const motion=NOPUSH?'back':same?'refresh':previous?'forward':'enter';
+  const r=$('#modalRoot');r.innerHTML='<div class="scrim" id="scrim" data-motion="'+motion+'"><div class="sheet" role="dialog" aria-label="'+title+'">'+menuBar(title,'mx')+'<div class="body" id="mbody">'+html+'</div></div></div>';
+  if(window.SFX&&!same&&!NOPUSH)SFX.open();  $('#mx').onclick=modalBack; $('#scrim').onclick=e=>{if(e.target.id==='scrim')closeModal();};
   if(mount) mount($('#mbody'));
 }
 let MST=[],DISPM=null,PENDM=null,CURT=null,NOPUSH=0;
 function popup(title,html,mount){closeModal();const r=$('#modalRoot');r.innerHTML=`<div class="scrim pop-scrim" id="scrim"><div class="popw" role="dialog" aria-label="${title}"><div class="pop-rings"><i></i><i></i><i></i><i></i></div><h3 class="pop-t">${title}</h3><div class="pop-b" id="mbody">${html}</div></div><div class="pop-hint">Zum Schließen auf eine freie Stelle tippen</div></div>`;if(window.SFX)SFX.open();$('#scrim').onclick=e=>{if(e.target.id==='scrim'||e.target.classList.contains('pop-hint'))closeModal();};if(mount)mount($('#mbody'));}
 function closeModal(){$('#modalRoot').innerHTML='';SUB=null;MST=[];DISPM=null;CURT=null;}
-function modalBack(){if(MST.length){const f=MST.pop();NOPUSH=1;try{f();}finally{NOPUSH=0;}}else closeModal();}
+function modalBack(){
+  if(!MST.length){closeModal();return;}
+  const {show,y}=MST.pop();
+  NOPUSH=1;
+  try{
+    DISPM=show;
+    show();
+    const body=$('#mbody');
+    if(body)body.scrollTop=y;
+  }finally{NOPUSH=0;}
+}
 const pxpNeed=()=>Math.round(18*Math.pow(S.lv,1.5)+50);
 const lvPer=ch=>10;
 const gIdx=(ch,lv)=>{let L=0;for(let c=1;c<ch;c++)L+=lvPer(c);return L+lv-1;};
@@ -1653,7 +1669,7 @@ const MODALS={
     <div class="card stack" style="box-shadow:inset 0 0 0 2px #7289da"><b>💬 Discord</b><span class="sm">Tritt der Community bei: Tipps, Gilden-Suche, Codes zuerst. Einmalig +100 💎.</span><button class="btn small blue" id="nDc" style="align-self:flex-start" ${S.discord?'disabled':''}>${S.discord?'✓ Beigetreten':'Discord öffnen'}</button></div>
     <div class="card stack"><b>🎁 Geschenk-Code</b><span class="sm">Folge uns auf Social Media: Code <b>BEAST2026</b> im Menü einlösen.</span></div></div>`,b=>{b.querySelector('#nCal').onclick=()=>MODALS.kalender();const d=b.querySelector('#nDc');if(d)d.onclick=()=>MODALS.discord();render();});},
   profil(){const st=stats();const T=[['🏅','Spielerlevel',S.lv],['💪','Kampfkraft',fmt(st.kk)],['🗺️','Story','Kap. '+S.ch+'-'+S.lvl],[lgImg(S.arena.pts,22),'Arena',leagueOf(S.arena.pts)[0]],['🛡️','Gilde','Dschungelkrone'],['👍','Ehre',S.wb.likes]];
-   const G=[['konto','☁️','Konto'],['freunde','👥','Freunde'],['code','🎁','Codes'],['news','📰','News'],['discord','💬','Discord'],['recht','⚖️','Hilfe'],['menu','⚙️','Einstellungen'],['epinfo','📈','EP-Quellen']];
+   const G=[['konto','💾','Spielstand'],['freunde','👥','Freunde'],['code','🎁','Codes'],['news','📰','News'],['discord','💬','Discord'],['recht','⚖️','Hilfe'],['menu','⚙️','Einstellungen'],['epinfo','📈','EP-Quellen']];
    modal('Profil',`<div class="pf-card"><canvas id="pfCv" width="160" height="160"></canvas><div class="pf-id"><b class="disp">${pName()}</b><span class="tag">Titel: ${pTitle()}</span><button class="btn small blue" id="pfRen">✏️ Umbenennen <small>${S.renames?'💎 200':'gratis'}</small></button></div></div>
      <div class="pf-lv"><span class="sm"><b>Spielerlevel ${S.lv}</b> · ${fmt(S.pxp)}/${fmt(pxpNeed())} EP</span><div class="bar gold"><i style="width:${S.pxp/pxpNeed()*100}%"></i></div></div>
      <div class="pf-st">${T.map(t=>`<div><span>${t[0]}</span><small>${t[1]}</small><b class="num">${t[2]}</b></div>`).join('')}</div>
@@ -1961,11 +1977,11 @@ const MODALS={
      clearInterval(MODALS.kt);MODALS.kt=setInterval(()=>{const el=document.getElementById('kkC');if(!el){clearInterval(MODALS.kt);return;}tick();el.textContent=Math.floor(K.coins);},1000);});},
   freunde(){const F=S.friends;
    const g=()=>`<div class="card stack" style="margin-bottom:8px"><div class="row sm"><span class="grow">Geschenkt heute</span><b class="num">${S.giftsSent}/20</b></div><div class="row sm"><span class="grow">Erhalten</span><b class="num">${S.giftsRecv}/20 · abgeholt ${S.giftsClaimed}</b></div>
-     <div class="row" style="gap:8px"><button class="btn small gold" id="quick">Schnell schenken</button><button class="btn small" id="recv" ${S.giftsClaimed>=S.giftsRecv?'disabled':''}>Alle abholen (+${S.giftsRecv-S.giftsClaimed} ⚡)</button></div></div>
+     <div class="giftActions"><button class="btn small gold" id="quick">Schnell schenken</button><button class="btn small" id="recv" ${S.giftsClaimed>=S.giftsRecv?'disabled':''}>Alle abholen (+${S.giftsRecv-S.giftsClaimed} ⚡)</button></div></div>
     <div class="card stack" style="margin-bottom:8px"><b>Freunde einladen</b><span class="sm">Dein Einladungscode: <b class="num" style="color:var(--gold)">BE-482913</b> <button class="btn small" id="cpy" style="padding:4px 8px">Kopieren</button></span><span class="sm muted">Wer mit deinem Code startet, bekommt ein Startgeschenk. Du bekommst Belohnungen, wenn er Meilensteine erreicht.</span>
-     <div class="row" style="gap:6px;flex-wrap:wrap">${[[1,'1 Freund: 200 💎'],[3,'3 Freunde: Begleiter Libelle'],[5,'5 Freunde: Kostüm']].map(t=>`<button class="btn small ${S.invite.n>=t[0]&&!S.invite.claimed[t[0]]?'gold':''}" data-iv="${t[0]}" ${S.invite.n<t[0]||S.invite.claimed[t[0]]?'disabled':''}>${t[1]}${S.invite.claimed[t[0]]?' ✓':''}</button>`).join('')}</div><span class="sm muted num">Eingeladen: ${S.invite.n}</span></div>
+     <div class="invitePrizes">${[[1,'1 Freund: 200 💎'],[3,'3 Freunde: Begleiter Libelle'],[5,'5 Freunde: Kostüm']].map(t=>`<button class="btn small ${S.invite.n>=t[0]&&!S.invite.claimed[t[0]]?'gold':''}" data-iv="${t[0]}" ${S.invite.n<t[0]||S.invite.claimed[t[0]]?'disabled':''}>${t[1]}${S.invite.claimed[t[0]]?' ✓':''}</button>`).join('')}</div><span class="sm muted num">Eingeladen: ${S.invite.n}</span></div>
     <p class="sm muted" style="margin:0 2px 8px">★ = Favorit, wird beim Schnell schenken zuerst beschenkt. Je Freund 1 Ausdauer pro Tag.</p>
-    <ul class="list">${F.map((f,i)=>`<li class="fr"><button class="star ${f[1]?'on':''}" data-f="${i}" aria-label="Favorit">★</button><div class="frame" style="--fc:${['#ff5a5a','#ff9d3a','#b47dff','#4aa8ff'][i%4]}"></div><span>${f[0]}</span><button class="btn small ${f[2]?'':'blue'}" data-g="${i}" ${f[2]||S.giftsSent>=20?'disabled':''}>${f[2]?'✓':'+1 ⚡'}</button></li>`).join('')}</ul>`;
+    <ul class="list">${F.map((f,i)=>`<li class="fr"><button aria-pressed="${!!f[1]}" class="star ${f[1]?'on':''}" data-f="${i}" aria-label="${f[0]} als Favorit">★</button><div class="frame" style="--fc:${['#ff5a5a','#ff9d3a','#b47dff','#4aa8ff'][i%4]}"></div><span>${f[0]}</span><button class="btn small ${f[2]?'':'blue'}" data-g="${i}" ${f[2]||S.giftsSent>=20?'disabled':''}>${f[2]?'✓':'+1 ⚡'}</button></li>`).join('')}</ul>`;
    modal('Freunde',g(),function m(b){
      b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{F[+x.dataset.f][1]^=1;b.innerHTML=g();m(b);});
      b.querySelector('#cpy').onclick=()=>{try{navigator.clipboard.writeText('BE-482913').then(()=>toast('Code kopiert'),()=>toast('Code: BE-482913'));}catch(e){toast('Code: BE-482913');}};
@@ -1973,11 +1989,56 @@ const MODALS={
      b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{const f=F[+x.dataset.g];if(f[2]||S.giftsSent>=20)return;f[2]=1;S.giftsSent++;b.innerHTML=g();m(b);});
      b.querySelector('#quick').onclick=()=>{let n=0;[...F].sort((a,c)=>c[1]-a[1]).forEach(f=>{if(!f[2]&&S.giftsSent<20){f[2]=1;S.giftsSent++;n++;}});toast(n?n+' Freunde beschenkt (Favoriten zuerst)':'Heute schon allen geschenkt');b.innerHTML=g();m(b);};
      b.querySelector('#recv').onclick=()=>{const n=S.giftsRecv-S.giftsClaimed;S.giftsClaimed=S.giftsRecv;S.sta+=n;toast('+'+n+' Ausdauer');refreshTop();b.innerHTML=g();m(b);};});},
-  menu(){modal('Einstellungen',`<button class="btn ${S.inf?'red':'gold'}" id="infR" style="width:100%;margin-bottom:8px">♾️ Unendlich Ressourcen (Test): ${S.inf?'AN – tippen zum Ausschalten':'aus'}</button><ul class="list">${[['🔊','Ton & Musik','An'],['📳','Push-Nachrichten','Ausdauer voll, Truhe voll'],['🎨','Grafikstufe','Mittel'],['🌐','Sprache','Deutsch'],['🖼️','Avatarrahmen','Goldranke · Besitz: 3 (+3 % ATK)'],['🆔','Server','17']].map(x=>`<li class="rank" style="grid-template-columns:30px 1fr auto"><span style="font-size:20px">${x[0]}</span><span>${x[1]}</span><span class="sm muted">${x[2]}</span></li>`).join('')}</ul><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn small gold" id="sndT">${window.SFX&&SFX.mute?'🔇 Ton: aus':'🔊 Ton: an'}</button><button class="btn small gold" id="musT">${window.SFX&&!SFX.music?'🔇 Musik: aus':'🎵 Musik: an'}</button><button class="btn small blue" id="restart">Starthelden neu wählen</button></div><h2 class="sec" style="margin-top:12px">Prototyp-Schalter</h2><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" id="adf">Werbefrei-Karte: ${S.adFree?'an':'aus'}</button><button class="btn small" id="prv">Privilegienpass: ${S.priv?'an':'aus'}</button><button class="btn small" id="ch4">Zu Kapitel 4 (Startpakete)</button><button class="btn small blue" id="t3d">🧪 3D-Testmodus</button><button class="btn small red" id="rst">Spielstand löschen</button></div>`,b=>{b.querySelector('#infR').onclick=()=>{infToggle();MODALS.menu();};b.querySelector('#t3d').onclick=()=>{if(!window.BE3D||!BE3D.ready){toast('3D lädt noch …');return;}closeModal();$('#meta').classList.add('off');BE3D.testMode();};b.querySelector('#rst').onclick=()=>{if(confirm('Spielstand wirklich löschen?'))resetGame();};b.querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>MODALS[x.dataset.mm]());b.querySelector('#adf').onclick=()=>{S.adFree=!S.adFree;MODALS.menu();};b.querySelector('#prv').onclick=()=>{S.priv=!S.priv;S.staMax=S.priv?100:70;refreshTop();MODALS.menu();};b.querySelector('#ch4').onclick=()=>{S.ch=Math.max(4,S.ch);S.lvl=1;closeModal();S.tab='home';render();toast('Kapitel 3 geschafft · Startpakete sind da!');};b.querySelector('#restart').onclick=()=>{closeModal();$('#starter').classList.remove('hidden');};});}
+  menu(){
+    const toggle=(id,label,on)=>`<button class="audioToggle" id="${id}" role="switch" aria-checked="${on}" aria-label="${label}">${label}<span aria-hidden="true">${on?'An':'Aus'}</span></button>`;
+    modal('Einstellungen',`<div class="prefs">
+      <section class="card"><h3>Audio</h3>
+        ${toggle('sndT','Soundeffekte',!SFX.mute)}
+        ${toggle('musT','Musik',SFX.music)}
+      </section>
+      <section class="card"><h3>Spiel</h3>
+        <button class="btn small blue" data-mm="konto">Spielstand ansehen</button>
+        <button class="btn small blue" id="restart">Starthelden neu wählen</button>
+        <small>Deutsch · Server 17</small>
+      </section>
+      <details class="card" ${S.inf?'open':''}><summary>Testfunktionen</summary>
+        <div class="testActions">
+          <button class="btn small ${S.inf?'red':'gold'}" id="infR">Unendlich Ressourcen · ${S.inf?'An':'Aus'}</button>
+          <button class="btn small" id="adf">Werbefrei-Karte · ${S.adFree?'An':'Aus'}</button>
+          <button class="btn small" id="prv">Privilegienpass · ${S.priv?'An':'Aus'}</button>
+          <button class="btn small" id="ch4">Zu Kapitel 4 (Startpakete)</button>
+          <button class="btn small blue" id="t3d">3D-Testmodus</button>
+        </div>
+      </details>
+      <button class="btn small red" id="rst">Spielstand löschen</button>
+    </div>`,b=>{
+      for(const id of ['sndT','musT']){
+        const btn=b.querySelector('#'+id);
+        btn.onclick=()=>{
+          if(id==='sndT')SFX.mute=!SFX.mute;else SFX.music=!SFX.music;
+          const on=id==='sndT'?!SFX.mute:SFX.music;
+          btn.setAttribute('aria-checked',String(on));
+          btn.querySelector('span').textContent=on?'An':'Aus';
+        };
+      }
+      const refresh=()=>{
+        const y=b.scrollTop;
+        MODALS.menu();
+        $('#mbody details').open=true;
+        $('#mbody').scrollTop=y;
+      };
+      b.querySelector('#infR').onclick=()=>{infToggle();refresh();};
+      b.querySelector('#t3d').onclick=()=>{if(!window.BE3D||!BE3D.ready){toast('3D lädt noch …');return;}closeModal();$('#meta').classList.add('off');BE3D.testMode();};
+      b.querySelector('#rst').onclick=()=>{if(confirm('Spielstand wirklich löschen?'))resetGame();};
+      b.querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>MODALS[x.dataset.mm]());
+      b.querySelector('#adf').onclick=()=>{S.adFree=!S.adFree;refresh();};
+      b.querySelector('#prv').onclick=()=>{S.priv=!S.priv;S.staMax=S.priv?100:70;refreshTop();refresh();};
+      b.querySelector('#ch4').onclick=()=>{S.ch=Math.max(4,S.ch);S.lvl=1;closeModal();S.tab='home';render();toast('Kapitel 3 geschafft · Startpakete sind da!');};
+      b.querySelector('#restart').onclick=()=>{closeModal();$('#starter').classList.remove('hidden');};});}
 };
 function dailyGo(t){const tab=k=>{closeModal();S.tab=k;render();};
   if(/Story|Level/i.test(t))tab('home');else if(/Schmied|Rüstung|aufwert/i.test(t)){S.asub='ruest';tab('ausr');}else if(/Mine|graben/i.test(t)){closeModal();S.tab='unter';render();}
-  else if(/Arena/i.test(t))MODALS.arena();else if(/Gilde/i.test(t))tab('gilde');else if(/Patrouille/i.test(t))MODALS.offline();else if(/Weltboss/i.test(t))MODALS.weltboss();else if(/Dungeon/i.test(t))MODALS.dun();else if(/Zieh|Ticket/i.test(t))tab('zieh');else tab('home');}
+  else if(/Arena/i.test(t))fromMenu('dailyHub',openArena);else if(/Gilde/i.test(t))tab('gilde');else if(/Patrouille/i.test(t))MODALS.offline();else if(/Weltboss/i.test(t))MODALS.weltboss();else if(/Dungeon/i.test(t))MODALS.dun();else if(/Zieh|Ticket/i.test(t))tab('zieh');else tab('home');}
 const ICO={'💰':'i_coin','💎':'i_gem','⚡':'i_energy','🪙':'i_gcoin','🏅':'i_medal','🎟️':'i_ticket','📜':'i_scroll','🔨':'i_hammer','✨':'i_essenz','⛏️':'i_pick','🔮':'i_crystal','💣':'i_bomb','🎁':'i_chest','💠':'i_gem','🌀':'i_ore'};
 function icoOf(e,n){const k=/Bohrer/.test(n||'')?'i_drill':/Schmiedestein/.test(n||'')?'i_ore':/Elementkern/.test(n||'')?'i_crystal':/Juwelen-Truhe/.test(n||'')?'i_gift':ICO[e];return k?`<img src="img/${k}.webp" alt="">`:`<i>${e}</i>`;}
 function feedDrop(tx){S.serverFeed.unshift({id:'d'+Date.now(),who:(pName()+' (du)'),tx,v:10,drop:1});}
@@ -3148,10 +3209,9 @@ function powerUpBox(){const r=reqKK(S.ch,S.lvl),k=stats().kk,gap=Math.max(0,r-k)
     if(b.disabled)return;if(navigator.vibrate)try{navigator.vibrate(big?14:6);}catch(_){}
     if(b.classList.contains('tab'))SFX.tab();else if(b.classList.contains('x'))SFX.back();else if(big)SFX.cta();else SFX.tap();
     },{passive:true});
-  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#musT');if(!t)return;SFX.music=!SFX.music;t.textContent=SFX.music?'🎵 Musik: an':'🔇 Musik: aus';});
-  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#sndT');if(!t)return;SFX.mute=!SFX.mute;t.textContent=SFX.mute?'🔇 Ton: aus':'🔊 Ton: an';});})();
+})();
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.en-open'))MODALS.gegner();});
-for(const k in MODALS){const f=MODALS[k];MODALS[k]=function(...a){PENDM=()=>f.apply(MODALS,a);return f.apply(MODALS,a);};}
+for(const k in MODALS){const f=MODALS[k];MODALS[k]=function(...a){PENDM=()=>f.apply(MODALS,a);try{return f.apply(MODALS,a);}finally{PENDM=null;}};}
 /* Erklärtexte nicht im Fenster stehen lassen: sie wandern in ein ⓘ oben rechts */
 function infoize(){document.querySelectorAll('#modalRoot .sheet,#eventScr:not(.hidden)').forEach(root=>{const body=root.querySelector('.body,.scr-body'),head=root.querySelector('header,.scr-head');if(!body||!head)return;
   const ps=[...body.querySelectorAll('p.muted,p.sm,.info-txt,.card>span.sm.muted,.card>.sm.muted')].filter(p=>!p.closest('.popw,.ib-pop,.card .row,button')&&(p.tagName==='P'||(p.textContent.length>60&&/[.!?](\s|$)/.test(p.textContent))));if(!ps.length)return;
