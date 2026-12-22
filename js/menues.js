@@ -602,7 +602,7 @@ function viewHome(v){
      <button class="sbtn" data-m="rang"><span class="g"><img class="ii" src="img/i_trophy.webp" alt=""></span>Rang</button>
    </div>
    <div class="center">
-     <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio">${scenic?'<i class="pollen"></i>':`<i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><img src="img/w_${(S.ch-1)%8}.webp" alt="" draggable="false">`}
+     <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio">${scenic?`<span aria-hidden="true" class="weather weather-${S.ch}">${Array.from({length:9},(_,i)=>`<i style="left:${5+(i*37)%90}%;animation-delay:-${i*1.73}s;animation-duration:${4+i%4}s"></i>`).join('')}</span>`:`<i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><img src="img/w_${(S.ch-1)%8}.webp" alt="" draggable="false">`}
       <button id="friend" aria-label="${h.n} begrüßen" style="--shine:${el.c}"><img src="img/h_${h.m3}.webp" alt="${h.n}"></button></div>
 <div class="pv-top hd"><div class="wtag">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch}</div><div class="wtitle">${chName(S.ch)[1]}</div>
    <button class="lvpath" data-m="karte">${Array.from({length:lvPer(S.ch)},(_,i)=>{const L=i+1,b=isBossLv(L);return `<i class="${L<S.lvl?'ok':L===S.lvl?'cur':''} ${b?'boss':''}">${L<S.lvl?'✓':b?'👹':L}</i>`;}).join('<u></u>')}</button></div>
@@ -628,6 +628,7 @@ function viewHome(v){
   if(friendPending())$('#rescue').onclick=rescue;
   const friend=$('#friend');
   friend.onclick=()=>{
+    window.SFX?.greet(h.m3);
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
       friend.animate?.([{transform:'translateY(0)'},{transform:'translateY(-13%) rotate(-7deg)'},{transform:'translateY(0)'}],{duration:420});
     const words={blitz:'High Five!',wasser:'Quak! Bereit für die nächste Welle?',feuer:'Meine Pfoten kribbeln!'};
@@ -971,7 +972,7 @@ function showReveal(out,choice=false){
   function highlight(){
     phase=1;d.classList.add('summoned');
     next.textContent=multi?'Alle anzeigen':'Weiter';
-    window.SFX?.reward();
+    window.SFX?.summon(rank(best));
     if(multi)timer=setTimeout(list,1250);
   }
   function list(){
@@ -2346,12 +2347,42 @@ function powerUpBox(){const r=reqKK(S.ch,S.lvl),k=stats().kk,gap=Math.max(0,r-k)
     while(nextT<a.currentTime+.5){try{stepPlay(S,step,nextT,sp);}catch(e){}step++;nextT+=sp;}}
   function fadeEl(e,to,done,ms){const from=e.volume,t0=performance.now(),D=ms||600;const f=()=>{const k=Math.min(1,(performance.now()-t0)/D);e.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(f);else if(done)done();};f();}
   function mode(){if(window.__musForce)return window.__musForce;const m=document.getElementById('meta');if(m&&m.classList.contains('off')){try{if(window.BE3D&&BE3D.bossAlive&&BE3D.bossAlive())return 'boss';}catch(e){}return 'battle';}return 'menu';}
-  setInterval(()=>{if(!AC)return;want=mode();tick();},100);
+  setInterval(()=>{if(!AC)return;want=mode();tick();worldTheme();},100);
   ['menu','battle','boss'].forEach(k=>files[k]='snd/m_'+k+'.mp3');
   document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){AC.suspend();if(el)el.pause();}else{AC.resume();if(el&&!musOff)el.play().catch(()=>{});}});
   document.addEventListener('pointerdown',()=>{ac();want=mode();tick();if(el&&el.paused&&!musOff&&!document.hidden)el.play().catch(()=>{});},{capture:true,passive:true});
   function blip(f0,f1,dur,type,vol,dl){const a=ac();if(!a||mute)return;tone({f0,f1,dur,type,vol,dl});}
-  window.SFX={fx,tap:()=>blip(560,280,.07,'triangle',.09),cta:()=>{blip(620,930,.08,'triangle',.1);blip(930,1400,.12,'sine',.07,.05);},tab:()=>blip(420,760,.09,'sine',.08),
+  // Kurze Rufe liegen auf dem Effektkanal, die Weltmelodie auf dem Musikkanal.
+  let lastCall=-1,lastWorld=0;
+  function greet(animal){
+    const a=ac();
+    if(!a||mute||document.hidden||a.currentTime-lastCall<.65)return;
+    lastCall=a.currentTime;
+    const calls={
+      ente:[[510,320,.13],[460,250,.17]],
+      panda:[[610,890,.14],[870,630,.19]],
+      schimpanse:[[340,530,.09],[420,690,.11],[540,850,.16]]
+    };
+    (calls[animal]||[[550,690,.14],[730,890,.14]]).forEach(([f0,f1,dur],i)=>
+      tone({f0,f1,dur,dl:i*.155,type:animal==='ente'?'sawtooth':'triangle',lp:1450,vol:.045,at:.018,rel:.08}));
+  }
+  const themes=[
+    [72,76,79,81,79],[57,64,69,72,69],[74,81,79,76,74],[60,67,72,64,60],
+    [84,83,79,76,81],[67,69,72,76,79],[72,79,84,88,84],[69,72,76,71,69]
+  ];
+  function worldTheme(){
+    if(!AC||AC.state!=='running'||document.hidden||musOff||cur!=='menu'||S.tab!=='home'||
+       !S.starterReady||$('#coachEl')||lastWorld===S.ch||$('#resOver')||$('#reveal')||$('#scrim'))return;
+    lastWorld=S.ch;
+    const world=(S.ch-1)%8;
+    themes[world].forEach((m,i)=>tone({bus:MB,f0:NF(m),type:world%2?'triangle':'sine',
+      dl:[0,.19,.38,.76,1.14][i],dur:i===4?.82:.43,at:.035,rel:.32,vol:.115}));
+  }
+  function summon(rank){
+    [523,659,784,1047,1319,1568].slice(0,3+Math.min(rank,3)).forEach((f,i)=>
+      blip(f,f*1.01,.36,'sine',.085,i*.084));
+  }
+  window.SFX={fx,greet,summon,tap:()=>blip(560,280,.07,'triangle',.09),cta:()=>{blip(620,930,.08,'triangle',.1);blip(930,1400,.12,'sine',.07,.05);},tab:()=>blip(420,760,.09,'sine',.08),
     open:()=>blip(330,660,.12,'sine',.06),back:()=>blip(600,300,.09,'sine',.06),reward:()=>[523,659,784,1047,1319].forEach((f,i)=>blip(f,f*1.02,.2,'triangle',.08,i*.075)),
     get mode(){return cur},get el(){return el},get step(){return step},get mg(){return MG&&MG.gain.value},get ctx(){return AC},get out(){return M},
     get mute(){return mute},set mute(v){mute=!!v;try{localStorage.setItem('be_mute',mute?'1':'0');}catch(e){}if(SB)SB.gain.value=mute?0:.9;},
