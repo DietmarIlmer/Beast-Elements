@@ -2002,3 +2002,13 @@ body.story #map,body.story #home{display:none!important}
 #meta .hdet .hd-fr span{color:white;text-shadow:0 1px 3px #162617,0 0 2px #162617}
 
 #app #kongShot em{margin-top:5px;padding:5px 12px;max-width:92%;background:#10212dcc;border-radius:12px;color:#fff4d6;font:800 14px/1.3 Nunito,sans-serif}
+
+#meta .bondCard{display:grid;gap:6px;margin-bottom:10px;font-size:14px}
+#meta .bondCard div,#app .duetCue{display:flex;align-items:center;gap:6px}
+#meta .bondCard img,#app .duetCue img{width:42px;height:48px;object-fit:contain}
+#meta .bondCard span{font-size:13px;line-height:1.25}
+#app .duetCue{position:absolute;z-index:6;bottom:19%;left:50%;transform:translateX(-50%);background:linear-gradient(100deg,#123b46f2,#281942ed);border:1px solid #ffc96a;border-radius:32px;padding:0 10px;color:#ffe4a3;pointer-events:none;font:18px 'Lilita One',sans-serif}
+@media(prefers-reduced-motion:no-preference){
+ #app .duetCue{animation:duetFade 1s both}
+}
+@keyframes duetFade{0%,100%{opacity:0}15%,76%{opacity:1}}

@@ -2117,7 +2117,7 @@ const KIT={blitz:{s:'Donnerschlag',si:'⚡',u:'Gewittersturm',ui:'⛈️',tex:'b
  eis:{s:'Eissplitter',si:'❄️',u:'Blizzard',ui:'🌨️',tex:'flake'},wind:{s:'Windstoß',si:'💨',u:'Tornado',ui:'🌪️',tex:'swirl'},licht:{s:'Lichtblitz',si:'✨',u:'Himmelslicht',ui:'🌟',tex:'star'},schatten:{s:'Schattenhieb',si:'🌑',u:'Mondfinsternis',ui:'🌘',tex:'moon'}};
 function kitFx(el,e,p,big){const c=ELC[el];if(el==='feuer')burn(e,8,3);else if(el==='eis')slow(e,.5,2.5);else if(el==='erde')stun(e,big?1.2:.7);else if(el==='licht')e.markT=4;else if(el==='wasser')slow(e,.45,2);else if(el==='schatten')e.markT=Math.max(e.markT||0,3);
   emit(p,{n:big?10:6,col:[c,0xffffff],tex:TEX[KIT[el].tex],spd:big?5:3.5,life:.45,size:.4,end:.1,add:el!=='erde'&&el!=='schatten'});}
-let kitShown='';function kitLabels(){const el=heroEl();if(kitShown===el)return;kitShown=el;const K=KIT[el];$('#sk1').firstChild.textContent=K.si;$('#sk1').childNodes[1].textContent=K.s;$('#ult').firstChild.textContent=K.ui;$('#ult').childNodes[1].textContent=K.u;const IM={blitz:['kette','spatz'],feuer:['ring','meteor'],wasser:['strahl','flut'],erde:['hagel','stoss'],eis:['zapfen','nova'],wind:['pfeil','klinge'],licht:['lanze','sonne'],schatten:['dolch','schwarm']}[el];if(IM){$('#sk1').style.setProperty('--im','url(img/ab_'+IM[0]+'.webp)');$('#ult').style.setProperty('--im','url(img/ab_'+IM[1]+'.webp)');$('#sk1').classList.add('art');$('#ult').classList.add('art');}}
+let kitShown='';function kitLabels(){const el=heroEl();const name=STORY?.duo?.name||'',id=el+name;if(kitShown===id)return;kitShown=id;const K=KIT[el];$('#sk1').firstChild.textContent=K.si;$('#sk1').childNodes[1].textContent=K.s;$('#ult').firstChild.textContent=K.ui;$('#ult').childNodes[1].textContent=name||K.u;const IM={blitz:['kette','spatz'],feuer:['ring','meteor'],wasser:['strahl','flut'],erde:['hagel','stoss'],eis:['zapfen','nova'],wind:['pfeil','klinge'],licht:['lanze','sonne'],schatten:['dolch','schwarm']}[el];if(IM){$('#sk1').style.setProperty('--im','url(img/ab_'+IM[0]+'.webp)');$('#ult').style.setProperty('--im','url(img/ab_'+IM[1]+'.webp)');$('#sk1').classList.add('art');$('#ult').classList.add('art');}}
 function skill1(){if(hero.dead>0||hero.s1>0||state!=='play')return;const ts=enemies.filter(e=>e.hp>0).sort((a,b)=>a.g.position.distanceTo(hero.obj.position)-b.g.position.distanceTo(hero.obj.position)).slice(0,5);if(!ts.length){toast('Kein Gegner in Reichweite');return;}
   hero.s1=hero.s1Max;chargeLight(false);oneShot('shoot',1.4);const kel=heroEl();if(kel!=='blitz'){later(()=>{const fr=handPos();ts.forEach((e,i)=>later(()=>shoot(fr,e,{col:0xffffff,glow:ELC[kel],size:.75,tex:TEX[KIT[kel].tex],sp:16,spin:kel==='wind'||kel==='eis'?8:0,trail:ELC[kel],onHit:(o,p)=>{dmgEnemy(o,40,{from:hero.obj.position,kb:kel==='wind'?6:3,heavy:1});kitFx(kel,o,p,false);ring(o.g.position,1.2,ELC[kel]);kick(.1);}}),i*70));emit(fr,{n:1,col:0xffffff,spd:0,life:.12,size:2.2,end:1.4});},280);return;}
   later(()=>{let prev=handPos();ts.forEach((e,i)=>{const p=e.g.position.clone().setY(.6);later(()=>{zap(prev,p);prev=p;dmgEnemy(e,40,{from:hero.obj.position,kb:3,heavy:1});hitFx(p,true);ring(p,1.3,0xffe45c);kick(.12);},i*70);});emit(handPos(),{n:1,col:0xffffff,spd:0,life:.12,size:2.2,end:1.4});},280);}
@@ -2151,11 +2151,36 @@ function moveSign(q,t){
   s.material.rotation=spin;s.material.opacity=.9*(1-t*t*t);
   s.scale.setScalar(.44+.32*arc);
 }
+// Nur Story-Paare. Die normale Ultimate behält Zielwahl und Trefferzeit.
+function duetIntro(d){
+  const el=document.createElement('div');
+  el.className='duetCue';
+  el.innerHTML='<img alt="" src="'+d.portraits[0]+'"><b>'+d.name+'</b><img alt="" src="'+d.portraits[1]+'">';
+  $('#app').appendChild(el);
+  setTimeout(()=>el.remove(),1050);
+  if(d.key==='schimpanse')healHero(hero.max*.3);
+}
+function duetHit(d,e,p,from){
+  if(d.key==='pinguin')stun(e,1.2);
+  if(d.key==='otter')slow(e,.55,3);
+  if(reduced.matches)return;
+  if(d.key==='hase'){if(from.distanceToSquared(p)>.01)zap(from,p,ELC.blitz);return;}
+  const el=HERO_EL[d.partner],c=ELC[el];
+  emit(p,{tex:TEX[KIT[el].tex],n:5,col:c,spd:5,life:.55,size:.62,end:.08,
+    lift:d.key==='erdmann'?2:.45,grav:d.key==='schimpanse'?9:1});
+}
 function ult(){if(hero.dead>0||hero.ult<100||state!=='play')return;hero.ult=0;chargeLight(true);oneShot('cast',1.3);SX('ult');const kel=heroEl();SX(kel);castCrown(kel);
+  const duo=STORY?.duo;
+  let previous=hero.obj.position.clone().setY(1);
+  if(duo)duetIntro(duo);
+  const strike=(e,p)=>{
+    dmgEnemy(e,(e.type==='boss'?120:60)*(duo?1.5:1),{heavy:1});
+    if(duo){duetHit(duo,e,p,previous);previous=p;}
+  };
   if(kel!=='blitz'){later(()=>{const c=ELC[kel];live().forEach((e,i)=>later(()=>{if(e.hp<=0)return;const q=e.g.position.clone();const r=spr(kel!=='erde'&&kel!=='schatten',TEX[KIT[kel].tex]);r.material.color.set(kel==='erde'||kel==='schatten'?0xffffff:c);r.scale.setScalar(1.6);r.position.set(q.x+2,11,q.z-2);scene.add(r);
-      fallers.push({s:r,from:r.position.clone(),to:q.clone().setY(.4),t:0,T:.45,spin:kel==='wind'?10:2,done:()=>{if(e.hp>0){dmgEnemy(e,e.type==='boss'?120:60,{heavy:1});kitFx(kel,e,q.clone().setY(.5),true);}ring(q,1.6,c);hitFx(q.clone().setY(.4),true);}});},i*40));kick(.6);flashScreen(.45);toast(KIT[kel].ui+' '+KIT[kel].u+'!');},700);
+      fallers.push({s:r,from:r.position.clone(),to:q.clone().setY(.4),t:0,T:.45,spin:kel==='wind'?10:2,done:()=>{if(e.hp>0){strike(e,q.clone().setY(.5));kitFx(kel,e,q.clone().setY(.5),true);}ring(q,1.6,c);hitFx(q.clone().setY(.4),true);}});},i*40));kick(.6);flashScreen(.45);if(!duo)toast(KIT[kel].ui+' '+KIT[kel].u+'!');},700);
     emit(hero.obj.position.clone().setY(1.2),{n:18,col:[ELC[kel],0xffffff],spd:4,life:.8,size:.3,end:.1,lift:1.2,drag:1.5});return;}
-  later(()=>{enemies.forEach(e=>{if(e.hp<=0)return;const p=e.g.position.clone().setY(.4);zap(p.clone().setY(9).add(new THREE.Vector3(rnd(-1,1),0,rnd(-1,1))),p,0xfff27a);zap(p.clone().setY(9),p,0xffffff);dmgEnemy(e,e.type==='boss'?120:60,{heavy:1});hitFx(p,true);ring(p,1.6,0xfff27a);});kick(.7);flashScreen(.6);toast('⛈️ Gewittersturm!');},900);
+  later(()=>{enemies.forEach(e=>{if(e.hp<=0)return;const p=e.g.position.clone().setY(.4);zap(p.clone().setY(9).add(new THREE.Vector3(rnd(-1,1),0,rnd(-1,1))),p,0xfff27a);zap(p.clone().setY(9),p,0xffffff);strike(e,p);hitFx(p,true);ring(p,1.6,0xfff27a);});kick(.7);flashScreen(.6);if(!duo)toast('⛈️ Gewittersturm!');},900);
   emit(hero.obj.position.clone().setY(1.2),{n:18,col:YEL,spd:4,life:.8,size:.3,end:.1,lift:1.2,drag:1.5});}
 $('#sk1').addEventListener('pointerdown',skill1);$('#ult').addEventListener('pointerdown',ult);
 addEventListener('keydown',e=>{if(e.key==='1'||e.key===' ')skill1();if(e.key==='2')ult();});
@@ -2537,7 +2562,7 @@ function followCrest(){
   crest.position.set(p.x,.05,p.z);
   crest.rotation.z=reduced.matches?0:T*.32;
 }
-function storyFinish(win,quit){endKong();clearCrest();const o=STORY;if(!o)return;clearRide();STORY=null;document.body.classList.remove('story');
+function storyFinish(win,quit){document.querySelectorAll(".duetCue").forEach(el=>el.remove());endKong();clearCrest();const o=STORY;if(!o)return;clearRide();STORY=null;document.body.classList.remove('story');
   const res={win:!!win,quit:!!quit,wave,waves:WAVES.length,kills,base:Math.max(0,base.hp)/base.max};
   enemies.splice(0).forEach(e=>scene.remove(e.g));bossClear();spawnQ.length=0;state='menu';$('#winFx')?.remove();$('#over').style.display='none';$('#lvup').style.display='none';hero.lock=0;
   o.onEnd(res);}
