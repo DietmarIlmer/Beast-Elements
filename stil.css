@@ -2038,3 +2038,9 @@ body.story #map,body.story #home{display:none!important}
 #meta .fragmentChoice [aria-pressed=true]:after{content:"✓";margin-left:auto;color:#176350;font-weight:900}
 #meta .fragmentChoice img{width:44px;height:50px;object-fit:contain}
 #meta .fragmentChoice small{display:block;color:#533a27;font-size:13px;margin-top:3px}
+
+#meta .firstGoals{display:grid;gap:6px;color:#492b13}
+#meta .firstGoals>div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:6px;background:#fff5da;border-radius:12px;padding:8px;font-size:13px}
+#meta .firstGoals small{display:block;font-size:12px;margin-top:3px;color:#71471c}
+#meta .firstGoals .btn,#meta .coach #tSkip{min-height:44px;padding:6px 10px;font-size:13px}
+#meta .staminaTimer{background:#e2f5cd;color:#20532e;border-radius:10px;padding:9px;text-align:center}

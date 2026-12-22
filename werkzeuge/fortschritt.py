@@ -312,12 +312,39 @@ def dorffragmente(pg, url):
     assert pg.evaluate("BEMETA.S.vil.coins===250 && BEMETA.S.hfr.hase===5")
 
 
+def einstieg(pg, url):
+    pg.goto(url)
+    pg.locator("#pickGo").tap()
+    pg.wait_for_function("window.BE3D && BE3D.ready", timeout=60000)
+    pg.evaluate("""() => {
+        const {S}=BEMETA;
+        S.sta=5;S.staT=Date.now();S.pxp=60;S.lv=1;
+        const dia=S.dia,tickets=S.ticketsH;
+        const start=document.querySelector('#enter');
+        start.click();start.click();
+        if(S.sta!==0||S.lv!==2||S.dia!==dia+50||S.ticketsH!==tickets+1)
+            throw Error('Start oder Levelaufstieg doppelt');
+    }""")
+    pg.wait_for_function("BE3D.playing")
+    pg.wait_for_timeout(600)
+    assert pg.locator("#coachEl,#scrim").count() == 0
+    pg.evaluate("document.querySelector('#quitBtn').click()")
+    pg.wait_for_function("!BE3D.playing")
+    pg.evaluate("""() => {
+        const {S,MODALS}=BEMETA;
+        S.sta=4;S.staT=Date.now()-178000;MODALS.staBuy();
+    }""")
+    assert "Gratis" in pg.locator("#staTime").inner_text()
+    pg.wait_for_function("document.querySelector('#staTime').textContent==='1 Start möglich'", timeout=6000)
+    assert pg.evaluate("BEMETA.S.sta===5")
+
+
 if __name__ == "__main__":
     srv, url = server()
     try:
         with sync_playwright() as p:
             b = browser(p)
-            for test in (pruefen, kombi, wasser, patrouille, chronik, dorflager, schmiedestueck, waechterbuch, dorffragmente):
+            for test in (pruefen, kombi, wasser, patrouille, chronik, dorflager, schmiedestueck, waechterbuch, dorffragmente, einstieg):
                 page = b.new_page(viewport=dict(width=360, height=760), is_mobile=True, has_touch=True)
                 test(page, url)
                 page.close()

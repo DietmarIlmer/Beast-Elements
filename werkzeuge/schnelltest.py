@@ -96,8 +96,8 @@ def main():
                     pg.evaluate("BEMETA.resetGame()")
                 pg.wait_for_selector('#pickGo')
         pg.wait_for_function("() => window.BE3D && BE3D.ready", timeout=60000)
-        if pg.get_by_text('Überspringen').count():
-            pg.get_by_text('Überspringen').first.click()
+        if pg.locator('#tSkip').count():
+            pg.locator('#tSkip').first.click()
             pg.wait_for_timeout(800)
         schritt('2_menue')
         geklickt = pg.evaluate("""() => { const b = [...document.querySelectorAll('#meta button')]
