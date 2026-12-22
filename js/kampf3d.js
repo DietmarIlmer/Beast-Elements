@@ -2328,7 +2328,7 @@ function clearParty(){
   party.root.traverse(m=>{m.geometry?.dispose();m.material?.dispose();});
   party=null;
 }
-function mountParty({form,el}){
+function mountParty({form,el,ch}){
   clearParty();
   const root=new THREE.Group(),pip=new THREE.Group(),gear=new THREE.Group();
   scene.add(root);root.add(pip,gear);pip.name='Pip';pip.scale.setScalar(1.42);gear.name='Rüstung';
@@ -2362,7 +2362,18 @@ function mountParty({form,el}){
     oval(gear,gold,0,-.058,-.326,.135,.15,.06);
     oval(gear,ELC[el]||0x78edff,0,-.058,-.37,.084,.093,.041,true);
   }
-  party={root,pip,gear,spine,wings,lamp,halo,count:kills,pulse:0};
+  let lumi=null;
+  if(ch>8){
+    lumi=new THREE.Group();lumi.name='Lumi';root.add(lumi);
+    oval(lumi,0x71ffff,0,0,0,.135,.17,.135,true);
+    oval(lumi,0x344571,0,.12,.02,.12,.1,.11);
+    for(const s of [-1,1]){
+      oval(lumi,0xffffff,s*.05,.13,.116,.018,.024,.016,true);
+      const wing=oval(lumi,0xf6daff,s*.15,.18,0,.117,.05,.06,true);
+      wings.push(wing);
+    }
+  }
+  party={root,pip,lumi,gear,spine,wings,lamp,halo,count:kills,pulse:0};
   followParty(0);
 }
 function followParty(dt){
@@ -2382,8 +2393,13 @@ function followParty(dt){
     pip.position.y+=.46+.33*Math.sin(t*4);
     pip.position.z+=.7*Math.sin(t*4);
   }
+  if(party.lumi){
+    party.lumi.position.copy(pip.position);
+    party.lumi.position.x+=.52+.08*Math.sin(t*2);
+    party.lumi.position.y+=.59+.14*Math.cos(t*3);
+  }
   pip.rotation.y=Math.sin(t*2)*.36;
-  wings.forEach((m,i)=>m.rotation.z=(i?1:-1)*(.46+.62*Math.sin(t*27)));
+  wings.forEach((m,i)=>m.rotation.z=(i%2?1:-1)*(.46+.62*Math.sin(t*27)));
   lamp.material.color.setHex(party.pulse?0xfffdb0:0xffd238);
   halo.material.opacity=.19+party.pulse*.7;
 }

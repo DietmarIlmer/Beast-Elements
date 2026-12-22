@@ -581,6 +581,36 @@ function mqTag(){const m=mq(),p=Math.max(0,Math.min(1,m.cur/m.goal));
 function dailyDot(){try{const n=Object.keys(S.dailyClaimed).length;return S.weekly.some((w,i)=>w[1]>=w[2]&&!S.wkClaimed[i])||Array.from({length:S.login.day},(_,i)=>i+1).some(d=>!S.login.claimed[d])||S.dailies.some((d,i)=>d[1]>=d[2]&&!S.dailyClaimed[i])||[3,6,9].some(c=>n>=c&&!S.dcm[c]);}catch(e){return false;}}
 const forestCast=['schimpanse','luchs','otter'];
 function friendPending(){return S.ch>1&&!S.forestFriend;}
+const campTalk=[
+  ['Ich habe immer wieder geklopft. Hast du mich gehört?','Ich weiß. Die letzten drei Schläge waren von mir.'],
+  ['Unter meinem Schal ist noch Platz für dich.','Lass eine Ecke frei. Für den Heimweg.'],
+  ['Da war noch eine Stimme in der Muschel. Kennst du sie?','Sie hat früher immer für mich gesungen.'],
+  ['Soll ich den Handschuh tragen?','Nur bis zur Brücke. Dann möchte ich ihn selbst halten.'],
+  ['Die Glocke klingt wie ein winziger Löffel.','Lumi hat uns damit zum Frühstück gerufen.'],
+  ['Du kannst auf meiner Schulter schlafen.','Weck mich, wenn der Wind nach Zuhause riecht.'],
+  ['Drei kurze Blitze. Dann eine Pause.','Unser Geheimzeichen! Sie hat es nicht vergessen.'],
+  ['Wer fliegt heute voraus?','Heute bleiben wir nebeneinander.']
+];
+function meeting(i,key){
+  const k=HEROES[key]?key:S.main;
+  const [line,reply]=campTalk[i];
+  return `<div class="meeting">
+    <div><img src="${heroArt(k)}" alt=""><p><b>${HEROES[k].n}</b>${line}</p></div>
+    <div><i class="pipLight" aria-hidden="true"></i><p><b>Pip</b>${reply}</p></div>
+    ${i===7?'<div><i class="pipLight lumi" aria-hidden="true"></i><p><b>Lumi</b>Und wenn einer müde wird, warten die anderen.</p></div>':''}
+  </div>`;
+}
+function welcomeFriend(k){
+  const team=k==='team',guest=team?forestCast.find(x=>x!==S.main):k;
+  modal(team?'Alle wieder da':HEROES[k].n+' ist frei!',`
+    <div class="reunion"><img src="${heroArt(S.main)}" alt=""><i class="pipLight"></i><img src="${heroArt(guest)}" alt=""></div>
+    ${meeting(0,guest)}
+    <p class="sm">${team?'Alle drei sind vereint. Du erhältst zwei Helden-Tickets.':HEROES[k].n+' kann dich jetzt im Kampf unterstützen.'}</p>
+    <button class="btn gold" id="backTogether">Gemeinsam weiter</button>`,body=>{
+      body.querySelector('#backTogether').onclick=closeModal;
+      window.SFX?.greet(HEROES[guest].m3);
+    });
+}
 function rescue(){
   if(!friendPending())return;
   const missing=forestCast.filter(k=>!S.owned[k]);
@@ -594,7 +624,7 @@ function rescue(){
         S.fa[HEROES[k].sig]??={q:0,st:0,fr:0};
       }else return;
       S.forestFriend=k;saveGame();closeModal();render();
-      toast(k==='team'?'Alle drei sind wieder da!':HEROES[k].n+' ist jetzt im Team verfügbar!');
+      welcomeFriend(k);
     });
   });
 }
@@ -698,6 +728,7 @@ function chronicle(selected=Math.min(S.ch-1,7)){
     </div>
     ${sagaGoals()}
     <div class="card sagaText"><p>${opening}</p>${won?`<p>${ending}</p>`:''}</div>
+    ${won&&(selected>0||S.forestFriend)?meeting(selected,S.forestFriend):''}
     ${won&&selected<7?`<button class="btn gold" data-relic="${selected+1}">Weiter · ${WINFO[selected+1][1]}</button>`:''}
     </div>`,body=>{
       body.querySelectorAll('[data-relic]').forEach(b=>b.onclick=()=>chronicle(+b.dataset.relic));
@@ -736,7 +767,7 @@ function viewHome(v){
    </div>
    <div class="center">
      <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio"><span aria-hidden="true" class="weather weather-${world}">${Array.from({length:9},(_,i)=>`<i style="left:${5+(i*37)%90}%;animation-delay:-${i*1.73}s;animation-duration:${4+i%4}s"></i>`).join('')}</span>
-      <button id="pipGuide" aria-label="Pips Tipp"><i class="pipLight"></i></button><button id="friend" aria-label="${h.n} begrüßen" style="--shine:${el.c}"><img src="${heroArt(S.main)}" alt="${h.n}"></button></div>
+      ${S.ch>8?'<button id="lumiGuide" aria-label="Lumis Heimkehr"><i class="pipLight lumi"></i></button>':''}<button id="pipGuide" aria-label="Pips Tipp"><i class="pipLight"></i></button><button id="friend" aria-label="${h.n} begrüßen" style="--shine:${el.c}"><img src="${heroArt(S.main)}" alt="${h.n}"></button></div>
 <div class="pv-top hd"><button class="wtag" id="sagaOpen">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch} · Chronik ${sagaProgress().total?'✦':'›'}</button><div class="wtitle">${chName(S.ch)[1]}</div>
    <button class="lvpath" data-m="karte">${Array.from({length:lvPer(S.ch)},(_,i)=>{const L=i+1,b=isBossLv(L);return `<i class="${L<S.lvl?'ok':L===S.lvl?'cur':''} ${b?'boss':''}">${L<S.lvl?'✓':b?'👹':L}</i>`;}).join('<u></u>')}</button></div>
        <div class="pv-bottom"><span class="forestLine">${storyLine}</span><button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"👹 Boss":"⚔️ Start"):"3D lädt …"}</span><span class="bs-c">⚡5</span></button>${goal}<button class="tag sm en-open">${isBossLv(S.lvl)?'👹 Boss-Level: '+chInfo(S.ch)[3]:'🐾 '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · 🔥 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
@@ -760,6 +791,7 @@ function viewHome(v){
   $('#moreHome').onclick=()=>{S.homeLayoutSet=true;S.fullHome=quiet;saveGame();render();};
   if(friendPending())$('#rescue').onclick=rescue;
   $('#pipGuide').onclick=()=>{window.SFX?.fx('pip');toast('Pip · '+(friendPending()?'Hinter dem Tor wartet ein Freund!':ready?'Hol dein Startgeschenk ab!':isBossLv(S.lvl)?'Bleib in Bewegung und meide rote Flächen!':stats().kk<reqKK(S.ch,S.lvl)?'Verstärke deinen Helden vor dem Kampf.':storyLine));};
+  if(S.ch>8)$('#lumiGuide').onclick=()=>{window.SFX?.fx('pip');chronicle(7);};
   $('#sagaOpen').onclick=()=>chronicle();
   const friend=$('#friend');
   friend.onclick=()=>{
