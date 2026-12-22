@@ -84,7 +84,9 @@ body.story #map,body.story #home{display:none!important}
 #app #anims .hint{grid-column:1/-1;font-size:12px;color:var(--muted);background:var(--panel);border-radius:12px;padding:8px 10px}
 #app #dmg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #app #dmg b{position:absolute;left:0;top:0;font-family:'Lilita One',Nunito,sans-serif;font-size:17px;color:#fff;-webkit-text-stroke:1px #2a1a00;text-shadow:0 2px 0 #2a1a00;will-change:transform,opacity;white-space:nowrap}
-#app #dmg b.cr{font-size:24px;color:#ffe45c}
+#app #dmg b.cr{font-size:23px;color:#ffdd61;-webkit-text-stroke:3px #502113;paint-order:stroke fill;text-shadow:0 3px 1px #321714}
+#app #dmg b:is(.bm,.bm2,.beHit){z-index:2}
+#app #dmg b:is(.bm,.bm2){padding:3px 8px;border-radius:10px;background:#321627d9;-webkit-text-stroke:0}
 #app #dmg b.hv{font-size:22px;color:#fff27a}
 #app #dmg b.bm{font-size:19px;color:#ffd9c9;-webkit-text-stroke:1.2px #5a0d0d;text-shadow:0 2px 0 #5a0d0d,0 0 10px rgba(255,60,40,.7);letter-spacing:.3px}
 #app #dmg b.bm2{font-size:18px;color:#fff3b8}
