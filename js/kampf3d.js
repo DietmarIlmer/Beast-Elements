@@ -48,7 +48,8 @@ let worldG=null;
 // Der Dschungelpfad hat dieselbe Mitte wie das Tor. Die bestehende UV-Fläche
 // bleibt als Ersatz erhalten, wenn die Textur fehlt oder die Welt wechselt.
 function paintedFloor(group,floor){
-  new THREE.TextureLoader().load(WI===1?'img/glutpfad.webp':'img/donnerpfad.webp',map=>{
+  const path=WI===0?'img/donnerpfad.webp':WI===1?'img/glutpfad.webp':'img/weg'+(WI+1)+'.webp';
+  new THREE.TextureLoader().load(path,map=>{
     if(group!==worldG){map.dispose();return;}
     map.colorSpace=THREE.SRGBColorSpace;
     map.wrapS=map.wrapT=THREE.MirroredRepeatWrapping;
@@ -60,7 +61,7 @@ function paintedFloor(group,floor){
     floor.material.needsUpdate=true;
   },undefined,()=>console.warn('Kampfpfad fehlt, Ersatzboden aktiv.'));
 
-  if(WI===1)return;
+  if(WI!==0)return;
   // Gefaltete Blätter und Blüten in einem gemeinsamen Mesh. Ohne Schattenpass.
   const xyz=[],rgb=[],idx=[];
   let seed=873;
@@ -113,7 +114,7 @@ function buildGround(){const Wd=W();if(worldG){scene.remove(worldG);worldG.trave
   const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
   const g=new THREE.Mesh(new THREE.PlaneGeometry(FIELD_W*4.4,96),mkMat({map:tex,gradientMap:gradTex,emissive:Wd.lava?0x2a0800:0}));
   g.rotation.x=-Math.PI/2;g.position.z=-7;g.receiveShadow=true;G.add(g);
-  if(WI===0||WI===1)paintedFloor(G,g);
+  paintedFloor(G,g);
   // Randdeko je Welt: Bäume, Nadelbäume, Kakteen-Säulen, Tempelsäulen, tote Bäume
   const kind=['baum','tot','baum','fels','tanne','busch','saeule','tot'][WI];
   const trunkG=new THREE.CylinderGeometry(.18,.28,1.6,6),crownG=kind==='tanne'?new THREE.ConeGeometry(1,2.4,7):new THREE.IcosahedronGeometry(1.1,0),bushG=new THREE.IcosahedronGeometry(.7,0);

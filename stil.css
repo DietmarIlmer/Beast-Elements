@@ -1687,3 +1687,16 @@ body.story #map,body.story #home{display:none!important}
 @keyframes prizeRise{from{transform:translate(-14px,-5px) scale(0)}55%{transform:translate(-14px,-20px) scale(1.45)}}
 @keyframes buddyNod{40%{transform:rotate(-9deg) scale(.93)}75%{transform:rotate(5deg)}}
 @media(max-height:740px){#meta .ocard:has(.lootTrack){gap:4px}.resultBuddy img{height:32px}.lootTrack img{height:34px}}
+
+#meta .view[data-tab=home][data-land="3"]{--vista:url(img/heim3.webp);--ink:#07363d;--trim:#127782}
+#meta .view[data-tab=home][data-land="4"]{--vista:url(img/heim4.webp);--ink:#492033;--trim:#a74c32}
+#meta .view[data-tab=home][data-land="5"]{--vista:url(img/heim5.webp);--ink:#142651;--trim:#346697}
+#meta .view[data-tab=home][data-land="6"]{--vista:url(img/heim6.webp);--ink:#343619;--trim:#818022}
+#meta .view[data-tab=home][data-land="7"]{--vista:url(img/heim7.webp);--ink:#462b21;--trim:#b87b2c}
+#meta .view[data-tab=home][data-land="8"]{--vista:url(img/heim8.webp);--ink:#251535;--trim:#634285}
+#meta .view[data-tab=home][data-land]:not([data-land=""]){
+  background:linear-gradient(#121334aa,transparent 28% 44%,#10102288 71%,#0f1022eb),var(--vista) center/cover no-repeat var(--ink)
+}
+#meta .view[data-tab=home][data-land]:not([data-land=""]) .side .sbtn .g{background:linear-gradient(155deg,var(--trim),var(--ink))!important}
+#meta .view[data-tab=home][data-land]:not([data-land=""]) :is(.forestLine,.lvpath,.trail button,.pv-bottom .tag){background:var(--ink)!important}
+#meta .view[data-tab=home][data-land]:not([data-land=""]) .trail button{padding-inline:7px;font-size:12px}
