@@ -1075,20 +1075,49 @@ function dayNight(dt){if(!DAY)return;const want=(state!=='menu'&&(phase==='kampf
   nAura.userData.fM.color.copy(nAuraM.color);
   nAuraM.opacity=k*(danger?.035:.22+Math.sin(T*3)*.04);nAura.userData.fM.opacity=danger?0:k*.04;nAura.visible=k>.02&&hero.dead<=0;}
 const ARX=260,ARZ=-4,ARR=11;
-function buildArena(){if(ARENA&&ARENA.g){scene.remove(ARENA.g);}const Wd=W(),G=new THREE.Group();
+// Die Randsteine und das eingelegte Wappen variieren je Element.
+function arenaInlay(c,world){
+  const n=[8,9,12,4,6,5,16,3][WI];
+  const color='#'+ELC[world.el].toString(16).padStart(6,'0');
+  c.save();c.translate(256,256);
+  c.fillStyle=color;c.strokeStyle=color;c.lineWidth=3;
+  c.globalAlpha=.6;
+  for(let i=0;i<32;i++){
+    c.rotate(Math.PI/16);c.beginPath();c.arc(0,0,234,.012,.18);c.stroke();
+    c.beginPath();c.moveTo(218,0);c.lineTo(232,-5);c.lineTo(245,0);c.lineTo(232,5);c.fill();
+  }
+  c.globalAlpha=.3;
+  for(let i=0;i<n;i++){
+    c.rotate(Math.PI*2/n);
+    c.beginPath();c.moveTo(42,0);c.lineTo(85,-19);c.lineTo(167,0);c.lineTo(85,19);c.closePath();
+    c.stroke();c.beginPath();c.arc(190,0,5,0,Math.PI*2);c.fill();
+  }
+  c.restore();
+}
+function buildArena(){if(ARENA)leaveArena();const Wd=W(),G=new THREE.Group();
   const cv=document.createElement('canvas');cv.width=cv.height=512;const c=cv.getContext('2d');const gr=c.createRadialGradient(256,256,30,256,256,256);gr.addColorStop(0,Wd.path);gr.addColorStop(.75,Wd.grass);gr.addColorStop(1,'#2a2a2a');c.fillStyle=gr;c.fillRect(0,0,512,512);
   c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=4;for(let r=60;r<256;r+=48){c.beginPath();c.arc(256,256,r,0,7);c.stroke();}for(let a=0;a<16;a++){c.beginPath();c.moveTo(256,256);c.lineTo(256+Math.cos(a/16*6.283)*256,256+Math.sin(a/16*6.283)*256);c.stroke();}
   c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=6;c.beginPath();c.arc(256,256,70,0,7);c.stroke();
+  arenaInlay(c,Wd);
   const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
   const fl=new THREE.Mesh(new THREE.CircleGeometry(ARR,64),mkMat({map:tex,gradientMap:gradTex}));fl.rotation.x=-Math.PI/2;fl.position.y=.02;fl.receiveShadow=true;G.add(fl);
   const out=new THREE.Mesh(new THREE.RingGeometry(ARR,ARR+30,64),toon(new THREE.Color(Wd.grass).multiplyScalar(.55).getHex()));out.rotation.x=-Math.PI/2;out.position.y=.01;G.add(out);
   const rk=toon(Wd.rock),dk=toon(new THREE.Color(Wd.rock).multiplyScalar(.7).getHex());
   const wall=new THREE.Mesh(new THREE.TorusGeometry(ARR+.35,.45,8,64),dk);wall.rotation.x=Math.PI/2;wall.position.y=.25;wall.castShadow=true;G.add(wall);
-  for(let i=0;i<20;i++){const a=i/20*Math.PI*2;const p=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,2.2+(i%2)*.8,7),rk);p.position.set(Math.cos(a)*(ARR+.9),1.1+(i%2)*.4,Math.sin(a)*(ARR+.9));p.castShadow=true;G.add(p);
+  const edges=[6,5,9,4,6,5,12,3][WI];
+  const cap=[.28,.05,.41,.58,.02,.17,.48,.05][WI];
+  const pillars=[0,1].map(i=>new THREE.CylinderGeometry(cap,.55,2.2+i*.8,edges));
+  for(let i=0;i<20;i++){const a=i/20*Math.PI*2;const p=new THREE.Mesh(pillars[i%2],rk);p.position.set(Math.cos(a)*(ARR+.9),1.1+(i%2)*.4,Math.sin(a)*(ARR+.9));p.castShadow=true;G.add(p);
     if(i%2===0){const f=spr(true);f.material.color.set(ELC[Wd.el]||0xffa040);f.scale.setScalar(.9);f.position.set(p.position.x,2.9,p.position.z);G.add(f);}}
   for(let i=0;i<46;i++){const a=rnd(0,6.283),d=rnd(ARR+3,ARR+16);const t=new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(.5,1.4),0),i%3?rk:dk);t.position.set(Math.cos(a)*d,.4,Math.sin(a)*d);t.rotation.set(rnd(0,3),rnd(0,3),0);G.add(t);}
   G.position.set(ARX,0,ARZ);scene.add(G);ARENA={g:G,x:ARX,z:ARZ,r:ARR};}
-function leaveArena(){if(ARENA){scene.remove(ARENA.g);ARENA=null;}if(worldG)worldG.visible=true;}
+function leaveArena(){if(ARENA){
+  scene.remove(ARENA.g);
+  ARENA.g.traverse(m=>{
+    if(m.isSprite){ppool.push(m);return;}
+    if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();}
+  });
+  ARENA=null;}if(worldG)worldG.visible=true;}
 // Story: bei genau der empfohlenen KK ist der Held so stark wie im Test-Fortschritt; mehr KK = stärker, weniger = schwächer
 function storyPow(){const o=STORY;const base=PROG[WI]*(1+.04*CUR.l);const r=Math.max(.45,Math.min(2.2,Math.pow(o.st.kk/o.req,.55)));return base*r*(1+(o.spirit||0));}
 // ATK und HP getrennt: Bezug sind die Werte, die bei der empfohlenen KK typisch sind (ATK ~69 % der KK, HP ~21 %)
@@ -1781,6 +1810,38 @@ function bossFlair(p,h){
   }
   SX(el);
 }
+// Die acht Kulissen teilen sich eine Textur. Nur die Nahaufnahme nutzt sie.
+let realmMap=null;
+function prepareRealms(){
+  if(realmMap||reduced.matches||autoF)return;
+  realmMap=new THREE.TextureLoader().load('img/waechter.webp');
+  realmMap.colorSpace=THREE.SRGBColorSpace;
+  realmMap.minFilter=THREE.LinearFilter;
+  realmMap.generateMipmaps=false;
+}
+const contact=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+  new THREE.MeshBasicMaterial({map:softTex,color:0x100924,transparent:true,opacity:.8,depthWrite:false}));
+contact.rotation.x=-Math.PI/2;
+function realmView(shot,on,h){
+  if(!on){
+    if(shot.backdrop){
+      scene.background=shot.backdrop;shot.backdrop=null;
+      worldG.visible=true;scene.remove(contact);
+    }
+    return;
+  }
+  if(!realmMap?.image?.width)return;
+  if(!shot.backdrop){
+    shot.backdrop=scene.background;
+    worldG.visible=false;
+    scene.background=realmMap;
+    contact.position.copy(shot.e.g.position);contact.position.y=.01;
+    contact.scale.set(h*1.65,h,1);scene.add(contact);
+  }
+  const w=Math.min(1,camera.aspect)*.98,l=Math.min(1,1/camera.aspect)*.98;
+  realmMap.repeat.set(w/4,l/2);
+  realmMap.offset.set((WI%4+(1-w)/2)/4,(1-Math.floor(WI/4)+(1-l)/2)/2);
+}
 let kongShot=null;
 function kongEntrance(e){
   if(!STORY?.ch||WB||ARENA||lab||reduced.matches||autoF||state!=='play'||kongShot)return;
@@ -1798,6 +1859,7 @@ function kongEntrance(e){
 function endKong(hint=false){
   if(!kongShot)return;
   const {panel,pos,target,e,bar,visible}=kongShot;
+  realmView(kongShot,false);
   e.g.visible=visible;
   panel.remove();$('#app').classList.remove('showKong');
   e.hb.visible=bar;camera.position.copy(pos);camera.lookAt(target);kongShot=null;
@@ -1813,6 +1875,7 @@ function showKong(dt){
   const ease=x=>x*x*(3-2*x);
   const a=ease(clamp(Math.min(t/.42,(1.85-t)/.52),0,1));
   const h=(e.mh||1.5)*e.s0;
+  realmView(shot,a>.91,h);
   const [pan,eye,distance]=bossFraming[WI];
   camera.position.copy(pos).lerp(new THREE.Vector3(p.x+pan*(1-t),p.y+h*eye,p.z+h*distance),a);
   camera.lookAt(target.clone().lerp(p.clone().setY(h*.50),a));
@@ -2002,7 +2065,7 @@ function lvOpen(w,l){if(ALL||(w===0&&l===0))return true;return l>0?starsOf(w,l-1
 function levelDone(){const r=Math.max(0,base.hp)/base.max,st=r>=.9?3:r>=.5?2:1,k=CUR.w+'-'+CUR.l;if(st>(PRG[k]||0))PRG[k]=st;try{localStorage.setItem('be_prog',JSON.stringify(PRG));}catch(e){}return st;}
 function ovButtons(list){const B=$('#ovB');B.innerHTML='';list.filter(Boolean).forEach(([t,f,main])=>{const b=document.createElement('button');b.className='btn';b.textContent=t;if(!main){b.style.background='rgba(255,255,255,.12)';b.style.color='var(--ink)';b.style.boxShadow='none';}
   b.onclick=()=>{$('#over').style.display='none';hero.lock=0;f();};B.appendChild(b);});}
-async function startLevel(w,l){$('#map').style.display='none';$('#home').style.display='none';$('#over').style.display='none';CUR={w,l};WAVES=genWaves(w,l);hero.lock=0;
+async function startLevel(w,l){$('#map').style.display='none';$('#home').style.display='none';$('#over').style.display='none';CUR={w,l};WAVES=genWaves(w,l);if(STORY&&WAVES.some(w=>w.includes('x')))prepareRealms();hero.lock=0;
   if(w!==WI){await setWorld(w);}else startGame();
   toast('🌍 '+W().n+' · Level '+(l+1)+(l===4||l===9?' · 👹 Boss-Level':'')+' · '+W().tip,2600);}
 let mapW=0,mapPrev=null;
@@ -2499,6 +2562,7 @@ window.BE3D={ready:false,heroView,heroViewStop,bossAlive:()=>enemies.some(e=>e.t
     WB={trial:1,t:1e9,addT:1e9,dmg:0,k:1,onEnd:o.onEnd,title:o.title,short:o.short,waves:o.waves,wi:0,pend:0,gap:1.2};document.body.classList.add('wb');leaveArena();hero.obj.position.set(0,0,Z_BASE-6);hero.obj.rotation.y=Math.PI;snapCam();coverOff();
     later(()=>offer(true),300);toast(o.icon+' '+o.title+': '+o.waves.length+' Wellen · ein Leben',2600);},
   async story(o){if(lab)labClose();STORY=o;
+    
     if(o.ch===1&&o.lvl===3){
       const ids=Object.keys(AB).filter(id=>AB[id].el===o.el);
       if(ids.length===2){
