@@ -33,10 +33,26 @@ with sync_playwright() as p:
     pg.wait_for_selector('.starGoal')
     pg.tap('#rvOk')
     assert pg.evaluate(state)[0] == 0
+    # Nur für die synchrone Ziehung einen festen Zufallswert vorgeben.
+    pg.emulate_media(reduced_motion='no-preference')
+    pg.evaluate("""()=>{const {S,render}=BEMETA;S.dia=300;S.faT=1;render()}""")
+    for kind, roll, rank in [('waffe', .02, 3), ('waffe', .001, 4), ('fa', .01, 5)]:
+        pg.evaluate("""([kind,roll])=>{
+            const random=Math.random;
+            try {
+                Math.random=()=>roll;
+                document.querySelector('[data-p='+kind+'][data-n="1"]').click();
+            } finally { Math.random=random; }
+        }""", [kind, roll])
+        pg.wait_for_selector(f'#reveal.summoned[data-rank="{rank}"]')
+        assert pg.is_visible('.arrival')
+        pg.tap('#rvOk')
+    assert pg.evaluate('BEMETA.S.dia===0 && BEMETA.S.faT===0')
     pg.evaluate("()=>BEMETA.MODALS.beutel()")
     pg.tap('[data-bt=tru]')
     gold = pg.evaluate('BEMETA.S.gold')
     pg.tap('[data-op=G]')
+    assert pg.locator('.coins i').count() == 12
     saved = 'JSON.parse(localStorage.getItem("be_meta_v1"))'
     assert pg.evaluate(saved+'.gold') == gold+25000
     pg.tap('#nextChest')
@@ -46,6 +62,7 @@ with sync_playwright() as p:
     pg.tap('#chestDone')
     gems = pg.evaluate('BEMETA.S.gems')
     pg.tap('[data-op=J]')
+    assert pg.locator('.gems i').count() == 12
     after = pg.evaluate(saved+'.gems')
     name, = [k for k in gems if after[k] != gems[k]]
     assert after[name] == gems[name]+2 and name in pg.inner_text('.chestWin')

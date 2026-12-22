@@ -1950,6 +1950,35 @@ body.story #map,body.story #home{display:none!important}
  #meta .lootCoin,#meta .lootGem{animation:lootRise .5s .14s both}
 }
 @keyframes lootRise{from{transform:translateY(-42px) scale(.2);opacity:0}70%{transform:translateY(5px) scale(1.15)}}
+/* Licht hinter dem Fund, Text und Schaltflächen bleiben frei. */
+#meta .chestWin{position:relative;overflow:hidden;isolation:isolate}
+#meta .lootBurst{position:absolute;inset:0 0 34%;pointer-events:none}
+#meta .chestWin:before,#meta .rareArrival.summoned .arrival:before{
+ content:"";position:absolute;pointer-events:none;inset:-28%;border-radius:50%;
+ background:repeating-conic-gradient(from 6deg,var(--light) 0deg,transparent 7deg 20deg);
+ mask-image:radial-gradient(closest-side,transparent 20%,black 53%,transparent 100%)}
+#meta .chestWin:before{--light:var(--shine);z-index:-1;inset:-25% -15% 5%;opacity:.55}
+#meta .spirit img[src^="img/ab_"]{width:auto;max-width:100%;aspect-ratio:1;border:3px solid var(--rc);border-radius:24%;box-shadow:0 0 0 3px #241630,0 0 0 5px #ffe2a0}
+#meta .rareArrival .arrival{--light:var(--rc)}
+#meta .rareArrival .arrival:after{content:"";position:absolute;inset:-5%;border:2px dashed var(--rc);border-radius:50%}
+#meta #reveal[data-rank="4"] .arrival:after{border:6px double #ffe99e;box-shadow:0 0 16px #ffba26}
+#meta #reveal[data-rank="5"] .arrival:after{inset:5%;border:5px double #ffe4c5;border-radius:20%;transform:rotate(45deg);box-shadow:0 0 18px #ff5465,inset 0 0 16px #ff5465}
+#meta #reveal[data-rank="5"] .arrival{--light:#ffd0a4;outline:2px solid #ff7266;outline-offset:8px}
+@media(prefers-reduced-motion:no-preference){
+ #meta .lootBurst i{position:absolute;left:45%;top:48%;width:10%;aspect-ratio:1;opacity:0;
+   animation:lootArc .95s calc(120ms + var(--wait)) linear both}
+ #meta .coins i{background:url(img/i_coin.webp) center/contain no-repeat}
+ #meta .gems i{background:linear-gradient(125deg,#fff 25%,var(--shine) 60%,#fff);clip-path:polygon(50% 0,85% 50%,50% 100%,15% 50%)}
+ #meta .rareArrival.summoned .arrival:before,#meta .chestWin:before{animation:lightTurn 2s ease-out both}
+}
+@keyframes lightTurn{from{transform:rotate(-50deg) scale(.5);opacity:0}40%{opacity:.85}to{transform:rotate(10deg);opacity:.45}}
+@keyframes lootArc{
+ 0%{transform:scale(.3);opacity:0}
+ 12%{opacity:1}
+ 45%{transform:translate(calc(var(--dx)*5.5),calc(var(--rise)*-2.5)) rotate(150deg) scaleX(.55);animation-timing-function:ease-in}
+ 75%{opacity:1}
+ 100%{transform:translate(calc(var(--dx)*7),180%) rotate(330deg) scale(.6);opacity:0}
+}
 
 #meta .arrival{position:absolute;top:38%;left:50%;width:min(72%,36dvh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
 #meta .rareArrival .arrival{border:2px solid var(--accent,var(--rc));box-shadow:0 0 16px var(--accent,var(--rc)),inset 0 0 30px var(--rc)}

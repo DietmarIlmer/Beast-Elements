@@ -1253,6 +1253,7 @@ function showReveal(out,choice=false){
     d.style.setProperty('--rc',o[2]);
     d.classList.toggle('rareArrival',rare);
     d.dataset.element=guest?.el||'';
+    d.dataset.rank=rank(o);
     d.style.setProperty('--accent',guest?ELEM[guest.el].c:o[2]);
     const quote=guest&&(greetings[guest.m3]||heroTales[guest.m3]?.[1]);
     const motes=Array.from({length:rare?16:8},(_,i)=>
@@ -1316,6 +1317,8 @@ function openBagChest(kind){
     <div class="chestWin" style="--shine:${color}">
       <img src="img/i_chest.webp" alt="">
       ${gold?'<img class="lootCoin" src="img/i_coin.webp" alt="">':'<div class="lootGem"></div>'}
+      <div class="lootBurst ${gold?'coins':'gems'}" aria-hidden="true">${Array.from({length:12},(_,i)=>
+        `<i style="--dx:${(i%2?1:-1)*(26+Math.floor(i/2)*10)}%;--rise:${40+i*29%48}%;--wait:${i*23}ms"></i>`).join('')}</div>
       <strong>+${gold?'25 000':'2 ×'} ${name}</strong>
       ${stat?`<span>${stat} · Stufe ${S.gemLv[name]}</span>`:''}
       <b>Jetzt im Besitz · ${total.toLocaleString('de-AT')}</b>
@@ -1326,7 +1329,7 @@ function openBagChest(kind){
     if(next)next.onclick=()=>{if(next.isConnected)openBagChest(kind);};
     b.querySelector('#chestDone').onclick=modalBack;
   });
-  window.SFX?.reward?.();
+  window.SFX?.chest(gold);
 }
 function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind==='baue')return bpPull(kind==='baue',n);const out=[];
   const cost={held:'ticketsH',begl:'ticketsB',fa:'faT'}[kind];
@@ -3112,8 +3115,16 @@ function powerUpBox(){const r=reqKK(S.ch,S.lvl),k=stats().kk,gap=Math.max(0,r-k)
       dl:[0,.19,.38,.76,1.14][i],dur:i===4?.82:.43,at:.035,rel:.32,vol:.115}));
   }
   function summon(rank){
-    [523,659,784,1047,1319,1568].slice(0,3+Math.min(rank,3)).forEach((f,i)=>
-      blip(f,f*1.01,.36,'sine',.085,i*.084));
+    const motif=rank===5?[262,392,523,622,784,1047,1568]:
+      rank===4?[392,494,587,784,988,1175,1568]:
+      [523,659,784,1047,1319,1568].slice(0,3+rank);
+    motif.forEach((f,i)=>blip(f,f*1.01,i===motif.length-1?.52:.32,'sine',.085,i*.084));
+    if(rank>=4)blip(motif[0]/2,motif[0]/2,.75,'triangle',.055,0);
+  }
+  function chest(gold){
+    blip(155,76,.12,'triangle',.09,0);
+    const notes=gold?[784,988,1175,1568]:[523,784,1047,1568];
+    notes.forEach((f,i)=>blip(f,f*1.015,gold?.16:.38,gold?'triangle':'sine',.075,.11+i*(gold?.065:.105)));
   }
   // Wellen greifen die Melodie ihrer Welt auf. Ein Weltsieg löst sie auf.
   function refrain(world,wave,finish=false){
@@ -3129,7 +3140,7 @@ function powerUpBox(){const r=reqKK(S.ch,S.lvl),k=stats().kk,gap=Math.max(0,r-k)
         type:finish?'sine':'triangle',vol:finish?.17:.11});
     });
   }
-  window.SFX={fx,greet,summon,refrain,tap:()=>blip(560,280,.07,'triangle',.09),cta:()=>{blip(620,930,.08,'triangle',.1);blip(930,1400,.12,'sine',.07,.05);},tab:()=>blip(420,760,.09,'sine',.08),
+  window.SFX={fx,greet,summon,chest,refrain,tap:()=>blip(560,280,.07,'triangle',.09),cta:()=>{blip(620,930,.08,'triangle',.1);blip(930,1400,.12,'sine',.07,.05);},tab:()=>blip(420,760,.09,'sine',.08),
     open:()=>blip(330,660,.12,'sine',.06),back:()=>blip(600,300,.09,'sine',.06),reward:()=>[523,659,784,1047,1319].forEach((f,i)=>blip(f,f*1.02,.2,'triangle',.08,i*.075)),
     get mode(){return cur},get el(){return el},get step(){return step},get mg(){return MG&&MG.gain.value},get ctx(){return AC},get out(){return M},
     get mute(){return mute},set mute(v){mute=!!v;try{localStorage.setItem('be_mute',mute?'1':'0');}catch(e){}if(SB)SB.gain.value=mute?0:.9;},
