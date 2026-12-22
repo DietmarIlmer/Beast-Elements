@@ -1767,3 +1767,5 @@ body.story #map,body.story #home{display:none!important}
 #meta .pipLight:after{left:95%;transform:scaleX(-1) rotate(32deg)}
 @keyframes pipDrift{50%{transform:translate(-5px,-8px) rotate(12deg)}}
 @media(prefers-reduced-motion:reduce){#meta .pipLight{animation:none}}
+#app #kongShot small{color:var(--aura)}
+#app #kongShot strong{font-size:clamp(26px,8.5vw,46px);text-shadow:0 3px 4px #0f1729,0 0 23px var(--aura);white-space:normal}
