@@ -133,7 +133,7 @@ const S={
   pz:{fa:120,held:17,begl:9,waffe:4,hP:17,bP:9,wP:4}, wheel:{free:true,ads:3}, code:{used:{}}, invite:{n:2,claimed:{}}, linked:{g:false,a:false}, book:{claimed:{}}, gHelp:[['Lina','Wassermühle Stufe 3',2,5],['Koko','Rathaus Stufe 4',4,5],['Tiki','Lehmofen Stufe 2',0,5]], newsSeen:false,
   dun:{gold:[5,3],dia:[3,3],stein:[4,3],kern:[2,3],juwel:[2,3]}, tower:{floor:12,best:12}, kerne:40,
   statues:{blitz:2,feuer:1,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0}, mastery:{blitz:3,feuer:0,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0},
-  pxp:340, login:{day:3,claimed:{1:1,2:1}}, season:{lv:7,xp:40,prem:false,claimed:{}}, fund:{bought:false,claimed:{}}, achClaimed2:{}, tut:0,
+  calendarDay:0, calendarWeek:0, pxp:340, login:{day:3,claimed:{1:1,2:1}}, season:{lv:7,xp:40,prem:false,claimed:{}}, fund:{bought:false,claimed:{}}, achClaimed2:{}, tut:0,
   arena:{pts:1240,ruhm:180,fights:5,done:0,chest:false,tab:'kampf',opps:null,log:[],bought:{}},
   wb:{tries:3,best:0,honored:false,ehre:0,likes:0},
   ev:{day:2,tickets:9,draws:23,coins:140,pity:23,stage:0,feat:'gorilla',tab:'zieh',claimed:{},tasks:[['Login heute',1,1,1],['5 Story-Level betreten',3,5,1],['100 Ausdauer verbrauchen',60,100,1],['3× Weltboss angreifen',1,3,1],['10× Schmieden',10,10,1],['2 Arena-Kämpfe',0,2,1],['Alle 6 Aufgaben erledigt',2,6,1]],last:'',bought:{}},
@@ -435,7 +435,7 @@ function gbAttack(){const G=S.guild,GB=gbEnsure();if(GB.tries<1||GB.dead)return;
   closeModal&&document.querySelector('#modalRoot .scrim')&&closeModal();$('#meta').classList.add('off');
   BE3D.boss({mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),el,w:WB_ELS.indexOf(el),name:'Urzeit-Titan Stufe '+GB.lv,t:60,msg:'60 Sekunden für deine Gilde!',hero:h.m3||'schimpanse',st,fa:faForBattle(),weaponRar:S.weapon.rar,onEnd:gbEnd});}
 function gbEnd(r){$('#meta').classList.remove('off');const G=S.guild,GB=gbEnsure();if(r.quit){render();return;}const hp=gbHP(GB),d=Math.round(r.dmg*14);const before=GB.dealt;gbHit((pName()+' (du)'),d,1);
-  G.gt.c[1][0]++;G.xp+=20;G.coins+=40;addPxp(30);dq(6);const pct=d/hp*100;saveGame();S.tab='gilde';render();
+  G.gt.c[1][0]++;G.xp+=20;G.coins+=40;addPxp(30);const pct=d/hp*100;saveGame();S.tab='gilde';render();
   const re=GMEM.slice().sort(()=>Math.random()-.5).slice(0,2);re.forEach((g,i)=>setTimeout(()=>gbChat(g[0],pick(GB_HIT)),600+i*900));
   const dv=document.createElement('div');dv.id='resOver';dv.innerHTML=`<div class="over"><div class="ocard"><h3 style="color:var(--gold)">${GB.dead?'🎉 Boss besiegt!':'Angriff beendet'}</h3><span class="sm muted">Urzeit-Titan Stufe ${GB.lv} · 60 Sekunden</span>
     <div class="gb-bar big"><i style="width:${(1-before)*100}%" class="old"></i><i style="width:${(1-GB.dealt)*100}%"></i><span class="num">${Math.round((1-GB.dealt)*100)} % Leben</span></div>
@@ -878,7 +878,7 @@ function kkDelta(i,it){const old=S.gear[i],k0=stats().kk;S.gear[i]=Object.assign
 function kkArrow(dk,big){return dk>0?`<span class="kka up${big?' big':''}"><i>▲</i><b class="num">+${fmt(dk)} KK</b></span>`:dk<0?`<span class="kka dn${big?' big':''}"><i>▼</i><b class="num">−${fmt(-dk)} KK</b></span>`:`<span class="kka eq${big?' big':''}"><i>=</i><b>gleiche KK</b></span>`;}
 function forge(){
   if(S.hammers<1){toast('Keine Hämmer mehr. Patrouille und Mine liefern neue.');return;}
-  S.hammers--;const i=Math.floor(Math.random()*8),r=Math.random(),rar=r<.03?3:r<.15?2:r<.45?1:0;
+  S.hammers--;dq(1);const i=Math.floor(Math.random()*8),r=Math.random(),rar=r<.03?3:r<.15?2:r<.45?1:0;
   const it={rar,lvl:S.gear[i].lvl,bon:[pick(BONI),...(rar>=2?[pick(BONI)]:[])],gems:[]};const old=S.gear[i];
   const dk=kkDelta(i,it);const better=dk>0||(dk===0&&itemScore(it)>itemScore(old));
   const g=warn=>`<div class="fgres" style="--rc:${RAR[rar].c}"><div class="fg-ic"><i class="fg-rays"></i>${gIco(i,rar)}${kkArrow(dk)}</div><b class="fg-n" style="color:${RAR[rar].c}">${RAR[rar].n} ${SLOTS[i][0]}</b>${kkArrow(dk,1)}
@@ -1078,7 +1078,7 @@ const MODALS={
     <div class="off-rw">${R.map(r=>`<div><img src="${r[0]}" alt=""><b class="num">+${r[1]}</b><small>${r[2]}</small></div>`).join('')}</div>
     <div class="off-btns"><button class="btn gold" id="claim">Abholen</button><button class="btn blue" id="quick">⚡ Schnell-Patrouille<small>sofort 2 Std · 10 Ausdauer</small></button></div>`,b=>{
     b.querySelector('#claim').onclick=()=>{S.gold+=gold;S.hammers+=ham;S.faT+=tk;S.offline=Date.now();closeModal();if(window.SFX)SFX.reward();toast('Abgeholt: +'+fmt(gold)+' Gold');render();};
-    b.querySelector('#quick').onclick=()=>{if(S.sta<10){toast('Nicht genug Ausdauer.');return;}S.sta-=10;addPxp(100);{const qg=Math.round(120*patGold());S.gold+=qg;S.hammers+=6;closeModal();toast('Schnell-Patrouille: +'+fmt(qg)+' Gold, +6 Hämmer');}render();};});},
+    b.querySelector('#quick').onclick=()=>{if(S.sta<10){toast('Nicht genug Ausdauer.');return;}S.sta-=10;dq(5);addPxp(100);{const qg=Math.round(120*patGold());S.gold+=qg;S.hammers+=6;closeModal();toast('Schnell-Patrouille: +'+fmt(qg)+' Gold, +6 Hämmer');}render();};});},
   skills(){
    const need=f=>100*(f.st+1)*(f.q+1);
    const qc=q=>QUAL[q][1];
@@ -1137,17 +1137,15 @@ const MODALS={
   epinfo(){modal('EP-Quellen',`<div class="stack">${[['⚡','Ausdauer (Story & Schnell-Patrouille)',epSta()+' EP pro Ausdauer'],['🗺️','Kapitel zum ersten Mal geschafft','100 EP × Kapitel'],['📋','Dailies','20 EP je Aufgabe'],['🐲','Weltboss-Versuch','30 EP'],['🗼','Neue Turm-Etage','25 EP'],['⛏️','Alle 10 m Minentiefe','50 EP'],['🏟️','Arena-Kampf · Dungeon-Lauf','10 EP'],['🛡️','Gildenspende','30 EP'],['📖','Wissensrolle','+2 000 EP']].map(x=>`<div class="card row"><span style="font-size:22px">${x[0]}</span><span class="grow">${x[1]}</span><b class="num sm">${x[2]}</b></div>`).join('')}</div>`);},
   code(){modal('Geschenk-Code',`<p class="sm muted" style="margin-top:0">Codes gibt es auf Social Media, bei Influencern und nach Wartungen.</p><div class="row" style="gap:8px"><input id="cIn" aria-label="Code" placeholder="Code eingeben" style="flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid #3c4479;border-radius:12px;padding:10px;color:var(--ink);font:inherit;text-transform:uppercase"><button class="btn small gold" id="cGo">Einlösen</button></div><p class="sm muted">Zum Testen: BEAST2026 oder DSCHUNGEL</p>`,b=>{b.querySelector('#cGo').onclick=()=>{const c=b.querySelector('#cIn').value.trim().toUpperCase();const C={BEAST2026:[300,'300 Diamanten',()=>S.dia+=300],DSCHUNGEL:[0,'5 Helden-Tickets',()=>S.ticketsH+=5]};
      if(!C[c]){toast('Code ungültig oder abgelaufen.');return;}if(S.code.used[c]){toast('Diesen Code hast du schon eingelöst.');return;}S.code.used[c]=1;C[c][2]();refreshTop();toast('Eingelöst: '+C[c][1]);closeModal();};});},
-  konto(){const L=S.linked;const g=()=>`<div class="card stack"><b>Spielstand sichern</b><span class="sm">Verknüpfe dein Konto, damit dein Fortschritt beim Handywechsel erhalten bleibt. Der Spielstand liegt in der Cloud.</span>
-     <button class="btn small ${L.g?'':'blue'}" id="lG" ${L.g?'disabled':''}>${L.g?'✓ Mit Google verknüpft':'Mit Google verknüpfen'}</button><button class="btn small ${L.a?'':'blue'}" id="lA" ${L.a?'disabled':''}>${L.a?'✓ Mit Apple verknüpft':'Mit Apple verknüpfen'}</button>
-     <span class="sm muted">Erste Verknüpfung: +100 💎 · Cloud-Speicherstand: ${L.g||L.a?'aktiv ✓':'nicht gesichert ⚠️'}</span></div>
-     <div class="card stack" style="margin-top:8px"><b>Server</b><span class="sm">Aktuell: Server 17 (eröffnet vor 9 Tagen)</span><button class="btn small" id="srv">Neuen Server starten</button><span class="sm muted">Auf einem neuen Server beginnst du von vorne, dein alter Spielstand bleibt erhalten.</span></div>`;
-   modal('Konto',g(),function m(b){const link=k=>{const first=!L.g&&!L.a;L[k]=true;if(first){S.dia+=100;toast('Verknüpft · +100 💎');}else toast('Verknüpft');refreshTop();b.innerHTML=g();m(b);};const a=b.querySelector('#lG');if(a)a.onclick=()=>link('g');const c=b.querySelector('#lA');if(c)c.onclick=()=>link('a');b.querySelector('#srv').onclick=()=>toast('Prototyp: Serverwechsel kommt mit dem echten Backend.');});},
+  konto(){modal('Spielstand',`<div class="card stack"><b>Nur in diesem Browser</b>
+    <span>Dein Spielstand liegt auf diesem Gerät. Beim Löschen der Websitedaten oder im privaten Modus kann er verloren gehen.</span>
+    <span class="sm">Es gibt noch keine Cloud-Sicherung. Auch frühere Google- und Apple-Schaltflächen haben keine Sicherung erstellt.</span></div>`);},
   recht(){modal('Rechtliches & Hilfe',`<ul class="list">${[['🔞','Altersfreigabe','USK 12 · PEGI 12 (Vorschlag)'],['🔒','Datenschutz','Datenschutzerklärung, Daten exportieren oder löschen (DSGVO)'],['📊','Wahrscheinlichkeiten','Alle Ziehungs-Chancen offen einsehbar'],['💳','Kauflimits','Monatliches Ausgabelimit selbst festlegen'],['🧑‍💼','Kundendienst','Ticket schreiben, Antwort per Post im Spiel'],['📜','Nutzungsbedingungen','AGB und Fair-Play-Regeln']].map(x=>`<li class="rank" style="grid-template-columns:30px 1fr"><span style="font-size:20px">${x[0]}</span><span><b>${x[1]}</b><br><span class="sm muted">${x[2]}</span></span></li>`).join('')}</ul>`);},
 
-  login(seg,bind){const L=S.login,R7=[['💎','100 Diamanten'],['🎟️','3 Helden-Tickets'],['🔨','20 Schmiedehämmer'],['🐝','3 Begleiter-Tickets'],['💠','Juwelen-Truhe'],['📜','10 Fähigkeiten-Tickets'],['🦧','Epischer Held: Orang-Utan']];
-   const g=()=>`<p class="sm muted" style="margin:0 2px 8px">Jeden Tag einloggen und abholen. Tag 7: ein epischer Held!</p><div class="days">${R7.map((r,i)=>{const d=i+1,done=L.claimed[d],ready=!done&&d<=L.day;return `<button class="day ${i===6?'big':''} ${done?'done':ready?'ready':''}" data-ld="${d}"><b>Tag ${d}</b><span class="g">${r[0]}</span>${r[1]}${done?'<span>✓</span>':''}</button>`;}).join('')}</div><button class="btn small" id="nextDay" style="margin-top:10px">Prototyp: nächster Tag</button>`;
-   modal('Dailies',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-ld]').forEach(x=>x.onclick=()=>{const d=+x.dataset.ld;if(L.claimed[d]||d>L.day)return;L.claimed[d]=1;if(d===1)S.dia+=100;if(d===2)S.ticketsH+=3;if(d===3)S.hammers+=20;if(d===4)S.ticketsB+=3;if(d===6)S.faT+=10;if(d===7)S.owned.orang=S.owned.orang||1;toast('Tag '+d+': '+R7[d-1][1]);refreshTop();b.innerHTML=seg+g();m(b);});
-     b.querySelector('#nextDay').onclick=()=>{L.day=Math.min(7,L.day+1);b.innerHTML=seg+g();m(b);};});},
+  login(seg,bind){const L=S.login,R7=[['💎','100 Diamanten'],['🎟️','3 Helden-Tickets'],['🔨','20 Schmiedehämmer'],['🐝','3 Begleiter-Tickets'],['💠','Juwelen-Truhe'],['📜','10 Fähigkeiten-Tickets'],['🦧','Epischer Held: Mandrill']];
+   const g=()=>`<p class="sm muted" style="margin:0 2px 8px">Jeden Tag einloggen und abholen. Tag 7: ein epischer Held!</p><div class="days">${R7.map((r,i)=>{const d=i+1,done=L.claimed[d],ready=!done&&d<=L.day;return `<button class="day ${i===6?'big':''} ${done?'done':ready?'ready':''}" data-ld="${d}"><b>Tag ${d}</b><span class="g">${r[0]}</span>${r[1]}${done?'<span>✓</span>':''}</button>`;}).join('')}</div>`;
+   modal('Dailies',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-ld]').forEach(x=>x.onclick=()=>{const d=+x.dataset.ld;if(L.claimed[d]||d>L.day)return;L.claimed[d]=1;if(d===1)S.dia+=100;if(d===2)S.ticketsH+=3;if(d===3)S.hammers+=20;if(d===4)S.ticketsB+=3;if(d===5)S.bag.truheJ++;if(d===6)S.faT+=10;if(d===7)S.owned.orang=S.owned.orang||1;toast('Tag '+d+': '+R7[d-1][1]);refreshTop();b.innerHTML=seg+g();m(b);});
+     });},
   erfolge(seg,bind){const A=[['a','100 Gegner besiegen',1,100,'Kampf'],['b','Kapitel 3 abschliessen',S.ch>3?1:0,1,'Story'],['c','5 Helden sammeln',Object.keys(S.owned).length,5,'Sammlung'],['d','Mine: 200 m tief',S.mine.depth,200,'Mine'],['e','Spielerlevel 15',S.lv,15,'Level'],['f','10 Arena-Siege',S.arena.log.filter(l=>l[0]).length,10,'Arena'],['g','Schmiede: 50 Teile',23,50,'Ausrüstung'],['h','Weltboss: 50k Schaden',S.wb.best,50000,'Weltboss']];
    const g=()=>`<p class="sm muted" style="margin:0 2px 8px">Persönliche Erfolge geben Diamanten. Die ersten 3 Spieler des Servers erscheinen zusätzlich im Erfolgs-Chat.</p><ul class="list">${A.map(a=>{const done=a[2]>=a[3],cl=S.achClaimed2[a[0]];return `<li class="rank" style="grid-template-columns:1fr auto"><span>${a[1]} <span class="tag sm">${a[4]}</span><br><span class="sm muted num">${fmt(Math.min(a[2],a[3]))}/${fmt(a[3])} · +80 💎</span><div class="bar" style="margin-top:3px"><i style="width:${Math.min(100,a[2]/a[3]*100)}%"></i></div></span><button class="btn small ${cl?'':'gold'}" data-ac="${a[0]}" ${!done||cl?'disabled':''}>${cl?'✓':done?'Abholen':'Offen'}</button></li>`;}).join('')}</ul>`;
    modal('Dailies',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-ac]').forEach(x=>x.onclick=()=>{S.achClaimed2[x.dataset.ac]=1;S.dia+=80;toast('+80 Diamanten');refreshTop();b.innerHTML=seg+g();m(b);});});},
@@ -1257,7 +1255,9 @@ const MODALS={
    const bind=b=>b.querySelectorAll('[data-dt]').forEach(x=>x.onclick=()=>{MODALS.dtab=x.dataset.dt;MODALS.dailyHub();});
    if(t==='woche')return MODALS.woche(seg,bind);if(t==='login')return MODALS.login(seg,bind);if(t==='erf')return MODALS.erfolge(seg,bind);MODALS.dailyOld(seg,bind);},
   woche(seg,bind){const g=()=>`<p class="sm muted" style="margin:0 2px 8px">Neu jeden Montag. Zusammen ca. 350 💎 pro Woche plus Ressourcen.</p><ul class="list">${S.weekly.map((w,i)=>{const done=w[1]>=w[2],cl=S.wkClaimed[i];return `<li class="rank" style="grid-template-columns:1fr auto"><span>${w[0]}<br><span class="sm muted num">${Math.min(w[1],w[2])}/${w[2]} · ${w[3]}</span></span><button class="btn small ${cl?'':'gold'}" data-w="${i}" ${!done||cl?'disabled':''}>${cl?'✓':done?'Abholen':'Offen'}</button></li>`;}).join('')}</ul>`;
-   modal('Dailies',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{const i=+x.dataset.w;if(S.wkClaimed[i])return;S.wkClaimed[i]=1;S.dia+=+S.weekly[i][3].match(/💎 (\d+)/)[1];addPxp(100);refreshTop();toast(S.weekly[i][3]+' · +100 Spieler-EP');b.innerHTML=seg+g();m(b);});});},
+   modal('Dailies',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{const i=+x.dataset.w;if(S.wkClaimed[i])return;if(S.weekly[i][1]<S.weekly[i][2])return;
+     [()=>{},()=>S.mine.picks+=20,()=>S.kerne+=10,()=>S.arena.ruhm+=100,()=>S.stones+=20,()=>S.ticketsH+=2][i]();
+     S.wkClaimed[i]=1;S.dia+=+S.weekly[i][3].match(/💎 (\d+)/)[1];addPxp(100);refreshTop();toast(S.weekly[i][3]+' · +100 Spieler-EP');b.innerHTML=seg+g();m(b);});});},
   dailyOld(seg,bind){const tot=S.dailies.length;
    const DR=[['💰','3 000 Gold',()=>S.gold+=3000],['🔩','5 Schmiedesteine',()=>S.stones+=5],['⛏️','5 Spitzhacken',()=>S.mine.picks+=5],['🌀','3 Elementkerne',()=>S.kerne+=3],['🪙','20 Gildenmünzen',()=>S.guild.coins+=20],['📜','2 Fähigkeiten-Tickets',()=>S.faT+=2],['🌀','5 Elementkerne',()=>S.kerne+=5],['🔩','8 Schmiedesteine',()=>S.stones+=8],['💰','5 000 Gold',()=>S.gold+=5000]];
    const CH=[[3,'🎁','5 000 Gold · 3 Fähigkeiten-Tickets · 20 💎',()=>{S.gold+=5000;S.faT+=3;S.dia+=20;}],[6,'🧰','10 Schmiedesteine · Gold-Truhe · 30 💎',()=>{S.stones+=10;S.bag.truheG++;S.dia+=30;}],[9,'👑','Helden-Ticket · Juwelen-Truhe · 3 Marken · 50 💎',()=>{S.ticketsH++;S.bag.truheJ++;S.marks+=3;S.dia+=50;}]];
@@ -1267,7 +1267,7 @@ const MODALS={
     <div class="act-rw">${CH.map(c=>`<span class="${S.dcm[c[0]]?'done':''}"><b>${c[0]}:</b> ${c[2]}</span>`).join('')}</div></div>
     <div class="qlist">${S.dailies.map((d,i)=>{const done=d[1]>=d[2],cl=S.dailyClaimed[i];return `<div class="q ${cl?'cl':done?'rd':''}"><div class="q-tx"><b>${d[0]} <span class="num">(${Math.min(d[1],d[2])}/${d[2]})</span></b><div class="q-rw"><span class="q-ic">${DR[i][0]}<small class="num">${DR[i][1].split(' ')[0]}</small></span><span class="q-ic">⭐<small>20 EP</small></span></div></div>${cl?'<span class="q-btn ok">✓</span>':done?`<button class="q-btn gold" data-i="${i}">Abholen</button>`:`<button class="q-btn go" data-go="${i}" aria-label="Hingehen">➜</button>`}</div>`;}).join('')}</div>`;};
    modal('Dailies',seg+g(),function m(b){bind(b);const n=()=>Object.keys(S.dailyClaimed).length;
-     b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const i=+x.dataset.i;if(S.dailyClaimed[i])return;S.dailyClaimed[i]=1;ft('daily');DR[i][2]();S.season.xp+=10;addPxp(20);toast('+'+DR[i][1]+' · +20 Spieler-EP');refreshTop();b.innerHTML=seg+g();m(b);});
+     b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const i=+x.dataset.i;if(S.dailyClaimed[i])return;if(S.dailies[i][1]<S.dailies[i][2])return;S.dailyClaimed[i]=1;if(n()===tot)week(0);ft('daily');DR[i][2]();S.season.xp+=10;addPxp(20);toast('+'+DR[i][1]+' · +20 Spieler-EP');refreshTop();b.innerHTML=seg+g();m(b);});
      b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>dailyGo(S.dailies[+x.dataset.go][0]));
      b.querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>{const k=+x.dataset.ch,c=CH.find(c=>c[0]===k);if(S.dcm[k]||n()<k)return;S.dcm[k]=1;c[3]();addPxp(k*17);toast(k+' Aufgaben: '+c[2]+' · +'+k*17+' Spieler-EP');refreshTop();b.innerHTML=seg+g();m(b);});});},
   post(){const L=[['m1','📦','Willkommen in Beast Elements!','Als Geschenk für deinen Start.',[['i_gem','300'],['i_ticket','5']],()=>{S.dia+=300;S.ticketsH+=5;}],['m2','🛠️','Wartung Do 06:00','Entschuldigung für die Wartung.',[['i_gem','200']],()=>{S.dia+=200;}],['m3','🏟️','Arena-Saison','Du bist in Liga Silber. Saisonbelohnung kommt in 6 Tagen.',[],null],['m4','🎁','7-Tage-Login · Tag 3','Heute: 2 Begleiter-Tickets. Tag 7: ein epischer Held!',[],null]];
@@ -1310,7 +1310,7 @@ const MODALS={
    const IC={juwel:'<img class="mi" src="img/i_gem.webp" alt="">',kristall:'<img class="mi" src="img/i_crystal.webp" alt="">',erz:'<img class="mi" src="img/i_ore.webp" alt="">',truhe:'<img class="mi" src="img/i_chest.webp" alt="">',stein:'',erde:''};mineTexCss();
    const canDig=i=>{const g=M.grid;if(g[i].open)return false;const r=i/5|0,c=i%5;return (r>0&&g[i-5].open)||(c>0&&g[i-1].open)||(c<4&&g[i+1].open)||(r<4&&g[i+5].open);};
    const loot=c=>{if(c.t==='erz'){const a=Math.max(1,Math.ceil(kAmt()/3));S.crystals+=a;return '+'+a+' Tiefenkristalle (Splitter)';}if(c.t==='juwel'){const n=pick(GEMS)[0];S.gems[n]++;return 'Juwel: '+n;}if(c.t==='kristall'){const a=kAmt();S.crystals+=a;return '+'+a+' Tiefenkristalle';}if(c.t==='truhe'){if(Math.random()<.5){M.bombs++;return 'Truhe: +1 Bombe';}S.gold+=800;return 'Truhe: +800 Gold';}return '';};
-   const openCell=(i,out)=>{const c=M.grid[i];if(c.open)return;c.open=true;const l=loot(c);if(l)out.push(l);};
+   const openCell=(i,out)=>{const c=M.grid[i];if(c.open)return;c.open=true;dq(2);const l=loot(c);if(l)out.push(l);};
    const shift=()=>{while(M.grid.slice(20,25).some(c=>c.open)){M.grid=M.grid.slice(5);for(let k=0;k<5;k++)M.grid.push(gen());M.depth++;if(M.depth%10===0)addPxp(50);}};
    const g=()=>`<div class="row sm" style="margin-bottom:6px"><span class="grow">Tiefe <b class="num">${M.depth} m</b> · 🔮 ${kAmt()} pro Kristall (+1 alle 200 m)</span><span class="num">⛏️ ${M.picks}/50</span></div>
     <div class="mshaft"><div class="mruler">${[0,1,2,3,4].map(r=>`<span>${M.depth+r} m</span>`).join('')}</div><div class="mgrid">${M.grid.map((c,i)=>`<button class="mc r${i/5|0} ${c.open?'open':c.t==='stein'?'stone':'dirt'} ${canDig(i)&&!M.mode?'can':''} ${!c.open&&c.t==='stein'&&c.hp<2?'cracked':''} ${c.open&&i>=5&&M.grid[i-5].open?'':'mtop'}" data-i="${i}" aria-label="Feld">${c.open?'':IC[c.t]}</button>`).join('')}</div></div>
@@ -1369,7 +1369,27 @@ function dailyGo(t){const tab=k=>{closeModal();S.tab=k;render();};
 const ICO={'💰':'i_coin','💎':'i_gem','⚡':'i_energy','🪙':'i_gcoin','🏅':'i_medal','🎟️':'i_ticket','📜':'i_scroll','🔨':'i_hammer','✨':'i_essenz','⛏️':'i_pick','🔮':'i_crystal','💣':'i_bomb','🎁':'i_chest','💠':'i_gem','🌀':'i_ore'};
 function icoOf(e,n){const k=/Bohrer/.test(n||'')?'i_drill':/Schmiedestein/.test(n||'')?'i_ore':/Elementkern/.test(n||'')?'i_crystal':/Juwelen-Truhe/.test(n||'')?'i_gift':ICO[e];return k?`<img src="img/${k}.webp" alt="">`:`<i>${e}</i>`;}
 function feedDrop(tx){S.serverFeed.unshift({id:'d'+Date.now(),who:(pName()+' (du)'),tx,v:10,drop:1});}
-function dq(i,n=1){if(i===7)ft('up');const d=S.dailies[i];if(d)d[1]=Math.min(d[2],d[1]+n);}
+// Ortszeit als Kalendertag, unabhängig von Sommerzeit und Tageslänge.
+function calendar(){
+  const d=new Date(Date.now()),day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+  const monday=day-(d.getDay()+6)%7;
+  if(day<=S.calendarDay)return false;
+  if(S.calendarDay){
+    S.login.day=Math.min(7,S.login.day+1);
+    S.dailies.forEach(t=>t[1]=0);
+    S.dailyClaimed={};S.dcm={};S.dshop={};S.freePack=false;S.guild.don={};
+    S.arena.fights=Math.max(5,S.arena.fights);S.arena.done=0;S.arena.chest=false;
+    S.wb.tries=3;S.wb.honored=false;
+    Object.values(S.dun).forEach(t=>t[1]=S.priv?4:3);
+    if(monday>S.calendarWeek){
+      S.weekly.forEach(t=>t[1]=0);S.wkClaimed={};
+    }
+  }
+  S.calendarDay=day;S.calendarWeek=monday;
+  return true;
+}
+function week(i,n=1){calendar();const w=S.weekly[i];w[1]=Math.min(w[2],w[1]+n);}
+function dq(i,n=1){calendar();if(i===2)week(4,n);if(i===3)week(3,n);if(i===7)ft('up');const d=S.dailies[i];if(d)d[1]=Math.min(d[2],d[1]+n);}
 function rankRows(rows){return `<ul class="list">${rows.map((r,i)=>r[1]===''?`<li class="sm muted" style="text-align:center">…</li>`:`<li class="rank"><span class="p num">${r[3]||i+1}</span><div class="frame" style="--fc:${r[2]}"></div><span>${r[0]}</span><b class="num">${r[1]}</b></li>`).join('')}</ul>`;}
 
 /* ---------- Starterwahl ---------- */
@@ -1699,7 +1719,7 @@ function renderPay(){const E=S.pev,el=$('#eventScr');const tabs=[['zieh','🎰',
     <div class="row" style="justify-content:center;gap:8px"><button class="btn gold" data-d="1">Ziehen ×1 <span class="cost num">🗝️ 1</span></button><button class="btn gold" data-d="10">×10 <span class="cost num">🗝️ 10</span></button></div>
     <p class="sm muted" style="text-align:center">Schatzschlüssel: <b class="num" style="color:var(--ink)">${E.tickets}</b> · aus Event-Aufgaben, Paketen oder wenige für Diamanten</p><button class="btn small blue" id="buyK" style="display:block;margin:0 auto" ${(E.diaBuy||0)>=10?'disabled':''}>🗝️ 1 Schlüssel für 150 💎 · noch ${10-(E.diaBuy||0)}/10 in diesem Event</button>`;
   if(E.tab==='auf')body=`<p class="sm muted" style="margin-top:0">Tägliche Aufgaben geben ein paar Schatzschlüssel. Das Pay-Event ist vor allem für Käufer gedacht, F2P-Spieler holen sich hier Meilensteine und Shop-Dinge.</p><ul class="list">${E.tasks.map((t,i)=>{const done=t[1]>=t[2],cl=E.claimed['t'+i];return `<li class="rank" style="grid-template-columns:1fr auto"><span>${t[0]}<br><span class="sm muted num">${Math.min(t[1],t[2])}/${t[2]} · +${t[3]} 🗝️</span></span><button class="btn small ${cl?'':'gold'}" data-t="${i}" ${!done||cl?'disabled':''}>${cl?'✓':done?'Abholen':'Offen'}</button></li>`;}).join('')}</ul>`;
-  if(E.tab==='shop')body=`<div class="card row" style="margin-bottom:8px"><span style="font-size:26px">✴️</span><b class="grow">Funken</b><b class="num" style="color:var(--gold)">${E.coins}</b></div><p class="sm muted" style="margin:0 2px 8px">10 Funken pro Zug. Rest wird am Event-Ende zu Gold.</p><ul class="list">${PE_SHOP.map((x,i)=>{const left=x[3]-(E.bought[i]||0);return `<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}<br><span class="sm muted num">noch ${left}×</span></span><button class="btn small gold" data-b="${i}" ${left<1||E.coins<x[2]?'disabled':''}>${x[2]} ✴️</button></li>`;}).join('')}</ul>`;
+  if(E.tab==='shop')body=`<div class="card row" style="margin-bottom:8px"><span style="font-size:26px">✴️</span><b class="grow">Funken</b><b class="num" style="color:var(--gold)">${E.coins}</b></div><p class="sm muted" style="margin:0 2px 8px">10 Funken pro Zug. Rest wird am Event-Ende zu Gold.</p><ul class="list">${PE_SHOP.map((x,i)=>{if(!sparkRewards[i])return '';const left=x[3]-(E.bought[i]||0);return `<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}<br><span class="sm muted num">noch ${left}×</span></span><button class="btn small gold" data-b="${i}" ${left<1||E.coins<x[2]?'disabled':''}>${x[2]} ✴️</button></li>`;}).join('')}</ul>`;
   if(E.tab==='pak')body=`<p class="sm muted" style="margin-top:0">Nur während des Events.</p>${shopList([['🗝️','10 Schatzschlüssel + 100 Funken','9,99 €'],['🗝️','30 Schatzschlüssel + 400 Funken','29,99 €'],['🗝️','70 Schatzschlüssel + Rahmen','69,99 €']],'')}`;
   el.innerHTML=`<div class="scr-head"><button class="x" id="evX" aria-label="Zurück">←</button><h2>Pay-Event: Donnerschmiede</h2><span class="tag num">Tag ${E.day}/6</span></div><div class="scr-body">${body}</div><div class="scr-tabs">${tabs.map(t=>`<button data-et="${t[0]}" class="${E.tab===t[0]?'on':''}"><span class="g">${t[1]}</span>${t[2]}</button>`).join('')}</div>`;
   $('#evX').onclick=()=>{el.classList.add('hidden');render();};
@@ -1711,7 +1731,7 @@ function renderPay(){const E=S.pev,el=$('#eventScr');const tabs=[['zieh','🎰',
   const bk=$('#buyK');if(bk)bk.onclick=()=>{if((E.diaBuy||0)>=10)return;if(S.dia<150){toast('Nicht genug Diamanten.');return;}S.dia-=150;E.diaBuy=(E.diaBuy||0)+1;E.tickets++;refreshTop();renderPay();};
   el.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{const k=+b.dataset.ms,m=PE_MS.find(x=>x[0]===k);if(E.claimed[k]||E.draws<k)return;E.claimed[k]=1;E.coins+=50;toast(m[2]+' + 50 Funken');renderPay();});
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;E.claimed['t'+i]=1;E.tickets+=E.tasks[i][3];toast('+'+E.tasks[i][3]+' Schatzschlüssel');renderPay();});
-  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b,x=PE_SHOP[i];if(E.coins<x[2])return;E.coins-=x[2];E.bought[i]=(E.bought[i]||0)+1;if(x[0]==='🌠')compGive('sternfunke');toast('Gekauft: '+x[1]);renderPay();});
+  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b,x=PE_SHOP[i];if(!sparkRewards[i]||E.coins<x[2]||(E.bought[i]||0)>=x[3])return;sparkRewards[i]();E.coins-=x[2];E.bought[i]=(E.bought[i]||0)+1;saveGame();toast('Gekauft: '+x[1]);renderPay();});
   el.querySelectorAll('.list .btn.gold:not([data-b]):not([data-t])').forEach(b=>b.onclick=()=>toast('Prototyp: hier öffnet sich später der App-Store-Kauf.'));
 }
 function openEvent(){$('#eventScr').classList.remove('hidden');renderEvent();}
@@ -1727,20 +1747,20 @@ function renderEvent(){const E=S.ev,el=$('#eventScr');const tabs=[['zieh','🎰'
     <div class="row" style="justify-content:center;gap:8px"><button class="btn gold" data-d="1">Ziehen ×1 <span class="cost num">📯 1</span></button><button class="btn gold" data-d="10">×10 <span class="cost num">📯 10</span></button></div>
     <p class="sm muted" style="text-align:center">Heldenrufe: <b class="num" style="color:var(--ink)">${E.tickets}</b> · aus den täglichen Event-Aufgaben (ca. 40 pro Event), Paketen oder wenige für Diamanten. Heldenrufe verfallen nicht: wer ein Event lang spart, hat im nächsten genug für den garantierten Helden.</p><button class="btn small blue" id="buyR" style="display:block;margin:0 auto" ${(E.diaBuy||0)>=10?'disabled':''}>📯 1 Heldenruf für 200 💎 · noch ${10-(E.diaBuy||0)}/10 in diesem Event</button>`;}
   if(E.tab==='auf'){body=`<p class="sm muted" style="margin-top:0">Jeden Tag neue Event-Aufgaben. Sie geben Heldenrufe 📯 (ca. 7 pro Tag, 6 Tage = ca. 40).</p><ul class="list">${E.tasks.map((t,i)=>{const done=t[1]>=t[2],cl=E.claimed['t'+i];return `<li class="rank" style="grid-template-columns:1fr auto"><span>${t[0]}<br><span class="sm muted num">${Math.min(t[1],t[2])}/${t[2]} · +${t[3]} 📯</span></span><button class="btn small ${cl?'':'gold'}" data-t="${i}" ${!done||cl?'disabled':''}>${cl?'✓':done?'Abholen':'Offen'}</button></li>`;}).join('')}</ul>`;}
-  if(E.tab==='shop'){body=`<div class="card row" style="margin-bottom:8px"><span style="font-size:26px">🌩️</span><b class="grow">Sturmmünzen</b><b class="num" style="color:var(--gold)">${E.coins}</b></div><p class="sm muted" style="margin:0 2px 8px">Sturmmünzen gibt es aus Ziehungen (je 10 pro Zug) und Meilensteinen. Exklusive Dinge gibt es nur hier.</p><ul class="list">${EV_SHOP.map((x,i)=>{const left=x[3]-(E.bought[i]||0);return `<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}<br><span class="sm muted num">noch ${left}×</span></span><button class="btn small gold" data-b="${i}" ${left<1||E.coins<x[2]?'disabled':''}>${x[2]} 🌩️</button></li>`;}).join('')}</ul>`;}
+  if(E.tab==='shop'){body=`<div class="card row" style="margin-bottom:8px"><span style="font-size:26px">🌩️</span><b class="grow">Sturmmünzen</b><b class="num" style="color:var(--gold)">${E.coins}</b></div><p class="sm muted" style="margin:0 2px 8px">Sturmmünzen gibt es aus Ziehungen (je 10 pro Zug) und Meilensteinen. Exklusive Dinge gibt es nur hier.</p><ul class="list">${EV_SHOP.map((x,i)=>{if(!stormRewards[i])return '';const left=x[3]-(E.bought[i]||0);return `<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}<br><span class="sm muted num">noch ${left}×</span></span><button class="btn small gold" data-b="${i}" ${left<1||E.coins<x[2]?'disabled':''}>${x[2]} 🌩️</button></li>`;}).join('')}</ul>`;}
   if(E.tab==='pak'){body=`<p class="sm muted" style="margin-top:0">Nur während des Events.</p>${shopList([['📯','6 Heldenrufe','4,99 €'],['📯','13 Heldenrufe + 50 Sturmmünzen','9,99 €'],['📯','28 Heldenrufe + 150 Sturmmünzen','19,99 €'],['📯','75 Heldenrufe + 400 Sturmmünzen','49,99 €'],['📯','160 Heldenrufe + Rahmen „Heldenrufer“','99,99 €']],'')}`;}
   el.innerHTML=`<div class="scr-head"><button class="x" id="evX" aria-label="Zurück">←</button><h2>Heldenevent</h2><span class="tag num">Tag ${E.day}/6 · noch ${6-E.day}T</span></div><div class="scr-body">${body}</div><div class="scr-tabs">${tabs.map(t=>`<button data-et="${t[0]}" class="${E.tab===t[0]?'on':''}"><span class="g">${t[1]}</span>${t[2]}</button>`).join('')}</div>`;
   $('#evX').onclick=()=>{el.classList.add('hidden');render();};
   el.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{E.tab=b.dataset.et;renderEvent();});
   const cv=$('#evGor');if(cv){const x=cv.getContext('2d');drawHero(x,E.feat,110,124,86,0.3,{});}
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const n=+b.dataset.d;if(E.tickets<n){toast('Nicht genug Heldenrufe. Hol dir welche über die Event-Aufgaben.');return;}E.tickets-=n;const out=[];let choose=0;const giveH=k=>heroGive(k,40);
-    for(let i=0;i<n;i++){E.draws++;E.pity++;E.coins+=10;if(E.pity>=EV_PITY){E.pity=0;if(E.stage===0){giveH(E.feat);out.push(['🦍','GORILLA!','#ff5a5a']);E.stage=1;}else{choose++;out.push(['👑','WAHLHELD!','#ff5a5a']);E.stage=0;}continue;}if(Math.random()<.003){giveH(E.feat);out.push(['🦍','GORILLA!','#ff5a5a']);continue;}
+    for(let i=0;i<n;i++){E.draws++;E.pity++;E.coins+=10;week(5);if(E.pity>=EV_PITY){E.pity=0;if(E.stage===0){giveH(E.feat);out.push(['🦍','GORILLA!','#ff5a5a']);E.stage=1;}else{choose++;out.push(['👑','WAHLHELD!','#ff5a5a']);E.stage=0;}continue;}if(Math.random()<.003){giveH(E.feat);out.push(['🦍','GORILLA!','#ff5a5a']);continue;}
       let r=Math.random(),it=EV_POOL[0];for(const p2 of EV_POOL){if(r<p2[3]){it=p2;break;}r-=p2[3];}it[4]();out.push([it[0],it[1],it[2]]);}
     E.last=out.map(o=>`<div style="--qc:${o[2]}"><span class="g">${o[0]}</span><span>${o[1]}</span></div>`).join('');if(out.some(o=>o[1]==='GORILLA!')){toast('MYTHISCH! Der Gorilla gehört dir! Server-Geschenk im Erfolge-Chat');feedDrop('hat im Heldenevent den mythischen 🦍 Gorilla gezogen! Geschenk für den Server');}renderEvent();refreshTop();if(choose)pickWahl(choose);});
   const br=$('#buyR');if(br)br.onclick=()=>{if((E.diaBuy||0)>=10)return;if(S.dia<200){toast('Nicht genug Diamanten.');return;}S.dia-=200;E.diaBuy=(E.diaBuy||0)+1;E.tickets++;refreshTop();renderEvent();};
   el.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{const k=+b.dataset.ms,m=EV_MS.find(x=>x[0]===k);if(E.claimed[k]||E.draws<k)return;E.claimed[k]=1;E.coins+=50;toast(m[2]+' + 50 Sturmmünzen');renderEvent();});
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;E.claimed['t'+i]=1;E.tickets+=E.tasks[i][3];toast('+'+E.tasks[i][3]+' Heldenruf');renderEvent();});
-  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b,x=EV_SHOP[i];if(E.coins<x[2])return;E.coins-=x[2];E.bought[i]=(E.bought[i]||0)+1;toast('Gekauft: '+x[1]);renderEvent();});
+  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b,x=EV_SHOP[i];if(!stormRewards[i]||E.coins<x[2]||(E.bought[i]||0)>=x[3])return;stormRewards[i]();E.coins-=x[2];E.bought[i]=(E.bought[i]||0)+1;saveGame();toast('Gekauft: '+x[1]);renderEvent();});
   el.querySelectorAll('.list .btn.gold:not([data-b]):not([data-t])').forEach(b=>b.onclick=()=>toast('Prototyp: hier öffnet sich später der App-Store-Kauf.'));
 }
 /* ================= ARENA ================= */
@@ -1752,6 +1772,11 @@ const elMul=(a,b)=>BEATS[a]===b?1.15:BEATS[b]===a?0.9:1;
 function genOpps(){const my=stats().kk,A=S.arena,names=['Grimm','Nox','Vela','Kiro','Sami','Yuu','Pia','Taro','Rumo','Lina','Bo','Zara'];const keys=['schimpanse','luchs','otter','erdmann','pinguin','hase','orang','loewe'];
   const nm=names.sort(()=>Math.random()-.5);A.opps=[0.8,1,1.2].map((f,i)=>{const k=pick(keys);return {n:nm[i],hero:k,kk:Math.round(my*f*rnd(.92,1.08)),pts:A.pts+[-60,0,80][i]+Math.round(rnd(-20,20)),win:[18,24,32][i],sup:pick(keys.filter(x=>x!==k))};});}
 function openArena(){if(!S.arena.opps)genOpps();$('#eventScr').classList.remove('hidden');renderArena();}
+// Nur Angebote mit umgesetzter Gutschrift anzeigen. Nummern bleiben für alte Kaufzähler stabil.
+const arenaRewards={2:()=>S.mine.bombs+=2,3:()=>S.mine.drills++,4:()=>S.gems.Smaragd++,5:()=>S.stones+=15,6:()=>S.arena.fights++};
+const villageRewards={0:()=>S.hammers+=10,1:()=>S.mine.picks+=10,2:()=>S.mine.bombs+=2,4:()=>S.essenz+=40};
+const stormRewards={4:()=>S.faT+=5,5:()=>S.stones+=20};
+const sparkRewards={1:()=>compGive('sternfunke'),6:()=>S.stones+=20};
 function renderArena(){const A=S.arena,el=$('#eventScr');el.style.background='radial-gradient(120% 70% at 50% 0%,#3b2a6a 0%,#1a1438 60%,#0d0a20 100%)';
   const L=leagueOf(A.pts),Li=LEAGUES.indexOf(L),next=LEAGUES[Li+1];let body='';
   const head=`<div class="card stack ar-head" style="margin-bottom:8px"><div class="row">${lgImg(A.pts,54)}<div class="grow"><b style="color:${L[2]}">Liga ${L[0]}</b><div class="sm muted num">${A.pts} Punkte${next?' · noch '+(next[1]-A.pts)+' bis '+next[0]:''}</div></div><div style="text-align:right"><b class="num">${A.fights}/5</b><div class="sm muted">Kämpfe heute</div></div></div>
@@ -1762,7 +1787,7 @@ function renderArena(){const A=S.arena,el=$('#eventScr');el.style.background='ra
   if(A.tab==='liga'){const others=[['MaxPower',2810],['Koko',2640],['Lina',2210],['Tiki',1980],['Rumo',1630],['Zara',1420],['Bo',1180]];const all=[...others,[(pName()+' (du)'),A.pts]].sort((a,b)=>b[1]-a[1]);
     body=head+`<h2 class="sec">Server-Rangliste</h2>${rankRows(all.map((r,i)=>[r[0],r[1]+' Pkt',leagueOf(r[1])[2]]))}<h2 class="sec" style="margin-top:10px">Saisonbelohnung (alle 2 Wochen)</h2><ul class="list">${LEAGUES.map((l,i)=>`<li class="rank" style="grid-template-columns:36px 1fr auto"><img src="img/x_lg${i+1}.webp" alt="" style="width:34px;height:34px;object-fit:contain"><b style="color:${l[2]}">${l[0]}</b><span class="sm">${{Bronze:'200 🏅',Silber:'400 🏅 · 100 💎',Gold:'700 🏅 · 200 💎',Diamant:'1 000 🏅 · 400 💎',Legende:'1 500 🏅 · 800 💎 · Rahmen (Top 3)'}[l[0]]}</span></li>`).join('')}</ul><p class="sm muted">Nach der Saison wirst du teilweise zurückgestuft.</p>`;}
   if(A.tab==='shop'){const items=[['🖼️','PvP-Rahmen „Kerkermeister“ (+1 % ATK)',800,1],['🧩','Epische Helden-Fragmente (Wahl) ×10',300,3],['💣','Bombe ×2 (Mine)',150,5],['🔩','Bohrer ×1 (Mine)',120,5],['💠','Juwel Smaragd',200,2],['🔩','Schmiedesteine ×15',120,5],['🎟️','Arena-Ticket (+1 Kampf)',60,5]];
-    body=`<div class="card row" style="margin-bottom:8px"><span style="font-size:26px">🏅</span><b class="grow">Ruhmesmünzen</b><b class="num" style="color:var(--gold)">${A.ruhm}</b></div><p class="sm muted" style="margin:0 2px 8px">Ruhmesmünzen gibt es aus jedem Arena-Kampf (auch bei Niederlage), der Tageskiste und der Arena-Saison.</p><ul class="list">${items.map((x,i)=>{const left=x[3]-(A.bought[i]||0);return `<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}<br><span class="sm muted num">noch ${left}×</span></span><button class="btn small gold" data-ab="${i}" data-c="${x[2]}" ${left<1||A.ruhm<x[2]?'disabled':''}>${x[2]} 🏅</button></li>`;}).join('')}</ul>`;}
+    body=`<div class="card row" style="margin-bottom:8px"><span style="font-size:26px">🏅</span><b class="grow">Ruhmesmünzen</b><b class="num" style="color:var(--gold)">${A.ruhm}</b></div><p class="sm muted" style="margin:0 2px 8px">Ruhmesmünzen gibt es aus jedem Arena-Kampf (auch bei Niederlage), der Tageskiste und der Arena-Saison.</p><ul class="list">${items.map((x,i)=>{if(!arenaRewards[i])return '';const left=x[3]-(A.bought[i]||0);return `<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}<br><span class="sm muted num">noch ${left}×</span></span><button class="btn small gold" data-ab="${i}" data-c="${x[2]}" ${left<1||A.ruhm<x[2]?'disabled':''}>${x[2]} 🏅</button></li>`;}).join('')}</ul>`;}
   el.innerHTML=`<div class="scr-head"><button class="x" id="aX" aria-label="Zurück">←</button><h2>Arena</h2><span class="tag num">Saison endet in 9T</span></div><div class="scr-body">${body}</div>
    <div class="scr-tabs" style="grid-template-columns:repeat(3,1fr)">${[['kampf','⚔️','Kampf'],['liga','🏆','Liga'],['shop','🏪','Ruhmesshop']].map(t=>`<button data-at="${t[0]}" class="${A.tab===t[0]?'on':''}"><span class="g">${t[1]}</span>${t[2]}</button>`).join('')}</div>`;
   $('#aX').onclick=()=>{cancelAnimationFrame(arRAF);el.classList.add('hidden');el.style.background='';render();};
@@ -1771,7 +1796,7 @@ function renderArena(){const A=S.arena,el=$('#eventScr');el.style.background='ra
   el.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{dq(3);addPxp(10);if(A.fights>0)A.fights--;else{if(S.dia<50)return;S.dia-=50;refreshTop();}arenaFight(A.opps[+b.dataset.of]);});
   const rf=$('#arRef');if(rf)rf.onclick=()=>{genOpps();renderArena();};
   const ch=$('#arChest');if(ch)ch.onclick=()=>{if(A.done<5||A.chest)return;A.chest=true;A.ruhm+=100;S.dia+=50;toast('Tageskiste: +100 🏅, +50 💎');refreshTop();renderArena();};
-  el.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ab,c=+b.dataset.c;if(A.ruhm<c)return;A.ruhm-=c;A.bought[i]=(A.bought[i]||0)+1;if(i===4)A.fights++;toast('Gekauft');renderArena();});
+  el.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ab,c=+b.dataset.c;if(!arenaRewards[i]||A.ruhm<c||(A.bought[i]||0)>=[0,0,5,5,2,5,5][i])return;A.ruhm-=c;A.bought[i]=(A.bought[i]||0)+1;arenaRewards[i]();saveGame();toast('Gekauft');renderArena();});
 }
 let arRAF=0;
 function arenaFight(o){const A=S.arena;$('#arList').hidden=true;const box=$('#arFight');
@@ -1836,14 +1861,14 @@ function renderVillage(){const V=S.vil,el=$('#villScr');const tabs=[['dorf','�
       const d=VB[p.b],st=p.t?Math.floor(vStock(p)):0;return `<button class="vplot" data-p="${i}" style="left:${sp.x}%;top:${sp.y}%">${st>=1?`<span class="vbub num"><img src="img/i_coin.webp" alt="">${st}</span>`:''}<img class="vb ${p.b==='rathaus'?'vr':''}" src="img/${VI[p.b]}.webp" alt=""><span class="plate">${d[0]} <i class="num">Lv ${p.lv}</i></span>${p.w?`<canvas class="wk" width="40" height="40" data-w="${p.w}"></canvas>`:''}</button>`;}).join('')}</div>
       <div class="vtop"><img src="img/i_coin.webp" alt=""><b class="num">${Math.floor(V.coins)}</b><span>Dorfstufe ${V.lv} · ${used}/${Math.min(9,maxB)} bebaut</span><button class="btn small gold" id="vAll">Einsammeln</button></div></div>`;}
   if(V.tab==='bew'){const busy=V.plots.map(p=>p.w).filter(Boolean);body=`<p class="sm muted" style="margin-top:0">Jeder gesammelte Held lebt im Dorf und kann in einem Gebäude arbeiten. Passt sein Element zum Gebäude, produziert es 50 % mehr, sonst 15 %.</p><ul class="list">${Object.keys(S.owned).map(k=>{const pl=V.plots.find(p=>p.w===k);return `<li class="rank" style="grid-template-columns:44px 1fr"><canvas width="88" height="88" data-w="${k}" style="width:44px;height:44px"></canvas><span><b>${HEROES[k].n}</b> ${ELEM[HEROES[k].el].g}<br><span class="sm muted">${pl?'arbeitet in: '+VB[pl.b][0]:'frei'}</span></span></li>`;}).join('')}</ul>`;}
-  if(V.tab==='shop'){body=`<div class="vcard row" style="margin-bottom:8px"><span style="font-size:26px">🪙</span><b class="grow">Dorfmünzen</b><b class="num">${Math.floor(V.coins)}</b></div><ul class="list">${[['🔨','Schmiedehämmer ×10',120],['⛏️','Spitzhacken ×10',100],['💣','Bombe ×2',150],['🧩','Helden-Fragmente (Wahl) ×5',250],['✨','Essenz ×40',90],['🏠','Dorf-Kostüm „Bauernhut“ (+1 % HP Besitz)',800]].map((x,i)=>`<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}</span><button class="btn small gold" data-vb="${i}" data-c="${x[2]}" ${V.coins<x[2]?'disabled':''}>${x[2]} 🪙</button></li>`).join('')}</ul>`;}
+  if(V.tab==='shop'){body=`<div class="vcard row" style="margin-bottom:8px"><span style="font-size:26px">🪙</span><b class="grow">Dorfmünzen</b><b class="num">${Math.floor(V.coins)}</b></div><ul class="list">${[['🔨','Schmiedehämmer ×10',120],['⛏️','Spitzhacken ×10',100],['💣','Bombe ×2',150],['🧩','Helden-Fragmente (Wahl) ×5',250],['✨','Essenz ×40',90],['🏠','Dorf-Kostüm „Bauernhut“ (+1 % HP Besitz)',800]].map((x,i)=>!villageRewards[i]?'':`<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}</span><button class="btn small gold" data-vb="${i}" data-c="${x[2]}" ${V.coins<x[2]?'disabled':''}>${x[2]} 🪙</button></li>`).join('')}</ul>`;}
   if(V.tab==='info'){body=`<div class="vcard stack"><b>Das Dschungeldorf</b><span class="sm">1. Baue auf freien Plätzen Produktionsgebäude (je Element eines).</span><span class="sm">2. Setze Helden als Bewohner ein – passendes Element = +50 %.</span><span class="sm">3. Sammle Dorfmünzen ein und kaufe im Dorfladen.</span><span class="sm">4. Baue das Rathaus aus: mehr Bauplätze, höhere Gebäudestufen.</span><span class="sm">5. Das Vorratslager bestimmt, wie lange Gebäude offline sammeln.</span><span class="sm muted">Später: Freunde besuchen und beim Bauen helfen, Dorf-Rangliste.</span></div>`;}
   el.innerHTML=`<div class="scr-head"><button class="x" id="vX" aria-label="Zurück">←</button><h2>Dschungeldorf</h2></div><div class="scr-body">${body}</div><div class="scr-tabs">${tabs.map(t=>`<button data-vt="${t[0]}" class="${V.tab===t[0]?'on':''}"><span class="g">${t[1]}</span>${t[2]}</button>`).join('')}</div>`;
   $('#vX').onclick=()=>{el.classList.add('hidden');render();};
   el.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{V.tab=b.dataset.vt;renderVillage();});
   el.querySelectorAll('canvas[data-w]').forEach(c=>portrait(c,c.dataset.w));
   const all=$('#vAll');if(all)all.onclick=()=>{let n=0;V.plots.forEach(p=>{if(p.t){n+=Math.floor(vStock(p));p.t=Date.now();}});V.coins+=n;toast(n?'+'+n+' Dorfmünzen':'Noch nichts zum Einsammeln');renderVillage();};
-  el.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;if(V.coins<c)return;V.coins-=c;toast('Gekauft');renderVillage();});
+  el.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const i=+b.dataset.vb,c=+b.dataset.c;if(!villageRewards[i]||V.coins<c)return;V.coins-=c;villageRewards[i]();saveGame();toast('Gekauft');renderVillage();});
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>villPlot(+b.dataset.p));
 }
 function villPlot(i){const V=S.vil,p=V.plots[i],maxB=3+V.lv*2;
@@ -1864,7 +1889,7 @@ const wbToday=()=>window.__wbEl||WB_ELS[Math.floor((Date.now()-new Date().getTim
 function startBoss(){if(window.BE3D&&BE3D.ready){const el=wbToday();S.wb.tries--;const st=stats(),h=heroOf();const fa={};Object.keys(S.fa).forEach(k=>{if(faOf(k))fa[k]={q:S.fa[k].q,st:S.fa[k].st,mul:faPower(k)};});
     $('#meta').classList.add('off');BE3D.boss({mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),el,w:WB_ELS.indexOf(el),name:WB_NAMES[el],hero:h.m3||'schimpanse',st,fa,weaponRar:S.weapon.rar,onEnd:wbEnd});return;}
   startBoss2D();}
-function wbEnd(r){$('#meta').classList.remove('off');if(r.quit){render();return;}dq(6);addPxp(30);const dmg=Math.round(r.dmg);const nb=dmg>S.wb.best;if(nb)S.wb.best=dmg;
+function wbEnd(r){$('#meta').classList.remove('off');if(r.quit){render();return;}dq(6);week(2);addPxp(30);const dmg=Math.round(r.dmg);const nb=dmg>S.wb.best;if(nb)S.wb.best=dmg;
   const rank=dmg>82e3?1:dmg>64e3?2:dmg>45e3?4:dmg>30e3?7:dmg>15e3?24:61;const dia=rank<=3?300:rank<=10?150:rank<=50?80:40;S.dia+=dia;const kern=Math.max(3,Math.round(dmg/5000));S.kerne+=kern;saveGame();render();
   const d=document.createElement('div');d.id='resOver';d.innerHTML=`<div class="over"><div class="ocard"><h3 style="color:var(--gold)">Zeit um!</h3><span class="sm muted">${WB_NAMES[wbToday()]} · 2 Minuten</span><div class="card stack" style="text-align:left"><div class="row"><span class="grow">Schaden</span><b class="num">${fmt(dmg)}</b></div><div class="row"><span class="grow">Bestwert heute</span><b class="num">${fmt(S.wb.best)} ${nb?'· neu!':''}</b></div><div class="row"><span class="grow">Platz (geschätzt)</span><b class="num">#${rank}</b></div><div class="row"><span class="grow">Belohnung</span><b class="num">+${dia} 💎 · +${kern} 🌀 Elementkerne</b></div></div><span class="sm muted">Abgerechnet wird um Mitternacht nach dem höchsten Schaden des Tages.</span><button class="btn gold" id="ovOk">Weiter</button></div></div>`;
   $('#phone').appendChild(d);d.querySelector('#ovOk').onclick=()=>{d.remove();render();MODALS.weltboss();};}
@@ -1926,7 +1951,7 @@ function drawBossLayer(c){const E=B.bel;c.fillStyle=E.c+'22';c.fillRect(0,0,WW,W
   if(B.pat.k==='shoot'||B.pat.k==='spin'){c.strokeStyle='rgba(255,90,90,.35)';c.lineWidth=2;c.beginPath();c.arc(bo.x,bo.y,bo.r+10+Math.sin(B.t*10)*3,0,7);c.stroke();}
   c.fillStyle='#fff';c.font='bold 12px Nunito';c.textAlign='center';c.fillText(WB_NAMES[WB_ELS.find(k=>ELEM[k]===E)],bo.x,bo.y-bo.r-16);}
 function endBoss(){
-  if(B.over)return;B.over=true;dq(6);addPxp(30);const dmg=Math.round(B.dmgTotal);const nb=dmg>S.wb.best;if(nb)S.wb.best=dmg;
+  if(B.over)return;B.over=true;dq(6);week(2);addPxp(30);const dmg=Math.round(B.dmgTotal);const nb=dmg>S.wb.best;if(nb)S.wb.best=dmg;
   const rank=dmg>82e3?1:dmg>64e3?2:dmg>45e3?4:dmg>30e3?7:dmg>15e3?24:61;const dia=rank<=3?300:rank<=10?150:rank<=50?80:40;S.dia+=dia;const kern=Math.max(3,Math.round(dmg/5000));S.kerne+=kern;
   $('#bOver').innerHTML=`<div class="over"><div class="ocard"><h3 style="color:var(--gold)">Zeit um!</h3><span class="sm muted">${WB_NAMES[wbToday()]} · 2 Minuten</span><div class="card stack" style="text-align:left"><div class="row"><span class="grow">Schaden</span><b class="num">${fmt(dmg)}</b></div><div class="row"><span class="grow">Bestwert heute</span><b class="num">${fmt(S.wb.best)} ${nb?'· neu!':''}</b></div><div class="row"><span class="grow">Platz (geschätzt)</span><b class="num">#${rank}</b></div><div class="row"><span class="grow">Belohnung</span><b class="num">+${dia} 💎 · +${kern} 🌀 Elementkerne</b></div></div><span class="sm muted">Abgerechnet wird um Mitternacht nach dem höchsten Schaden des Tages.</span><button class="btn gold" id="ovOk">Weiter</button></div></div>`;
   $('#ovOk').onclick=()=>{cancelAnimationFrame(raf);B=null;$('#battle').classList.add('hidden');$('#bOver').innerHTML='';render();MODALS.weltboss();};
@@ -1987,7 +2012,7 @@ function startTrial(c){if(!window.BE3D||!BE3D.ready||!BE3D.trial)return false;cl
         :`<div class="over"><div class="ocard"><h3 style="color:var(--danger)">Niederlage</h3><span class="sm muted">${c.title} · ${r.kills} Gegner besiegt</span><div class="card stack sm" style="text-align:left"><span>• Rüstung, Juwelen und Begleiter machen dich stärker (empfohlen ${fmt(c.req)} KK)</span><span>• Fähigkeiten mit hoher Qualität verdoppeln den Schaden</span></div><button class="btn" id="ovOk">Zurück</button></div></div>`;
       $('#phone').appendChild(d);if(r.win&&window.SFX)setTimeout(()=>SFX.reward(),500);d.querySelector('#ovOk').onclick=()=>{d.remove();render();if(c.back)c.back();};}});return true;}
 function trialWaves(n,base,extra,boss){const W=[];for(let i=0;i<n;i++){const L=[];for(let k=0;k<base+i;k++)L.push('normal');extra.forEach(([t,c])=>{for(let k=0;k<c+Math.floor(i/2);k++)L.push(t);});if(i===n-1&&boss)L.push(boss);W.push(L);}return W;}
-function startStory(){closeModal();cancelAnimationFrame(pvRAF);const st=stats(),h=heroOf();const fa={};Object.keys(S.fa).forEach(k=>{if(faOf(k))fa[k]={q:S.fa[k].q,st:S.fa[k].st,mul:faPower(k)};});
+function startStory(){week(1);closeModal();cancelAnimationFrame(pvRAF);const st=stats(),h=heroOf();const fa={};Object.keys(S.fa).forEach(k=>{if(faOf(k))fa[k]={q:S.fa[k].q,st:S.fa[k].st,mul:faPower(k)};});
   $('#meta').classList.add('off');
   BE3D.story({mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),ch:S.ch,lvl:S.lvl,w:(S.ch-1)%8,l:S.lvl-1,cycle:Math.floor((S.ch-1)/8),hero:h.m3||'schimpanse',el:h.el,st,req:reqKK(S.ch,S.lvl),spirit:spiritOf(),fa,weaponRar:S.weapon.rar,auto:!!S.autoBau,onEnd:storyEnd});}
 function winDeco(){const C=['#ffd24a','#ff7a3a','#5fd0ff','#9ff07a','#ff5fa8','#ffffff'];let h='<div class="wrays"></div><div class="wglow"></div>';
@@ -2186,6 +2211,20 @@ else {
   if(!localTest)newPlayer();
   buildStarter();
 }
+// Auch bereits begonnene, leere Dörfer erhalten genau eine Produktion.
+const vacant=S.vil.plots.find(p=>!p.b);
+if(vacant&&S.vil.coins<100&&!S.vil.plots.some(p=>vRate(p)>0))
+  Object.assign(vacant,{b:'banane',lv:1,t:Date.now()});
+calendar();saveGame();
+function checkDate(){
+  if(!document.hidden&&calendar()){
+    saveGame();
+    if(S.starterReady&&!$('#meta').classList.contains('off')){
+      closeModal();render();toast('Ein neuer Tag hat begonnen.');
+    }
+  }
+}
+addEventListener('visibilitychange',checkDate);setInterval(checkDate,30000);
 render();
 })();
 

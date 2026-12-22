@@ -2064,10 +2064,11 @@ let HVID=0;async function heroView(cv,k,opt={}){heroViewStop();const my=++HVID;c
   const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(!cv.isConnected||my!==HVID){stop();if(HV&&HV.my===my)HV=null;return;}idleT+=dt;if(drag==null){vel*=.93;rot+=vel;if(idleT>2.5)rot+=dt*.4;}pv.rotation.y=rot;if(mnt){pv.position.y=Math.sin(t/520)*h*.03;try{mnt.userData.tick(t/1000);}catch(_){}}mx.update(dt);r.render(sc,cam);raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
   const stop=()=>{cancelAnimationFrame(raf);mx.stopAllAction();cv.removeEventListener('pointerdown',down);cv.removeEventListener('pointermove',move);try{r.dispose();r.forceContextLoss();}catch(_){}};HV={stop,my};}
 window.BE3D={ready:false,heroView,heroViewStop,bossAlive:()=>enemies.some(e=>e.type==='boss'&&e.hp>0&&!e.lab),
-  async boss(o){if(lab)labClose();coverOn('👹 '+o.name);STORY={fa:o.fa,st:o.st,req:o.st.kk,spirit:0,pow:1};document.body.classList.add('story');$('#home').style.display='none';$('#map').style.display='none';
+  async boss(o){if(lab)labClose();coverOn('👹 '+o.name);STORY={fa:o.fa,st:o.st,cs:o.cs,req:8000,spirit:0,pow:1};document.body.classList.add('story');$('#home').style.display='none';$('#map').style.display='none';
     try{await storyHero(o);}catch(e){console.warn(e);}
     CUR={w:o.w,l:9};WAVES=[['n',1]];if(o.w!==WI)await setWorld(o.w);
-    STORY.pow=PROG[WI]*1.3;STORY.powA=STORY.pow;STORY.powH=STORY.pow*2.2;startGame();timers.length=0;phase='kampf';closeBau();$('#fight').style.display='none';$('.skills').style.visibility='';spawnQ=[];wave=1;
+    STORY.pow=PROG[WI]*1.3;const [attack,health]=storyPowAH();
+    STORY.powA=attack;STORY.powH=health*2.2;startGame();timers.length=0;phase='kampf';closeBau();$('#fight').style.display='none';$('.skills').style.visibility='';spawnQ=[];wave=1;
     WB={t:o.t||120,addT:5,dmg:0,k:8,onEnd:o.onEnd};document.body.classList.add('wb');buildArena();hero.obj.position.set(ARX,0,ARZ+5);hero.obj.rotation.y=Math.PI;$('#fight').style.display='none';snapCam();coverOff();
     const B=makeBug('boss');B.wb=1;B.chase=1;B.hp=B.max=1e9;B.dmg=Math.round(B.dmg*.4);B.name=o.name;B.g.position.set(ARX,0,ARZ-6);B.lx=0;B.lz=B.g.position.z;if(B.worm){B.wst='rise';B.wt=.7;B.under=0;B.g.visible=true;}
     later(()=>offer(true),300);toast('👹 '+o.name+': '+(o.msg||'2 Minuten, so viel Schaden wie möglich!'),2600);},
