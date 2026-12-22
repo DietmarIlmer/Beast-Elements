@@ -1986,3 +1986,5 @@ body.story #map,body.story #home{display:none!important}
 #meta .formSelect button{min-height:44px;font-variant-numeric:tabular-nums}
 #meta .hdet .practice{font-size:13px;font-weight:900;color:#4a291c;text-align:center}
 @media(max-height:700px){#meta .hdet{gap:7px}#meta .formPanel{padding:5px}}
+
+#app #kongShot em{margin-top:5px;padding:5px 12px;max-width:92%;background:#10212dcc;border-radius:12px;color:#fff4d6;font:800 14px/1.3 Nunito,sans-serif}
