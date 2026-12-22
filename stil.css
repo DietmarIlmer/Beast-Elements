@@ -1608,10 +1608,7 @@ body.story #map,body.story #home{display:none!important}
 #meta [data-jungle=yes] .pv-bottom .tag{background:#08271fd9!important}
 #meta [data-jungle=yes] .quick{align-self:center;width:min(78vw,320px)}
 #meta [data-jungle=yes] .trail button{background:#082a27bb;border-color:#ffe2a34d;border-radius:20px;min-height:38px;font-weight:800}
-#meta .pollen{position:absolute;width:4px;height:4px;background:#ffefa1;border-radius:50%;left:18%;bottom:16%;box-shadow:0 0 6px #ffed75,23px -64px #fff3ac,120px -19px #fff4ad,139px -98px #fff6bd,77px -128px #fff7c5;animation:bePollen 6s ease-in-out infinite alternate}
-@keyframes bePollen{from{opacity:.3}to{opacity:.95;transform:translate(8px,-20px)}}
 @media(max-height:710px){#meta [data-jungle=yes] .pv-bottom .tag.num{display:none}#meta [data-jungle=yes] .side{padding-top:38px}}
-@media(prefers-reduced-motion:reduce){#meta .pollen{animation:none}}
 
 /* Donnerkongs Auftritt */
 #app.showKong>:not(#c,#kongShot){visibility:hidden!important}
@@ -1713,3 +1710,22 @@ body.story #map,body.story #home{display:none!important}
 #meta .view:is([data-tab=ausr],[data-tab=shop])>.seg button{min-height:42px;padding-inline:3px;letter-spacing:0;font-size:clamp(11px,3.2vw,14px)!important}
 #meta .view[data-tab=fa] .combo{border-radius:13px;border:1px solid #d6aa6877}
 #meta .view[data-tab=fa] .combo.on{border-color:#ffdc81;box-shadow:inset 0 0 14px #f4ac451f}
+
+/* Die Wetterebene bleibt hinter dem Tier und nimmt keine Berührungen an. */
+#meta .weather{position:absolute;inset:0;pointer-events:none;--glint:#ffea82;--flight:riseLight}
+#meta .weather i{position:absolute;bottom:0;width:5px;height:5px;background:var(--glint);border-radius:50%;box-shadow:0 0 7px var(--glint);animation:var(--flight) 6s linear infinite;opacity:0}
+#meta .weather-2{--glint:#ff9a38}
+#meta .weather-2 i{width:3px;height:8px}
+#meta .weather-3{--glint:#cefcff}
+#meta .weather-3 i{background:#75ccff44;border:1px solid #d6ffff;width:9px;height:9px}
+#meta .weather-4{--glint:#ffd29b;--flight:driftEast}
+#meta .weather-5{--glint:#fff;--flight:fallSnow}
+#meta .weather-6{--glint:#ecff8a;--flight:driftEast}
+#meta .weather-6 i{width:12px;border-radius:90% 0}
+#meta .weather-7 i{width:9px;height:9px;border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+#meta .weather-8{--glint:#70ffea}
+#meta .weather-8 i:nth-child(odd){--glint:#eb92ff}
+@keyframes riseLight{0%{transform:translateY(0)}35%,60%{opacity:.94}50%{transform:translate(12px,-12dvh)}100%{transform:translate(-5px,-25dvh)}}
+@keyframes fallSnow{0%{transform:translate(-12px,-26dvh)}35%,70%{opacity:.85}55%{transform:translate(10px,-12dvh)}100%{transform:translateY(0)}}
+@keyframes driftEast{0%{transform:translate(-60px,-12dvh) rotate(-35deg)}40%,70%{opacity:.8}100%{transform:translate(60px,-4dvh) rotate(185deg)}}
+@media(prefers-reduced-motion:reduce){#meta .weather{display:none}#meta .weather i{animation:none}}
