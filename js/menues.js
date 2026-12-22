@@ -854,10 +854,24 @@ const heroCan=k=>S.owned[k]&&S.owned[k]<HMAX&&(S.hfr[k]||0)>=HSTAR[S.owned[k]];
 function heroGive(k,fr){zlEnsure();if(!S.owned[k]){S.owned[k]=1;return true;}S.hfr[k]=(S.hfr[k]||0)+(fr||HDUP);return false;}
 function heroStar(k){if(!heroCan(k))return;S.hfr[k]-=HSTAR[S.owned[k]];S.owned[k]++;saveGame();if(window.SFX&&SFX.reward)SFX.reward();toast(HEROES[k].n+' → '+S.owned[k]+'★!');}
 function formPreview(k){
-  if(!heroTales[HEROES[k].m3])return '';
-  const current=Math.min(2,formRank(k));
-  return `<div class="formSelect" aria-label="Aussehen ansehen">${[0,1,2].map(i=>
-    `<button data-form="${i}" aria-pressed="${i===current}">${rankNames[i]}<small>${i===current?'Aktuell':i>current?'Vorschau · '+ranks[i]+' ★':'Freigeschaltet'}</small></button>`).join('')}</div>`;
+  const current=formRank(k);
+  return `<div class="formSelect" aria-label="Rang ansehen">${ranks.map((n,i)=>
+    `<button data-form="${i}" aria-label="${rankNames[i]} ab ${n||1} Sternen" aria-pressed="${i===current}">${n||1} ★<small>${i===current?'Aktiv':i>current?'Vorschau':'✓'}</small></button>`).join('')}</div>
+    <div class="practice" aria-live="polite"></div>`;
+}
+function previewRank(b,k,i){
+  const h=HEROES[k],current=formRank(k),stage=b.querySelector('.hd-img');
+  stage.querySelector('img').src=heroArt(k,i);
+  stage.querySelector('canvas')?.remove();
+  if(i&&window.BE3D?.crestArt){
+    const c=BE3D.crestArt(i,ELEM[h.el].c);
+    c.setAttribute('aria-hidden','true');stage.prepend(c);
+  }
+  const cost=HSTAR.slice(S.owned[k],ranks[i]).reduce((a,v)=>a+v,0);
+  const left=Math.max(0,cost-(S.hfr[k]||0));
+  const status=i===current?'Aktiv':i<current?'Erreicht':left?'Noch '+left.toLocaleString('de-DE')+' Fragmente':'Genug Fragmente';
+  b.querySelector('.practice').textContent=rankNames[i]+' · '+status;
+  b.querySelectorAll('[data-form]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.form===i)));
 }
 function heroDetail(k,unlocked=false){zlEnsure();const h=HEROES[k],st=S.owned[k]||0,fr=S.hfr[k]||0,need=st&&st<HMAX?HSTAR[st]:0;
   modal(h.n,`<div class="hdet" style="--rc:${RAR[h.rar||1].c}"><div class="hd-img ${unlocked?'formUp':''}"><img src="${heroArt(k)}" alt="${h.n}"></div>
@@ -869,11 +883,8 @@ function heroDetail(k,unlocked=false){zlEnsure();const h=HEROES[k],st=S.owned[k]
    <button class="btn gold" id="hdUp" style="width:100%" ${heroCan(k)?'':'disabled'}>${st>=HMAX?'Maximal':'⬆️ Aufwerten auf '+(st+1)+'★'}</button>
    <p class="sm muted" style="margin:0;text-align:center">Doppelte Helden aus Ziehungen werden zu ${HDUP} Fragmenten. Nach 5 goldenen Sternen werden sie lila, nach 10 rot.</p>`:''}</div>`,
   b=>{
-    const forms=b.querySelectorAll('[data-form]');
-    forms.forEach(x=>x.onclick=()=>{
-      forms.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===x)));
-      b.querySelector('.hd-img img').src=heroArt(k,+x.dataset.form);
-    });
+    if(st)previewRank(b,k,formRank(k));
+    b.querySelectorAll('[data-form]').forEach(x=>x.onclick=()=>previewRank(b,k,+x.dataset.form));
     const u=b.querySelector('#hdUp');if(u)u.onclick=()=>{const before=formRank(k);heroStar(k);render();heroDetail(k,formRank(k)>before);};});}
 function viewHeld(v){
   const st=stats(); const supTxt=['10 %','8 %','6 %'], lock=[null,'Kapitel 8','Level 50'];
@@ -2571,8 +2582,8 @@ function startStory(){week(1);eventProgress(S.ev,1);closeModal();cancelAnimation
   BE3D.story({form:formRank(S.main),mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),ch:S.ch,lvl:S.lvl,w:(S.ch-1)%8,l:S.lvl-1,cycle:Math.floor((S.ch-1)/8),hero:h.m3||'schimpanse',el:h.el,st,req:reqKK(S.ch,S.lvl),spirit:spiritOf(),fa,weaponRar:S.weapon.rar,auto:!!S.autoBau,onEnd:storyEnd});}
 function winDeco(){const C=['#ffd24a','#ff7a3a','#5fd0ff','#9ff07a','#ff5fa8','#ffffff'];let h='<div class="wrays"></div><div class="wglow"></div>';
   for(let i=0;i<40;i++)h+=`<i class="cf" style="left:${Math.random()*100}%;--d:${(Math.random()*2.5).toFixed(2)}s;--t:${(2.4+Math.random()*1.8).toFixed(2)}s;--c:${C[i%C.length]};--r:${Math.random()*360|0}deg;--w:${6+Math.random()*6|0}px"></i>`;return h;}
-function showResult(html){const d=document.createElement('div');
-  if(window.SFX&&/over win/.test(html))setTimeout(()=>{if(d.isConnected)SFX.reward();},500);
+function showResult(html,world){const d=document.createElement('div');
+  if(window.SFX&&/over win/.test(html))setTimeout(()=>{if(d.isConnected){SFX.reward();if(world!=null)SFX.refrain(world,0,true);}},500);
   d.id='resOver';d.innerHTML=html;$('#phone').appendChild(d);d.querySelector('#ovOk').onclick=()=>{d.remove();render();};}
 function chapterAction(key){
   const helm=S.gear[0];
@@ -2638,7 +2649,7 @@ function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
   if(win){delete S.spirit[key];const g=1800+S.lvl*150+(boss?1500:0);S.gold+=g;S.faT+=2+(boss?2:0);winGold=g;winFa=2+(boss?2:0);S.lvl++;if(S.lvl>lvPer(S.ch)){S.lvl=1;S.ch++;chUp=1;levelGain=addPxp(100*(S.ch-1),true);}dq(0);
     html=`<div class="over win storyPrize ${trophy?'chapterPrize':''}">${winDeco()}<div class="ocard wcard"><div class="wbig">${chUp?'WELTSIEG!':boss?'BOSS-SIEG!':'SIEG!'}</div><div class="wsub">${chUp&&finales[S.ch-2]||'Level '+key+' geschafft'}</div><span class="sm muted">${boss?'👹 '+done[3]+' besiegt · ':''}${r.kills} Gegner · Lager ${Math.round(r.base*100)} %</span>${buddy}${chestRow}<div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+${2+(boss?2:0)}</b></div><div class="row"><span class="grow">Spieler-EP beim Start</span><b class="num">+${5*epSta()}</b></div>${drop?`<div class="row"><span class="grow planPrize ${chUp?'worldPlan':''}">${drop}</span></div>`:''}${chUp?`${levelGain?`<div class="levelGain"><b>★ Level ${S.lv-levelGain} → ${S.lv}</b> · +${50*levelGain} 💎 · +${levelGain} Helden-Ticket · +${levelGain} % ATK und HP${[10,15,20,25,35,40,50].includes(S.lv)?' · Neuer Modus!':''}${S.lv%10===0?' · Neuer Avatarrahmen!':''}</div>`:''}<div class="row"><span class="grow">Bonus-EP</span><b class="num">+${100*(S.ch-1)}</b></div><div class="row"><span class="grow">Neue Welt</span><b>${chName(S.ch)[0]} ${chName(S.ch)[1]}</b></div>`:''}</div><div class="row wacts" style="gap:8px;justify-content:center">${chapterAction(key)?`<button class="btn small blue" id="chapterAct">${chapterAction(key)}</button>`:`<button class="btn small blue" id="ovAd" ${adWinLeft()?'':'disabled'}>${S.adFree?'✨':'📺'} Belohnung ×2 <small class="num">${adWinLeft()}/5</small></button>`}<button class="btn small" id="ovOk">Zurück</button></div><button class="btn gold wgo" id="ovNext">⚔️ Nächstes Level <small style="font-size:13px">⚡5</small></button></div></div>`;}
   else html=`<div class="over"><div class="ocard"><h3 style="color:var(--danger)">Lager gefallen</h3><span class="sm muted">Welle ${r.wave}/${r.waves} erreicht · die 5 Ausdauer haben trotzdem ${5*epSta()} Spieler-EP gebracht.</span><span class="sm" style="color:var(--gold)">🔥 Kampfgeist: beim nächsten Versuch +${Math.round(spiritOf()*100)} % ATK und HP (max. +30 %)</span>${buddy}${chestRow}${powerUpBox()}<div class="row" style="gap:8px;justify-content:center"><button class="btn small gold" id="ovRetry">🔄 Nochmal <small>⚡5</small></button><button class="btn small" id="ovOk">Zurück</button></div></div></div>`;
-  saveGame();render();showResult(html);
+  saveGame();render();showResult(html,chUp?(S.ch-2)%8:null);
   const R=document.getElementById('resOver');if(!R)return;const play=()=>{R.remove();if(S.sta<5){render();MODALS.staBuy();return;}spendEnergy(5);addPxp(5*epSta());refreshTop();startStory();};
   if(trophy)R.querySelector('#sagaWin').onclick=()=>chronicle(trophy-1);
   const act=R.querySelector('#chapterAct');
@@ -2815,7 +2826,12 @@ function powerUpBox(){const r=reqKK(S.ch,S.lvl),k=stats().kk,gap=Math.max(0,r-k)
       panda:[[610,890,.14],[870,630,.19]],
       schimpanse:[[340,530,.09],[420,690,.11],[540,850,.16]]
     };
-    (calls[animal]||[[550,690,.14],[730,890,.14]]).forEach(([f0,f1,dur],i)=>
+    const pitch={erdmann:765,pinguin:440,hase:850,lamm:670,waschbaer:530,mandrill:270,luchs:620,otter:730,
+      wildschwein:175,polarfuchs:810,fennek:940,hirsch:370,wolf:315,gorilla:155,loewe:210,krokodil:145,
+      nashorn:180,eisbaer:240,drache:110,tiger:285,werwolf:195}[animal]||550;
+    const motif=pitch<350?[[pitch,pitch*1.5,.22],[pitch*1.4,pitch*.68,.33]]:
+      [[pitch,pitch*1.28,.12],[pitch*1.42,pitch,.17]];
+    (calls[animal]||motif).forEach(([f0,f1,dur],i)=>
       tone({f0,f1,dur,dl:i*.155,type:animal==='ente'?'sawtooth':'triangle',lp:1450,vol:.045,at:.018,rel:.08}));
   }
   const themes=[
@@ -2834,7 +2850,21 @@ function powerUpBox(){const r=reqKK(S.ch,S.lvl),k=stats().kk,gap=Math.max(0,r-k)
     [523,659,784,1047,1319,1568].slice(0,3+Math.min(rank,3)).forEach((f,i)=>
       blip(f,f*1.01,.36,'sine',.085,i*.084));
   }
-  window.SFX={fx,greet,summon,tap:()=>blip(560,280,.07,'triangle',.09),cta:()=>{blip(620,930,.08,'triangle',.1);blip(930,1400,.12,'sine',.07,.05);},tab:()=>blip(420,760,.09,'sine',.08),
+  // Wellen greifen die Melodie ihrer Welt auf. Ein Weltsieg löst sie auf.
+  function refrain(world,wave,finish=false){
+    if(!AC||AC.state!=='running'||musOff||document.hidden)return;
+    const notes=themes[world];
+    if(!notes)return;
+    const path=finish?[0,1,2,3,2,0]:wave%2?[0,2,1,2]:[2,1,0,1];
+    const beat=finish?.19:.14;
+    path.forEach((v,i)=>{
+      const last=i===path.length-1;
+      tone({bus:MB,f0:NF(notes[v]+(finish&&last?12:finish?0:-12)),
+        dl:i*beat,dur:last?.78:.29,at:.018,rel:last?.55:.18,
+        type:finish?'sine':'triangle',vol:finish?.17:.11});
+    });
+  }
+  window.SFX={fx,greet,summon,refrain,tap:()=>blip(560,280,.07,'triangle',.09),cta:()=>{blip(620,930,.08,'triangle',.1);blip(930,1400,.12,'sine',.07,.05);},tab:()=>blip(420,760,.09,'sine',.08),
     open:()=>blip(330,660,.12,'sine',.06),back:()=>blip(600,300,.09,'sine',.06),reward:()=>[523,659,784,1047,1319].forEach((f,i)=>blip(f,f*1.02,.2,'triangle',.08,i*.075)),
     get mode(){return cur},get el(){return el},get step(){return step},get mg(){return MG&&MG.gain.value},get ctx(){return AC},get out(){return M},
     get mute(){return mute},set mute(v){mute=!!v;try{localStorage.setItem('be_mute',mute?'1':'0');}catch(e){}if(SB)SB.gain.value=mute?0:.9;},
