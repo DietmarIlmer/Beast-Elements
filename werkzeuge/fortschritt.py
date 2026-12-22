@@ -68,12 +68,49 @@ def kombi(pg, url):
     }""")
 
 
+def wasser(pg, url):
+    pg.goto(url)
+    pg.locator("#picks button").nth(2).tap()
+    pg.locator("#pickGo").tap()
+    pg.locator("#tSkip").tap()
+    pg.wait_for_function("() => window.BE3D && BE3D.ready", timeout=60000)
+    pg.evaluate("""() => {
+        BEMETA.S.lvl=3;BEMETA.render();document.querySelector('#enter').click();
+    }""")
+    pg.wait_for_function("() => __g.st==='play' && __g.CUR.l===2")
+    pg.evaluate("""() => {
+        const g=__g;
+        window.__noAnim=true;g.startKampf();
+        for(const first of [true,false]){
+          g.offer(first);document.querySelector('#lvC .lc').click();
+        }
+        if(g.own.flut!==3||g.own.strahl!==3||BEMETA.S.fa.strahl)throw Error('Wasserprobe');
+        g.hero.atkCd=10;
+        g.abT.flut=g.abT.strahl=10;
+        g.spawn('normal',3);
+        const targets=g.E.slice(-3),p=g.hero.obj.position;
+        targets.forEach((e,i)=>{
+            e.g.position.set(p.x+(i===2?1.6:0),0,p.z-[3,5,4][i]);
+            e.hp=e.max=10000;e.spd=0;
+        });
+        if(!g.cast('strahl'))throw Error('Kein Strahl');
+        g.sim(.35);
+        if(!targets.slice(0,2).every(e=>e.hp<10000)||targets[2].hp!==10000)
+            throw Error('Strahl trifft falsche Ziele');
+        const before=targets.map(e=>e.hp);
+        if(!g.cast('flut'))throw Error('Keine Welle');
+        g.sim(.65);
+        if(!targets.every((e,i)=>e.hp<before[i]&&e.slowT>0&&e.kb?.z<0))
+            throw Error('Wellenwirkung fehlt');
+    }""")
+
+
 if __name__ == "__main__":
     srv, url = server()
     try:
         with sync_playwright() as p:
             b = browser(p)
-            for test in (pruefen, kombi):
+            for test in (pruefen, kombi, wasser):
                 page = b.new_page(viewport=dict(width=360, height=760), is_mobile=True, has_touch=True)
                 test(page, url)
                 page.close()
