@@ -2188,15 +2188,38 @@ const VB={rathaus:['Rathaus','🏛️',null,0,'Bestimmt die Dorfstufe und wie vi
   ofen:['Lehmofen','🔥','feuer',11,'Produziert Dorfmünzen'],steinbruch:['Steinbruch','⛰️','erde',10,'Produziert Dorfmünzen'],eishaus:['Eiskeller','❄️','eis',9,'Produziert Dorfmünzen'],windrad:['Windrad','🌬️','wind',10,'Produziert Dorfmünzen'],lager:['Vorratslager','📦',null,0,'Mehr Lagerplatz: Gebäude sammeln länger']};
 const vCap=()=>{const l=S.vil.plots.find(p=>p.b==='lager');return 8+(l?l.lv*4:0);};
 const vRate=p=>{const d=VB[p.b];if(!d||!d[3])return 0;let r=d[3]*p.lv;if(p.w){r*=HEROES[p.w].el===d[2]?1.5:1.15;}return r;};
-const vStock=p=>Math.min(vRate(p)*vCap(),vRate(p)*(Date.now()-p.t)/3600000*6);
+const vInterval=600000;
+function vStock(p,now=Date.now()){
+  const rate=vRate(p);
+  return Math.min(Math.floor(rate*6*vCap()),rate*Math.max(0,now-p.t)/vInterval);
+}
+// Beim Ausbau und Bewohnerwechsel nur künftige Produktion beschleunigen.
+function villageChange(change){
+  const now=Date.now(),plots=S.vil.plots;
+  const stock=plots.map(p=>p.t?vStock(p,now):0);
+  change();
+  plots.forEach((p,i)=>{
+    const rate=vRate(p);
+    if(rate)p.t=now-stock[i]*vInterval/rate;
+  });
+  saveGame();
+}
+function villageLight(hour){
+  return hour<6||hour>=20?'night':hour<9?'dawn':hour>=17?'dusk':'day';
+}
+function villageLife(){
+  const guests=[S.main,...Object.keys(S.owned).filter(k=>k!==S.main&&S.owned[k]>0)].slice(0,3);
+  return '<div class="villLife" aria-hidden="true">'+guests.map(k=>'<span><img src="'+heroArt(k)+'" alt=""></span>').join('')+
+    Array.from({length:12},(_,i)=>'<i style="left:'+(9+i*37%83)+'%;top:'+(16+i*13%70)+'%;animation-delay:-'+i*1.3+'s"></i>').join('')+'</div>';
+}
 function vReady(){return S.vil.plots.some(p=>p.t&&vStock(p)>=5);}
 function openVillage(){$('#villScr').classList.remove('hidden');renderVillage();}
 function renderVillage(){const V=S.vil,el=$('#villScr');const tabs=[['dorf','🏡','Dorf'],['bew','🐾','Bewohner'],['shop','🏪','Dorfladen'],['info','ℹ️','So geht’s']];
   const used=V.plots.filter(p=>p.b).length,maxB=3+V.lv*2;let body='';
   if(V.tab==='dorf'){const VI={rathaus:'v_rathaus',banane:'v_banane',muehle:'v_muehle',ofen:'v_ofen',steinbruch:'v_stein',eishaus:'v_eis',windrad:'v_wind',lager:'v_lager'};
-    body=`<div class="scene sc-dorf"><div class="stage"><img src="img/sc_dorf.webp" alt="" draggable="false">${V.plots.map((p,i)=>{const sp=SCSPOTS.dorf[i];if(!sp)return '';
+    body=`<div class="scene sc-dorf" data-light="${villageLight(new Date().getHours())}"><div class="stage"><img src="img/sc_dorf.webp" alt="" draggable="false">${villageLife()}${V.plots.map((p,i)=>{const sp=SCSPOTS.dorf[i];if(!sp)return '';
       if(!p.b)return `<button class="vplot empty" data-p="${i}" style="left:${sp.x}%;top:${sp.y}%"><span class="vadd">+</span><span class="plate sm">Bauplatz</span></button>`;
-      const d=VB[p.b],st=p.t?Math.floor(vStock(p)):0;return `<button class="vplot" data-p="${i}" style="left:${sp.x}%;top:${sp.y}%">${st>=1?`<span class="vbub num"><img src="img/i_coin.webp" alt="">${st}</span>`:''}<img class="vb ${p.b==='rathaus'?'vr':''}" src="img/${VI[p.b]}.webp" alt=""><span class="plate">${d[0]} <i class="num">Lv ${p.lv}</i></span>${p.w?`<canvas class="wk" width="40" height="40" data-w="${p.w}"></canvas>`:''}</button>`;}).join('')}</div>
+      const d=VB[p.b],st=p.t?Math.floor(vStock(p)):0;return `<button class="vplot" data-tier="${Math.min(3,Math.ceil(p.lv/2))}" data-p="${i}" style="left:${sp.x}%;top:${sp.y}%">${st>=1?`<span class="vbub num"><img src="img/i_coin.webp" alt="">${st}</span>`:''}<img class="vb ${p.b==='rathaus'?'vr':''}" src="img/${VI[p.b]}.webp" alt=""><span class="plate">${d[0]} <i class="num">Lv ${p.lv}</i></span>${p.w?`<canvas class="wk" width="40" height="40" data-w="${p.w}"></canvas>`:''}</button>`;}).join('')}</div>
       <div class="vtop"><img src="img/i_coin.webp" alt=""><b class="num">${Math.floor(V.coins)}</b><span>Dorfstufe ${V.lv} · ${used}/${Math.min(9,maxB)} bebaut</span><button class="btn small gold" id="vAll">Einsammeln</button></div></div>`;}
   if(V.tab==='bew'){const busy=V.plots.map(p=>p.w).filter(Boolean);body=`<p class="sm muted" style="margin-top:0">Jeder gesammelte Held lebt im Dorf und kann in einem Gebäude arbeiten. Passt sein Element zum Gebäude, produziert es 50 % mehr, sonst 15 %.</p><ul class="list">${Object.keys(S.owned).map(k=>{const pl=V.plots.find(p=>p.w===k);return `<li class="rank" style="grid-template-columns:44px 1fr"><canvas width="88" height="88" data-w="${k}" style="width:44px;height:44px"></canvas><span><b>${HEROES[k].n}</b> ${ELEM[HEROES[k].el].g}<br><span class="sm muted">${pl?'arbeitet in: '+VB[pl.b][0]:'frei'}</span></span></li>`;}).join('')}</ul>`;}
   if(V.tab==='shop'){body=`<div class="vcard row" style="margin-bottom:8px"><span style="font-size:26px">🪙</span><b class="grow">Dorfmünzen</b><b class="num">${Math.floor(V.coins)}</b></div><ul class="list">${[['🔨','Schmiedehämmer ×10',120],['⛏️','Spitzhacken ×10',100],['💣','Bombe ×2',150],['🧩','Helden-Fragmente (Wahl) ×5',250],['✨','Essenz ×40',90],['🏠','Dorf-Kostüm „Bauernhut“ (+1 % HP Besitz)',800]].map((x,i)=>!villageRewards[i]?'':`<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}</span><button class="btn small gold" data-vb="${i}" data-c="${x[2]}" ${V.coins<x[2]?'disabled':''}>${x[2]} 🪙</button></li>`).join('')}</ul>`;}
@@ -2205,20 +2228,28 @@ function renderVillage(){const V=S.vil,el=$('#villScr');const tabs=[['dorf','�
   $('#vX').onclick=()=>{el.classList.add('hidden');render();};
   el.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{V.tab=b.dataset.vt;renderVillage();});
   el.querySelectorAll('canvas[data-w]').forEach(c=>portrait(c,c.dataset.w));
-  const all=$('#vAll');if(all)all.onclick=()=>{let n=0;V.plots.forEach(p=>{if(p.t){n+=Math.floor(vStock(p));p.t=Date.now();}});V.coins+=n;toast(n?'+'+n+' Dorfmünzen':'Noch nichts zum Einsammeln');renderVillage();};
+  const all=$('#vAll');if(all)all.onclick=()=>{let n=0;
+    const now=Date.now();
+    for(const p of V.plots){
+      if(!p.t||!vRate(p))continue;
+      const stock=vStock(p,now),whole=Math.floor(stock);
+      if(!whole)continue;
+      n+=whole;p.t=now-(stock-whole)*vInterval/vRate(p);
+    }
+    V.coins+=n;saveGame();toast(n?'+'+n+' Dorfmünzen':'Noch nichts zum Einsammeln');renderVillage();};
   el.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const i=+b.dataset.vb,c=+b.dataset.c;if(!villageRewards[i]||V.coins<c)return;V.coins-=c;villageRewards[i]();saveGame();toast('Gekauft');renderVillage();});
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>villPlot(+b.dataset.p));
 }
 function villPlot(i){const V=S.vil,p=V.plots[i],maxB=3+V.lv*2;
   if(!p.b){if(V.plots.filter(q=>q.b).length>=maxB){toast('Rathaus ausbauen für mehr Bauplätze.');return;}
     const opts=Object.keys(VB).filter(k=>k!=='rathaus'&&!V.plots.some(q=>q.b===k));
-    modal('Gebäude bauen',`<ul class="list">${opts.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><span class="g">${VB[k][1]}</span><span><b>${VB[k][0]}</b> ${VB[k][2]?ELEM[VB[k][2]].g:''}<small>${VB[k][4]} · Kosten 100 🪙</small></span></button></li>`).join('')}</ul>`,b=>b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{if(V.coins<100){toast('Nicht genug Dorfmünzen.');return;}V.coins-=100;V.plots[i]={b:x.dataset.k,lv:1,w:null,t:VB[x.dataset.k][3]?Date.now():0};closeModal();toast(VB[x.dataset.k][0]+' gebaut');renderVillage();}));return;}
+    modal('Gebäude bauen',`<ul class="list">${opts.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><span class="g">${VB[k][1]}</span><span><b>${VB[k][0]}</b> ${VB[k][2]?ELEM[VB[k][2]].g:''}<small>${VB[k][4]} · Kosten 100 🪙</small></span></button></li>`).join('')}</ul>`,b=>b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{if(V.coins<100){toast('Nicht genug Dorfmünzen.');return;}villageChange(()=>{V.coins-=100;V.plots[i]={b:x.dataset.k,lv:1,w:null,t:VB[x.dataset.k][3]?Date.now():0};});closeModal();toast(VB[x.dataset.k][0]+' gebaut');renderVillage();}));return;}
   const d=VB[p.b],cost=Math.round(80*Math.pow(1.6,p.lv)),maxLv=p.b==='rathaus'?10:V.lv*2+1;
   modal(d[0],`<div class="card stack"><div class="row"><span style="font-size:36px">${d[1]}</span><div class="grow"><b>Stufe ${p.lv}</b><div class="sm muted">${d[4]}</div></div></div>${vRate(p)?`<span class="sm num">Produktion: ${vRate(p).toFixed(0)} 🪙 pro 10 min · Lager ${vCap()} h</span>`:''}${d[2]?`<span class="sm">Bewohner: ${p.w?HEROES[p.w].n:'keiner'} · bestes Element: ${ELEM[d[2]].g} ${ELEM[d[2]].n}</span>`:''}</div>
    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn small" id="vUp" ${p.lv>=maxLv?'disabled':''}>${p.lv>=maxLv?'Erst Rathaus ausbauen':'Ausbauen · '+cost+' 🪙'}</button>${d[2]?'<button class="btn small blue" id="vW">Bewohner wählen</button>':''}</div>`,b=>{
-   b.querySelector('#vUp').onclick=()=>{if(V.coins<cost){toast('Nicht genug Dorfmünzen.');return;}V.coins-=cost;p.lv++;if(p.b==='rathaus')V.lv=p.lv;toast(d[0]+' Stufe '+p.lv);closeModal();renderVillage();};
+   b.querySelector('#vUp').onclick=()=>{if(V.coins<cost){toast('Nicht genug Dorfmünzen.');return;}villageChange(()=>{V.coins-=cost;p.lv++;if(p.b==='rathaus')V.lv=p.lv;});toast(d[0]+' Stufe '+p.lv);closeModal();renderVillage();};
    const w=b.querySelector('#vW');if(w)w.onclick=()=>{const free=Object.keys(S.owned).filter(k=>!V.plots.some(q=>q.w===k)||p.w===k);
-     modal('Bewohner wählen',`<ul class="list">${free.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" data-w="${k}" style="width:40px;height:40px"></canvas><span><b>${HEROES[k].n}</b> ${ELEM[HEROES[k].el].g}<small>${HEROES[k].el===d[2]?'passendes Element: +50 %':'+15 %'}</small></span></button></li>`).join('')}</ul>`,b2=>{b2.querySelectorAll('canvas[data-w]').forEach(c=>portrait(c,c.dataset.w,'#29368c'));b2.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{p.w=x.dataset.k;closeModal();renderVillage();});});};});
+     modal('Bewohner wählen',`<ul class="list">${free.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" data-w="${k}" style="width:40px;height:40px"></canvas><span><b>${HEROES[k].n}</b> ${ELEM[HEROES[k].el].g}<small>${HEROES[k].el===d[2]?'passendes Element: +50 %':'+15 %'}</small></span></button></li>`).join('')}</ul>`,b2=>{b2.querySelectorAll('canvas[data-w]').forEach(c=>portrait(c,c.dataset.w,'#29368c'));b2.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{villageChange(()=>{p.w=x.dataset.k;});closeModal();renderVillage();});});};});
 }
 /* ================= WELTBOSS ================= */
 const WB_ELS=['blitz','feuer','wasser','erde','eis','wind','licht','schatten'];
