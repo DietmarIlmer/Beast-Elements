@@ -541,9 +541,22 @@ const forestLines=[
   'Da! Ein Hilferuf hinter dem Tor!',
   'Halt durch! Wir holen dich da raus.'
 ];
+const forgeLines=[
+  'Die Schmiede ist kalt. Wo ist das Feuer?',
+  'Schau! Glühende Spuren im Staub.',
+  'Sie führen zur alten Brücke.',
+  'Vorsicht, die Planken glühen!',
+  'Da drüben! Etwas huscht in die Höhle.',
+  'Hörst du das Niesen?',
+  'Bei jedem Nieser sprühen Funken!',
+  'Eine Schuppe. Sie ist noch warm.',
+  'Er hat die Glut im Maul!',
+  'Hol die Glut für die Schmiede zurück!'
+];
 function viewHome(v){
-  const first=S.ch===1, quiet=first&&S.homeLayoutSet&&!S.fullHome;
-  v.dataset.jungle=first?"yes":"no";
+  const first=S.ch===1, scenic=first||S.ch===2, quiet=scenic&&S.homeLayoutSet&&!S.fullHome;
+  v.dataset.volcano=S.ch===2?"yes":"no";
+  v.dataset.jungle=scenic?"yes":"no";
   const h=heroOf(),el=elOf();
   const ready=FT.some(f=>S.ftue.c[f[0]]&&!S.ftue.cl[f[0]]);
   const goal=friendPending()?'<button class="tag sm ftuetag" id="rescue">Freund retten</button>':ready||first&&S.lvl===1?`<button class="tag sm ftuetag" data-m="ftue">${ready?'Startgeschenk abholen':'Verteidige die Lichtung'}</button>`:mqTag();
@@ -556,11 +569,11 @@ function viewHome(v){
      <button class="sbtn" data-m="rang"><span class="g"><img class="ii" src="img/i_trophy.webp" alt=""></span>Rang</button>
    </div>
    <div class="center">
-     <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio">${first?'<i class="pollen"></i>':`<i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><img src="img/w_${(S.ch-1)%8}.webp" alt="" draggable="false">`}
+     <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio">${scenic?'<i class="pollen"></i>':`<i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><img src="img/w_${(S.ch-1)%8}.webp" alt="" draggable="false">`}
       <button id="friend" aria-label="${h.n} begrüßen" style="--shine:${el.c}"><img src="img/h_${h.m3}.webp" alt="${h.n}"></button></div>
 <div class="pv-top hd"><div class="wtag">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch}</div><div class="wtitle">${chName(S.ch)[1]}</div>
    <button class="lvpath" data-m="karte">${Array.from({length:lvPer(S.ch)},(_,i)=>{const L=i+1,b=isBossLv(L);return `<i class="${L<S.lvl?'ok':L===S.lvl?'cur':''} ${b?'boss':''}">${L<S.lvl?'✓':b?'👹':L}</i>`;}).join('<u></u>')}</button></div>
-       <div class="pv-bottom">${first?`<span class="forestLine">${forestLines[S.lvl-1]}</span>`:''}<button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"👹 Boss":"⚔️ Start"):"3D lädt …"}</span><span class="bs-c">⚡5</span></button>${goal}${!first&&Object.keys(S.ftue.cl).length<FT.length?'<button class="tag sm ftuetag" data-m="ftue">Startziele</button>':''}<button class="tag sm en-open">${isBossLv(S.lvl)?'👹 Boss-Level: '+chInfo(S.ch)[3]:'🐾 '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · 🔥 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
+       <div class="pv-bottom">${scenic?`<span class="forestLine">${(first?forestLines:forgeLines)[S.lvl-1]}</span>`:''}<button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"👹 Boss":"⚔️ Start"):"3D lädt …"}</span><span class="bs-c">⚡5</span></button>${goal}${!scenic&&Object.keys(S.ftue.cl).length<FT.length?'<button class="tag sm ftuetag" data-m="ftue">Startziele</button>':''}<button class="tag sm en-open">${isBossLv(S.lvl)?'👹 Boss-Level: '+chInfo(S.ch)[3]:'🐾 '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · 🔥 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
      </div>
      <div class="quick">
        <button class="qbtn" data-m="offline"><span class="g"><img class="ii" src="img/i_chest.webp" alt=""></span><span>Offline<small class="num">${Math.floor(om/60)} h ${om%60} min</small></span>${om>60?'<i class="dot"></i>':''}</button>
@@ -574,10 +587,11 @@ function viewHome(v){
      <button class="sbtn" data-m="beutel"><span class="g"><img class="ii" src="img/i_bag.webp" alt=""></span>Beutel${S.bag.truheG+S.bag.truheJ>0?'<i class="dot"></i>':''}</button>
      <button class="sbtn" data-m="news"><span class="g"><img class="ii" src="img/i_mega.webp" alt=""></span>News${S.newsSeen?'':'<i class="dot"></i>'}</button>
    </div></div>
-   <div class="trail">${quiet?'<button class="tag" data-m="daily">Ziele</button>':first?'<button class="tag en-open">Gegner</button>':''}
+   <div class="trail">${quiet?'<button class="tag" data-m="daily">Ziele</button>':scenic?'<button class="tag en-open">Gegner</button>':''}
+   ${S.ch===2?'<button class="tag" data-m="chat">Chat</button>':''}
    <button class="tag" data-m="ftue">Startziele</button>
-   ${first?`<button class="tag" id="moreHome">${quiet?'Seitenleisten':'Kompakt'}</button>`:'<button class="tag" data-m="chat">Chat</button>'}</div>`;
-  if(first)$('#moreHome').onclick=()=>{S.homeLayoutSet=true;S.fullHome=quiet;saveGame();render();};
+   ${scenic?`<button class="tag" id="moreHome">${quiet?'Seitenleisten':'Kompakt'}</button>`:'<button class="tag" data-m="chat">Chat</button>'}</div>`;
+  if(scenic)$('#moreHome').onclick=()=>{S.homeLayoutSet=true;S.fullHome=quiet;saveGame();render();};
   if(friendPending())$('#rescue').onclick=rescue;
   const friend=$('#friend');
   friend.onclick=()=>{
@@ -2118,7 +2132,7 @@ function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
   const drop=win?bpLevelDrop(S.ch,S.lvl):'';
   let winGold=0,winFa=0;
   if(win){delete S.spirit[key];const g=1800+S.lvl*150+(boss?1500:0);S.gold+=g;S.faT+=2+(boss?2:0);winGold=g;winFa=2+(boss?2:0);S.lvl++;if(S.lvl>lvPer(S.ch)){S.lvl=1;S.ch++;chUp=1;addPxp(100*(S.ch-1));}dq(0);
-    html=`<div class="over win">${winDeco()}<div class="ocard wcard"><div class="wbig">SIEG!</div><div class="wsub">Level ${key} geschafft</div><span class="sm muted">${boss?'👹 '+done[3]+' besiegt · ':''}${r.kills} Gegner · Lager ${Math.round(r.base*100)} %</span>${chestRow}<div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+${2+(boss?2:0)}</b></div><div class="row"><span class="grow">Spieler-EP (5 Ausdauer beim Eintritt)</span><b class="num">+${5*epSta()}</b></div>${drop?`<div class="row"><span class="grow" style="color:var(--gold)">${drop}</span></div>`:''}${chUp?`<div class="row"><span class="grow">Welt geschafft: Bonus-EP</span><b class="num">+${100*(S.ch-1)}</b></div><div class="row"><span class="grow">Neue Welt</span><b>${chName(S.ch)[0]} ${chName(S.ch)[1]}</b></div>`:''}</div><div class="row wacts" style="gap:8px;justify-content:center">${chapterAction(key)?`<button class="btn small blue" id="chapterAct">${chapterAction(key)}</button>`:`<button class="btn small blue" id="ovAd" ${adWinLeft()?'':'disabled'}>${S.adFree?'✨':'📺'} Belohnung ×2 <small class="num">${adWinLeft()}/5</small></button>`}<button class="btn small" id="ovOk">Zurück</button></div><button class="btn gold wgo" id="ovNext">⚔️ Nächstes Level <small style="font-size:13px">⚡5</small></button></div></div>`;}
+    html=`<div class="over win">${winDeco()}<div class="ocard wcard"><div class="wbig">SIEG!</div><div class="wsub">${key==='2-10'?'Das Schmiedefeuer lodert wieder!':'Level '+key+' geschafft'}</div><span class="sm muted">${boss?'👹 '+done[3]+' besiegt · ':''}${r.kills} Gegner · Lager ${Math.round(r.base*100)} %</span>${chestRow}<div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+${2+(boss?2:0)}</b></div><div class="row"><span class="grow">Spieler-EP (5 Ausdauer beim Eintritt)</span><b class="num">+${5*epSta()}</b></div>${drop?`<div class="row"><span class="grow" style="color:var(--gold)">${drop}</span></div>`:''}${chUp?`<div class="row"><span class="grow">Welt geschafft: Bonus-EP</span><b class="num">+${100*(S.ch-1)}</b></div><div class="row"><span class="grow">Neue Welt</span><b>${chName(S.ch)[0]} ${chName(S.ch)[1]}</b></div>`:''}</div><div class="row wacts" style="gap:8px;justify-content:center">${chapterAction(key)?`<button class="btn small blue" id="chapterAct">${chapterAction(key)}</button>`:`<button class="btn small blue" id="ovAd" ${adWinLeft()?'':'disabled'}>${S.adFree?'✨':'📺'} Belohnung ×2 <small class="num">${adWinLeft()}/5</small></button>`}<button class="btn small" id="ovOk">Zurück</button></div><button class="btn gold wgo" id="ovNext">⚔️ Nächstes Level <small style="font-size:13px">⚡5</small></button></div></div>`;}
   else html=`<div class="over"><div class="ocard"><h3 style="color:var(--danger)">Lager gefallen</h3><span class="sm muted">Welle ${r.wave}/${r.waves} erreicht · die 5 Ausdauer haben trotzdem ${5*epSta()} Spieler-EP gebracht.</span><span class="sm" style="color:var(--gold)">🔥 Kampfgeist: beim nächsten Versuch +${Math.round(spiritOf()*100)} % ATK und HP (max. +30 %)</span>${chestRow}${powerUpBox()}<div class="row" style="gap:8px;justify-content:center"><button class="btn small gold" id="ovRetry">🔄 Nochmal <small>⚡5</small></button><button class="btn small" id="ovOk">Zurück</button></div></div></div>`;
   saveGame();render();showResult(html);
   const R=document.getElementById('resOver');if(!R)return;const play=()=>{R.remove();if(S.sta<5){render();MODALS.staBuy();return;}spendEnergy(5);addPxp(5*epSta());refreshTop();startStory();};
