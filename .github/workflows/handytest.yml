@@ -1,0 +1,63 @@
+name: Hochformat
+on:
+  push:
+    branches: [codex/probe-34-46f4942f]
+permissions:
+  contents: read
+jobs:
+  mobil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check js/menues.js
+          node --input-type=module --check < js/kampf3d.js
+          python -m pip install playwright
+          python -m playwright install chromium --only-shell
+          mkdir -p schnelltest_bilder
+      - run: python werkzeuge/fortschritt.py
+      - run: python werkzeuge/schnelltest.py
+      - name: Grafik
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,"werkzeuge")
+          from schnelltest import *
+          srv,url=server()
+          with sync_playwright() as p:
+              b=browser(p)
+              for w in (360,412,430):
+                  pg=b.new_page(viewport=dict(width=w,height=640 if w==360 else w*2+40),is_mobile=True,has_touch=True)
+                  errors=[]
+                  pg.on("pageerror",lambda e: errors.append(str(e)))
+                  pg.goto(url)
+                  pg.locator("#picks button").nth([360,412,430].index(w)).tap()
+                  pg.locator("#pickGo").tap()
+                  pg.locator("#tSkip").tap()
+                  pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
+                  pg.wait_for_timeout(650)
+                  for lv in (1,5,10):
+                      pg.evaluate("""lv=>{
+                          let s=BEMETA.S;s.ch=1;s.lvl=lv;
+                          if(lv===5)s.lvChests['1-5']=2;
+                          BEMETA.storyEnd({win:true,wave:5,waves:5,kills:37,base:.8});
+                      }""",lv)
+                      pg.wait_for_timeout(1750)
+                      pg.screenshot(path=f'schnelltest_bilder/sieg{lv}_{w}.png')
+                      assert pg.locator('.lootTrack .treasure').count()==3
+                      assert pg.locator('.lootTrack .fresh').count()==(1 if lv==5 else 3)
+                      assert pg.evaluate("()=>document.querySelector('#ovOk').getBoundingClientRect().width>0")
+                      pg.locator("#ovOk").tap()
+                  assert not errors,errors
+                  pg.close()
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Handytest
+          path: schnelltest_bilder/
+          retention-days: 2
