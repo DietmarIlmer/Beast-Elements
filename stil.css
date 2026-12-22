@@ -1760,3 +1760,10 @@ body.story #map,body.story #home{display:none!important}
 #meta .sagaGoals button{grid-column:1/-1;min-height:44px}
 #meta .sheet :is(.formPanel,.sagaScene,.relicGrid){--muted:#ffebb9}
 #meta .sheet .sagaScene small{background:#101026b8;padding:3px 8px;border-radius:12px}
+
+#meta #pipGuide{position:absolute;right:9%;top:30%;z-index:3;pointer-events:auto;background:none;border:0;width:44px;height:44px;display:grid;place-items:center}
+#meta .pipLight{position:relative;display:block;width:17px;height:21px;border-radius:52%;background:radial-gradient(ellipse 2px 3px at 32% 31%,white 85%,transparent),radial-gradient(ellipse 2px 3px at 68% 31%,white 85%,transparent),linear-gradient(#392448 52%,#fffca4 60%,#ffb500);box-shadow:0 4px 11px #ffea46,0 6px 21px #ffb800;animation:pipDrift 3s ease-in-out infinite}
+#meta .pipLight:before,#meta .pipLight:after{content:"";position:absolute;right:95%;top:0;width:12px;height:8px;background:#d1ffffed;border-radius:80% 60% 30% 60%;transform:rotate(32deg)}
+#meta .pipLight:after{left:95%;transform:scaleX(-1) rotate(32deg)}
+@keyframes pipDrift{50%{transform:translate(-5px,-8px) rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){#meta .pipLight{animation:none}}

@@ -2073,7 +2073,70 @@ async function storyHero(o){clearRide();setSups(o.sups);const k=MODELS[o.hero]?o
   try{cskin(hero.obj,o.cskin,elcOf(k));}catch(e){console.warn(e);}}
 // Ein gemeinsames Bodensiegel pro Story-Kampf. Keine Änderung an den Tiermodellen.
 let crest=null;
+// Pip und Ausrüstung sind reine Darstellung. Die Knochen bleiben unverändert.
+let party=null;
+function clearParty(){
+  if(!party)return;
+  scene.remove(party.root);
+  party.root.traverse(m=>{m.geometry?.dispose();m.material?.dispose();});
+  party=null;
+}
+function mountParty({form,el}){
+  clearParty();
+  const root=new THREE.Group(),pip=new THREE.Group(),gear=new THREE.Group();
+  scene.add(root);root.add(pip,gear);pip.name='Pip';gear.name='Rüstung';
+  function oval(parent,c,x,y,z,w,h,d,lit=false){
+    const material=lit?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshStandardMaterial({color:c,roughness:.43,metalness:.25});
+    const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),material);
+    m.scale.set(w,h,d);m.position.set(x,y,z);parent.add(m);return m;
+  }
+  const lamp=oval(pip,0xffd238,0,0,0,.115,.14,.115,true);
+  oval(pip,0x382344,0,.09,.04,.12,.1,.11);
+  const wings=[];
+  for(const s of [-1,1]){
+    oval(pip,0xfff9bd,s*.045,.1,.142,.017,.026,.015,true);
+    wings.push(oval(pip,0xcfffff,s*.125,.14,-.02,.105,.044,.055,true));
+  }
+  const halo=oval(pip,0xffd44d,0,0,0,.21,.21,.21,true);
+  Object.assign(halo.material,{transparent:true,opacity:.19,depthWrite:false,blending:THREE.AdditiveBlending});
+  const spine=form&&bone(hero.obj,'Spine2');
+  if(spine){
+    const gold=0xffbd3a,cloth=0xbe2534,steel=0x203965;
+    oval(gear,cloth,0,.045,0,.32,.115,.32);
+    oval(gear,cloth,0,-.14,-.25,.205,.28,.064).rotation.x=.32;
+    if(form>=2){
+      oval(gear,steel,0,-.105,0,.335,.28,.335);
+      for(const s of [-1,1]){
+        oval(gear,gold,s*.283,.002,0,.19,.1,.23);
+        oval(gear,steel,s*.283,.048,0,.177,.118,.218);
+        oval(gear,gold,s*.283,.152,0,.053,.038,.06);
+      }
+    }
+    oval(gear,gold,0,-.058,-.326,.135,.15,.06);
+    oval(gear,ELC[el]||0x78edff,0,-.058,-.37,.084,.093,.041,true);
+  }
+  party={root,pip,gear,spine,wings,lamp,halo,count:kills,pulse:0};
+  followParty(0);
+}
+function followParty(dt){
+  if(!party)return;
+  const {root,pip,gear,spine,wings,lamp,halo}=party;
+  root.visible=!!STORY&&hero.dead<=0&&!kongShot;
+  if(!root.visible)return;
+  if(spine){spine.getWorldPosition(gear.position);gear.rotation.y=hero.obj.rotation.y;}
+  const t=reduced.matches?0:T;
+  if(kills>party.count)party.pulse=.55;
+  party.count=kills;party.pulse=Math.max(0,party.pulse-dt);
+  hero.obj.getWorldPosition(pip.position);
+  pip.position.x+=.85+.16*Math.cos(t*2);
+  pip.position.y+=1.46+.16*Math.sin(t*3)+(reduced.matches?0:party.pulse*.55);
+  pip.rotation.y=Math.sin(t*2)*.36;
+  wings.forEach((m,i)=>m.rotation.z=(i?1:-1)*(.46+.62*Math.sin(t*27)));
+  lamp.material.color.setHex(party.pulse?0xfffdb0:0xffd238);
+  halo.material.opacity=.19+party.pulse*.7;
+}
 function clearCrest(){
+  clearParty();
   if(!crest)return;
   scene.remove(crest);crest.geometry.dispose();crest.material.map.dispose();crest.material.dispose();crest=null;
 }
@@ -2355,10 +2418,10 @@ window.BE3D={ready:false,heroView,heroViewStop,bossAlive:()=>enemies.some(e=>e.t
     vorlage=vorlage.map(twFix);document.body.classList.add('story');$('#home').style.display='none';$('#map').style.display='none';$('#over').style.display='none';
     try{await storyHero(o);}catch(e){console.warn(e);}
     CUR={w:o.w,l:o.l};STORY.pow=1;if(o.w!==WI){WAVES=genWaves(o.w,o.l);await setWorld(o.w);}
-    STORY.pow=storyPow();[STORY.powA,STORY.powH]=storyPowAH();await startLevel(o.w,o.l);makeCrest(o.form,o.el);
+    STORY.pow=storyPow();[STORY.powA,STORY.powH]=storyPowAH();await startLevel(o.w,o.l);makeCrest(o.form,o.el);mountParty(o);
     if(firstBuild())toast(autoBau?'Beschütze dein Lager! Auto-Bau baut für dich.':'Tippe auf einen Bauplatz und baue deinen ersten Turm.',3600);
     else toast((o.cycle?chTitle(o):'')+'🌍 '+W().n+' · Level '+(o.l+1)+(o.l===4||o.l===9?' · 👹 Boss-Level':''),2600);},
-  testMode(){STORY=null;document.body.classList.remove('story');$('#home').style.display='flex';state='menu';},
+  testMode(){clearCrest();STORY=null;document.body.classList.remove('story');$('#home').style.display='flex';state='menu';},
   get playing(){return !!STORY}};
 const chTitle=o=>'Runde '+(o.cycle+1)+' · ';
 {const b=$('#autoF');const upd=()=>{b.classList.toggle('on',autoF);b.textContent=autoF?'🎮 Auto an':'🎮 Auto aus';};upd();b.onclick=()=>{autoF=!autoF;try{localStorage.setItem('be_autof',autoF?'1':'0');}catch(e){}upd();toast(autoF?'Auto-Kampf an: der Held kämpft selbst. Joystick übernimmt jederzeit.':'Auto-Kampf aus',1600);};}
@@ -2422,7 +2485,7 @@ function step(dt){if(state!=='play'||kongShot)dodgeHint.hidden=true;if(kongShot)
       if(state==='win'){camera.position.lerp(new THREE.Vector3(o.x,11,o.z+12),Math.min(1,dt*1.1));camTgt.lerp(new THREE.Vector3(o.x,1,o.z),Math.min(1,dt*2));camera.lookAt(camTgt);}
       else{const ax=ARENA?ARENA.x:0,tgt=new THREE.Vector3(ax+(o.x-ax)*.5,0,o.z-5);camera.position.lerp(new THREE.Vector3(ax+(tgt.x-ax)*.6,24,tgt.z+20),Math.min(1,dt*6));camTgt.lerp(tgt,Math.min(1,dt*6));camera.lookAt(camTgt);}}
     padAnim();dayNight(dt);nearBuild();gateAnim(dt);portalAnim(dt);{const al=$('#autoLbl');const on=autoF&&state==='play'&&(phase==='kampf'||!!WB)&&joy.id===null&&!lab;if(al.classList.contains('on')!==on){al.classList.toggle('on',on);if(on)$('#hint').style.opacity=0;}}const PZ=state==='choose'||state==='build';if(!PZ){bolts_fx(dt);abilFx(dt);partsUpdate(dt);}towersFx(dt);numsUpdate(dt);if(glanceBone){glanceBone.quaternion.copy(restHead);glanceBone=null;}
-    hero.mixer.update(PZ?0:hitStop>0?dt*.1:dt);if(!PZ)idleGlance();if(ride){if(STORY)updateRide();else clearRide();}followCrest();groundUpdate(dt);tailUpdate(dt);staffUpdate(dt);compUpdate(dt);autoHero(dt);
+    hero.mixer.update(PZ?0:hitStop>0?dt*.1:dt);if(!PZ)idleGlance();if(ride){if(STORY)updateRide();else clearRide();}followCrest();followParty(dt);groundUpdate(dt);tailUpdate(dt);staffUpdate(dt);compUpdate(dt);autoHero(dt);
     $('#hpb').style.width=(hero.hp/hero.max*100)+'%';$('#baseb').style.width=Math.max(0,base.hp/base.max*100)+'%';$('#kills').textContent=kills+' besiegt';$('#gold').textContent='🪙 '+gold;kitLabels();$('#lvl').textContent=lvl+1;$('#xpi').style.width=(xp/xpNeed()*100)+'%';$('#xpt').textContent=xp+'/'+xpNeed()+' EP';
     $('#cd1').style.height=(hero.s1/hero.s1Max*100)+'%';$('#cdU').style.height=(100-hero.ult)+'%';$('#ult').style.boxShadow=hero.ult>=100?'inset 0 0 0 3px #fff27a,0 0 18px #ffe45c':'';
   }}
