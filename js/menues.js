@@ -216,7 +216,7 @@ function stats(){
 
 /* ---------- Zeichnen: Tiere ---------- */
 // Heldenbilder aus dem 3D-Spiel (gerendert); bis sie geladen sind, wird die alte Zeichnung benutzt
-const HIMG={};let himgLeft=0;
+const HIMG={};
 // Die Form folgt den vorhandenen Sternen, auch bei älteren Spielständen.
 const ranks=[0,3,5,10,15],rankNames=['Gefährte','Pfadfinder','Wächter','Hüter','Legende'];
 function formRank(k){return ranks.filter(n=>n<=(S.owned[k]||0)).length-1;}
@@ -243,20 +243,28 @@ function formPanel(k){
     <div>„${tale?.[0]||greetings[h.m3]||'Wir halten zusammen.'}“</div>
     ${next?`<small>Ab ${next} ★ · ${rankNames[rank+1]} · ${rank<2?'Neues Outfit und Zeichen':'Neues Kampfzeichen'}</small>`:'<small>Höchste Form erreicht</small>'}</div>`;
 }
+const portraitWatch=new WeakMap();
 function heroImg(key){
-  const m=HEROES[key]?.m3||key,path=HEROES[key]&&heroArt(key);
-  if(path&&path.startsWith('img/form')){
-    if(!HIMG[path]){
-      const img=HIMG[path]=new Image();
-      img.onload=()=>{if(S.main===key)portrait($('#avaCv'),key,'#36449e',1.45);
-        if(S.tab==='ausr'&&!$('#scrim'))render();};
-      img.src=path;
-    }
-    if(HIMG[path].naturalWidth)return HIMG[path];
+  const path=HEROES[key]?heroArt(key):'img/h_'+key+'.webp';
+  if(!HIMG[path]){
+    const img=HIMG[path]=new Image();
+    img.decoding='async';
+    img.src=path;
   }
-  const im=HIMG[m];return im&&im.complete&&im.naturalWidth?im:null;
+  const img=HIMG[path];
+  return img.complete&&img.naturalWidth?img:null;
 }
-function loadHeroImgs(){const ms=[...new Set(Object.values(HEROES).map(h=>h.m3).filter(Boolean))];himgLeft=ms.length;ms.forEach(m=>{const im=new Image();im.onload=im.onerror=()=>{if(--himgLeft===0){try{if(!$('#starter').classList.contains('hidden'))buildStarter();render();}catch(e){}}};im.src='img/h_'+m+'.webp';HIMG[m]=im;});}
+// Spätes Laden darf weder die Seite neu aufbauen noch eine neue Auswahl überschreiben.
+function watchPortrait(cv,key,draw){
+  const path=HEROES[key]?heroArt(key):'img/h_'+key+'.webp';
+  const img=HIMG[path];
+  if(!img||img.complete){portraitWatch.delete(cv);return;}
+  const token={};
+  portraitWatch.set(cv,token);
+  img.addEventListener('load',()=>{
+    if(cv.isConnected&&portraitWatch.get(cv)===token)draw();
+  },{once:true});
+}
 function drawHero(ctx,key,x,y,s,t,opt){
   opt=opt||{};{const IM=heroImg(key);if(IM&&!opt.proc){const k=s/30,bob=Math.sin(t*3)*1.2*s/30,S2=s*2.6,sq=opt.hit?.92:1;
     ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,30*k,16*k,5*k,0,0,7);ctx.fill();
@@ -325,7 +333,7 @@ const HCX={};function headCx(IM){const k=IM.src;if(HCX[k]!=null)return HCX[k];co
   try{const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(IM,0,0);const d=g.getImageData(0,0,W,H).data;let x0=W,x1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;}if(x1>x0)cx=(x0+x1)/2;}catch(e){}
   return HCX[k]=Math.max(W*.293,Math.min(W*.707,cx));}
 function portrait(cv,key,bg,zm){{const r=cv.getBoundingClientRect();if(r.width>4){const W=Math.round(r.width*Math.min(3,window.devicePixelRatio||1));if(W>cv.width){cv.style.width=r.width+'px';cv.style.height=r.height+'px';cv.width=cv.height=W;}}}const c=cv.getContext('2d');const w=cv.width;c.clearRect(0,0,w,w);if(bg){const g=c.createRadialGradient(w/2,w*.4,2,w/2,w/2,w*.7);g.addColorStop(0,bg);g.addColorStop(1,'#101642');c.fillStyle=g;c.fillRect(0,0,w,w);}
-  const IM=heroImg(key);if(IM){const W=IM.naturalWidth;if(zm){const sw=W*.586,cx=headCx(IM);c.drawImage(IM,cx-sw/2,0,sw,sw,w*.04,w*.08,w*.92,w*.92);return;}c.drawImage(IM,W*.17,W*.0,W*.66,W*.66,0,w*.04,w,w);return;}drawHero(c,key,w*.5,w*.55,w*.42,0.3,{noWeapon:true});}
+  const IM=heroImg(key);watchPortrait(cv,key,()=>portrait(cv,key,bg,zm));if(IM){const W=IM.naturalWidth;if(zm){const sw=W*.586,cx=headCx(IM);c.drawImage(IM,cx-sw/2,0,sw,sw,w*.04,w*.08,w*.92,w*.92);return;}c.drawImage(IM,W*.17,W*.0,W*.66,W*.66,0,w*.04,w,w);return;}drawHero(c,key,w*.5,w*.55,w*.42,0.3,{noWeapon:true});}
 
 /* Gegner */
 function drawBug(c,e,t){
@@ -1079,7 +1087,7 @@ function viewRuest(v){
   $('#allUp').onclick=()=>{let n=0;const all=[...S.gear,W];let go=true;while(go){go=false;all.sort((a,b)=>a.lvl-b.lvl);const it=all[0];if(canUp(it)){payUp(it);it.lvl++;n++;go=true;}}dq(7,n);toast(n?n+' Stufen verstärkt':'Nicht genug Schmiedesteine oder Gold');render();};
 }
 function drawDoll(cv){const c=cv.getContext('2d');c.clearRect(0,0,240,300);const g=c.createRadialGradient(120,140,10,120,150,150);g.addColorStop(0,'#29368c');g.addColorStop(1,'rgba(18,58,48,0)');c.fillStyle=g;c.fillRect(0,0,240,300);
-  drawHero(c,S.main,120,170,90,0.3,{});}
+  drawHero(c,S.main,120,170,90,0.3,{});watchPortrait(cv,S.main,()=>drawDoll(cv));}
 function showcase(ic,col,title,sub,stars){return `<div class="show" style="--rc:${col}"><div class="show-rays"></div><span class="show-ic">${ic}</span><b class="show-t">${title}</b>${stars!=null?`<span class="show-st">${'★'.repeat(stars)}<i>${'★'.repeat(Math.max(0,5-stars))}</i></span>`:''}${sub?`<small>${sub}</small>`:''}</div>`;}
 function slotDetail(k){
   const W=S.weapon,it=k==='w'?W:S.gear[+k],name=k==='w'?W.n:SLOTS[+k][0],n=k==='w'?2:sockN(it);if(!it.gems)it.gems=[];
@@ -2288,7 +2296,7 @@ function renderEvent(){const E=S.ev,el=$('#eventScr');const tabs=[['zieh','🎰'
   el.innerHTML=`<div class="scr-head"><button class="x" id="evX" aria-label="Zurück">←</button><h2>Heldenevent</h2><span class="tag num">Tag ${E.day}/6</span></div><div class="scr-body">${body}</div><div class="scr-tabs">${tabs.map(t=>`<button data-et="${t[0]}" class="${E.tab===t[0]?'on':''}"><span class="g">${t[1]}</span>${t[2]}</button>`).join('')}</div>`;
   $('#evX').onclick=()=>{el.classList.add('hidden');render();};
   el.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{E.tab=b.dataset.et;renderEvent();});
-  const cv=$('#evGor');if(cv){const x=cv.getContext('2d');drawHero(x,E.feat,110,124,86,0.3,{});}
+  const cv=$('#evGor');if(cv){const x=cv.getContext('2d'),draw=()=>{x.clearRect(0,0,cv.width,cv.height);drawHero(x,E.feat,110,124,86,0.3,{});};draw();watchPortrait(cv,E.feat,draw);}
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const n=+b.dataset.d;if(E.tickets<n){toast('Nicht genug Heldenrufe. Hol dir welche über die Event-Aufgaben.');return;}E.tickets-=n;const out=[];let choose=0;const giveH=k=>heroGive(k,40);
     for(let i=0;i<n;i++){E.draws++;E.pity++;E.coins+=10;week(5);if(E.pity>=EV_PITY){E.pity=0;if(E.stage===0){giveH(E.feat);out.push(['🦍','GORILLA!','#ff5a5a']);E.stage=1;}else{choose++;out.push(['👑','WAHLHELD!','#ff5a5a']);E.stage=0;}continue;}if(Math.random()<.003){giveH(E.feat);out.push(['🦍','GORILLA!','#ff5a5a']);continue;}
       let r=Math.random(),it=EV_POOL[0];for(const p2 of EV_POOL){if(r<p2[3]){it=p2;break;}r-=p2[3];}it[4]();out.push([it[0],it[1],it[2]]);}
@@ -3017,7 +3025,7 @@ const STA_MS=180000;function staTick(){const now=Date.now();if(!S.staT||S.sta>=S
 setInterval(staTick,15000);setTimeout(staTick,500);
 setTimeout(()=>{if(bpDaily()&&S.ch>1)toast('🌟 +2 Turm-Event-Tickets für heute');},2500);
 WINFO.forEach(w=>{if(BOSSES[w[2]])BOSSES[w[2]][0]=w[3];if(AREA_EN[w[2]])AREA_EN[w[2]][0]=w[4];});
-loadHeroImgs();if(loadGame()){$('#starter').classList.add('hidden');
+if(loadGame()){$('#starter').classList.add('hidden');
   const away=S.lastSeen?(Date.now()-S.lastSeen)/864e5:0;
   staTick();
   if(away>=7){S.sta+=70;S.faT+=10;S.ticketsH=(S.ticketsH||0)+3;S.dia+=200;S.lastSeen=Date.now();saveGame();
