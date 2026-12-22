@@ -364,8 +364,8 @@ function bpPull(ev,n,approved=0){
     const d=bpOf(k),nw=bpGive(k);out.push([d[2],d[1]+(nw?' neu!':' +6 🧩'),BPQ[d[3]][1],bpImg(k)]);}
   S.lastPull=out.map(o=>`<div style="--qc:${o[2]}"><span class="g">${o[0]}</span><span>${o[1]}</span></div>`).join('');
   if(choose)S.bpChoices++;
-  saveGame();render();
-  if(out.length)showReveal(out,choose?'Turmwahl freigeschaltet!':'Erhalten!');
+  pullRefresh();
+  if(out.length)showReveal(out,choose);
   else if(choose)bpChoose();}
 function bpChoose(){if(!S.bpChoices)return;modal('🌟 Wahl-Bauplan',`<p class="sm muted" style="margin-top:0">Wähle einen mythischen Element-Turm. Offene Wahlen: ${S.bpChoices}</p><div class="fgrid">${BP_MYT.map(k=>{const d=bpOf(k);return `<button class="fcard" data-c="${k}"><div class="ficon" style="--qc:${BPQ.myt[1]};background:#1a2a3a"><img src="${bpImg(k)}" style="width:100%;height:100%;object-fit:contain"></div><b>${d[1]}</b><span>${S.bp[k]?'★'+S.bp[k].st+' · +6 🧩':'neu'}</span></button>`;}).join('')}</div>`,
   b=>b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{if(!x.isConnected||!S.bpChoices)return;
@@ -421,6 +421,8 @@ function render(){
   {const nb={zieh:S.bpChoices||S.ticketsH>0||S.ticketsB>0||S.faT>=10,ausr:S.stones>=30};document.querySelectorAll('.tab').forEach(b=>{let d=b.querySelector('.tdot');const on=!!nb[b.dataset.tab]&&b.dataset.tab!==S.tab;if(on&&!d){d=document.createElement('i');d.className='dot tdot';b.appendChild(d);}else if(!on&&d)d.remove();});}
   const v=$('#view'); v.scrollTop=0; v.dataset.tab=S.tab;
   ({fa:viewFa,home:viewHome,ausr:viewAusrHub,zieh:viewZieh,unter:viewUnter,gilde:viewGilde,shop:viewShop})[S.tab](v);
+  const heading={fa:'Fähigkeiten',ausr:'Ausrüstung',zieh:'Ziehungen',shop:'Shop'}[S.tab];
+  if(heading)v.insertAdjacentHTML('afterbegin',`<h2 class="menuTitle">${heading}</h2>`);
   {const sv=document.getElementById('subv');if(SUB&&sv)SUB(sv);}
   refreshTop();
 }
@@ -921,7 +923,7 @@ function viewZieh(v){
     return `<button class="zbtn ${n===10?'gold':'blue'}" data-p="${p[0]}" data-n="${n}" ${have(p)<tickets||S.dia<gems?'data-low="1"':''}
       aria-label="${n}× ziehen für ${tickets} Tickets und ${gems} Diamanten"><b>${n}× ziehen</b><small class="num">${parts.join(' + ')}</small></button>`;
   };
-  v.innerHTML=`<h2 class="sec">Ziehungen</h2>${S.bpChoices?`<button class="btn gold" id="bpClaim">Mythischen Turm wählen · ${S.bpChoices}</button>`:''}<div class="stack" style="gap:16px">${P.map(p=>`<div class="pcard bn bn-${p[0]}"><div class="bn-art">${(ZART[p[0]]||[]).map((a,i)=>`<img src="img/${a}.webp" alt="" style="--i:${i}">`).join('')}</div>
+  v.innerHTML=`${S.bpChoices?`<button class="btn gold" id="bpClaim">Mythischen Turm wählen · ${S.bpChoices}</button>`:''}<div class="stack" style="gap:16px">${P.map(p=>`<div class="pcard bn bn-${p[0]}"><div class="bn-art">${(ZART[p[0]]||[]).map((a,i)=>`<img src="img/${a}.webp" alt="" style="--i:${i}">`).join('')}</div>
     <div class="bn-t">${p[1]}</div><div class="bn-info"><span class="bn-have">${p[3]} <b class="num">${fmt(have(p))}</b></span>${lvChip(p)}<small class="num">${pityTx(p)}</small></div>
     <div class="bn-btns">${[1,10].map(n=>price(p,n)).join('')}</div></div>`).join('')}</div>`;
   if(S.bpChoices)v.querySelector('#bpClaim').onclick=bpChoose;
@@ -942,15 +944,54 @@ function zlChances(k,Lv){zlEnsure();const cur=k==='fa'?faLv()+1:ZPITY[k]?zlInfo(
   else if(k==='bau'){const o=zlOdds('bau',Lv);body=tier('Ungewöhnlich · Bambus-Speerturm',RAR[1].c,(o.un*.55).toFixed(2),['img/t_bambus.webp'])+tier('Ungewöhnlich · Gebäude-Fragmente',RAR[1].c,(o.un*.45).toFixed(2),BPBLD.map(bpImg))+tier('Episch · Kanonenturm',RAR[3].c,o.ep,['img/t_kanone.webp'])+tier('Legendär · Jadeturm',RAR[4].c,o.le,['img/t_jade.webp']);note=`Legendär garantiert alle ${ZPITY.bau[0]} Züge. Ein Duplikat gibt 6 Fragmente für Sterne.`;}
   else {body=tier('Mythischer Element-Turm',RAR[5].c,'0.5',['blitz','feuer','wasser','erde','eis','wind','licht','schatten'].map(e=>'img/t_'+e+'.webp'))+tier('Legendär · Jadeturm',RAR[4].c,'13.5',['img/t_jade.webp'])+tier('Episch · Kanonenturm',RAR[3].c,30,['img/t_kanone.webp'])+tier('Ungewöhnlich · Bambus',RAR[1].c,56,['img/t_bambus.webp']);note='Alle 50 Züge ein mythischer Turm deiner Wahl. Event-Tickets bleiben fürs nächste Event erhalten.';}
   modal('Chancen-Übersicht',`<div class="zc-lv">${maxL>1?`<button class="zc-a" data-l="${Lv-1}" ${Lv<=1?'disabled':''}>‹</button>`:''}<b>${maxL>1?'Lv '+Lv:''}${Lv===cur&&maxL>1?' <small>(dein Level)</small>':''}</b>${maxL>1?`<button class="zc-a" data-l="${Lv+1}" ${Lv>=maxL?'disabled':''}>›</button>`:''}</div>${body}<p class="sm muted" style="margin:10px 2px 0">${note}</p>${maxL>1?'<p class="sm muted" style="margin:6px 2px 0">Mit jeder Ziehung steigt das Ziehungslevel, und die Chancen werden besser.</p>':''}`,b=>b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>zlChances(k,+x.dataset.l)));}
-// Ziehungs-Enthüllung: Kugel in der Farbe des besten Treffers, dann drehen sich die Karten nacheinander um
-const QTIER={'#ff5a5a':5,'#ff9d3a':4,'#b47dff':3,'#4aa8ff':2,'#5ccf6c':1};
-function showReveal(out,title){if(!out.length)return;if(window.SFX)setTimeout(()=>SFX.reward(),850);const best=out.reduce((m,o)=>Math.max(m,QTIER[o[2]]||0),0);const rc=['#26327e','#2f8a4a','#2a5a9a','#6a3aaa','#b06a1a','#b02a2a'][best];
-  const d=document.createElement('div');d.id='reveal';d.style.setProperty('--rc',rc);d.innerHTML=`<div class="rv-orb"></div>`;$('#phone').appendChild(d);
-  const show=()=>{const cols=out.length===1?1:out.length<=3?out.length:4;d.innerHTML=`<h3>${title||'Erhalten!'}</h3><div class="rv-grid" style="--cols:${cols};${out.length===1?'max-width:190px':''}">${out.map((o,i)=>`<div class="rv-card ${(QTIER[o[2]]||0)>=3?'hi':''}" style="--qc:${o[2]}"><div class="rv-in"><div class="rv-f">✦</div><div class="rv-b">${o[3]?`<img src="${o[3]}" alt="">`:`<span class="g">${o[0]}</span>`}<span>${o[1]}</span></div></div></div>`).join('')}</div><button class="btn gold" id="rvOk" style="opacity:0">Weiter</button>`;
-    const cards=[...d.querySelectorAll('.rv-card')];let i=0;const flip=()=>{if(i>=cards.length){d.querySelector('#rvOk').style.opacity=1;return;}cards[i].classList.add('open');const t=QTIER[out[i][2]]||0;i++;setTimeout(flip,t>=3?520:170);};setTimeout(flip,250);
-    d.onclick=e=>{if(e.target.id==='rvOk'){d.remove();render();return;}if(i<cards.length){cards.forEach(c=>c.classList.add('open'));i=cards.length;d.querySelector('#rvOk').style.opacity=1;}};};
-  if(window.__noAnim){show();return;}setTimeout(show,best>=4?1300:900);}
-function doPull(kind,n){zlEnsure();if(kind==='bau'||kind==='baue')return bpPull(kind==='baue',n);const out=[];
+// Ein Ergebnis wird einmal verbucht. Die Inszenierung ändert nur die Anzeige.
+function pullRefresh(){
+  const y=$('#view').scrollTop;
+  saveGame();render();
+  if(!S.bpChoices)$('#view').scrollTop=y;
+}
+function showReveal(out,choice=false){
+  if(!out.length)return;
+  const rank=o=>Math.max(0,RAR.findIndex(r=>r.c===o[2]));
+  const score=o=>rank(o)*2+Number(/neu!/i.test(o[1]));
+  const best=out.reduce((a,b)=>score(b)>score(a)?b:a);
+  const instant=window.__noAnim||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const d=document.createElement('div'),multi=out.length>1;
+  d.id='reveal';d.setAttribute('role','dialog');d.setAttribute('aria-label','Ergebnis der Ziehung');
+  d.style.setProperty('--rc',best[2]);
+  const art=o=>o[3]?`<img src="${o[3]}" alt="">`:`<span>${o[0]}</span>`;
+  const line=o=>o[1].replace('🧩','Fragmente').replace(/ neu!$/,' · Neu!');
+  d.innerHTML=`<div class="summonStage">
+    <div class="spirit">${art(best)}</div>
+    <div class="spiritTitle"><b>${RAR[rank(best)].n}</b><h3>${line(best)}</h3></div>
+    </div><button class="btn gold" id="rvOk">Überspringen</button>`;
+  $('#phone').appendChild(d);
+  const next=d.querySelector('#rvOk');
+  let phase=0,timer;
+  function highlight(){
+    phase=1;d.classList.add('summoned');
+    next.textContent=multi?'Alle anzeigen':'Weiter';
+    window.SFX?.reward();
+    if(multi)timer=setTimeout(list,1250);
+  }
+  function list(){
+    phase=2;d.classList.add('allPrizes');
+    d.querySelector('.summonStage').innerHTML=`<h3>${choice?'Turmwahl frei!':'Erhalten!'}</h3>
+      <div class="prizes">${out.map((o,i)=>`<div class="prize" style="--qc:${o[2]};--delay:${i*45}ms">
+        ${art(o)}<div><small>${RAR[rank(o)].n}</small><b>${line(o)}</b></div></div>`).join('')}</div>`;
+    next.textContent='Weiter';
+  }
+  next.onclick=()=>{
+    clearTimeout(timer);
+    if(!phase){highlight();return;}
+    if(multi&&phase===1){list();return;}
+    d.remove();
+    if(S.bpChoices&&choice)bpChoose();
+  };
+  if(instant){highlight();if(multi){clearTimeout(timer);list();}}
+  else timer=setTimeout(highlight,650);
+}
+function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind==='baue')return bpPull(kind==='baue',n);const out=[];
   const cost={held:'ticketsH',begl:'ticketsB',fa:'faT'}[kind];
   if(kind==='waffe'){if(S.dia<150*n){toast('Nicht genug Diamanten.');return;}S.dia-=150*n;}
   else{if(S[cost]<n){toast('Nicht genug Tickets.');return;}S[cost]-=n;}
@@ -960,12 +1001,12 @@ function doPull(kind,n){zlEnsure();if(kind==='bau'||kind==='baue')return bpPull(
     const pity=k=>{const P2=PITY[k];S.pz[P2[2]]++;return S.pz[P2[2]]%P2[0]===0;};
     if(kind==='held'){const g=zlStep('held');const ep=g||Math.random()*100<zlOdds('held').ep;if(ep)zlHit('held');const k=pick(ep?HERO_EPIC:HERO_BASE);
       const hi='img/h_'+(HEROES[k].m3||'schimpanse')+'.webp';if(heroGive(k)){out.push([g?'⭐':'🐾',HEROES[k].n+' neu!',RAR[HEROES[k].rar||1].c,hi]);}else{out.push([g?'⭐':'🧩',HEROES[k].n+' +'+HDUP+' 🧩',RAR[HEROES[k].rar||1].c,hi]);}}
-    if(kind==='begl'){const [k,g,nw]=compRoll();out.push([g?'⭐':'✨',nw?COMPS[k].n+' neu!':COMPS[k].n+' +'+cDup(k)+' 🧩',RAR[COMPS[k].rar].c,CIMG[k]?'img/c_'+(CIMG[k]===1?k:CIMG[k])+'.webp':null]);}
+    if(kind==='begl'){const [k,g,nw]=compRoll();out.push([g?'⭐':'✨',nw?COMPS[k].n+' neu!':COMPS[k].n+' +'+cDup(k)+' 🧩 · +'+CDUPE+' Essenz',RAR[COMPS[k].rar].c,CIMG[k]?'img/c_'+(CIMG[k]===1?k:CIMG[k])+'.webp':null]);}
     if(kind==='fa'){S.pz.fa++;const q=faRollQ(),fd=pick(FAEH),k=fd[0],f=S.fa[k];let t;if(!f){S.fa[k]={q,st:0,fr:0};t='Neu!';}else if(q>f.q){f.q=q;t='Qualität ↑';}else{f.fr+=QUAL[q][3];t='Fragment ×'+QUAL[q][3];}out.push([fd[3],fd[1]+' · '+t,QUAL[q][1],'img/ab_'+k+'.webp']);}
     if(kind==='waffe'){const g=zlStep('waffe'),o=zlOdds('waffe'),r=Math.random()*100;let rar=r<o.le?4:r<o.le+o.ep?3:r<o.le+o.ep+o.se?2:1;if(g)rar=Math.max(3,rar);if(rar>=3)zlHit('waffe');if(rar>S.weapon.rar){S.weapon.rar=rar;S.weapon.n=pick(['Donnerstab','Sturmzepter','Funkenstab']);out.push(['🪄',RAR[rar].n+' '+S.weapon.n,RAR[rar].c]);}else{S.stones+=3;out.push([g?'⭐':'🔩',(g?RAR[rar].n+': ':'')+'+3 Schmiedesteine',RAR[rar].c]);}}
   }
   if(kind==='fa'&&faLv()>lv0)toast('Ziehungslevel '+(faLv()+1)+'! Bessere Chancen auf Lila und Rot.');
-  saveGame();render();showReveal(out);
+  pullRefresh();showReveal(out);
 }
 function viewFa(v){EMB={title:'Fähigkeiten',el:v};MODALS.skills();}
 function viewUnterOld(v){
