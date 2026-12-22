@@ -149,12 +149,57 @@ def patrouille(pg, url):
     assert pg.evaluate("BEMETA.S.faT===51 && BEMETA.S.dia===250")
 
 
+def chronik(pg, url):
+    """Erster Weltboss, Sternaufstieg und einmalige Gutschrift auf einem alten Profil."""
+    pg.goto(url)
+    pg.locator('#pickGo').tap()
+    pg.locator('#tSkip').tap()
+    pg.evaluate("""() => {
+        const {S,storyEnd,saveGame}=BEMETA;
+        S.lvl=10;S.lv=40;
+        storyEnd({win:true,wave:6,waves:6,base:.8,kills:36});
+        delete S.sagaCount;delete S.sagaDay;
+        saveGame();
+    }""")
+    pg.reload()
+    pg.wait_for_function('window.BEMETA && BEMETA.S.starterReady')
+    pg.evaluate("""() => {
+        const {S,mq}=BEMETA,click=q=>document.querySelector(q).click();
+        click('#sagaOpen');
+        const take=document.querySelector('#sagaClaim');
+        take.click();take.click();
+        if(S.hfr[S.starter]!==65)throw Error('Trophäe oder Tagesbonus');
+        click('#sagaHero');click('#hdUp');
+        if(S.owned[S.starter]!==3||S.hfr[S.starter]!==5)throw Error('Sternaufstieg');
+        S.mq={i:5,goal:5};S.zl.begl=4;S.ticketsB=1;
+        if(mq().done)throw Error('Mission zu früh');
+        S.tab='zieh';BEMETA.render();click('[data-p=begl][data-n="1"]');
+        if(!mq().done)throw Error('Begleiter nicht gezählt');
+        S.tab='home';BEMETA.saveGame();
+    }""")
+    pg.reload()
+    pg.wait_for_function('window.BEMETA && BEMETA.S.starterReady')
+    pg.locator('#sagaOpen').click()
+    assert not pg.locator('#sagaClaim').count()
+    assert pg.evaluate('BEMETA.S.hfr[BEMETA.S.starter]===5')
+    pg.evaluate("""() => {
+        const {S,storyEnd}=BEMETA;
+        document.querySelector('#mx').click();
+        S.calendarDay--;
+        storyEnd({win:true,wave:3,waves:3,base:1,kills:8});
+        document.querySelector('#ovOk').click();
+        document.querySelector('#sagaOpen').click();
+        document.querySelector('#sagaClaim').click();
+        if(S.hfr[S.starter]!==10)throw Error('Tagwechsel');
+    }""")
+
+
 if __name__ == "__main__":
     srv, url = server()
     try:
         with sync_playwright() as p:
             b = browser(p)
-            for test in (pruefen, kombi, wasser, patrouille):
+            for test in (pruefen, kombi, wasser, patrouille, chronik):
                 page = b.new_page(viewport=dict(width=360, height=760), is_mobile=True, has_touch=True)
                 test(page, url)
                 page.close()

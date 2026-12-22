@@ -1754,3 +1754,8 @@ body.story #map,body.story #home{display:none!important}
 #meta .sagaText p+p{border-top:1px solid #b5814a80;margin-top:8px;padding-top:8px}
 #meta .sagaWin{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffe8b6;background:#351f30;border-radius:14px;font-size:12px;border:1px solid #fed070}
 #meta .sagaWin .relicIcon{width:42px}
+
+#meta .sagaGoals{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:7px;padding:10px 12px;border-radius:15px;background:linear-gradient(130deg,#142c40,#182035);border:1px solid #e1b168;color:#fff4df;line-height:1.45;font-size:13px}
+#meta .sagaGoals img{width:58px}
+#meta .sagaGoals b{color:#ffdc81;font-size:15px}
+#meta .sagaGoals button{grid-column:1/-1;min-height:44px}

@@ -118,7 +118,7 @@ const GEMS=[['Rubin','ATK','#ff4d5e'],['Saphir','HP','#3d7bff'],['Smaragd','Krit
 
 // Musterwerte aus v136 bleiben für lokale Tests verfügbar.
 const S={
-  name:'Dietmar',renames:0,starterReady:false,bpChoices:0,quickUsed:0,patrolMinutes:0,
+  name:'Dietmar',renames:0,starterReady:false,bpChoices:0,quickUsed:0,patrolMinutes:0,sagaCount:0,sagaDay:0,
   starter:'schimpanse', main:'schimpanse', owned:{schimpanse:1,erdmann:1,pinguin:1}, sup:[null,null,null],
   gold:18450, dia:1260, sta:45, staMax:70, lv:12, ch:1, lvl:1, sp:34, ticketsH:3, ticketsB:2, hammers:12, marks:23, pity:57, eventPity:12,
   train:{atk:18,hp:15,def:9,spd:6}, skills:{chain:3,one:2,ult:1,pas:2},
@@ -567,7 +567,7 @@ const MQK=[
   ['kk',()=>stats().kk,(c,t)=>Math.ceil(c*1.12/500)*500,g=>'Erreiche '+fmt(g)+' Kampfkraft','💪'],
   ['up',()=>S.gear.reduce((a,x)=>a+x.lvl,0),(c,t)=>c+5+t,g=>'Rüstung aufwerten ('+g+' Stufen gesamt)','🛡️'],
   ['plv',()=>S.lv,(c,t)=>c+1,g=>'Erreiche Spielerlevel '+g,'⭐'],
-  ['begl',()=>S.pz.begl,(c,t)=>c+5,g=>'Begleiter ziehen ('+g+' gesamt)','🐝']];
+  ['begl',()=>S.zl?.begl??S.pz.begl??0,(c,t)=>c+5,g=>'Begleiter ziehen ('+g+' gesamt)','🐝']];
 const MQR=[['💎',t=>30+t*5,n=>S.dia+=n],['📜',t=>5+t,n=>S.faT+=n],['🟡',t=>5000+t*2500,n=>S.gold+=n],['🔩',t=>15+t*3,n=>S.stones+=n],['🎟️',t=>2+Math.floor(t/3),n=>S.ticketsB+=n],['🎫',t=>1+Math.floor(t/3),n=>S.ticketsH+=n]];
 function mq(){if(!S.mq||S.mq.goal==null){const i=S.mq?S.mq.i:0,k=MQK[i%MQK.length],t=Math.floor(i/MQK.length);S.mq={i,goal:k[2](k[1](),t)};}
   const i=S.mq.i,k=MQK[i%MQK.length],t=Math.floor(i/MQK.length),r=MQR[i%MQR.length],cur=k[1]();
@@ -652,7 +652,40 @@ const relics=[
 function relicIcon(i){
   return `<i class="relicIcon" aria-hidden="true" style="background-position:${i%4*100/3}% ${i<4?0:100}%"></i>`;
 }
+// Erstbegegnung und Folgetrophäen werden auch für alte Kapitelstände anerkannt.
+function sagaProgress(){
+  const count=Math.min(S.ch-1,relics.length);
+  const daily=S.sagaDay!==S.calendarDay&&S.dailies[0][1]>0?5:0;
+  const trophies=Math.max(0,count-S.sagaCount)*20+(count>0&&!S.sagaCount?40:0);
+  const k=S.owned[S.starter]?S.starter:S.main;
+  return {count,daily,trophies,total:daily+trophies,k};
+}
+function sagaGoals(){
+  const {count,daily,trophies,total,k}=sagaProgress(),max=S.owned[k]>=HMAX;
+  const unit=max?'Diamanten':'Fragmente';
+  const activity=daily?'Heute geschafft · +5':S.sagaDay===S.calendarDay?'Heute abgeholt ✓':'Heute ein Story-Level gewinnen · +5';
+  const boss=trophies?'Trophäen · +'+trophies:count===8?'Alle Trophäen gesammelt ✓':'Sieg in '+(count+1)+'-10 · +'+(count?20:60);
+  return `<div class="sagaGoals">
+    <img src="${heroArt(k)}" alt="">
+    <div><b>${max?'Maximalrang':HEROES[k].n} · ${unit}</b><br>${activity}<br>${boss}</div>
+    ${total?`<button id="sagaClaim" class="btn gold">+${total} ${unit} abholen</button>`:
+      `<button id="sagaHero" class="btn small blue">${heroCan(k)?'Stern aufwerten':'Heldenprofil'}</button>`}
+    </div>`;
+}
+function sagaClaim(selected){
+  if(calendar()){render();chronicle(selected);return;}
+  const {count,daily,total,k}=sagaProgress();
+  if(!total)return;
+  S.sagaCount=Math.max(S.sagaCount,count);
+  if(daily)S.sagaDay=S.calendarDay;
+  const max=S.owned[k]>=HMAX;
+  if(max)S.dia+=total;
+  else S.hfr[k]=(S.hfr[k]||0)+total;
+  saveGame();render();chronicle(selected);window.SFX?.reward();
+  toast(max?'+'+total+' Diamanten':HEROES[k].n+' · +'+total+' Fragmente');
+}
 function chronicle(selected=Math.min(S.ch-1,7)){
+  zlEnsure();
   const count=Math.min(S.ch-1,8),won=selected<count;
   const [name,opening,ending]=relics[selected],world=WINFO[selected];
   modal('Pips Heimweg',`<div class="chronicle">
@@ -662,9 +695,15 @@ function chronicle(selected=Math.min(S.ch-1,7)){
       <b>${selected+1} · ${world[1]}</b>${relicIcon(selected)}
       <strong>${name}</strong><small>${won?'Gesammelt · '+count+'/8':'Besiege '+world[3]+' in '+(selected+1)+'-10'}</small>
     </div>
+    ${sagaGoals()}
     <div class="card sagaText"><p>${opening}</p>${won?`<p>${ending}</p>`:''}</div>
     ${won&&selected<7?`<button class="btn gold" data-relic="${selected+1}">Weiter · ${WINFO[selected+1][1]}</button>`:''}
-    </div>`,body=>body.querySelectorAll('[data-relic]').forEach(b=>b.onclick=()=>chronicle(+b.dataset.relic)));
+    </div>`,body=>{
+      body.querySelectorAll('[data-relic]').forEach(b=>b.onclick=()=>chronicle(+b.dataset.relic));
+      const claim=body.querySelector('#sagaClaim');
+      if(claim)claim.onclick=()=>{if(claim.isConnected)sagaClaim(selected);};
+      else body.querySelector('#sagaHero').onclick=()=>heroDetail(sagaProgress().k);
+    });
 }
 function viewHome(v){
   const first=S.ch===1, scenic=S.ch<=8, quiet=scenic&&S.homeLayoutSet&&!S.fullHome;
@@ -685,7 +724,7 @@ function viewHome(v){
    <div class="center">
      <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio">${scenic?`<span aria-hidden="true" class="weather weather-${S.ch}">${Array.from({length:9},(_,i)=>`<i style="left:${5+(i*37)%90}%;animation-delay:-${i*1.73}s;animation-duration:${4+i%4}s"></i>`).join('')}</span>`:`<i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><img src="img/w_${(S.ch-1)%8}.webp" alt="" draggable="false">`}
       <button id="friend" aria-label="${h.n} begrüßen" style="--shine:${el.c}"><img src="${heroArt(S.main)}" alt="${h.n}"></button></div>
-<div class="pv-top hd"><button class="wtag" id="sagaOpen">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch} · Chronik ›</button><div class="wtitle">${chName(S.ch)[1]}</div>
+<div class="pv-top hd"><button class="wtag" id="sagaOpen">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch} · Chronik ${sagaProgress().total?'✦':'›'}</button><div class="wtitle">${chName(S.ch)[1]}</div>
    <button class="lvpath" data-m="karte">${Array.from({length:lvPer(S.ch)},(_,i)=>{const L=i+1,b=isBossLv(L);return `<i class="${L<S.lvl?'ok':L===S.lvl?'cur':''} ${b?'boss':''}">${L<S.lvl?'✓':b?'👹':L}</i>`;}).join('<u></u>')}</button></div>
        <div class="pv-bottom">${scenic?`<span class="forestLine">${travelLines[S.ch-1][S.lvl-1]}</span>`:''}<button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"👹 Boss":"⚔️ Start"):"3D lädt …"}</span><span class="bs-c">⚡5</span></button>${goal}${!scenic&&Object.keys(S.ftue.cl).length<FT.length?'<button class="tag sm ftuetag" data-m="ftue">Startziele</button>':''}<button class="tag sm en-open">${isBossLv(S.lvl)?'👹 Boss-Level: '+chInfo(S.ch)[3]:'🐾 '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · 🔥 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
      </div>
