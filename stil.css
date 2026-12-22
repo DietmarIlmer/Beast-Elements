@@ -1876,3 +1876,15 @@ body.story #map,body.story #home{display:none!important}
 #meta .formSelect button{flex:1;padding:8px 2px;border-radius:10px;background:#ead3ab;color:#482518;border:1px solid #99692c;font-weight:900;font-size:13px}
 #meta .formSelect [aria-pressed=true]{background:#134540;color:#ffe4a0;border-color:#ffc144}
 #meta .formSelect small{display:block;font-size:10px}
+
+#meta .meeting{display:grid;gap:8px;padding:12px;border-radius:16px;background:linear-gradient(130deg,#10233a,#154434);color:#fff7dd}
+#meta .meeting>div{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px}
+#meta .meeting img{width:52px;height:55px;object-fit:contain}
+#meta .meeting .pipLight{justify-self:center}
+#meta .meeting p{margin:0;font:800 14px/1.26 Nunito,sans-serif}
+#meta .meeting p b{display:block;color:#ffda79}
+#meta .reunion{display:flex;align-items:center;justify-content:center;gap:7%;height:min(27dvh,230px);background:url(img/donnerlichtung.webp) center/cover;border-radius:16px;margin-bottom:10px}
+#meta .reunion img{width:34%;object-fit:contain;height:90%;filter:drop-shadow(0 6px 3px #112c2088);animation:buddyNod .85s both}
+#meta #backTogether{width:100%}
+#meta .pipLight.lumi{filter:hue-rotate(133deg);animation-delay:-1.6s}
+#meta #lumiGuide{position:absolute;left:8%;top:30%;pointer-events:auto;z-index:3;display:grid;place-items:center;width:44px;height:44px;border:0;background:none}
