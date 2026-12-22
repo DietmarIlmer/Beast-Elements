@@ -1897,6 +1897,46 @@ body.story #map,body.story #home{display:none!important}
 #meta :is(.sheet>header,.scr-head) .x{min-height:42px;min-width:42px}
 #meta :is(.btn,.zbtn,.up,.hcard,.wnode):focus-visible{outline:3px solid #6afff0;outline-offset:3px}
 #meta :is(.sheet .body,.view) .btn.small{min-height:40px}
+/* Vorschau für Ausrüstung und Schmiede */
+#meta .smithPanel,#meta .smithValues{font-size:13px;font-weight:800;line-height:1.28;color:#fff4d8}
+#meta .smithPanel{background:linear-gradient(155deg,#343548,#161d2e 75%);box-shadow:0 0 0 2px #40271b,inset 0 0 0 2px var(--metal);border-radius:16px;text-align:center;padding:12px}
+#meta .smithHead{display:flex;align-items:center;text-align:left;gap:12px;margin-bottom:8px}
+#meta .smithHead img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 0 7px var(--metal))}
+#meta .smithHead b{font-size:17px;color:#fff1ce}
+#meta .smithNext{color:#ffdc88;font-size:15px;margin:6px 0}
+#meta .smithValues{width:100%;padding:6px 9px;border-radius:12px;background:#0d1526;font-variant-numeric:tabular-nums}
+#meta .smithValues>div{display:grid;grid-template-columns:1.15fr 1fr 18px 1fr;align-items:center;text-align:right;min-height:25px}
+#meta .smithValues span:first-child{text-align:left;color:#cfd9ec}
+#meta .smithValues i{text-align:center;justify-self:center;font-style:normal;color:#ffdf8a}
+#meta .smithValues .gain{color:#83f0bd}
+#meta .smithValues .loss{color:#ffa798}
+#meta .smithStock{color:#efdbb6;margin-top:8px;font-size:12px}
+#meta .smithCost{margin-top:10px}
+#meta .smithPanel .btn{width:100%;min-height:44px;margin:9px 0 5px;padding:8px;font-size:16px}
+#meta .smithPanel .btn:disabled{background:#465164;color:#f5f6ff;opacity:1;text-shadow:none}
+#meta .smithItems{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:12px auto}
+#meta .smithItems span{padding:5px 8px;border-radius:8px;background:#39435b}
+#meta .smithReceipt{background:#144139;color:#a6ffd7;padding:6px;border-radius:9px}
+#meta .fgres .smithValues{margin-top:9px;color:#fff4d8}
+#meta .smithSockets{font-size:14px;font-weight:900;margin:12px 0 8px;color:#442512}
+#meta .smithActions{display:grid;grid-template-columns:1fr 1.1fr 1.1fr;gap:8px;margin:14px 0 4px}
+#meta .smithActions .btn{font-size:13px;padding:4px 2px;min-height:44px;display:grid;align-content:center;gap:1px}
+#meta .smithActions span{font-size:11px}
+@media(max-height:710px){
+ #meta .sheet .fgres .anvil{aspect-ratio:2.9}
+ #meta .sheet .fgres .fg-n{margin:6px auto 0;font-size:16px}
+ #meta .fgres .smithValues>div{min-height:21px}
+ #meta .smithPanel{padding:9px}
+ #meta .smithHead img{width:50px;height:50px}
+}
+#meta .fgres .rareMetal:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#fff9d9a8 50%,transparent 65%);opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ #meta .smithPanel.struck .smithHead img{animation:smithImpact .52s ease-out both}
+ #meta .forgeStrike .rareMetal:after{animation:metalGlint .8s .34s both}
+}
+@keyframes smithImpact{0%{transform:translateY(-8px) scale(1.12)}32%{transform:translateY(4px) scale(.9);filter:brightness(1.8) drop-shadow(0 0 16px var(--metal))}65%{transform:scale(1.08)}}
+@keyframes metalGlint{from{transform:translateX(-85%);opacity:0}50%{opacity:1}to{transform:translateX(85%);opacity:0}}
+
 #meta .sheet .anvil{position:relative;display:grid;place-items:start center;overflow:hidden;width:100%;aspect-ratio:2.18;background:url(img/amboss.webp) center/cover;border-radius:16px;box-shadow:0 0 0 2px var(--bark),0 3px 6px #39201666}
 #meta .anvil .fg-ic{width:26%;height:62%;margin:1% 0 0}
 #meta .anvil .fg-ic .gi{height:94%!important;width:94%!important;object-fit:contain;filter:drop-shadow(0 3px 2px #1f1014)}

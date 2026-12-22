@@ -200,11 +200,11 @@ const heroOf=()=>HEROES[S.main];
 const elOf=()=>ELEM[heroOf().el];
 // Training entfernt: die Grundwerte wachsen jetzt automatisch mit dem Spielerlevel (Stand Lv 12 ≈ alte Trainingswerte)
 function trainEq(){const L=S.lv||1;return {atk:L*1.5,hp:L*1.25,def:L*.75,spd:L*.5};}
-function stats(){
-  const t=trainEq(), gearAtk=S.gear.reduce((a,g)=>a+(g.rar+1)*g.lvl*1.6,0)+ (S.weapon.rar+1)*S.weapon.lvl*3;
-  const gearHp=S.gear.reduce((a,g)=>a+(g.rar+1)*g.lvl*9,0);
+function stats(gear=S.gear,weapon=S.weapon){
+  const t=trainEq(), gearAtk=gear.reduce((a,g)=>a+(g.rar+1)*g.lvl*1.6,0)+ (weapon.rar+1)*weapon.lvl*3;
+  const gearHp=gear.reduce((a,g)=>a+(g.rar+1)*g.lvl*9,0);
   let atk=22+t.atk*1.6+gearAtk*0.12+(S.gemLv.Rubin||1)*2, hp=200+t.hp*12+gearHp*0.1+(S.gemLv.Saphir||1)*15;
-  [...S.gear.flatMap(g=>g.gems||[]),...(S.weapon.gems||[])].forEach(x=>{if(!x)return;if(x.n==='Rubin')atk+=x.lv*4;else if(x.n==='Saphir')hp+=x.lv*30;else atk+=x.lv*1.5;});
+  [...gear.flatMap(g=>g.gems||[]),...(weapon.gems||[])].forEach(x=>{if(!x)return;if(x.n==='Rubin')atk+=x.lv*4;else if(x.n==='Saphir')hp+=x.lv*30;else atk+=x.lv*1.5;});
   const supPct=[.10,.08,.06]; S.sup.forEach((k,i)=>{if(k){atk*=1+supPct[i]*0.5;hp*=1+supPct[i]*0.5;}});
   {const ca=compAgg();atk*=1+(ca.atk||0)/100;hp*=1+(ca.hp||0)/100;}
   const el0=HEROES[S.main].el,stAll=Object.values(S.statues).reduce((a,b)=>a+b,0)*0.01+(S.statues[el0]||0)*0.02;atk*=1+stAll+(S.mastery[el0]||0)*0.015;hp*=1+stAll;atk*=1+S.lv*0.01;hp*=1+S.lv*0.01;if(S.extra.wing)atk*=1+S.gear2.wing.lv*0.03;if(S.extra.veh)hp*=1+S.gear2.veh.lv*0.02;atk*=1+S.guild.tech.krallen*0.01;hp*=1+S.guild.tech.fell*0.01;
@@ -1093,27 +1093,97 @@ function viewRuest(v){
    <div class="row" style="gap:8px;margin-top:8px"><button class="btn small blue" id="stashB" style="flex:1">🎒 Lager ${S.stash.length}/${stashMax()}</button><button class="btn small blue" id="statsB" style="flex:1">📊 Alle Werte</button></div>
    <p class="sm muted num" style="text-align:center">Grüner Pfeil = mit Schmiedesteinen verstärkbar · Schmiedesteine: ${S.stones} · Slot antippen für Juwelen</p>`;
   {const cv=$('#dollCv'),fb=()=>{cv.width=240;cv.height=300;drawDoll(cv);};if(window.BE3D&&BE3D.ready&&BE3D.heroView)BE3D.heroView(cv,heroOf().m3||'schimpanse',{cskin:csk(),mountKey:XIMG[S.extra.veh]||null}).catch(fb);else fb();}
-  v.querySelectorAll('[data-up]').forEach(x=>x.onclick=e=>{e.stopPropagation();const k=x.dataset.up,it=k==='w'?W:S.gear[+k];if(!canUp(it))return;payUp(it);it.lvl++;dq(7);toast((k==='w'?W.n:SLOTS[+k][0])+' +'+it.lvl+(it.lvl%20===0?' · neuer Juwelen-Sockel!':''));render();});
+  v.querySelectorAll('[data-up]').forEach(x=>x.onclick=e=>{e.stopPropagation();const k=x.dataset.up,it=k==='w'?W:S.gear[+k];if(!canUp(it))return;payUp(it);it.lvl++;dq(7);saveGame();window.SFX?.fx('anvil');toast((k==='w'?W.n:SLOTS[+k][0])+' +'+it.lvl+(k!=='w'&&it.lvl<=60&&it.lvl%20===0?' · neuer Juwelen-Sockel!':''));render();});
   v.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>slotDetail(x.dataset.g));
   v.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>pickExtra(x.dataset.x));
   $('#forge').onclick=forge;$('#stashB').onclick=openStash;$('#statsB').onclick=openStats;
-  $('#allUp').onclick=()=>{let n=0;const all=[...S.gear,W];let go=true;while(go){go=false;all.sort((a,b)=>a.lvl-b.lvl);const it=all[0];if(canUp(it)){payUp(it);it.lvl++;n++;go=true;}}dq(7,n);toast(n?n+' Stufen verstärkt':'Nicht genug Schmiedesteine oder Gold');render();};
+  $('#allUp').onclick=upgradeAll;
 }
 function drawDoll(cv){const c=cv.getContext('2d');c.clearRect(0,0,240,300);const g=c.createRadialGradient(120,140,10,120,150,150);g.addColorStop(0,'#29368c');g.addColorStop(1,'rgba(18,58,48,0)');c.fillStyle=g;c.fillRect(0,0,240,300);
   drawHero(c,S.main,120,170,90,0.3,{});watchPortrait(cv,S.main,()=>drawDoll(cv));}
 function showcase(ic,col,title,sub,stars){return `<div class="show" style="--rc:${col}"><div class="show-rays"></div><span class="show-ic">${ic}</span><b class="show-t">${title}</b>${stars!=null?`<span class="show-st">${'★'.repeat(stars)}<i>${'★'.repeat(Math.max(0,5-stars))}</i></span>`:''}${sub?`<small>${sub}</small>`:''}</div>`;}
-function slotDetail(k){
+const smithNum=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2});
+const stoneCount=n=>smithNum(n)+(n===1?' Schmiedestein':' Schmiedesteine');
+function smithCompare(before,after){
+  return `<div class="smithValues num">${[['kk','Kampfkraft'],['atk','Angriff'],['hp','Leben']].map(([key,title])=>{
+    const a=before[key],b=after[key];
+    return `<div data-stat="${key}"><span>${title}</span><span>${smithNum(a)}</span><i>→</i><b class="${b>a?'gain':b<a?'loss':''}">${smithNum(b)}</b></div>`;
+  }).join('')}</div>`;
+}
+function slotStats(k,item){
+  if(k==='w')return stats(S.gear,item);
+  const gear=S.gear.slice();gear[+k]=item;
+  return stats(gear);
+}
+function upgradeCard(k,it,receipt){
+  const before=stats(),after=slotStats(k,{...it,lvl:it.lvl+1});
+  const gold=goldCost(it),stones=upCost(it),rar=RAR[it.rar];
+  const missing=[];
+  if(gold>S.gold)missing.push(smithNum(gold-S.gold)+' Gold');
+  if(stones>S.stones)missing.push(stoneCount(stones-S.stones));
+  const icon=k==='w'?'<img src="img/i_staff1.webp" alt="">':gIco(+k,it.rar);
+  return `<div class="smithPanel ${receipt?'struck':''}" style="--metal:${rar.c}">
+    <div class="smithHead">${icon}<div><b>${rar.n} · +${it.lvl}</b>
+      <div>${it.bon.join(' · ')||'Kein Zusatzbonus'}</div></div></div>
+    ${receipt?`<div class="smithReceipt" role="status">+${it.lvl} erreicht · +${before.kk-receipt.kk} KK${receipt.socket?' · Sockel geöffnet':''}</div>`:''}
+    <div class="smithNext">Nächste Stufe +${it.lvl+1} · +${after.kk-before.kk} KK</div>
+    ${smithCompare(before,after)}
+    <div class="smithCost">Kosten · ${smithNum(gold)} Gold · ${stoneCount(stones)}</div>
+    <button id="slUp" class="btn gold" ${missing.length?'disabled':''}>Verstärken auf +${it.lvl+1}</button>
+    <div class="smithStock">${missing.length?'Fehlt noch · '+missing.join(' · '):'Vorrat · '+smithNum(S.gold)+' Gold · '+stoneCount(S.stones)}</div>
+  </div>`;
+}
+// Die Vorschau arbeitet auf Kopien. Die Reihenfolge bei gleichen Stufen bleibt erhalten.
+function upgradeAll(){
+  const items=[...S.gear,S.weapon],plan=items.map(it=>({...it}));
+  const queue=plan.slice();
+  let gold=0,stones=0,count=0;
+  while(true){
+    queue.sort((a,b)=>a.lvl-b.lvl);
+    const it=queue[0],g=goldCost(it),s=upCost(it);
+    if(gold+g>S.gold||stones+s>S.stones)break;
+    gold+=g;stones+=s;it.lvl++;count++;
+  }
+  if(!count){toast('Nicht genug Schmiedesteine oder Gold');return;}
+  const before=stats(),after=stats(plan.slice(0,-1),plan.at(-1));
+  const rows=plan.map((it,i)=>it.lvl===items[i].lvl?'':`<span>${SLOTS[i]?.[0]||S.weapon.n} +${it.lvl}</span>`).join('');
+  modal('Alle verstärken',`<div class="smithPanel" style="--metal:#ffdd8e">
+    <div class="smithNext">${count} ${count===1?'Stufe':'Stufen'} · +${after.kk-before.kk} KK</div>
+    ${smithCompare(before,after)}<div class="smithItems">${rows}</div>
+    <div class="smithCost">Kosten · ${smithNum(gold)} Gold · ${stoneCount(stones)}</div>
+    <div class="smithStock">Übrig · ${smithNum(S.gold-gold)} Gold · ${stoneCount(S.stones-stones)}</div>
+    <button class="btn gold" id="confirmAll">Jetzt verstärken</button>
+    <button class="btn blue" id="cancelAll">Abbrechen</button></div>`,body=>{
+    body.querySelector('#cancelAll').onclick=closeModal;
+    body.querySelector('#confirmAll').onclick=e=>{
+      if(!body.isConnected||e.currentTarget.disabled)return;
+      if(S.gold<gold||S.stones<stones){closeModal();return;}
+      e.currentTarget.disabled=true;
+      S.gold-=gold;S.stones-=stones;
+      items.forEach((it,i)=>it.lvl=plan[i].lvl);
+      dq(7,count);saveGame();closeModal();render();window.SFX?.fx('anvil');
+      toast('Verstärkt · +'+(after.kk-before.kk)+' KK');
+    };
+  });
+}
+function slotDetail(k,receipt=null){
   const W=S.weapon,it=k==='w'?W:S.gear[+k],name=k==='w'?W.n:SLOTS[+k][0],n=k==='w'?2:sockN(it);if(!it.gems)it.gems=[];
   const sk=[];for(let s2=0;s2<n;s2++){const x=it.gems[s2];sk.push(x?`<button class="skt" data-s="${s2}"><i style="background:${gemCol(x.n)}"></i><b>${x.n}</b><span class="muted">Stufe ${x.lv}</span></button>`:`<button class="skt empty" data-s="${s2}"><i></i><span class="muted">+ Juwel</span></button>`);}
-  const next=k==='w'||it.lvl>=80?'':` · nächster bei +${Math.min(80,(Math.floor(it.lvl/20)+1)*20)}`;
-  modal(name,`${showcase(k==='w'?'<img class="gi" src="img/i_staff1.webp" alt="">':gIco(+k,it.rar),RAR[it.rar].c,RAR[it.rar].n,'Slot +'+it.lvl)}<div class="card stack" style="box-shadow:inset 0 0 0 3px ${RAR[it.rar].c}"><b style="color:${RAR[it.rar].c}">${RAR[it.rar].n} · Slot +${it.lvl}</b><span class="sm">ATK +${(it.rar+1)*it.lvl} · HP +${(it.rar+1)*it.lvl*9}</span><span class="sm muted">Feste Boni: ${it.bon.join(', ')}</span>${k==='w'?`<span class="sm" style="color:${combatStats().wMatch?'var(--gold)':'var(--muted)'}">${synText()}</span>`:''}</div>${k==='w'?`<h2 class="sec" style="margin-top:10px">Element der Waffe</h2><div class="row" style="gap:4px;flex-wrap:wrap">${Object.keys(ELEM).map(e=>`<button class="btn small ${e===(W.el||heroOf().el)?'gold':''}" data-el="${e}" style="padding:6px 8px">${ELEM[e].g}</button>`).join('')}</div><span class="sm muted" style="display:block;margin-top:8px">Element wechseln kostet 50 💎. Passt es zum Helden, wirkt die Symbiose.</span>`:''}
-   <h2 class="sec" style="margin-top:10px"><span class="nw">Juwelen-Sockel</span> <span class="sm muted sec-hint" style="font-family:var(--font-b)">${n} offen${next}</span></h2><div class="sockets">${sk.join('')}</div>
-   <div class="row" style="margin-top:12px;gap:8px"><button class="btn small" id="slUp">Verstärken +1 <span class="cost">${upCost(it)} 🔩 · ${fmt(goldCost(it))} 💰</span></button><button class="btn small blue" id="reroll">Umschmieden</button></div>`,bb=>{
+  const next=k==='w'||n===4?'':` · nächster bei +${n*20}`;
+  modal(name,`${upgradeCard(k,it,receipt)}${k==='w'?`<div class="smithSockets">${synText()}</div><h2 class="sec" style="margin-top:10px">Element der Waffe</h2><div class="row" style="gap:4px;flex-wrap:wrap">${Object.keys(ELEM).map(e=>`<button class="btn small ${e===(W.el||heroOf().el)?'gold':''}" data-el="${e}" style="padding:6px 8px">${ELEM[e].g}</button>`).join('')}</div><span class="sm muted" style="display:block;margin-top:8px">Element wechseln kostet 50 💎. Passt es zum Helden, wirkt die Symbiose.</span>`:''}
+   <div class="smithSockets">Sockel · ${n} offen${next}</div><div class="sockets">${sk.join('')}</div>
+   <div class="row" style="margin-top:12px;gap:8px"><button class="btn small blue" id="reroll">Umschmieden</button></div>`,bb=>{
    bb.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const si=+x.dataset.s;const cur=it.gems[si];if(cur){S.gems[cur.n]++;it.gems[si]=null;toast(cur.n+' entfernt');slotDetail(k);return;}
      const av=GEMS.filter(g=>S.gems[g[0]]>0);
      modal('Juwel einsetzen',`<ul class="list">${av.map(g=>`<li><button class="up" style="width:100%" data-n="${g[0]}"><span class="gem" style="background:none;padding:0"><i style="background:${g[2]}"></i></span><span><b>${g[0]}</b> Stufe ${S.gemLv[g[0]]} · ×${S.gems[g[0]]}<small>${g[1]}</small></span></button></li>`).join('')||'<li class="muted sm">Keine Juwelen im Inventar. Mine und Juwelen-Dungeon liefern welche.</li>'}</ul>`,b3=>b3.querySelectorAll('[data-n]').forEach(y=>y.onclick=()=>{const gn=y.dataset.n;S.gems[gn]--;it.gems[si]={n:gn,lv:S.gemLv[gn]};toast(gn+' eingesetzt');render();slotDetail(k);}));});
    bb.querySelectorAll('[data-el]').forEach(x=>x.onclick=()=>{const e=x.dataset.el;if(e===W.el)return;if(S.dia<50){toast('Nicht genug Diamanten.');return;}S.dia-=50;W.el=e;W.n=({blitz:'Blitzstab',feuer:'Flammenstab',wasser:'Wasserstab',erde:'Erdstab',eis:'Froststab',wind:'Windstab',licht:'Lichtstab',schatten:'Schattenstab'})[e];W.bon[0]=ELEM[e].n+'schaden +10 %';render();slotDetail(k);});
-   bb.querySelector('#slUp').onclick=()=>{if(!canUp(it)){toast(S.stones<upCost(it)?'Nicht genug Schmiedesteine.':'Nicht genug Gold.');return;}payUp(it);it.lvl++;dq(7);render();slotDetail(k);};
+   bb.querySelector('#slUp').onclick=e=>{
+     if(!bb.isConnected||!canUp(it)||e.currentTarget.disabled)return;
+     e.currentTarget.disabled=true;
+     const kk=stats().kk;
+     payUp(it);it.lvl++;dq(7);saveGame();window.SFX?.fx('anvil');
+     render();slotDetail(k,{kk,socket:k!=='w'&&sockN(it)>n});
+   };
    bb.querySelector('#reroll').onclick=()=>{it.bon=[pick(BONI)];toast('Neuer Bonus: '+it.bon[0]+' · nächster Wurf kostet mehr');render();slotDetail(k);};});
 }
 const G2={wing:['Flügel','ATK',3],veh:['Fahrzeug','HP',2]};
@@ -1313,7 +1383,7 @@ function viewUnterOld(v){
   MODALS[{mine:'mine',tief:'tiefenwerk',kerker:'kerker'}[S.usub]]();
 }
 const itemScore=it=>(it.rar+1)*10+it.bon.length*3;
-function kkDelta(i,it){const old=S.gear[i],k0=stats().kk;S.gear[i]=Object.assign({},old,{rar:it.rar,lvl:old.lvl,bon:it.bon});const k1=stats().kk;S.gear[i]=old;return k1-k0;}
+function kkDelta(i,it){return slotStats(i,{...S.gear[i],rar:it.rar,bon:it.bon}).kk-stats().kk;}
 function kkArrow(dk,big){return dk>0?`<span class="kka up${big?' big':''}"><i>▲</i><b class="num">+${fmt(dk)} KK</b></span>`:dk<0?`<span class="kka dn${big?' big':''}"><i>▼</i><b class="num">−${fmt(-dk)} KK</b></span>`:`<span class="kka eq${big?' big':''}"><i>=</i><b>gleiche KK</b></span>`;}
 function forge(){
   const fresh=!S.pendingForge;
@@ -1341,11 +1411,13 @@ function forge(){
     saveGame();closeModal();render();
     toast(action==='keep'?'Angelegt · altes Teil liegt im Lager':action==='store'?'Eingelagert':'+120 Gold');
   };
-  const dk=kkDelta(i,it);const better=dk>0||(dk===0&&itemScore(it)>itemScore(old));
-  const g=warn=>`<div class="fgres" style="--rc:${RAR[rar].c}"><div class="anvil ${rar>=2?'rareMetal':''}"><div class="fg-ic"><i class="fg-rays"></i>${gIco(i,rar)}${kkArrow(dk)}</div>${Array.from({length:rar>=2?18:9},(_,j)=>`<i class="ember" style="--dx:${Math.cos(j*2.4)*108}px;--dy:${-36-j%5*12}px;--wait:${j%4*36}ms"></i>`).join('')}</div><b class="fg-n" style="color:${RAR[rar].c}">${RAR[rar].n} ${SLOTS[i][0]}</b>${kkArrow(dk,1)}
-   <div class="fg-cmp"><div><span class="sm muted">Neu</span><b style="color:${RAR[rar].c}">${RAR[rar].n}</b><span class="sm">${it.bon.join(', ')}</span></div><i>${dk>0?'▲':dk<0?'▼':'⇄'}</i><div><span class="sm muted">Angelegt</span><b style="color:${RAR[old.rar].c}">${RAR[old.rar].n}</b><span class="sm">${old.bon.join(', ')}</span></div></div></div>
+  const before=stats(),after=slotStats(i,it),dk=after.kk-before.kk;
+  const better=dk>0||(dk===0&&itemScore(it)>itemScore(old));
+  const g=warn=>`<div class="fgres" style="--rc:${RAR[rar].c}"><div class="anvil ${rar>=2?'rareMetal':''}"><div class="fg-ic"><i class="fg-rays"></i>${gIco(i,rar)}${kkArrow(dk)}</div>${Array.from({length:rar>=2?18:9},(_,j)=>`<i class="ember" style="--dx:${Math.cos(j*2.4)*108}px;--dy:${-36-j%5*12}px;--wait:${j%4*36}ms"></i>`).join('')}</div><b class="fg-n" style="color:${RAR[rar].c}">${RAR[rar].n} ${SLOTS[i][0]} +${old.lvl}</b>${kkArrow(dk,1)}
+   ${smithCompare(before,after)}
+   <div class="fg-cmp"><div><span class="sm muted">Angelegt</span><b style="color:${RAR[old.rar].c}">${RAR[old.rar].n}</b><span class="sm">${old.bon.join(', ')||'Kein Zusatzbonus'}</span></div><i>→</i><div><span class="sm muted">Neu</span><b style="color:${RAR[rar].c}">${RAR[rar].n}</b><span class="sm">${it.bon.join(', ')}</span></div></div></div>
    ${warn?`<div class="card" style="margin-top:10px;box-shadow:inset 0 0 0 2px var(--danger)"><b style="color:var(--danger)">Achtung: Dieses Teil ist besser als dein angelegtes!</b><div class="sm muted">Wirklich zerlegen? Du kannst es auch einlagern.</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn small red" id="meltY">Ja, zerlegen</button><button class="btn small" id="meltN">Abbrechen</button></div></div>`
-   :`<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn small" id="keep">Anlegen</button><button class="btn small blue" id="store">Einlagern</button><button class="btn small red" id="melt">Zerlegen <span class="cost">+120 Gold</span></button></div>`}<div class="forgeStock num">Hämmer · ${S.hammers}　 Lager · ${S.stash.length}/${stashMax()}</div></div>`;
+   :`<div class="smithActions"><button class="btn small" id="keep">Anlegen</button><button class="btn small blue" id="store">Einlagern</button><button class="btn small red" id="melt">Zerlegen <span>+120 Gold</span></button></div>`}<div class="forgeStock num">Hämmer · ${S.hammers}　 Lager · ${S.stash.length}/${stashMax()}</div></div>`;
   modal(fresh?'Frisch geschmiedet':'Dein Schmiedestück',g(false),b=>{
     const bind=warn=>{
       if(warn){
