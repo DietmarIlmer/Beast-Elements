@@ -1602,3 +1602,4 @@ body.story #map,body.story #home{display:none!important}
 #meta .trail{display:flex;align-items:center;justify-content:center;gap:6px;min-height:54px}
 #meta .trail button{min-height:40px;padding:4px 11px;font-size:13px;background:#103e36;color:#fff4ce;border:1px solid #ffffff36}
 @media(prefers-reduced-motion:reduce){#meta #friend img,#meta .dio>img{animation:none!important}}
+#app .beHit{color:#ff8879!important;text-shadow:0 2px 3px #300}
