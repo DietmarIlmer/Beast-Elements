@@ -1694,23 +1694,47 @@ async function setWorld(i){if(worldBusy)return;worldBusy=true;WI=(i+8)%8;try{loc
 function warmEnemies(){try{const G=new THREE.Group();for(const t of Object.keys(ROLE)){const M=enInst(t);if(M)G.add(M.o);}G.position.set(0,-30,0);scene.add(G);renderer.compile(scene,camera);scene.remove(G);}catch(e){console.warn(e);}}
 
 // Der Vorspann hält die Simulation an. Die Gegner bleiben an ihrem echten Standort.
+// Seitliche Kamerafahrt, Augenhöhe und Abstand je Wächter
+const bossFraming=[[1.6,1.04,2.35],[-2,.84,2.6],[1.3,1,2.8],[-1.4,.74,2.65],
+  [2,.86,2.8],[-2.2,1.1,2.5],[1.8,.93,3.2],[-1.6,.96,3]];
+function bossFlair(p,h){
+  const el=W().el,c=ELC[el];
+  const burst=(x,y,n,spd,lift,col=c)=>emit(p.clone().add(new THREE.Vector3(x,y,0)),{n,col,spd,lift,life:.82,size:.45,end:.04});
+  switch(el){
+    case 'blitz':
+      for(const s of [-1,1])zap(p.clone().add(new THREE.Vector3(s*2,8,0)),p.clone().add(new THREE.Vector3(s*1.75,.2,0)),c);
+      break;
+    case 'feuer':burst(0,.1,42,6,1.7,[c,0xffcb40]);break;
+    case 'wasser':for(const s of [-1,1])burst(s*h*.48,.2,24,5,1.3,[c,0xffffff]);break;
+    case 'erde':ring(p,5,c);burst(0,.1,30,4,0,0xffbd78);break;
+    case 'eis':burst(0,h*1.2,46,5,-1.2,[c,0xffffff]);break;
+    case 'wind':wormDust(p,22,true);ring(p,4,0xffcd86);break;
+    case 'licht':ring(p,6,c);burst(0,h*.6,50,6,0);break;
+    case 'schatten':for(const s of [-1,0,1])burst(s*h*.42,h*.68,12,2,.6);break;
+  }
+  SX(el);
+}
 let kongShot=null;
 function kongEntrance(e){
-  if(!firstChapter()||WI!==0||reduced.matches||autoF||state!=='play'||kongShot)return;
+  if(!STORY?.ch||WB||ARENA||lab||reduced.matches||autoF||state!=='play'||kongShot)return;
   const panel=document.createElement('button');
   panel.id='kongShot';
-  panel.innerHTML='<small>WÄCHTER DES DSCHUNGELS</small><strong>Donnerkong</strong><span>Tippen zum Überspringen</span>';
+  const world=W(),color=ELC[world.el];
+  panel.style.setProperty('--aura','#'+color.toString(16).padStart(6,'0'));
+  panel.innerHTML='<small>'+world.n.toUpperCase()+'</small><strong>'+world.nm.boss+'</strong><span>Tippen zum Überspringen</span>';
   const app=$('#app');app.appendChild(panel);app.classList.add('showKong');
-  kongShot={e,panel,time:0,pos:camera.position.clone(),target:camTgt.clone(),bar:e.hb.visible};
+  kongShot={e,panel,time:0,pos:camera.position.clone(),target:camTgt.clone(),bar:e.hb.visible,visible:e.g.visible};
+  e.g.visible=true;
   e.hb.visible=false;
   panel.onclick=()=>endKong(true);
 }
 function endKong(hint=false){
   if(!kongShot)return;
-  const {panel,pos,target,e,bar}=kongShot;
+  const {panel,pos,target,e,bar,visible}=kongShot;
+  e.g.visible=visible;
   panel.remove();$('#app').classList.remove('showKong');
   e.hb.visible=bar;camera.position.copy(pos);camera.lookAt(target);kongShot=null;
-  if(hint)toast('Weich dem roten Kreis aus!',1800);
+  if(hint)toast(WI===0?'Weich dem roten Kreis aus!':W().hint,2800);
 }
 function showKong(dt){
   const shot=kongShot,{e,pos,target}=shot;
@@ -1722,12 +1746,12 @@ function showKong(dt){
   const ease=x=>x*x*(3-2*x);
   const a=ease(clamp(Math.min(t/.42,(1.85-t)/.52),0,1));
   const h=(e.mh||1.5)*e.s0;
-  camera.position.copy(pos).lerp(new THREE.Vector3(p.x+1.6-1.6*t,p.y+h*1.04,p.z+h*2.35),a);
+  const [pan,eye,distance]=bossFraming[WI];
+  camera.position.copy(pos).lerp(new THREE.Vector3(p.x+pan*(1-t),p.y+h*eye,p.z+h*distance),a);
   camera.lookAt(target.clone().lerp(p.clone().setY(h*.50),a));
   if(t>=.43&&!shot.struck){
     shot.struck=true;eSwing(e,'atk',.85);
-    for(const side of [-1,1])zap(p.clone().add(new THREE.Vector3(side*2,8,0)),p.clone().add(new THREE.Vector3(side*1.75,.2,0)),0xffec88);
-    SX('blitz');
+    bossFlair(p,h);
   }
   enAnim(e,dt);visualFx(dt);partsUpdate(dt);portalAnim(dt);
 }
@@ -1823,7 +1847,7 @@ $('#sk1').addEventListener('pointerdown',skill1);$('#ult').addEventListener('poi
 addEventListener('keydown',e=>{if(e.key==='1'||e.key===' ')skill1();if(e.key==='2')ult();});
 
 function enemiesUpdate(dt,T){if(WB&&state==='play')wbTick(dt);
-  spawnT-=dt;if(spawnQ.length&&spawnT<=0){const t=spawnQ.shift();if(t==='boss')SX('boss');{const ne=makeBug(t);const q=ne.g.position;emit(q.clone().setY(.6),{n:ne.type==='boss'?26:10,col:[PORTAL?PORTAL.ec:0xb46bff,0xffffff],spd:3.2,life:.6,size:ne.type==='boss'?1.1:.55,end:1.8,drag:3,lift:1});ne.sq=.5;if(t==='boss')kongEntrance(ne);}spawnT=t==='boss'?0:rnd(.6,1.1)/(1+WI*.06);if(t==='boss')toast('👹 '+W().nm.boss+': '+(firstChapter()&&CUR.l===4?'Raus aus dem roten Kreis, bevor er landet!':W().hint),2800);}
+  spawnT-=dt;if(spawnQ.length&&spawnT<=0){const t=spawnQ.shift();if(t==='boss')SX('boss');{const ne=makeBug(t);const q=ne.g.position;emit(q.clone().setY(.6),{n:ne.type==='boss'?26:10,col:[PORTAL?PORTAL.ec:0xb46bff,0xffffff],spd:3.2,life:.6,size:ne.type==='boss'?1.1:.55,end:1.8,drag:3,lift:1});ne.sq=.5;if(t==='boss')kongEntrance(ne);}spawnT=t==='boss'?0:rnd(.6,1.1)/(1+WI*.06);if(t==='boss'&&!kongShot)toast('👹 '+W().nm.boss+': '+(firstChapter()&&CUR.l===4?'Raus aus dem roten Kreis, bevor er landet!':W().hint),2800);}
   const hp=hero.obj.position;
   if(hero.push){const o=hero.obj.position;const pz0=o.z;o.x+=hero.push.x*dt;o.z+=hero.push.z*dt;keepIn(o);palisade(o,pz0);hero.push.multiplyScalar(Math.exp(-dt*6));if(hero.push.lengthSq()<.05)hero.push=null;}
   for(let i=fields.length-1;i>=0;i--){const f=fields[i];f.t-=dt;f.tick-=dt;if(Math.random()<dt*14)emit(new THREE.Vector3(f.p.x+rnd(-1.3,1.3),.1,f.p.z+rnd(-1.3,1.3)),{n:1,col:[0xff7a2a,0xffc040],spd:1,life:.5,size:.4,end:.1,lift:2});
