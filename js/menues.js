@@ -714,14 +714,41 @@ function sagaProgress(){
   const k=S.owned[S.starter]?S.starter:S.main;
   return {count,daily,trophies,total:daily+trophies,k};
 }
+// Ein Fund pro Welt. Der höchste erreichte Level genügt auch für alte Profile.
+const visitors=[
+  ['waschbaer','Die Karte im Baumstumpf','Ich kenne einen kürzeren Weg ins Dorf!','Hab den Weg markiert. Diesmal auf beiden Seiten der Bäume.'],
+  ['wildschwein','Der warme Kiesel','Ein Stein, der nie kalt wird. Für eure Küche!','Der Stein hält die Suppe warm. Wer möchte noch eine Kelle?'],
+  ['biber','Die kleine Fähre','Steig ein! Pip darf das Ruder halten.','Pip hat uns im Kreis gefahren. Wir sind alle noch mal eingestiegen.'],
+  ['kaenguru','Die singende Brücke','Hörst du, wie die Seile im Wind singen?','Das Lied von der Brücke klappt auch mit einer Wäscheleine.'],
+  ['robbe','Die Spur im Schnee','Zwei kleine Flügel haben hier im Schnee gelegen.','Ich habe die Spuren für Pip abgezeichnet.'],
+  ['adler','Der verlorene Drachen','Dein Papierdrache hängt an meinem Horn!','Der Kleine fliegt jetzt höher als ich.'],
+  ['hirsch','Der goldene Mittag','Ein Sonnenstrahl hat sich in meinem Geweih verfangen.','Ich hab den Strahl bis zum Dorf getragen. Jetzt wärmt er die Bank.'],
+  ['wolf','Das Licht am Steg','Bleib bei mir. Ich kenne jede morsche Planke.','Wir haben die letzte Planke ersetzt. Heute geht keiner baden.']
+];
+function visitCount(){
+  return Math.min(visitors.length,S.ch-1+(S.lvl>7?1:0));
+}
+function fieldNotes(w){
+  const [k,title,words]=visitors[w],won=S.ch>w+1,found=w<visitCount();
+  const el=WINFO[w][2],counter=Object.keys(ELEM).find(a=>window.BE3D?.elemMul?.(a,el)>1);
+  const weak=Object.keys(ELEM).find(a=>window.BE3D?.elemMul?.(a,el)<1);
+  return `<div class="fieldNotes">
+    ${counter?`<div class="matchup"><b>${ELEM[counter].n} +15 %</b>${weak?' · '+ELEM[weak].n+' −10 %':''} · Heldenschaden</div>`:''}
+    ${won?`<details><summary>${relicIcon(w)}${relics[w][0]} · Erinnerung</summary><p>${relics[w][2]}</p></details>`:''}
+    ${found?`<details class="encounter"><summary><img src="${heroArt(k)}" alt="">${title}</summary><p>${HEROES[k].n} · „${words}“</p></details>`:
+      `<div class="trace">Geheime Spur · Gewinne ${w+1}-7</div>`}
+  </div>`;
+}
 function sagaGoals(){
   const {count,daily,trophies,total,k}=sagaProgress(),max=S.owned[k]>=HMAX;
   const unit=max?'Diamanten':'Fragmente';
+  const need=max?0:Math.max(0,HSTAR[S.owned[k]]-(S.hfr[k]||0));
+  const next=need===0?'Aufstieg bereit':need<=total?'Nach dem Abholen aufwertbar':'Noch '+need+' bis '+(S.owned[k]+1)+' ★';
   const activity=daily?'Heute geschafft · +5':S.sagaDay===S.calendarDay?'Heute abgeholt ✓':'Heute ein Story-Level gewinnen · +5';
   const boss=trophies?'Trophäen · +'+trophies:count===8?'Alle Trophäen gesammelt ✓':'Sieg in '+(count+1)+'-10 · +'+(count?20:60);
   return `<div class="sagaGoals">
     <img src="${heroArt(k)}" alt="">
-    <div><b>${max?'Maximalrang':HEROES[k].n} · ${unit}</b><br>${activity}<br>${boss}</div>
+    <div><b>${max?'Maximalrang':HEROES[k].n} · ${unit}</b><br>${activity}<br>${boss}${max?'':'<br><strong>'+next+'</strong>'}</div>
     ${total?`<button id="sagaClaim" class="btn gold">+${total} ${unit} abholen</button>`:
       `<button id="sagaHero" class="btn small blue">${heroCan(k)?'Stern aufwerten':'Heldenprofil'}</button>`}
     </div>`;
@@ -1462,14 +1489,14 @@ const MODALS={
      ${E.map(e=>`<button class="cal-ev k-${e[5]} ${e[4]<2?'one':''} ${e===cur?'on':''}" data-ce="${e[0]}" style="left:${e[3]*CW+4}px;width:${e[4]*CW-8}px;top:${e.l*54+8}px">${e[4]<2?`<span class="cal-t">${e[2].replace('Weltboss: ','')}</span>`:`<span>${e[1]}</span><span class="cal-t">${e[2]}</span>`}</button>`).join('')}</div></div></div>
      <div class="cal-ft k-${cur[5]}"><span class="cal-ic">${cur[1]}</span><div><b>${cur[2]}</b><small>${cur[3]?'startet in '+cur[3]+' T':'läuft · noch '+cur[4]+' T'} · ${cur[4]} Tage</small><p>${cur[6]}</p></div>${cur[7]?'<button class="btn gold small" id="calGo">Zum Event</button>':''}<span class="cal-badge">${cur[3]?'Bald':'Heute'}</span></div></div>`,b=>{b.querySelectorAll('[data-ce]').forEach(x=>x.onclick=()=>{const sc=b.querySelector('.cal-sc').scrollLeft;MODALS.kalender(x.dataset.ce);const n=document.querySelector('.cal-sc');if(n)n.scrollLeft=sc;});const go=b.querySelector('#calGo');if(go)go.onclick=cur[7];});},
   gegner(w){const cw=(S.ch-1)%8;if(w==null)w=cw;const open=i=>S.ch>8||i<=cw;
-    const seg=`<div class="en-w">${WINFO.map((x,i)=>`<button data-gw="${i}" class="${i===w?'on':''} ${open(i)?'':'lock'}" style="--ec:${ELEM[x[2]].c}">${open(i)?x[0]:'🔒'}</button>`).join('')}</div>`;
+    const seg=`<div class="bookCount">Wächter ${Math.min(8,S.ch-1)}/8 · Begegnungen ${visitCount()}/8</div><div class="en-w">${WINFO.map((x,i)=>`<button aria-label="${open(i)?x[1]:'Welt '+(i+1)+' gesperrt'}" aria-pressed="${i===w}" data-gw="${i}" class="${i===w?'on':''} ${open(i)?'':'lock'}" style="--ec:${ELEM[x[2]].c}">${open(i)?`<img alt="" src="img/e_${WMOD3[i][4]}.webp">${i<S.ch-1?'<i>✓</i>':''}`:'🔒'}</button>`).join('')}</div>`;
     const W=WINFO[w],m=WMOD3[w],nm=ENN[w],B=BOSSES[W[2]];let body;
     if(!open(w))body=`<div class="card sm muted" style="text-align:center">Erreiche Welt ${w+1}, um diese Gegner zu sehen.</div>`;
     else body=`<div class="en-h"><b>${W[1]}</b><span class="sm muted">${ELEM[W[2]].g} ${ELEM[W[2]].n} · ${W[5]}</span></div>
-      <div class="en-boss" style="--ec:${ELEM[W[2]].c}"><img src="img/e_${m[4]}.webp" alt=""><div><span class="en-tag">👹 Boss</span><b>${nm[4]}</b><small>${B?B[2]:''}</small></div></div>
-      <div class="en-mv">${(BOSS_MOVES[W[2]]||[]).map((x,i)=>`<div class="${i===2?'late':''}"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div><p class="sm muted en-mvn">In Level 5 zeigt der Boss nur seinen ersten Angriff, in Level 10 alle.</p>
+      <div class="en-boss" style="--ec:${ELEM[W[2]].c}"><img src="img/e_${m[4]}.webp" alt=""><div><span class="en-tag">${S.ch>w+1?'✓ Besiegt':'Wächter · '+(w+1)+'-10'}</span><b>${nm[4]}</b><small>${B?B[2]:''}</small></div></div>
+      ${fieldNotes(w)}<div class="en-mv">${(BOSS_MOVES[W[2]]||[]).map((x,i)=>`<div class="${i===2?'late':''}"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div><p class="sm muted en-mvn">In Level 5 zeigt der Boss nur seinen ersten Angriff, in Level 10 alle.</p>
       <div class="en-g">${[0,1,2,3].map(i=>`<div class="en-c"><img src="img/e_${m[i]}.webp" alt=""><b>${nm[i]}</b><span class="en-tag">${ENR[i][0]} ${ENR[i][1]}</span><small>${ENR[i][2]}</small></div>`).join('')}</div>`;
-    modal('Gegner',seg+body,el=>el.querySelectorAll('[data-gw]').forEach(b=>b.onclick=()=>MODALS.gegner(+b.dataset.gw)));},
+    modal('Wächter & Gegner',seg+body,el=>el.querySelectorAll('[data-gw]').forEach(b=>b.onclick=()=>MODALS.gegner(+b.dataset.gw)));},
   sprint(){const t=S.sprintTab,me=gIdx(S.ch,S.lvl)+1;const seg=`<div class="seg">${[['rang','Rangliste'],['bel','Belohnungen'],['shop','Sprint-Shop']].map(x=>`<button data-sw="${x[0]}" class="${t===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
    const PL=[['Platz 1','15','#ff5a5a'],['Platz 2','10','#ff9d3a'],['Platz 3','8','#ffc93a'],['Platz 4–10','6','#b47dff'],['Platz 11–50','4','#4aa8ff'],['Platz 51–100','3','#5ccf6c'],['Teilnahme','2','#9aa5a1']];
    const SH=[['🐉','Mythisches Reittier „Sturmdrache“ (+8 % ATK, +6 % Tempo)',150,1,'#ff5a5a',1],['🔥','Mythische Flügel „Phönixschwingen“ (+8 % HP, Wiederbelebung 1×)',120,1,'#ff5a5a',1],['🦁','Epischer Held nach Wahl (Luchs · Orang-Utan · Biber)',60,1,'#b47dff',1],['🦉','Legendärer Begleiter „Sturmeule“',45,1,'#ff9d3a',1],['🖼️','Rahmen „Sprinter“ (+1 % ATK)',15,1,'#4aa8ff',0],['🦧','Orang-Utan-Fragmente ×10',6,3,'#9aa5a1',0],['🪽','Flügel-Duplikat',10,2,'#9aa5a1',0],['💠','Juwel Topas Stufe 2',4,3,'#9aa5a1',0],['🔨','Schmiedehämmer ×30',2,5,'#9aa5a1',0],['📖','Wissensrolle (+2 000 Spieler-EP)',4,3,'#9aa5a1',0],['📜','Fähigkeiten-Tickets ×10',3,5,'#9aa5a1',0]];
@@ -2407,6 +2434,12 @@ function villageHearth(){
   const friend=workers[0]?.w||S.main;
   const lines=[[speaker,line,null],[HEROES[friend].n,answer,friend],
     ...workers.map(p=>[HEROES[p.w].n+' · '+VB[p.b][0],villageJobs[p.b],p.w])];
+  const count=visitCount();
+  if(count){
+    const fresh=S.ch<=8&&S.lvl===8;
+    const [guest,,,words]=visitors[fresh?count-1:(S.calendarDay||0)%count];
+    lines.push([HEROES[guest].n+' · Zu Besuch',words,guest]);
+  }
   const pair=duoOf();
   if(pair)duoTalk[pair[0]].forEach((words,i)=>{
     const k=pair[i];lines.push([HEROES[k].n+' · '+pair[2],words,k]);
@@ -2677,7 +2710,8 @@ function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
   <div class="sm lootList">${newC?CHR.slice(prev,got).map(([icon,name])=>`<div>${icon} ${name}</div>`).join(''):prev?'Bereits abgeholt · '+prev+'/3':'Schaffe die Hälfte der Wellen für die erste Truhe'}</div>`;
   const done=chInfo(S.ch),boss=isBossLv(S.lvl);
   const trophy=win&&S.ch<=8&&S.lvl===10?S.ch:0;
-  const buddy=trophy?`<button class="sagaWin" id="sagaWin">${relicIcon(trophy-1)}<b>${relics[trophy-1][0]} · ${trophy}/8</b>Chronik ›</button>`:`<div data-mood="${heroMood()}" class="resultBuddy ${win?'happy':'brave'}"><img src="${heroArt(S.main)}" alt="">${win?victoryLine(boss):'Ich bleib bei dir.'}</div>`;
+  const guest=win&&S.ch<=8&&S.lvl===7?visitors[S.ch-1]:null;
+  const buddy=guest?`<div class="resultBuddy happy"><img src="${heroArt(guest[0])}" alt=""><span><b>${HEROES[guest[0]].n} besucht das Dorf</b><br>„${guest[2]}“</span></div>`:trophy?`<button class="sagaWin" id="sagaWin">${relicIcon(trophy-1)}<b>${relics[trophy-1][0]} · ${trophy}/8</b>Chronik ›</button>`:`<div data-mood="${heroMood()}" class="resultBuddy ${win?'happy':'brave'}"><img src="${heroArt(S.main)}" alt="">${win?victoryLine(boss):'Ich bleib bei dir.'}</div>`;
   let html;if(win)ft('win');let chUp=0;if(!win)S.spirit[key]=(S.spirit[key]||0)+1;
   const drop=win?bpLevelDrop(S.ch,S.lvl):'';
   let winGold=0,winFa=0,levelGain=0;

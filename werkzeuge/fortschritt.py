@@ -260,12 +260,38 @@ def schmiedestueck(pg, url):
     assert pg.evaluate("!BEMETA.S.pendingForge && BEMETA.S.hammers===0")
 
 
+def waechterbuch(pg, url):
+    """Freischaltung ohne neue Speicherfelder, auch in Runde zwei."""
+    pg.goto(url)
+    pg.locator("#pickGo").tap()
+    pg.locator("#tSkip").tap()
+    pg.wait_for_function("window.BE3D && BE3D.ready", timeout=60000)
+    pg.evaluate("""() => {
+        const {S,MODALS}=BEMETA;
+        const open=(ch,lvl,w)=>{
+            Object.assign(S,{ch,lvl});
+            MODALS.gegner(w);
+            return document.querySelectorAll('.fieldNotes details').length;
+        };
+        if(open(1,7,0)!==0||open(1,8,0)!==1||open(2,1,0)!==2)
+            throw Error('Spur oder Trophäe zu früh');
+        if(open(2,1,2)||document.querySelector('.en-boss'))
+            throw Error('Unbekannte Welt');
+        for(let i=0;i<8;i++){
+            if(open(9,1,i)!==2||!document.querySelector('.matchup').textContent.includes('+15 %'))
+                throw Error('Wächter oder Element fehlt');
+        }
+        if(document.querySelectorAll('[data-gw] i').length!==8)
+            throw Error('Erinnerungen in zweiter Runde');
+    }""")
+
+
 if __name__ == "__main__":
     srv, url = server()
     try:
         with sync_playwright() as p:
             b = browser(p)
-            for test in (pruefen, kombi, wasser, patrouille, chronik, dorflager, schmiedestueck):
+            for test in (pruefen, kombi, wasser, patrouille, chronik, dorflager, schmiedestueck, waechterbuch):
                 page = b.new_page(viewport=dict(width=360, height=760), is_mobile=True, has_touch=True)
                 test(page, url)
                 page.close()

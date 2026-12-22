@@ -2012,3 +2012,19 @@ body.story #map,body.story #home{display:none!important}
  #app .duetCue{animation:duetFade 1s both}
 }
 @keyframes duetFade{0%,100%{opacity:0}15%,76%{opacity:1}}
+
+#meta .bookCount{text-align:center;font-weight:900;font-size:14px;color:#4e2d15;margin:0 0 8px}
+#meta .en-w button{position:relative;padding:0;min-width:0;height:44px;background:#1a3341;border:1px solid #ca9750}
+#meta .en-w button.on{background:#275f62;box-shadow:0 0 0 2px #ffc953}
+#meta .en-w img{width:100%;height:100%;object-fit:contain}
+#meta .en-w i{position:absolute;bottom:-3px;right:-2px;background:#176946;color:#fff;border-radius:12px;width:15px;font:900 11px/15px Nunito}
+#meta .fieldNotes{display:grid;gap:4px;margin:6px 0 10px;font-size:13px;font-weight:800}
+#meta .matchup,#meta .trace{color:#53371a;text-align:center;padding:4px}
+#meta .matchup b{color:#005539}
+#meta .fieldNotes details{border-radius:12px;background:#173337;color:#fff3cc}
+#meta .fieldNotes summary{display:flex;align-items:center;gap:9px;padding:3px 10px;cursor:pointer;min-height:44px}
+#meta .fieldNotes summary:after{content:'＋';margin-left:auto}
+#meta .fieldNotes details[open] summary:after{content:'−'}
+#meta .fieldNotes p{padding:0 12px 10px;margin:0;line-height:1.35;color:#fff}
+#meta .fieldNotes :is(img,.relicIcon){width:34px;height:36px;object-fit:contain}
+#meta .sagaGoals strong{color:#9eefd9}
