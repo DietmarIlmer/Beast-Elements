@@ -1,0 +1,59 @@
+name: Hochformat
+on:
+  push:
+    branches: [codex/probe-90-c53639f0]
+permissions:
+  contents: read
+jobs:
+  mobil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check js/menues.js
+          node --input-type=module --check < js/kampf3d.js
+          python -m pip install playwright
+          python -m playwright install chromium --only-shell
+          mkdir -p schnelltest_bilder
+
+      - name: Grafik
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,"werkzeuge")
+          from schnelltest import *
+          srv,url=server()
+          with sync_playwright() as p:
+              b=browser(p)
+              for w in (360,412,430):
+                  pg=b.new_page(viewport=dict(width=w,height=w*2+40),is_mobile=True,has_touch=True)
+                  errors=[]
+                  pg.on("pageerror",lambda e: errors.append(str(e)))
+                  pg.goto(url)
+                  pg.locator("#picks button").nth([360,412,430].index(w)).tap()
+                  pg.locator("#pickGo").tap()
+                  pg.locator("#tSkip").tap()
+                  pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
+                  pg.wait_for_timeout(650)
+                  pg.evaluate("()=>{const s=BEMETA.S;s.lvl=10;s.owned[s.main]=5;BEMETA.render();document.querySelector('#enter').click()}")
+                  pg.wait_for_function("()=>__g.st==='play' && !!__g.scene.getObjectByName('Heldenzeichen')",timeout=60000)
+                  pg.evaluate("()=>{window.__hold=true;__g.startKampf();__g.sim(.5)}")
+                  print("BONES",w,pg.evaluate("""()=>{const o=__g.hero.obj,T=__g.THREE,res={};o.updateWorldMatrix(true,true);
+                  const v=new T.Vector3(),inv=o.matrixWorld.clone().invert();
+                  res.scale=o.scale.x;
+                  o.traverse(b=>{if(b.isBone&&/Head$|Spine\d?$|Neck$|Hips$|LeftArm$|LeftShoulder$|RightArm$/.test(b.name))res[b.name]=b.getWorldPosition(v).applyMatrix4(inv).toArray().map(x=>+x.toFixed(3))});
+                  return res}"""))
+                  pg.screenshot(path=f'schnelltest_bilder/alt{w}.png')
+                  pg.evaluate('()=>BEMETA.MODALS.dorf()')
+                  pg.close()
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Handytest
+          path: schnelltest_bilder/
+          retention-days: 2
