@@ -6,6 +6,23 @@
 :root[data-theme="dark"]{--panel:rgba(24,30,82,.92)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0a0e28;color:var(--ink);font-family:Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+/* Bleibt auch vor dem 3D-Kampf und der Heldenwahl sichtbar. */
+#saveConflict{
+  width:min(340px,90vw);margin:auto;padding:20px;border:2px solid #e8bc73;
+  border-radius:22px;background:linear-gradient(#235649,#103831);
+  color:#fff3d4;text-align:center;box-shadow:0 0 0 4px #362115,0 12px 30px #130a1477
+}
+#saveConflict::backdrop{background:#090c21bd}
+#saveConflict img{width:62px;height:62px;object-fit:contain}
+#saveConflict h2{margin:4px 0 12px;font:400 24px "Lilita One",system-ui;text-shadow:0 2px #071915}
+#saveConflict p{margin:8px 0;font-size:15px;line-height:1.4;font-weight:700}
+#saveConflict p+p{color:#d5e5dd;font-size:13px}
+#saveConflict button{
+  margin:10px 0 3px;padding:10px 16px;min-height:48px;border-radius:14px;
+  font:900 16px Nunito,system-ui;color:#362115;border:2px solid #362115;
+  background:linear-gradient(#ffe69a,#f7ad37);box-shadow:0 3px #362115
+}
+#saveConflict button:focus-visible{outline:3px solid #6afff0;outline-offset:3px}
 #app{position:fixed;inset:0;max-width:520px;margin:0 auto}
 #app canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #app .hud{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;display:flex;gap:8px;align-items:flex-start;pointer-events:none}

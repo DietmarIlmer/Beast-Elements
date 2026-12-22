@@ -2721,9 +2721,49 @@ function endBattle(win,quit){
 
 /* ---------- Spielstand ---------- */
 const SAVE_KEY='be_meta_v1';
-let saveBlocked=false;
-function saveGame(){if(!S.starterReady||saveBlocked)return;try{S.lastSeen=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){if(!saveGame.warned){saveGame.warned=true;toast('Speichern fehlgeschlagen. Prüfe deinen Browserspeicher.');}}}
-function loadGame(){try{const t=localStorage.getItem(SAVE_KEY);if(!t)return false;const o=JSON.parse(t);
+let saveBlocked=false,knownSave=null;
+
+// Auch vor pagehide direkt vergleichen. Das storage-Ereignis aus einem
+// anderen Tab kann noch ausstehen, wenn das Handy die Seite schlafen legt.
+function currentSave(){
+  if(localStorage.getItem(SAVE_KEY)===knownSave)return true;
+  saveBlocked=true;
+  if(!$('#saveConflict')){
+    const box=document.createElement('dialog');
+    box.id='saveConflict';
+    box.setAttribute('aria-labelledby','saveTitle');
+    box.setAttribute('aria-describedby','saveInfo');
+    box.innerHTML=`<img src="img/i_shield.webp" alt="">
+      <h2 id="saveTitle">Spielstand geschützt</h2>
+      <p id="saveInfo">Ein anderer Tab hat den Spielstand geändert. Dieser Tab speichert deshalb nicht mehr.</p>
+      <p>Beim Neuladen gehen ungespeicherte Änderungen in diesem Tab verloren.</p>
+      <button type="button">Aktuellen Stand laden</button>`;
+    box.addEventListener('cancel',e=>e.preventDefault());
+    box.querySelector('button').onclick=()=>location.reload();
+    document.body.appendChild(box);
+    box.showModal();
+  }
+  return false;
+}
+function saveGame(){
+  if(!S.starterReady||saveBlocked)return;
+  try{
+    if(!currentSave())return;
+    S.lastSeen=Date.now();
+    const data=JSON.stringify(S);
+    localStorage.setItem(SAVE_KEY,data);
+    knownSave=data;
+  }catch(e){
+    if(!saveGame.warned){saveGame.warned=true;toast('Speichern fehlgeschlagen. Prüfe deinen Browserspeicher.');}
+  }
+}
+function checkSave(){
+  if(saveBlocked)return;
+  try{currentSave();}catch(e){/* Der nächste Speicherversuch meldet Speicherfehler. */}
+}
+addEventListener('storage',e=>{if(e.key===SAVE_KEY||e.key===null)checkSave();});
+addEventListener('pageshow',e=>{if(e.persisted)checkSave();});
+function loadGame(){try{knownSave=localStorage.getItem(SAVE_KEY);if(!knownSave)return false;const o=JSON.parse(knownSave);
     if(!o||!o.fa||!o.owned||!HEROES[o.main])throw Error('Spielstand ungültig');
     // Alte Spielstände haben kein Kennzeichen. Im Zweifel Fortschritt erhalten.
     if(o.starterReady===false)return false;
@@ -2735,7 +2775,17 @@ function loadGame(){try{const t=localStorage.getItem(SAVE_KEY);if(!t)return fals
     return false;
   }}
 setInterval(saveGame,4000);addEventListener('pagehide',saveGame);addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
-function resetGame(){saveBlocked=true;try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem('be_prog');}catch(e){}location.reload();}
+function resetGame(){
+  // Ein unlesbares Profil darf nach Bestätigung weiterhin gelöscht werden.
+  if($('#saveConflict'))return;
+  try{
+    if(!currentSave())return;
+    localStorage.removeItem(SAVE_KEY);
+  }catch(e){toast('Spielstand konnte nicht gelöscht werden.');return;}
+  saveBlocked=true;
+  try{localStorage.removeItem('be_prog');}catch(e){}
+  location.reload();
+}
 
 /* ---------- Story im 3D-Kampf ---------- */
 function faDetail(k,tab){const fd=faOf(k),f=S.fa[k],el=ELEM[fd[2]];if(!f){toast(fd[1]+': noch nicht gezogen · bei Ziehungen erhältlich');return;}
