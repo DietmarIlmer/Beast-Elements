@@ -44,7 +44,58 @@ const MINE_POS=[[-3.4,Z_BASE+1.3],[3.4,Z_BASE+1.3]]; // Minen neben dem Lager
 const nearBP=(x,z,r)=>BP_POS.concat(MINE_POS,SUP_POS).some(p=>Math.hypot(p[0]-x,p[1]-z)<r);
 // Boden, Bäume, Steine, Himmel je Welt (wird beim Weltwechsel neu gebaut)
 let worldG=null;
-function buildGround(){const Wd=W();if(worldG){scene.remove(worldG);worldG.traverse(n=>{n.geometry?.dispose();if(n.material?.map)n.material.map.dispose();});}
+// Der Dschungelpfad hat dieselbe Mitte wie das Tor. Die bestehende UV-Fläche
+// bleibt als Ersatz erhalten, wenn die Textur fehlt oder die Welt wechselt.
+function jungleFloor(group,floor){
+  new THREE.TextureLoader().load('img/donnerpfad.webp',map=>{
+    if(group!==worldG){map.dispose();return;}
+    map.colorSpace=THREE.SRGBColorSpace;
+    map.wrapS=map.wrapT=THREE.MirroredRepeatWrapping;
+    map.repeat.set(FIELD_W*4.4/11.2,96/24);
+    map.offset.set((1-map.repeat.x)/2,(1-map.repeat.y)/2+7/24);
+    map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    floor.material.map.dispose();
+    floor.material.map=map;
+    floor.material.needsUpdate=true;
+  },undefined,()=>console.warn('Dschungelpfad fehlt, Ersatzboden aktiv.'));
+
+  // Gefaltete Blätter und Blüten in einem gemeinsamen Mesh. Ohne Schattenpass.
+  const xyz=[],rgb=[],idx=[];
+  let seed=873;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  function blade(x,z,a,h,w,d,base,tip){
+    const dx=Math.cos(a),dz=Math.sin(a),start=xyz.length/3;
+    const c=new THREE.Color(base),end=new THREE.Color(tip);
+    const point=(u,y,v,t)=>{
+      xyz.push(x+dx*d*u-dz*w*v,y,z+dz*d*u+dx*w*v);
+      const col=c.clone().lerp(end,t);rgb.push(col.r,col.g,col.b);
+    };
+    point(0,.1,0,0);
+    point(.48,h*.77,-1,.27);
+    point(.52,h,0,.68);
+    point(.48,h*.8,1,.48);
+    point(1,h*.68,0,1);
+    for(const n of [0,1,2,0,2,3,1,4,2,2,4,3])idx.push(start+n);
+  }
+  for(const side of [-1,1])for(let z=-20;z<15;z+=.6+rand()*.65){
+    const x=side*(arHW(z)-.08);
+    if(nearBP(x,z,1.35)||Math.abs(z-WALL_Z)<.85)continue;
+    const size=.6+rand()*.48;
+    for(let i=0;i<8;i++){
+      blade(x,z,i*2.4+rand()*.4,size*(.48+rand()*.57),size*.16,size*(.42+.45*rand()),
+        0x07392e,i%2?0xa9d94c:0x45b761);
+    }
+    if(rand()<.38)for(let i=0;i<5;i++)
+      blade(x,z,i*2.4,size*(1.16+i*.067),.09,.29,0xb62019,i%2?0xffbe22:0xff5330);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  const leaves=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));
+  group.userData.leaves=leaves;group.add(leaves);
+}
+function buildGround(){const Wd=W();if(worldG){scene.remove(worldG);worldG.traverse(n=>{n.geometry?.dispose();if(n.material?.map)n.material.map.dispose();if(n.isInstancedMesh)n.dispose();if(n===worldG.userData.leaves)n.material.dispose();});}
   const G=worldG=new THREE.Group();scene.add(G);
   scene.background=new THREE.Color(Wd.sky);scene.fog=new THREE.Fog(Wd.sky,36,72);
   const dark=WI===7;hemi.intensity=dark?1.25:1.7;setTimeout(()=>{DAY={hi:hemi.intensity,hc:hemi.color.clone(),si:sun.intensity,sc:sun.color.clone(),bg:scene.background.clone()};},0);hemi.groundColor.set(dark?0x3a2a5a:WI===1?0x6a3a2a:0x4d7a5a);sun.color.set(dark?0xc8b0ff:WI===1?0xffc89a:WI===4?0xf0f6ff:0xfff1d0);sun.intensity=dark?2:2.6;
@@ -60,6 +111,7 @@ function buildGround(){const Wd=W();if(worldG){scene.remove(worldG);worldG.trave
   const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
   const g=new THREE.Mesh(new THREE.PlaneGeometry(FIELD_W*4.4,96),mkMat({map:tex,gradientMap:gradTex,emissive:Wd.lava?0x2a0800:0}));
   g.rotation.x=-Math.PI/2;g.position.z=-7;g.receiveShadow=true;G.add(g);
+  if(WI===0)jungleFloor(G,g);
   // Randdeko je Welt: Bäume, Nadelbäume, Kakteen-Säulen, Tempelsäulen, tote Bäume
   const kind=['baum','tot','baum','fels','tanne','busch','saeule','tot'][WI];
   const trunkG=new THREE.CylinderGeometry(.18,.28,1.6,6),crownG=kind==='tanne'?new THREE.ConeGeometry(1,2.4,7):new THREE.IcosahedronGeometry(1.1,0),bushG=new THREE.IcosahedronGeometry(.7,0);
@@ -640,7 +692,7 @@ const ROLE={normal:{s:.85,hp:22,spd:[2,2.5],dmg:4,col:0x6a5a5a,hi:0xa98fc4},
 const BEATS={feuer:'eis',eis:'wind',wind:'erde',erde:'blitz',blitz:'wasser',wasser:'feuer',licht:'schatten',schatten:'licht'};
 const elemMul=(a,d)=>!a||!d?1:BEATS[a]===d?1.15:BEATS[d]===a?.9:1;
 const WORLDS=[
- {n:'Donner-Dschungel',el:'blitz',grass:'#4f9a52',path:'#c9a86a',dots:'110,90,50',sky:0x7cc7a0,crowns:[0x2f8a45,0x3fa356,0x267a3c],trunk:0x7a5530,rock:0x8d8a80,
+ {n:'Donner-Dschungel',el:'blitz',grass:'#4f9a52',path:'#c9a86a',dots:'110,90,50',sky:0x7cc7a0,crowns:[0x2f8a45,0x3fa356,0x267a3c],trunk:0x7a5530,rock:0x536d58,
   m:{normal:'ratte',brecher:'kaefer',werfer:'echse',flieger:'wespe',boss:'kong'},nm:{normal:'Seuchen-Ratte',brecher:'Panzerkäfer',werfer:'Sumpf-Echse',flieger:'Giftwespe',boss:'Donnerkong'},
   hint:'Springt auf dich · raus aus dem Kreis! Seine Blitze verfolgen dich · bleib in Bewegung.',tip:'Ausgeglichen: gut zum Kennenlernen'},
  {n:'Glutvulkan',el:'feuer',grass:'#4a3c38',path:'#2e2422',dots:'255,110,30',lava:1,sky:0x9a6a58,crowns:[0x5a2e22,0x7a3a22,0x3a2620],trunk:0x2a1a14,rock:0x3a3030,
@@ -901,13 +953,15 @@ nAura.position.y=.06;scene.add(nAura);
 const anchorRing=new THREE.Mesh(new THREE.RingGeometry(.69,.78,40),
   new THREE.MeshBasicMaterial({color:0xfff0a8,transparent:true,opacity:.85,depthWrite:false}));
 anchorRing.rotation.x=-Math.PI/2;anchorRing.visible=false;scene.add(anchorRing);
-function dayNight(dt){if(!DAY)return;const want=(state!=='menu'&&(phase==='kampf'||WB))?1:0;nightK+=(want-nightK)*Math.min(1,dt*1.6);const k=nightK;
+function dayNight(dt){if(!DAY)return;const want=(state!=='menu'&&(phase==='kampf'||WB))?1:0;nightK+=(want-nightK)*Math.min(1,dt*1.6);const k=nightK*(WI===0?.68:1);
   hemi.intensity=DAY.hi*(1-k*.3);hemi.color.copy(DAY.hc).lerp(new THREE.Color(0xa9b8ff),k*.5);sun.intensity=DAY.si*(1-k*.42);sun.color.copy(DAY.sc).lerp(new THREE.Color(0xb9c8ff),k*.7);
   const bg=DAY.bg.clone().lerp(new THREE.Color(0x1d1c4a),k*.6);scene.background.copy(bg);if(scene.fog)scene.fog.color.copy(bg);
   if(hero.obj){nAura.position.x=hero.obj.position.x;nAura.position.z=hero.obj.position.z;}const danger=teles.length>0;
   anchorRing.visible=!!(STORY&&hero.obj&&hero.dead<=0);
   anchorRing.position.copy(nAura.position);
-  nAuraM.opacity=k*(danger?.08:.32+Math.sin(T*3)*.06);nAura.userData.fM.opacity=danger?0:k*.04;nAura.visible=k>.02&&hero.dead<=0;}
+  nAuraM.color.setHex(WI===0?0xffcb54:0xa25bff);
+  nAura.userData.fM.color.copy(nAuraM.color);
+  nAuraM.opacity=k*(danger?.035:.22+Math.sin(T*3)*.04);nAura.userData.fM.opacity=danger?0:k*.04;nAura.visible=k>.02&&hero.dead<=0;}
 const ARX=260,ARZ=-4,ARR=11;
 function buildArena(){if(ARENA&&ARENA.g){scene.remove(ARENA.g);}const Wd=W(),G=new THREE.Group();
   const cv=document.createElement('canvas');cv.width=cv.height=512;const c=cv.getContext('2d');const gr=c.createRadialGradient(256,256,30,256,256,256);gr.addColorStop(0,Wd.path);gr.addColorStop(.75,Wd.grass);gr.addColorStop(1,'#2a2a2a');c.fillStyle=gr;c.fillRect(0,0,512,512);
@@ -1629,7 +1683,9 @@ function enemiesUpdate(dt,T){if(WB&&state==='play')wbTick(dt);
     e.legs.forEach((l,i)=>l.rotation.z=Math.sin(T*14*Math.max(.15,es)+e.ph+i)*.5);e.flash=Math.max(0,e.flash-dt);
     e.sq=Math.max(0,e.sq-dt*2.2);const sq=Math.sin(e.sq*11)*e.sq;e.g.scale.set(e.s0*(1+sq*.5),e.s0*(1-sq*.6),e.s0*(1+sq*.5));
     if(e.kb){p.addScaledVector(e.kb,dt);e.kb.multiplyScalar(Math.exp(-dt*9));if(e.kb.lengthSq()<.01)e.kb=null;}
-    e.body.material.emissive?.setScalar(e.flash>0?.6:0);
+    // Silhouette und Gesichtsdetails auch bei schnellen Treffern erhalten.
+    const impact=Math.min(1,e.flash/.12)*(e.type==='boss'?.17:.32);
+    e.body.material.emissive?.setRGB(impact,impact*.63,impact*.28);
     const dh=Math.hypot(hp.x-p.x,hp.z-p.z);e.atk-=dt;
     if(e.bz){e.bz(e,dt,dh);}
     else if(e.worm){wormUpdate(e,dt,dh,es);}
