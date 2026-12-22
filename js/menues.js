@@ -1160,11 +1160,22 @@ function showReveal(out,choice=false){
   const d=document.createElement('div'),multi=out.length>1;
   d.id='reveal';d.setAttribute('role','dialog');d.setAttribute('aria-label','Ergebnis der Ziehung');
   d.style.setProperty('--rc',best[2]);
+  const guest=HEROES[best[4]],rare=rank(best)>=3;
+  d.classList.toggle('rareArrival',rare);
+  if(guest){
+    d.dataset.element=guest.el;
+    d.style.setProperty('--accent',ELEM[guest.el].c);
+  }
+  const quote=guest&&(greetings[guest.m3]||heroTales[guest.m3]?.[1]);
+  const motes=Array.from({length:rare?16:8},(_,i)=>
+    `<i style="--turn:${i*137}deg;--delay:${i%5*.08}s"></i>`).join('');
   const art=o=>o[3]?`<img src="${o[3]}" alt="">`:`<span>${o[0]}</span>`;
   const line=o=>o[1].replace('🧩','Fragmente').replace(/ neu!$/,' · Neu!');
   d.innerHTML=`<div class="summonStage">
+    <div class="arrival" aria-hidden="true">${motes}</div>
     <div class="spirit">${art(best)}</div>
-    <div class="spiritTitle"><b>${RAR[rank(best)].n}</b><h3>${line(best)}</h3></div>
+    ${guest?`<div class="arrivalName">${ELEM[guest.el].g} ${ELEM[guest.el].n} · ${faOf(guest.sig)?.[1]||guest.sk[1]}</div>`:''}
+    <div class="spiritTitle"><b>${RAR[rank(best)].n}</b><h3>${line(best)}</h3>${quote?`<p>„${quote}“</p>`:''}</div>
     </div><button class="btn gold" id="rvOk">Überspringen</button>`;
   $('#phone').appendChild(d);
   const next=d.querySelector('#rvOk');
@@ -1173,7 +1184,8 @@ function showReveal(out,choice=false){
     phase=1;d.classList.add('summoned');
     next.textContent=multi?'Alle anzeigen':'Weiter';
     window.SFX?.summon(rank(best));
-    if(multi)timer=setTimeout(list,1250);
+    if(guest&&rare&&!instant)window.SFX?.greet(guest.m3);
+    if(multi)timer=setTimeout(list,rare?2100:1250);
   }
   function list(){
     phase=2;d.classList.add('allPrizes');
@@ -1190,7 +1202,7 @@ function showReveal(out,choice=false){
     if(S.bpChoices&&choice)bpChoose();
   };
   if(instant){highlight();if(multi){clearTimeout(timer);list();}}
-  else timer=setTimeout(highlight,650);
+  else timer=setTimeout(highlight,rare?860:530);
 }
 function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind==='baue')return bpPull(kind==='baue',n);const out=[];
   const cost={held:'ticketsH',begl:'ticketsB',fa:'faT'}[kind];
@@ -1201,7 +1213,7 @@ function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind=
   for(let i=0;i<n;i++){
     const pity=k=>{const P2=PITY[k];S.pz[P2[2]]++;return S.pz[P2[2]]%P2[0]===0;};
     if(kind==='held'){const g=zlStep('held');const ep=g||Math.random()*100<zlOdds('held').ep;if(ep)zlHit('held');const k=pick(ep?HERO_EPIC:HERO_BASE);
-      const hi=heroArt(k);if(heroGive(k)){out.push([g?'⭐':'🐾',HEROES[k].n+' neu!',RAR[HEROES[k].rar||1].c,hi]);}else{out.push([g?'⭐':'🧩',HEROES[k].n+' +'+HDUP+' 🧩',RAR[HEROES[k].rar||1].c,hi]);}}
+      const hi=heroArt(k);if(heroGive(k)){out.push([g?'⭐':'🐾',HEROES[k].n+' neu!',RAR[HEROES[k].rar||1].c,hi,k]);}else{out.push([g?'⭐':'🧩',HEROES[k].n+' +'+HDUP+' 🧩',RAR[HEROES[k].rar||1].c,hi,k]);}}
     if(kind==='begl'){const [k,g,nw]=compRoll();out.push([g?'⭐':'✨',nw?COMPS[k].n+' neu!':COMPS[k].n+' +'+cDup(k)+' 🧩 · +'+CDUPE+' Essenz',RAR[COMPS[k].rar].c,CIMG[k]?'img/c_'+(CIMG[k]===1?k:CIMG[k])+'.webp':null]);}
     if(kind==='fa'){S.pz.fa++;const q=faRollQ(),fd=pick(FAEH),k=fd[0],f=S.fa[k];let t;if(!f){S.fa[k]={q,st:0,fr:0};t='Neu!';}else if(q>f.q){f.q=q;t='Qualität ↑';}else{f.fr+=QUAL[q][3];t='Fragment ×'+QUAL[q][3];}out.push([fd[3],fd[1]+' · '+t,QUAL[q][1],'img/ab_'+k+'.webp']);}
     if(kind==='waffe'){const g=zlStep('waffe'),o=zlOdds('waffe'),r=Math.random()*100;let rar=r<o.le?4:r<o.le+o.ep?3:r<o.le+o.ep+o.se?2:1;if(g)rar=Math.max(3,rar);if(rar>=3)zlHit('waffe');if(rar>S.weapon.rar){S.weapon.rar=rar;S.weapon.n=pick(['Donnerstab','Sturmzepter','Funkenstab']);out.push(['🪄',RAR[rar].n+' '+S.weapon.n,RAR[rar].c]);}else{S.stones+=3;out.push([g?'⭐':'🔩',(g?RAR[rar].n+': ':'')+'+3 Schmiedesteine',RAR[rar].c]);}}
@@ -2788,7 +2800,7 @@ function avatarize(root){root.querySelectorAll('.frame:not(.av)').forEach(f=>{co
 const EMO={'💎':'i_gem','💰':'i_coin','🪙':'i_gcoin','🔨':'i_hammer','📜':'i_scroll','🎟':'i_ticket','⛏':'i_pick','🔩':'i_ore','🧩':'i_frag','🔮':'i_crystal','💣':'i_bomb','🎁':'i_gift','👑':'i_crown','🏆':'i_trophy','🏅':'i_medal','🔑':'i_key','⚔':'i_swords','🛡':'i_shield','💀':'i_skull','📋':'i_clip'};
 const EMORE=/(💎|💰|🪙|🔨|📜|🎟|⛏|🔩|🧩|🔮|💣|🎁|👑|🏆|🏅|🔑|⚔|🛡|💀|📋)\uFE0F?/u,EMOG=new RegExp(EMORE.source,'gu');
 const RINK={'rgb(154, 165, 161)':'#636d69','rgb(92, 207, 108)':'#2b8f3d','rgb(74, 168, 255)':'#1c6fc4','rgb(180, 125, 255)':'#7d44d6','rgb(255, 157, 58)':'#c9660a','rgb(255, 90, 90)':'#d6332d'};
-function rarInk(root){root.querySelectorAll('[style*="color"]').forEach(e=>{const d=RINK[e.style.color];if(!d)return;if(!e.closest('.sheet .body,.popw,.card,.rank,.fgres'))return;if(e.closest('.show,.en-boss,.gb-card,.cal-ft,.thain,.wpath,.dn-ban,.ev-ban,.scene,.btn,.chip,canvas'))return;e.style.color=d;});}
+function rarInk(root){root.querySelectorAll('[style*="color"]').forEach(e=>{const d=RINK[e.style.color];if(!d)return;if(!e.closest('.sheet .body,.popw,.card,.rank,.fgres'))return;if(e.closest('.show,.en-boss,.gb-card,.cal-ft,.thain,.wpath,.dn-ban,.ev-ban,.scene,.btn,.chip,.fgres,canvas'))return;e.style.color=d;});}
 function emoIcons(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode())){if(EMORE.test(n.nodeValue)&&n.parentElement&&!n.parentElement.closest('canvas,script,style,textarea,input,select,option,.noico'))L.push(n);}
   L.forEach(n=>{const fr=document.createDocumentFragment();let last=0,m;const v=n.nodeValue;EMOG.lastIndex=0;while((m=EMOG.exec(v))){if(m.index>last)fr.appendChild(document.createTextNode(v.slice(last,m.index)));const im=document.createElement('img');im.className='emo';im.alt=m[0];im.src='img/'+EMO[m[1]]+'.webp';fr.appendChild(im);last=m.index+m[0].length;}
     if(last<v.length)fr.appendChild(document.createTextNode(v.slice(last)));n.parentNode.replaceChild(fr,n);});}

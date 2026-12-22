@@ -1928,3 +1928,24 @@ body.story #map,body.story #home{display:none!important}
 #meta .journey .wnode{scroll-margin-block:110px 15px}
 @media(prefers-reduced-motion:no-preference){#meta .journey .wnode.cur .wm{animation:mapGlint 2s ease-in-out infinite}}
 @keyframes mapGlint{50%{filter:brightness(1.25) drop-shadow(0 0 9px #ffe178)}}
+
+#meta .arrival{position:absolute;top:38%;left:50%;width:min(72%,36dvh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+#meta .rareArrival .arrival{border:2px solid var(--accent,var(--rc));box-shadow:0 0 16px var(--accent,var(--rc)),inset 0 0 30px var(--rc)}
+#meta .arrival i{position:absolute;inset:2%;transform:rotate(var(--turn))}
+#meta .arrival i:before{content:"";position:absolute;left:50%;width:7px;height:7px;border-radius:60% 0;background:#fffbd5;box-shadow:0 0 7px 3px var(--accent,var(--rc));transform:rotate(45deg)}
+#meta #reveal[data-element=feuer] .arrival i:before{height:15px;border-radius:90% 10% 70% 40%}
+#meta #reveal:is([data-element=eis],[data-element=wasser]) .arrival i:before{border-radius:50%;background:#cfffff}
+#meta #reveal .arrivalName{position:absolute;top:59%;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:20px;white-space:nowrap;color:#fff4d6;background:#0b163cef;font:900 14px Nunito,sans-serif;border:1px solid var(--accent)}
+#meta #reveal:not(.summoned) .arrivalName{visibility:hidden}
+#meta .spiritTitle{inset:66% 5% auto}
+#meta .spiritTitle p{margin:4px auto;color:#fff3cd;font:800 clamp(13px,1.9dvh,16px)/1.2 Nunito,sans-serif;max-width:29ch}
+#meta #reveal .spiritTitle h3{margin:0 auto}
+@media(prefers-reduced-motion:no-preference){
+ #meta .arrival i{animation:arrivalOrbit 7s var(--delay) linear infinite}
+ #meta .rareArrival.summoned .spirit{animation:rareLeap .74s both}
+ #meta .rareArrival.summoned .arrival{animation:haloOpen .74s both}
+ #meta #reveal[data-element=wind] .arrival i{animation-duration:3.2s}
+}
+@keyframes arrivalOrbit{to{transform:rotate(calc(var(--turn) + 360deg))}}
+@keyframes rareLeap{0%{opacity:0;transform:translateY(-13%) scale(.3);filter:brightness(3)}55%{transform:translateY(4%) scale(1.05,.94)}80%{transform:translateY(-2%)}}
+@keyframes haloOpen{0%{transform:translate(-50%,-50%) scale(.2)}65%{transform:translate(-50%,-50%) scale(1.1)}}
