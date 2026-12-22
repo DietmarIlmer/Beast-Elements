@@ -407,6 +407,9 @@ const joy={x:0,y:0,id:null};
   A.addEventListener('pointerdown',e=>{if(joy.id!==null||e.target.closest('button,#anims,#lab,.card,#bau,#bv,#lvup'))return;const r=A.getBoundingClientRect();ox=e.clientX;oy=e.clientY;J.style.left=(ox-r.left)+'px';J.style.top=(oy-r.top)+'px';J.classList.add('on');joy.id=e.pointerId;$('#hint').style.opacity=0;set(ox,oy);});
   addEventListener('pointermove',e=>{if(e.pointerId===joy.id)set(e.clientX,e.clientY);});
   addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  // Bei App-Wechsel kommt das Loslassen nicht immer im Spiel an.
+  addEventListener('blur',()=>end());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)end();});
 })();
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 
@@ -505,19 +508,21 @@ function beam(e,a0,om,D){const L=18,W=1.5,g=new THREE.Group(),P=e.g.position.clo
       if(Math.random()<dt*30){const q=fwd(P,h.a,rnd(1,L));fieldFix(q,.2);emit(q.setY(.3),{n:1,col:[0xfff2b0,0xffc94a],tex:TEX.star,spd:1.5,life:.5,size:.45,end:.1,lift:2});}
       h.tick-=dt;if(h.tick<=0){h.tick=.2;if(hero.dead<=0&&teleIn(h,hp.x,hp.z,.15)){hurtHero(bossD(.3));hitFx(hp.clone().setY(.8),false);}}}});SX('licht');return h;}
 // --- die acht Bosse ---
+// Nur in Kapitel 1. Prüfungen, Wiederholungsrunden und Weltboss behalten ihr Timing.
+const firstChapter=()=>STORY?.ch===1&&!WB;
 const BOSS_KIT={
  kong:{gap:2.6,moves:[
-  {n:'Sprungschlag',range:14,go(e){const P=e.g.position,q=bossSpot(heroP().clone(),1.2),from=P.clone(),T=1.25,ph=e.bph;eSwing(e,'cast',1.2);
+  {n:'Sprungschlag',range:14,go(e){const P=e.g.position,q=bossSpot(heroP().clone(),1.2),from=P.clone(),T=firstChapter()&&e.mini?1.6:1.25,ph=e.bph;eSwing(e,'cast',1.2);
     tele({k:'circ',p:q,r:2.7,T,src:e,edge:0xfff27a,hit(inn){P.set(q.x,0,q.z);kick(.75);SX('erde');SX('blitz');if(inn){hurtHero(bossD(1.25));pushHero(q,13);}
       for(let i=0;i<6;i++){const a=i*1.047+rnd(0,.5);zap(q.clone().setY(.5),fwd(q,a,2.9).setY(.2),0xfff27a);}ring(q,3.2,0xfff27a);hitFx(q.clone().setY(.4),true);emit(q.clone().setY(.3),{n:16,col:[0xc9a26a,0xffe45c],spd:6,life:.6,size:.8,end:1.8,add:false,op:.8,drag:3});
-      if(ph>=1)tele({k:'donut',p:q,r2:2.7,r:5.7,T:.85,src:e,edge:0xfff27a,hit(i2){if(i2)hurtHero(bossD(.7));ring(q,5.7,0xffe45c);SX('blitz');for(let i=0;i<8;i++)zap(fwd(q,i*.785,2.9).setY(.4),fwd(q,i*.785,5.6).setY(.2),0xfff27a);}});}});
+      if(ph>=1)tele({k:'donut',p:q,r2:2.7,r:5.7,T:firstChapter()?1.1:.85,src:e,edge:0xfff27a,hit(i2){if(i2)hurtHero(bossD(.7));ring(q,5.7,0xffe45c);SX('blitz');for(let i=0;i<8;i++)zap(fwd(q,i*.785,2.9).setY(.4),fwd(q,i*.785,5.6).setY(.2),0xfff27a);}});}});
     let t=0;e.bz=(e,dt)=>{t+=dt;const k=(t-(T-.5))/.5;if(k>0){const kk=Math.min(1,k);P.x=from.x+(q.x-from.x)*kk;P.z=from.z+(q.z-from.z)*kk;P.y=Math.sin(kk*Math.PI)*3.2;}else e.g.rotation.y=Math.atan2(q.x-P.x,q.z-P.z);if(t>=T+.35){P.y=0;e.bz=null;}};
     return T+.4+(ph>=1?.6:0);}},
   {n:'Blitzkette',go(e){const n=4+e.bph;eSwing(e,'cast',1.3);bHold(e,.9,1);
     for(let i=0;i<n;i++)later(()=>{if(e.hp<=0||hero.dead>0)return;const h=heroP(),q=fieldFix(new THREE.Vector3(h.x+rnd(-.4,.4),0,h.z+rnd(-.4,.4)),.3);
-      tele({k:'circ',p:q,r:1.45,T:.85,src:e,edge:0xfff27a,quiet:i>0,hit(inn){if(inn)hurtHero(bossD(.75));zap(q.clone().setY(11),q.clone().setY(.1),0xfff27a);zap(q.clone().setY(11).add(new THREE.Vector3(.4,0,.2)),q.clone().setY(.1),0xffffff);hitFx(q.clone().setY(.3),true);ring(q,1.8,0xffe45c);kick(.3);SX('blitz');}});},i*430);
+      tele({k:'circ',p:q,r:1.45,T:firstChapter()?1:.85,src:e,edge:0xfff27a,quiet:i>0,hit(inn){if(inn)hurtHero(bossD(.75));zap(q.clone().setY(11),q.clone().setY(.1),0xfff27a);zap(q.clone().setY(11).add(new THREE.Vector3(.4,0,.2)),q.clone().setY(.1),0xffffff);hitFx(q.clone().setY(.3),true);ring(q,1.8,0xffe45c);kick(.3);SX('blitz');}});},i*430);
     return .43*n+.6;}}],
-  phase(e,ph){if(ph===1){e.spd*=1.3;bossSay(e,'Raserei!');toast('👹 '+e.nm+' gerät in Raserei · der Sprung löst jetzt ein Nachbeben aus!',2400);emit(epos(e,1.4),{n:20,col:[0xff5a3a,0xffe45c],spd:5,life:.7,size:.7,end:.1,lift:1});SX('boss');}
+  phase(e,ph){if(ph===1){e.spd*=1.3;bossSay(e,'Raserei!');toast(firstChapter()?'Nachbeben! Nach dem Sprung ist die Mitte sicher.':'👹 '+e.nm+' gerät in Raserei · der Sprung löst jetzt ein Nachbeben aus!',2400);emit(epos(e,1.4),{n:20,col:[0xff5a3a,0xffe45c],spd:5,life:.7,size:.7,end:.1,lift:1});SX('boss');}
     else{bossSay(e,'Kriegstrommel!');toast('👹 '+e.nm+' trommelt Verstärkung herbei!',2200);bossAdds(e,3);SX('boss');}}},
  salamander:{gap:2.8,moves:[
   {n:'Feueratem',range:10.5,go(e){const n=1+e.bph,T=1.15;eSwing(e,'cast',1.4);
@@ -974,7 +979,16 @@ function offerPool(start){const sig=SIG[curModel]||[];const ids=Object.keys(AB).
   for(const id of ids){if(own[id]){if(own[id]<MAXST&&!start)pool.push({t:'ab',id,w:sig.includes(id)?2:1.4});}else if(slots<MAXSLOT)pool.push({t:'ab',id,w:sig.includes(id)?(start?20:4):AB[id].el===heroEl()?1.6:1});}
   if(!start)STATS.forEach(s=>pool.push({t:'st',s,w:slots>=MAXSLOT?1.2:.35}));return pool;}
 function pick3(pool){const out=[];const p=pool.slice();while(out.length<3&&p.length){let tw=p.reduce((a,b)=>a+b.w,0),r=Math.random()*tw,i=0;for(;i<p.length;i++){r-=p[i].w;if(r<=0)break;}out.push(p.splice(Math.min(i,p.length-1),1)[0]);}return out;}
-let pendLv=0;function offer(start){if(!Object.keys(own).length)start=true;if(state==='choose'||state==='build'){pendLv++;return;}if(state!=='play')return;state='choose';const ov=$('#lvup');const cards=pick3(offerPool(start));
+let pendLv=0;function offer(start){if(!Object.keys(own).length)start=true;if(state==='choose'||state==='build'){pendLv++;return;}if(state!=='play')return;state='choose';const ov=$('#lvup');const pool=offerPool(start),cards=pick3(pool);
+  // In 1-1 die eigene Signatur sicher anbieten, ohne eine Fähigkeit freizuschalten.
+  if(start&&firstChapter()&&CUR.l===0){
+    const signature=pool.find(c=>SIG[curModel]?.includes(c.id));
+    if(signature){
+      const i=cards.indexOf(signature);
+      if(i>=0)cards.splice(i,1);
+      cards.unshift(signature);cards.length=Math.min(3,cards.length);
+    }
+  }
   $('#lvT').textContent=start?'Wähle deine erste Fähigkeit':'Fähigkeits-Auswahl';
   const sig=SIG[curModel]||[];
   const stars=L=>'<span class="stars">'+[0,1,2,3,4].map(j=>j<L?'<b>★</b>':j===L?'<i>★</i>':'★').join('')+'</span>';
@@ -1326,12 +1340,24 @@ function mkUpdate(dt){if(!KAS.lv)return;const lv=KAS.lv;MK.forEach((u,i)=>{const
 function payday(){SX('coin');const li=Math.round(LAGER_INC[lagerLv-1]*(1+.05*(gS('lager')-1)));let mi=0;gold+=li;dmgNum(new THREE.Vector3(0,2.2,Z_BASE+1.5),'+'+li+' 🪙','gd');
   MINES.forEach(s=>{if(s.lv){const v=Math.round(MINE_INC[s.lv-1]*(1+.08*(gS('mine')-1)));mi+=v;gold+=v;dmgNum(new THREE.Vector3(s.x,1.2,s.z),'+'+v+' 🪙','gd');emit(new THREE.Vector3(s.x,.8,s.z),{n:8,col:[0xffc93a,0xfff1a0],tex:TEX.star,spd:2.5,life:.7,size:.3,end:.1,lift:1.5});}});
   return [li,mi];}
-function startBau(){phase='bau';const [li,mi]=payday();fightT=0;$('#fight').style.display='flex';$('.skills').style.visibility='hidden';$('#wave').textContent='☀️ '+lvTag()+' · Bauen '+(wave+1)+'/'+WAVES.length;
+function firstBuild(){return firstChapter()&&CUR.l===0&&wave===0;}
+function startBau(){
+  $('#fightB').textContent='⚔️ Kampf starten';
+  phase='bau';const [li,mi]=payday();fightT=0;$('#fight').style.display='flex';$('.skills').style.visibility='hidden';$('#wave').textContent='☀️ '+lvTag()+' · Bauen '+(wave+1)+'/'+WAVES.length;
   if(WALL.lv){const was=wallDown;wallHp=wallMax;wallDown=false;if(WALL.obj){WALL.obj.visible=true;if(was)WALL.pop=.45;}}
   MK.forEach(u=>{u.hp=u.max;u.dead=0;u.g.visible=true;});
   toast((wave?'Welle '+wave+' geschafft! ':'')+'🏗️ Bauphase · +'+(li+mi)+' Baugold (Lager '+li+(mi?', Minen '+mi:'')+')',2200);
-  if(autoBau){later(()=>{autoBuildAll();fightT=3;},500);}}
-function startKampf(){if(phase!=='bau'||state!=='play')return;closeBau();phase='kampf';fightT=0;$('#fight').style.display='none';$('.skills').style.visibility='';nextWave();}
+  if(autoBau)later(()=>{
+    if(phase!=='bau'||!autoBau||state!=='play')return;
+    autoBuildAll();fightT=firstBuild()?6:3;
+  },500);}
+function startKampf(){if(phase!=='bau'||state!=='play')return;
+  // Auch bei sofortigem Antippen muss die automatische Verteidigung stehen.
+  if(autoBau&&fightT===0)autoBuildAll();
+  const intro=firstBuild();
+  closeBau();phase='kampf';fightT=0;$('#fight').style.display='none';$('.skills').style.visibility='';nextWave();
+  if(intro)toast(autoF?'Auto kämpft. Ziehen übernimmt die Steuerung.':'Zieh zum Laufen. Dein Held greift in der Nähe selbst an.',3200);
+}
 $('#fightB').onclick=startKampf;
 
 // Auto-Bau nach Bauvorlage. Plan „Wirtschaft zuerst“: Minen und Lager vor Turm-Ausbau. „Türme zuerst“: umgekehrt.
@@ -1566,7 +1592,7 @@ $('#sk1').addEventListener('pointerdown',skill1);$('#ult').addEventListener('poi
 addEventListener('keydown',e=>{if(e.key==='1'||e.key===' ')skill1();if(e.key==='2')ult();});
 
 function enemiesUpdate(dt,T){if(WB&&state==='play')wbTick(dt);
-  spawnT-=dt;if(spawnQ.length&&spawnT<=0){const t=spawnQ.shift();if(t==='boss')SX('boss');{const ne=makeBug(t);const q=ne.g.position;emit(q.clone().setY(.6),{n:ne.type==='boss'?26:10,col:[PORTAL?PORTAL.ec:0xb46bff,0xffffff],spd:3.2,life:.6,size:ne.type==='boss'?1.1:.55,end:1.8,drag:3,lift:1});ne.sq=.5;}spawnT=t==='boss'?0:rnd(.6,1.1)/(1+WI*.06);if(t==='boss')toast('👹 '+W().nm.boss+': '+W().hint,2800);}
+  spawnT-=dt;if(spawnQ.length&&spawnT<=0){const t=spawnQ.shift();if(t==='boss')SX('boss');{const ne=makeBug(t);const q=ne.g.position;emit(q.clone().setY(.6),{n:ne.type==='boss'?26:10,col:[PORTAL?PORTAL.ec:0xb46bff,0xffffff],spd:3.2,life:.6,size:ne.type==='boss'?1.1:.55,end:1.8,drag:3,lift:1});ne.sq=.5;}spawnT=t==='boss'?0:rnd(.6,1.1)/(1+WI*.06);if(t==='boss')toast('👹 '+W().nm.boss+': '+(firstChapter()&&CUR.l===4?'Raus aus dem roten Kreis, bevor er landet!':W().hint),2800);}
   const hp=hero.obj.position;
   if(hero.push){const o=hero.obj.position;const pz0=o.z;o.x+=hero.push.x*dt;o.z+=hero.push.z*dt;keepIn(o);palisade(o,pz0);hero.push.multiplyScalar(Math.exp(-dt*6));if(hero.push.lengthSq()<.05)hero.push=null;}
   for(let i=fields.length-1;i>=0;i--){const f=fields[i];f.t-=dt;f.tick-=dt;if(Math.random()<dt*14)emit(new THREE.Vector3(f.p.x+rnd(-1.3,1.3),.1,f.p.z+rnd(-1.3,1.3)),{n:1,col:[0xff7a2a,0xffc040],spd:1,life:.5,size:.4,end:.1,lift:2});
@@ -1992,7 +2018,8 @@ window.BE3D={ready:false,heroView,heroViewStop,bossAlive:()=>enemies.some(e=>e.t
     try{await storyHero(o);}catch(e){console.warn(e);}
     CUR={w:o.w,l:o.l};STORY.pow=1;if(o.w!==WI){WAVES=genWaves(o.w,o.l);await setWorld(o.w);}
     STORY.pow=storyPow();[STORY.powA,STORY.powH]=storyPowAH();await startLevel(o.w,o.l);
-    toast((o.cycle?chTitle(o):'')+'🌍 '+W().n+' · Level '+(o.l+1)+(o.l===4||o.l===9?' · 👹 Boss-Level':''),2600);},
+    if(firstBuild())toast(autoBau?'Beschütze dein Lager! Auto-Bau baut für dich.':'Tippe auf einen Bauplatz und baue deinen ersten Turm.',3600);
+    else toast((o.cycle?chTitle(o):'')+'🌍 '+W().n+' · Level '+(o.l+1)+(o.l===4||o.l===9?' · 👹 Boss-Level':''),2600);},
   testMode(){STORY=null;document.body.classList.remove('story');$('#home').style.display='flex';state='menu';},
   get playing(){return !!STORY}};
 const chTitle=o=>'Runde '+(o.cycle+1)+' · ';
