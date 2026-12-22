@@ -1996,9 +1996,9 @@ body.story #map,body.story #home{display:none!important}
 #meta .sheet .vb.villageArt{width:50px;flex:none}
 #meta #villScr .scr-tabs{background:linear-gradient(#164843,#0c292c)!important;border-top:2px solid #e0b35e}
 #meta #villScr .scr-tabs button{font-weight:900;-webkit-text-stroke:0;text-shadow:0 1px 2px #001c20}
-#meta #villScr .scr-tabs button.on{background:linear-gradient(#ffebae,#eab75e);color:#472718!important;text-shadow:none}
+#meta #villScr .scr-tabs button.on{background:linear-gradient(#ffebae,#eab75e)!important;color:#472718!important;text-shadow:none}
 #meta .hdet .formSelect button[aria-pressed=true]{color:#fff3ce;box-shadow:inset 0 0 0 1px #ffcf69}
-#meta .hdet .formSelect button small{color:inherit}
+#meta .hdet .formSelect button small{color:inherit!important}
 #meta .hdet .hd-fr span{color:white;text-shadow:0 1px 3px #162617,0 0 2px #162617}
 
 #app #kongShot em{margin-top:5px;padding:5px 12px;max-width:92%;background:#10212dcc;border-radius:12px;color:#fff4d6;font:800 14px/1.3 Nunito,sans-serif}
