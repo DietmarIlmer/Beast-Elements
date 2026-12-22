@@ -1788,3 +1788,29 @@ body.story #map,body.story #home{display:none!important}
 @keyframes villageHop{to{transform:translateY(-5%) rotate(5deg)}}
 @keyframes villageGlow{0%,100%{opacity:.16}50%{transform:translate(8px,-16px)}}
 @media(prefers-reduced-motion:reduce){#meta .villLife *,#meta .sc-dorf .vadd,#meta .sc-dorf .stage{animation:none!important}}
+
+/* Die erste Heldenwahl ist zugleich der Titelbildschirm. */
+#meta #starter{background:linear-gradient(#061727aa,transparent 25%,#09152242 38%,#071427f2 72%),url(img/portal.webp) center 35%/cover!important;gap:clamp(8px,1.8dvh,16px);padding:clamp(12px,3dvh,28px) 16px;justify-content:flex-start;overflow-y:auto}
+#meta #starter:before{display:none}
+#meta #starter>*{flex-shrink:0}
+#meta .birdship{display:flex;align-items:center;gap:9px;color:#fff4d8;text-transform:uppercase;font:900 11px Nunito,sans-serif;letter-spacing:1.9px;text-shadow:0 2px 3px #010817}
+#meta .birdship img{width:39px;border-radius:50%;box-shadow:0 0 0 2px #ffc663}
+#meta #starter h1{margin:auto 0 0;line-height:.98;font-size:clamp(36px,min(13vw,6.6dvh),64px)!important;text-transform:uppercase;paint-order:stroke fill;animation:beTitle 4s ease-in-out infinite}
+#meta #starter h1 span{display:block;color:#fff4c4;font-size:1.32em;letter-spacing:2px}
+#meta #starter .pipLight{margin:auto 0 0}
+#meta #starter p:not(#pickInfo){color:#fff7d9!important;text-shadow:0 2px 4px #02061b;max-width:36ch;line-height:1.25}
+#meta #starter .pipCall{padding:7px 12px;border-radius:14px;background:#071129bf;font-size:15px}
+#meta .pipCall b{color:#ffda69;white-space:nowrap}
+#meta .pickTitle{color:white;font-size:15px;text-shadow:0 1px 3px #051120;margin-bottom:5px}
+#meta #picks{gap:12px;max-width:400px}
+#meta #starter .pick .el{background:#293852!important;color:#fff!important}
+#meta #starter #pickInfo{background:none;box-shadow:none;color:#ffedc1!important;padding:2px 0;max-width:38ch;min-height:2.6em}
+#meta #starter #pickGo{width:min(88%,320px)}
+@keyframes beTitle{50%{text-shadow:0 5px 0 #6a2a00,0 0 22px #ffc03a}}
+@media(max-height:710px){
+  #meta #starter{gap:9px;padding-block:12px}
+  #meta #starter .pick canvas{max-width:12dvh}
+  #meta #starter .birdship img{width:29px}
+  #meta #starter .pipCall{font-size:13px}
+  #meta #starter #pickGo{padding-block:8px}
+}

@@ -2108,7 +2108,7 @@ function clearParty(){
 function mountParty({form,el}){
   clearParty();
   const root=new THREE.Group(),pip=new THREE.Group(),gear=new THREE.Group();
-  scene.add(root);root.add(pip,gear);pip.name='Pip';gear.name='Rüstung';
+  scene.add(root);root.add(pip,gear);pip.name='Pip';pip.scale.setScalar(1.42);gear.name='Rüstung';
   function oval(parent,c,x,y,z,w,h,d,lit=false){
     const material=lit?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshStandardMaterial({color:c,roughness:.43,metalness:.25});
     const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),material);
@@ -2131,9 +2131,9 @@ function mountParty({form,el}){
     if(form>=2){
       oval(gear,steel,0,-.105,0,.335,.28,.335);
       for(const s of [-1,1]){
-        oval(gear,gold,s*.283,.002,0,.19,.1,.23);
-        oval(gear,steel,s*.283,.048,0,.177,.118,.218);
-        oval(gear,gold,s*.283,.152,0,.053,.038,.06);
+        oval(gear,gold,s*.32,.002,0,.213,.115,.25);
+        oval(gear,steel,s*.32,.048,0,.19,.118,.232);
+        oval(gear,gold,s*.32,.152,0,.053,.038,.06);
       }
     }
     oval(gear,gold,0,-.058,-.326,.135,.15,.06);
@@ -2152,7 +2152,7 @@ function followParty(dt){
   if(kills>party.count)party.pulse=.55;
   party.count=kills;party.pulse=Math.max(0,party.pulse-dt);
   hero.obj.getWorldPosition(pip.position);
-  pip.position.x+=.85+.16*Math.cos(t*2);
+  pip.position.x+=-1.08+.16*Math.cos(t*2);
   pip.position.y+=1.46+.16*Math.sin(t*3)+(reduced.matches?0:party.pulse*.55);
   pip.rotation.y=Math.sin(t*2)*.36;
   wings.forEach((m,i)=>m.rotation.z=(i?1:-1)*(.46+.62*Math.sin(t*27)));
