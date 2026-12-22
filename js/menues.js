@@ -109,8 +109,31 @@ const faLv=()=>{let i=0;FA_LV.forEach((l,j)=>{if(S.pz.fa>=l[0])i=j;});return i;}
 const faOdds=()=>FA_LV[faLv()];
 function faRollQ(){const o=faOdds(),r=Math.random()*100;return r<o[3]?2:r<o[3]+o[2]?1:0;}
 function faLvHtml(){const i=faLv(),o=FA_LV[i],nx=FA_LV[i+1];return `<div class="card stack" style="margin-bottom:8px"><div class="row"><b class="grow">Ziehungslevel ${i+1}/${FA_LV.length} <span class="sm" style="color:var(--leaf)">+${i} % Fähigkeiten-Schaden</span></b><span class="sm num">🔵 ${o[1]} % · 🟣 ${o[2]} % · 🔴 ${o[3]} %</span></div>${nx?`<div class="bar gold"><i style="width:${(S.pz.fa-o[0])/(nx[0]-o[0])*100}%"></i></div><span class="sm muted num">${S.pz.fa}/${nx[0]} Ziehungen bis Level ${i+2} (dann 🔴 ${nx[3]} %)</span>`:'<span class="sm muted">Maximales Level erreicht</span>'}</div>`;}
-const DUOS=[['schimpanse','otter','Gewitterregen','Blitze auf alle Gegner, Held heilt sich'],['luchs','hase','Feuersturm','Feuerwirbel zieht übers Feld'],['pinguin','erdmann','Gletscherbruch','Alle Gegner kurz eingefroren'],['otter','pinguin','Eisflut','Flutwelle, die Gegner verlangsamt'],['erdmann','luchs','Vulkan','Lava-Einschläge in der Mitte'],['hase','schimpanse','Donnersturm','Sturm mit Kettenblitzen']];
-const duoOf=()=>DUOS.find(d=>d[0]===S.main&&S.sup.includes(d[1]));
+const DUOS=[['schimpanse','otter','Gewitterregen','Blitze und 30 % Heilung'],['luchs','hase','Feuersturm','Feuerregen mit Windstößen'],['pinguin','erdmann','Gletscherbruch','Alle Gegner kurz eingefroren'],['otter','pinguin','Eisflut','Flutwelle, die Gegner verlangsamt'],['erdmann','luchs','Vulkan','Glühende Felsen auf alle Gegner'],['hase','schimpanse','Donnersturm','Sturm mit Kettenblitzen']];
+const duoOf=()=>DUOS.find(d=>d[0]===S.main&&S.owned[d[1]]&&S.sup.includes(d[1]));
+const duoTalk={
+  schimpanse:['Was, wenn der Donner mich übertönt?','Dann klopfe ich mit dem Schnabel den Takt.'],
+  luchs:['Letztes Mal hast du mir den Schweif angesengt.','Diesmal lauf ich voraus und puste die Funken weg.'],
+  pinguin:['Auf dem Eis sehe ich nicht, wo es dünn wird.','Ich hör das Knacken. Halt meine Pfote.'],
+  otter:['Kommst du mit ins tiefe Wasser?','Nur wenn du mich beim Tauchen nicht wieder kitzelst.'],
+  erdmann:['Ich hab dir einen warmen Stein aufgehoben.','Der passt genau unter meine kalten Pfoten!'],
+  hase:['Du springst beim Donner immer so hoch!','Ich übe. Irgendwann lande ich vor dir.']
+};
+function storyDuo(){
+  const d=duoOf();
+  if(!d)return null;
+  return {key:d[0],name:d[2],partner:HEROES[d[1]].m3,portraits:d.slice(0,2).map(k=>heroArt(k))};
+}
+function bondCard(){
+  const d=DUOS.find(x=>x[0]===S.main);
+  if(!d)return '';
+  const [a,b,name,action]=d,active=!!duoOf();
+  return `<div class="card bondCard"><b>${name} · ${active?'Duo aktiv':HEROES[b].n+' als Partner'}</b>
+    <div><img src="${heroArt(a)}" alt="${HEROES[a].n}"><img src="${heroArt(b)}" alt="${HEROES[b].n}">
+    <span>${active?action+' · +50 % direkter Ultimate-Schaden in der Story':S.owned[b]?'Wähle '+HEROES[b].n+' als Unterstützer für die gemeinsame Ultimate.':'Sammle '+HEROES[b].n+' für die gemeinsame Ultimate.'}</span></div>
+    ${active?'<small>Im Dorf erzählen die beiden ihre Geschichte.</small>':''}</div>`;
+}
+
 const RAR=[{n:'Gewöhnlich',c:'#9aa5a1'},{n:'Ungewöhnlich',c:'#5ccf6c'},{n:'Selten',c:'#4aa8ff'},{n:'Episch',c:'#b47dff'},{n:'Legendär',c:'#ff9d3a'},{n:'Mythisch',c:'#ff5a5a'}];
 const SLOTS=[['Helm','<img class="gi" src="img/i_helm.webp" alt="">'],['Brust','<img class="gi" src="img/i_armor.webp" alt="">'],['Handschuhe','<img class="gi" src="img/i_glove.webp" alt="">'],['Hose','<img class="gi" src="img/i_pants.webp" alt="">'],['Schuhe','<img class="gi" src="img/i_boot.webp" alt="">'],['Gürtel','<img class="gi" src="img/i_belt.webp" alt="">'],['Amulett','<img class="gi" src="img/i_amulet.webp" alt="">'],['Ring','<img class="gi" src="img/i_ring.webp" alt="">']];
 const BONI=['Krit +3 %','Kombo +2 %','Bossschaden +5 %','Blitzschaden +6 %','Ausweichen +2 %','Lebensraub +2 %','Angriffstempo +3 %','Betäubung +2 %'];
@@ -887,7 +910,7 @@ function heroDetail(k,unlocked=false){zlEnsure();const h=HEROES[k],st=S.owned[k]
     b.querySelectorAll('[data-form]').forEach(x=>x.onclick=()=>previewRank(b,k,+x.dataset.form));
     const u=b.querySelector('#hdUp');if(u)u.onclick=()=>{const before=formRank(k);heroStar(k);render();heroDetail(k,formRank(k)>before);};});}
 function viewHeld(v){
-  const st=stats(); const supTxt=['10 %','8 %','6 %'], lock=[null,'Kapitel 8','Level 50'];
+  const st=stats(); const supTxt=['5 %','4 %','3 %'], lock=[null,'Kapitel 8','Level 50'];
   v.innerHTML=`   <div class="heroHall">
      <header><b>${heroOf().n}</b><span>${ELEM[heroOf().el].g} ${rankNames[formRank(S.main)]} · ${S.owned[S.main]} ★</span></header>
      <div class="hallStage">
@@ -905,7 +928,7 @@ function viewHeld(v){
        `<button class="slot sup s${i+1}" data-sup="${i}">${S.sup[i]?'<canvas width="120" height="120"></canvas>':'<span class="add">+</span>'}<span class="pct">${supTxt[i]}</span></button>`).join('')}
    </div>
    <p class="sm muted" style="text-align:center;margin:14px 0 8px">Unterstützer verstärken deinen Helden und teilen einen Teil ihrer passiven Fähigkeiten.</p>
-   ${(()=>{const d=duoOf(),pos=DUOS.filter(x=>x[0]===S.main);return `<div class="card stack" style="margin-bottom:10px;${d?'box-shadow:inset 0 0 0 2px var(--gold)':''}"><b>${d?'⚡ Duo-Ultimate aktiv: '+d[2]:'Duo-Ultimates'}</b>${d?`<span class="sm">${HEROES[d[0]].n} + ${HEROES[d[1]].n}: ${d[3]} · +50 % Ultimate-Schaden</span>`:''}${pos.map(x=>`<span class="sm muted">${HEROES[x[0]].n} + ${HEROES[x[1]].n} → <b style="color:var(--ink)">${x[2]}</b> ${S.owned[x[1]]?'':'· 🔒 Held fehlt'}</span>`).join('')||'<span class="sm muted">Für diesen Helden gibt es noch kein Duo.</span>'}</div>`;})()}
+   ${bondCard()}
    <div class="card stack" style="margin-bottom:10px">
      <div class="row"><b class="grow">Verstärkungen</b><span class="num" style="color:var(--gold)">KK ${fmt(st.kk)}</span></div>
      ${verst().map(r=>`<div class="row sm"><span class="grow muted">${r[0]}</span><span class="num">${r[1]}</span></div>`).join('')}
@@ -933,7 +956,7 @@ function viewHeld(v){
 function verst(){const st=stats();return [['Spielerlevel '+S.lv,'+'+fmt(trainEq().atk*1.6)+' ATK'],['Ausrüstung & Waffe','+'+S.gear.reduce((a,g)=>a+g.lvl,0)+' Stufen'],['Unterstützer',S.sup.filter(Boolean).length?'+'+S.sup.filter(Boolean).length*5+' %':'–'],['Juwelen (Resonanz)','Gesamtstufe '+Object.values(S.gemLv).reduce((a,b)=>a+b,0)],['Sammlung ('+Object.keys(S.owned).length+' Helden)','+'+Object.keys(S.owned).length*2+' % HP'],['Rahmen & Kostüme (Besitz)','+3 % ATK']];}
 function pickSup(i){
   const keys=Object.keys(S.owned).filter(k=>k!==S.main);
-  modal('Unterstützer wählen',`<p class="sm muted" style="margin-top:0">Platz ${i+1} gibt ${['10','8','6'][i]} % der Werte und eine abgeschwächte Passive.</p><ul class="list">${keys.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" style="width:44px;height:44px;border-radius:50%"></canvas><span>${HEROES[k].n} ${starHtml(S.owned[k])}<small>${ELEM[HEROES[k].el].g} ${ELEM[HEROES[k].el].n} · Passive: ${HEROES[k].pas} (abgeschwächt)</small></span></button></li>`).join('')}<li><button class="up" style="width:100%" data-k=""><span class="g">✕</span><span>Platz leeren</span></button></li></ul>`,
+  modal('Unterstützer wählen',`<p class="sm muted" style="margin-top:0">Platz ${i+1} gibt +${['5','4','3'][i]} % ATK und HP sowie die halbe Passive.</p><ul class="list">${keys.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" style="width:44px;height:44px;border-radius:50%"></canvas><span>${HEROES[k].n} ${starHtml(S.owned[k])}<small>${DUOS.find(d=>d[0]===S.main&&d[1]===k)?'Duo möglich · ':''}${ELEM[HEROES[k].el].g} ${ELEM[HEROES[k].el].n} · Passive: ${HEROES[k].pas} (abgeschwächt)</small></span></button></li>`).join('')}<li><button class="up" style="width:100%" data-k=""><span class="g">✕</span><span>Platz leeren</span></button></li></ul>`,
   b=>{b.querySelectorAll('[data-k]').forEach(x=>{const k=x.dataset.k;const cv=x.querySelector('canvas');if(cv)portrait(cv,k,'#29368c');x.onclick=()=>{S.sup=S.sup.map(s=>s===k?null:s);S.sup[i]=k||null;closeModal();toast(k?HEROES[k].n+' unterstützt jetzt':'Platz geleert');render();};});});
 }
 /* ---------- Begleiter: Sterne (Fragmente) + Level (Essenz) ---------- */
@@ -2384,6 +2407,10 @@ function villageHearth(){
   const friend=workers[0]?.w||S.main;
   const lines=[[speaker,line,null],[HEROES[friend].n,answer,friend],
     ...workers.map(p=>[HEROES[p.w].n+' · '+VB[p.b][0],villageJobs[p.b],p.w])];
+  const pair=duoOf();
+  if(pair)duoTalk[pair[0]].forEach((words,i)=>{
+    const k=pair[i];lines.push([HEROES[k].n+' · '+pair[2],words,k]);
+  });
   const talk=$('#vTalk'),shelf=$('#vShelf');
   let turn=0;
   function show(){
@@ -2587,7 +2614,7 @@ function startTrial(c){if(!window.BE3D||!BE3D.ready||!BE3D.trial)return false;cl
 function trialWaves(n,base,extra,boss){const W=[];for(let i=0;i<n;i++){const L=[];for(let k=0;k<base+i;k++)L.push('normal');extra.forEach(([t,c])=>{for(let k=0;k<c+Math.floor(i/2);k++)L.push(t);});if(i===n-1&&boss)L.push(boss);W.push(L);}return W;}
 function startStory(){week(1);eventProgress(S.ev,1);closeModal();cancelAnimationFrame(pvRAF);const st=stats(),h=heroOf();const fa={};Object.keys(S.fa).forEach(k=>{if(faOf(k))fa[k]={q:S.fa[k].q,st:S.fa[k].st,mul:faPower(k)};});
   $('#meta').classList.add('off');
-  BE3D.story({form:formRank(S.main),mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),ch:S.ch,lvl:S.lvl,w:(S.ch-1)%8,l:S.lvl-1,cycle:Math.floor((S.ch-1)/8),hero:h.m3||'schimpanse',el:h.el,st,req:reqKK(S.ch,S.lvl),spirit:spiritOf(),fa,weaponRar:S.weapon.rar,auto:!!S.autoBau,onEnd:storyEnd});}
+  BE3D.story({duo:storyDuo(),form:formRank(S.main),mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),ch:S.ch,lvl:S.lvl,w:(S.ch-1)%8,l:S.lvl-1,cycle:Math.floor((S.ch-1)/8),hero:h.m3||'schimpanse',el:h.el,st,req:reqKK(S.ch,S.lvl),spirit:spiritOf(),fa,weaponRar:S.weapon.rar,auto:!!S.autoBau,onEnd:storyEnd});}
 function winDeco(){const C=['#ffd24a','#ff7a3a','#5fd0ff','#9ff07a','#ff5fa8','#ffffff'];let h='<div class="wrays"></div><div class="wglow"></div>';
   for(let i=0;i<40;i++)h+=`<i class="cf" style="left:${Math.random()*100}%;--d:${(Math.random()*2.5).toFixed(2)}s;--t:${(2.4+Math.random()*1.8).toFixed(2)}s;--c:${C[i%C.length]};--r:${Math.random()*360|0}deg;--w:${6+Math.random()*6|0}px"></i>`;return h;}
 function showResult(html,world){const d=document.createElement('div');
