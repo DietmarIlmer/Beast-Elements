@@ -1367,7 +1367,9 @@ function startBau(){
   phase='bau';const [li,mi]=payday();fightT=0;$('#fight').style.display='flex';$('.skills').style.visibility='hidden';$('#wave').textContent=lvTag()+' · 🛠 '+(wave+1)+'/'+WAVES.length;
   if(WALL.lv){const was=wallDown;wallHp=wallMax;wallDown=false;if(WALL.obj){WALL.obj.visible=true;if(was)WALL.pop=.45;}}
   MK.forEach(u=>{u.hp=u.max;u.dead=0;u.g.visible=true;});
-  toast((wave?'Welle '+wave+' geschafft! ':'')+'🏗️ Bauphase · +'+(li+mi)+' Baugold (Lager '+li+(mi?', Minen '+mi:'')+')',2200);
+  if(firstChapter()&&!wave&&CUR.l===1)toast('Turm für Schaden oder Mine für mehr Gold?',2600);
+  else if(firstChapter()&&!wave&&CUR.l===5)toast('Bambus-Speere treffen eine ganze Reihe!',2600);
+  else toast((wave?'Welle '+wave+' geschafft! ':'')+'🏗️ Bauphase · +'+(li+mi)+' Baugold (Lager '+li+(mi?', Minen '+mi:'')+')',2200);
   if(autoBau)later(()=>{
     if(phase!=='bau'||!autoBau||state!=='play')return;
     autoBuildAll();fightT=firstBuild()?6:3;
@@ -1385,8 +1387,9 @@ $('#fightB').onclick=startKampf;
 function autoBuildAll(){for(let n=0;n<30;n++){if(!autoStep())break;}}
 function autoStep(){const W=plan==='wirt';const P=W?{mineN:0,tow1:.5,wallN:.7,lager:1,towN:2,supN:2.5,mineU:3,towU:5,wallU:5,supU:6}:{towN:0,tow1:0,wallN:.5,supN:1.5,towU:1,mineN:2,wallU:2,supU:3,lager:2.2,mineU:5};
   const anyT=TOWERS.some(s=>s.lv),opts=[];
+  const bamboo=firstChapter()&&CUR.l===5&&!anyT&&twOwned().includes('bambus');
   for(const s of BP){if(!unlocked(s))continue;
-    if(s.kind==='turm'){const k=twFix(vorlage[TOWERS.indexOf(s)]);if(!s.lv)opts.push({p:anyT?P.towN:P.tow1,c:TW_COST[0],f:()=>buildAt(s.i,k)});else if(s.lv<3&&s.type===k)opts.push({p:P.towU+s.lv,c:TW_COST[s.lv],f:()=>buildAt(s.i,k)});}
+    if(s.kind==='turm'){const k=bamboo?'bambus':twFix(vorlage[TOWERS.indexOf(s)]);if(!s.lv)opts.push({p:anyT?P.towN:P.tow1,c:TW_COST[0],f:()=>buildAt(s.i,k)});else if(s.lv<3&&s.type===k)opts.push({p:P.towU+s.lv,c:TW_COST[s.lv],f:()=>buildAt(s.i,k)});}
     else{const pre=s.kind==='mine'?'mine':s.kind==='wall'?'wall':'sup';if(s.lv<3)opts.push({p:s.lv?P[pre+'U']+s.lv:P[pre+'N'],c:COSTS[s.kind][s.lv],f:()=>buildAt(s.i,s.kind)});}}
   if(lagerLv<3)opts.push({p:P.lager,c:LAGER_COST[lagerLv],f:upLager});
   opts.sort((a,b)=>a.p-b.p);

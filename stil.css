@@ -1603,3 +1603,6 @@ body.story #map,body.story #home{display:none!important}
 #meta .trail button{min-height:40px;padding:4px 11px;font-size:13px;background:#103e36;color:#fff4ce;border:1px solid #ffffff36}
 @media(prefers-reduced-motion:reduce){#meta #friend img,#meta .dio>img{animation:none!important}}
 #app .beHit{color:#ff8879!important;text-shadow:0 2px 3px #300}
+#meta .forestLine{color:#fff4c9;font-weight:800;text-align:center;font-size:clamp(12px,1.8dvh,15px);text-shadow:0 2px 3px #033}
+#meta #chapterAct{white-space:normal;min-width:0;font-size:13px}
+@media(max-height:680px){#meta .forestLine{display:none}}
