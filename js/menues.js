@@ -818,6 +818,70 @@ const returnLines=[
   'Pip putzt die goldene Feder.',
   'Heute leuchten fünf Laternen.'
 ];
+// Erst die Bestätigung wechselt den Haupthelden, Blättern bleibt eine Vorschau.
+function heroClearing(selected=S.main){
+  const keys=Object.keys(HEROES).filter(k=>S.owned[k]>0);
+  let index=keys.indexOf(selected);
+  if(index<0)return;
+  PENDM=()=>heroClearing(keys[index]);
+  modal('Meine Helden','',body=>{
+    body.classList.add('heroClearing');
+    function showHero(){
+      const k=keys[index],h=HEROES[k],el=ELEM[h.el],skill=faOf(h.sig);
+      const active=k===S.main,swap=S.sup.includes(k),stars=S.owned[k];
+      const lines=heroTales[h.m3]?.slice(1)||[greetings[h.m3]||'Ich bin bereit!'];
+      body.style.setProperty('--aura',el.c);
+      body.innerHTML=`
+        <div class="hcTitle" aria-live="polite"><small>${el.n} · ${rankNames[formRank(k)]} · ${stars} ★</small>
+          <div>${h.n}</div></div>
+        <div class="hcStage">
+          <img class="hcStill" src="${heroArt(k)}" alt="">
+          <canvas aria-label="${h.n} drehen"></canvas>
+          ${keys.length>1?`<button data-step="-1" aria-label="Vorheriger Held">‹</button>
+            <button data-step="1" aria-label="Nächster Held">›</button>`:''}
+        </div>
+        <small class="hcHint">${index+1} / ${keys.length}</small>
+        <div class="hcQuote">„${lines[0]}“</div>
+        <div class="hcSkill">${skill[3]}<span><b>${skill[1]}</b>${skill[4]}</span></div>
+        <div class="hcRole">${active?'Dein Hauptheld':swap?heroOf().n+' übernimmt den Unterstützerplatz.':'Als Hauptheld einsetzen?'}</div>
+        <div class="hcActions"><button class="btn blue" id="hcRank">${heroCan(k)?'Aufwerten':'Ränge'}</button>
+          <button class="btn gold" id="hcSelect">${active?'Zurück':swap?'Tauschen':'Einsetzen'}</button></div>`;
+      window.SFX?.greet(h.m3);
+      const cv=body.querySelector('canvas'),stage=body.querySelector('.hcStage');
+      // Beim schnellen Blättern nur das zuletzt gewählte Modell laden.
+      setTimeout(()=>{
+        if(!cv.isConnected||!window.BE3D?.ready)return;
+        BE3D.heroView(cv,h.m3,{cskin:csk()}).then(()=>{
+          if(!cv.isConnected)return;
+          body.querySelector('.hcStill').hidden=true;
+          body.querySelector('.hcHint').textContent+=' · Zum Drehen ziehen';
+        }).catch(()=>cv.remove());
+      },180);
+      let line=0,start;
+      stage.onpointerdown=e=>{start=e.clientX;};
+      stage.onclick=e=>{
+        if(e.target.closest('button')||Math.abs(e.clientX-start)>8)return;
+        window.SFX?.greet(h.m3);
+        body.querySelector('.hcQuote').textContent='„'+lines[++line%lines.length]+'“';
+      };
+      body.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>{
+        index=(index+Number(btn.dataset.step)+keys.length)%keys.length;
+        showHero();
+        body.querySelector('[data-step="'+btn.dataset.step+'"]').focus({preventScroll:true});
+      });
+      body.querySelector('#hcRank').onclick=()=>heroDetail(k);
+      body.querySelector('#hcSelect').onclick=()=>{
+        if(!active&&S.owned[k]){
+          S.sup=S.sup.map(s=>s===k?S.main:s);
+          S.main=k;saveGame();render();
+        }
+        closeModal();$('#friend')?.focus({preventScroll:true});
+      };
+    }
+    showHero();
+  });
+}
+
 function viewHome(v){
   const first=S.ch===1,world=(S.ch-1)%8+1,quiet=S.homeLayoutSet&&!S.fullHome;
   v.dataset.land=world>=3?String(world):'';
@@ -838,7 +902,7 @@ function viewHome(v){
    </div>
    <div class="center">
      <div class="preview" style="--ec:${ELEM[chName(S.ch)[2]].c}"><div class="dio"><span aria-hidden="true" class="weather weather-${world}">${Array.from({length:9},(_,i)=>`<i style="left:${5+(i*37)%90}%;animation-delay:-${i*1.73}s;animation-duration:${4+i%4}s"></i>`).join('')}</span>
-      ${S.ch>8?'<button id="lumiGuide" aria-label="Lumis Heimkehr"><i class="pipLight lumi"></i></button>':''}<button id="pipGuide" aria-label="Pips Tipp"><i class="pipLight"></i></button><button id="friend" aria-label="${h.n} begrüßen" style="--shine:${el.c}"><img src="${heroArt(S.main)}" alt="${h.n}"></button></div>
+      ${S.ch>8?'<button id="lumiGuide" aria-label="Lumis Heimkehr"><i class="pipLight lumi"></i></button>':''}<button id="pipGuide" aria-label="Pips Tipp"><i class="pipLight"></i></button><button id="friend" aria-label="${h.n} · Meine Helden" style="--shine:${el.c}"><img src="${heroArt(S.main)}" alt="${h.n}"><span class="hcBadge">Helden ›</span></button></div>
 <div class="pv-top hd"><button class="wtag" id="sagaOpen">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch} · Chronik ${sagaProgress().total?'✦':'›'}</button><div class="wtitle">${chName(S.ch)[1]}</div>
    <button class="lvpath" data-m="karte">${Array.from({length:lvPer(S.ch)},(_,i)=>{const L=i+1,b=isBossLv(L);return `<i class="${L<S.lvl?'ok':L===S.lvl?'cur':''} ${b?'boss':''}">${L<S.lvl?'✓':b?'👹':L}</i>`;}).join('<u></u>')}</button></div>
        <div class="pv-bottom"><span class="forestLine">${storyLine}</span><button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"👹 Boss":"⚔️ Start"):"3D lädt …"}</span><span class="bs-c">⚡5</span></button>${goal}<button class="tag sm en-open">${isBossLv(S.lvl)?'👹 Boss-Level: '+chInfo(S.ch)[3]:'🐾 '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · 🔥 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
@@ -864,16 +928,7 @@ function viewHome(v){
   $('#pipGuide').onclick=()=>{window.SFX?.fx('pip');toast('Pip · '+(friendPending()?'Hinter dem Tor wartet ein Freund!':ready?'Hol dein Startgeschenk ab!':isBossLv(S.lvl)?'Bleib in Bewegung und meide rote Flächen!':stats().kk<reqKK(S.ch,S.lvl)?'Verstärke deinen Helden vor dem Kampf.':storyLine));};
   if(S.ch>8)$('#lumiGuide').onclick=()=>{window.SFX?.fx('pip');chronicle(7);};
   $('#sagaOpen').onclick=()=>chronicle();
-  const friend=$('#friend');
-  friend.onclick=()=>{
-    window.SFX?.greet(h.m3);
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      friend.animate?.([{transform:'translateY(0)'},{transform:'translateY(-13%) rotate(-7deg)'},{transform:'translateY(0)'}],{duration:420});
-    const lines=heroTales[h.m3];
-    const index=Number(friend.dataset.greetings||0);
-    friend.dataset.greetings=index+1;
-    toast((lines?lines[1+index%2]:greetings[h.m3]||h.n+' ist bereit!')+' · '+faOf(h.sig)[1]);
-  };
+  $('#friend').onclick=()=>heroClearing();
   v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>MODALS[b.dataset.m]());
   {const mt=$('#mqT');if(mt)mt.onclick=mqClaim;}
   $('#enter').onclick=enterStory;
@@ -921,7 +976,7 @@ function zlHtml(k){const z=zlInfo(k),P=ZPITY[k];return `<div class="zl"><span cl
 const HSTAR=[0,30,60,100,170,250,350,450,550,650,800,1000,1200,1400,1600],HMAX=15,HDUP=10;
 const STC=['#ffd23a','#c06bff','#ff4d4d'];
 function starHtml(s,cls){s=s||0;if(s<1)return '';const t=Math.floor((s-1)/5),n=(s-1)%5+1;let h='';for(let i=0;i<5;i++){const c=i<n?STC[t]:(t?STC[t-1]:'');h+=c?`<i style="color:${c}">★</i>`:`<i class="off">★</i>`;}return `<span class="hst ${cls||''}">${h}</span>`;}
-const heroCan=k=>S.owned[k]&&S.owned[k]<HMAX&&(S.hfr[k]||0)>=HSTAR[S.owned[k]];
+const heroCan=k=>S.owned[k]&&S.owned[k]<HMAX&&(S.hfr?.[k]||0)>=HSTAR[S.owned[k]];
 function heroGive(k,fr){zlEnsure();if(!S.owned[k]){S.owned[k]=1;return true;}S.hfr[k]=(S.hfr[k]||0)+(fr||HDUP);return false;}
 function heroStar(k){if(!heroCan(k))return;S.hfr[k]-=HSTAR[S.owned[k]];S.owned[k]++;saveGame();if(window.SFX&&SFX.reward)SFX.reward();toast(HEROES[k].n+' → '+S.owned[k]+'★!');}
 function formPreview(k){

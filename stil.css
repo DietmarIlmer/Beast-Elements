@@ -1581,6 +1581,31 @@ body.story #map,body.story #home{display:none!important}
 #meta #chapterAct{white-space:normal;min-width:0;font-size:13px}
 @media(max-height:680px){#meta .forestLine{display:none}}
 
+/* Helden auf der Lichtung */
+#meta .hcBadge{position:absolute;bottom:2%;left:calc(50% + 49px);white-space:nowrap;font-size:12px;padding:4px 8px;border:1px solid var(--shine);border-radius:16px;background:#082521ed;color:#fff4d2;font-weight:900}
+@media(max-height:710px){#meta .hcBadge{left:calc(50% + 33px);font-size:11px}}
+
+#meta .sheet .body.heroClearing{
+  flex:1;display:flex;flex-direction:column;align-items:stretch;text-align:center;padding:12px 12px 18px;
+  background:linear-gradient(#081d29ee,transparent 31%,#05182577 46%,#0a1c29 67%),url(img/donnerlichtung.webp) center/cover!important;
+  color:#fff9dd;font-weight:800
+}
+#meta .hcTitle{font-size:clamp(22px,3.8dvh,34px);line-height:1.2;text-shadow:0 2px 3px #06141c}
+#meta .heroClearing .hcTitle small{display:block;color:#ffecaa!important;font-size:14px;margin-bottom:3px}
+#meta .hcStage{position:relative;flex:1 0 155px;background:radial-gradient(closest-side,color-mix(in srgb,var(--aura) 60%,transparent),transparent)}
+#meta .hcStage:before{content:"";position:absolute;inset:81% 18% 2%;background:radial-gradient(ellipse,#061a1bbe,transparent 68%)}
+#meta .hcStage canvas,#meta .hcStill{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#meta .hcStage button{position:absolute;left:0;top:50%;transform:translateY(-50%);width:44px;height:48px;background:#062434db;border:2px solid #ffe4a3;border-radius:20px;font-size:30px;color:white}
+#meta .hcStage button:last-child{left:auto;right:0}
+#meta .heroClearing .hcHint{align-self:center;border-radius:16px;background:#061925df;color:#fff4d2!important;padding:4px 12px;font-size:12px}
+#meta .hcQuote{display:grid;place-items:center;min-height:3.3em;font-size:15px;text-shadow:0 1px 3px black}
+#meta .hcSkill{display:flex;align-items:center;text-align:left;gap:10px;padding:10px 12px;background:#061423ce;border:1px solid var(--aura);border-radius:16px;color:#f8f2de;font-size:13px;line-height:1.25}
+#meta .hcSkill img{width:44px;height:44px;border-radius:10px}
+#meta .hcSkill b{display:block;font-size:16px;color:var(--aura);margin-bottom:3px}
+#meta .hcRole{font-size:13px;padding:12px 0}
+#meta .hcActions{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+#meta .hcActions .btn{min-height:46px;padding:6px;font-size:16px}
+
 /* Die Lichtung füllt Welt 1 bis unter die beiden Tastenreihen. */
 #meta .view[data-tab=home][data-jungle=yes]{
   background:linear-gradient(#021d20a8,transparent 23% 45%,#021c1388 72%,#041f1ad9),url(img/donnerlichtung.webp) center/cover no-repeat #124932;

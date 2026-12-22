@@ -2823,8 +2823,9 @@ let HVID=0;async function heroView(cv,k,opt={}){heroViewStop();const my=++HVID;c
   const observer=window.IntersectionObserver?new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;}):null;
   observer?.observe(cv);
   const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(!cv.isConnected||my!==HVID){stop();if(HV&&HV.my===my)HV=null;return;}
-    if(!visible||document.hidden||document.getElementById('scrim')){raf=requestAnimationFrame(loop);return;}
-    idleT+=dt;if(drag==null){vel*=.93;rot+=vel;if(idleT>2.5)rot+=dt*.4;}pv.rotation.y=rot;if(mnt){pv.position.y=Math.sin(t/520)*h*.03;try{mnt.userData.tick(t/1000);}catch(_){}}mx.update(dt);r.render(sc,cam);raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
+    const scrim=document.getElementById('scrim');
+    if(!visible||document.hidden||(scrim&&!scrim.contains(cv))){raf=requestAnimationFrame(loop);return;}
+    idleT+=dt;if(drag==null){vel=reduced.matches?0:vel*.93;rot+=vel;if(idleT>2.5&&!reduced.matches)rot+=dt*.4;}pv.rotation.y=rot;if(mnt){pv.position.y=Math.sin(t/520)*h*.03;try{mnt.userData.tick(t/1000);}catch(_){}}if(!reduced.matches)mx.update(dt);r.render(sc,cam);raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
   const stop=()=>{observer?.disconnect();cancelAnimationFrame(raf);mx.stopAllAction();cv.removeEventListener('pointerdown',down);cv.removeEventListener('pointermove',move);try{r.dispose();r.forceContextLoss();}catch(_){}};HV={stop,my};}
 window.BE3D={ready:false,elemMul,crestArt,get worldIndex(){return WI},heroView,heroViewStop,bossAlive:()=>enemies.some(e=>e.type==='boss'&&e.hp>0&&!e.lab),
   async boss(o){if(lab)labClose();coverOn('👹 '+o.name);STORY={fa:o.fa,st:o.st,cs:o.cs,req:8000,spirit:0,pow:1};document.body.classList.add('story');$('#home').style.display='none';$('#map').style.display='none';
