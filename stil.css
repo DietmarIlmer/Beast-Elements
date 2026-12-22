@@ -1769,3 +1769,22 @@ body.story #map,body.story #home{display:none!important}
 @media(prefers-reduced-motion:reduce){#meta .pipLight{animation:none}}
 #app #kongShot small{color:var(--aura)}
 #app #kongShot strong{font-size:clamp(26px,8.5vw,46px);text-shadow:0 3px 4px #0f1729,0 0 23px var(--aura);white-space:normal}
+
+#meta .villLife{position:absolute;inset:0;pointer-events:none}
+#meta [data-light=dawn] .villLife{background:linear-gradient(140deg,#ffe4a560,transparent 58%,#56377444)}
+#meta [data-light=dusk] .villLife{background:linear-gradient(215deg,#ff994664,#73163533 50%,#38245485)}
+#meta [data-light=night] .stage>img{filter:brightness(.58) saturate(.72)}
+#meta [data-light=night] .villLife{background:linear-gradient(#2c509766,#10103988)}
+#meta .villLife span{position:absolute;top:76%;left:28%;width:13%;animation:villageWalk 11s ease-in-out infinite alternate}
+#meta .villLife span:nth-child(2){top:33%;left:48%;width:10%;animation-delay:-7s}
+#meta .villLife span:nth-child(3){top:53%;left:20%;width:11%;animation-delay:-4s}
+#meta .villLife img{width:100%;filter:drop-shadow(0 4px 2px #24140899);animation:villageHop .58s ease-in-out infinite alternate}
+#meta :is([data-light=night],[data-light=dusk]) .villLife i{position:absolute;width:4px;height:4px;background:#fffcc1;box-shadow:0 0 7px 3px #ffd54b;border-radius:50%;animation:villageGlow 5s ease-in-out infinite}
+#meta :is([data-light=night],[data-light=dusk]) .vplot:not(.empty):before{content:"";position:absolute;inset:-15%;background:radial-gradient(closest-side,#ffdb71d6,transparent);pointer-events:none}
+#meta .sc-dorf [data-tier="2"] .vb{scale:1.07}
+#meta .sc-dorf [data-tier="3"] .vb{scale:1.13;filter:drop-shadow(0 0 5px #ffe46b)}
+#meta .sc-dorf [data-tier="3"] .plate{outline:2px solid #ffdc65}
+@keyframes villageWalk{to{transform:translateX(220%)}}
+@keyframes villageHop{to{transform:translateY(-5%) rotate(5deg)}}
+@keyframes villageGlow{0%,100%{opacity:.16}50%{transform:translate(8px,-16px)}}
+@media(prefers-reduced-motion:reduce){#meta .villLife *,#meta .sc-dorf .vadd,#meta .sc-dorf .stage{animation:none!important}}
