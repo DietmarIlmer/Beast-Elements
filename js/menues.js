@@ -1611,16 +1611,48 @@ const MODALS={
         back:()=>MODALS.turm(),done:r=>{if(!r.win)return [];T.floor++;T.best=Math.max(T.best||0,T.floor);addPxp(25);const out=[['Etage',f+' geschafft']];
           if(f%10===0){const d=f%50===0?500:200;S.dia+=d;S.kerne+=10;S.bag.truheG+=f%50===0?2:1;out.push(['Diamanten','+'+d],['Elementkerne','+10'],['Gold-Truhe','+'+(f%50===0?2:1)]);}
           else if(f%5===0){S.faT+=5;out.push(['Fähigkeiten-Tickets','+5']);}else{S.gold+=1500*f;out.push(['Gold','+'+fmt(1500*f)]);}out.push(['Spieler-EP','+25']);return out;}}))return;}const need=8000*Math.pow(1.12,T.floor);if(Math.random()<clamp(stats().kk/need*0.8,.05,.95)){T.floor++;const f=T.floor;addPxp(25);if(f%10===0){S.dia+=f%50===0?500:200;S.kerne+=10;S.bag.truheG+=f%50===0?2:1;}else if(f%5===0)S.faT+=5;else S.gold+=1500*f;toast('Etage '+f+' geschafft! '+rew(f)[1]);}else toast('Niederlage. Werde stärker und versuch es nochmal.');refreshTop();b.innerHTML=g();m(b);};});},
-  karte(){const wp=(()=>{const cyc=Math.floor((S.ch-1)/8),base=cyc*8,X=[24,62,80,46,20,52,80,50],H=88;
-     const pts=X.map((x,i)=>[x,62+i*H]);
-     const node=(i)=>{const n=base+i+1,c=chName(n),E=ELEM[c[2]],done=n<S.ch,cur=n===S.ch,lock=n>S.ch;const [x,y]=pts[i];
-       return `<button class="wnode ${done?'done':''} ${cur?'cur':''} ${lock?'lock':''}" style="left:${x}%;top:${y}px;--ec:${E.c}" data-wn="${n}"><span class="wm"><img src="img/e_${WMOD3[(n-1)%8][4]}.webp" alt=""></span><b>${c[1]}</b><small>${done?'✓ geschafft':cur?'Level '+S.lvl+'/10':'🔒 Welt '+(n-base)}</small></button>`;};
-     return `<div class="wpath" style="height:${62+7*H+70}px"><svg viewBox="0 0 100 ${62+7*H+70}" preserveAspectRatio="none"><polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="rgba(255,230,140,.55)" stroke-width="1.6" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" style="stroke-width:5px"/></svg>${pts.map((_,i)=>node(i)).join('')}${cyc?`<div class="wcyc">Runde ${cyc+1}</div>`:''}</div>`;})();
-   const FQ={3:'🔨 Schmiede bis Selten',6:'🔨 Schmiede bis Episch',12:'🔨 Schmiede bis Legendär',20:'🔨 Schmiede bis Mythisch'};const perk=n=>[FQ[n]||'','👹 '+BOSSES[chName(n)[2]][0]+' · 🛡️ '+ELEM[chName(n)[2]].n+'-Set','🥇 Erstbesteiger'].filter(Boolean).join(' · ');
-   modal('Kapitelkarte',`${wp}<p class="sm muted" style="margin-top:0">Jedes Kapitel ist eine Welt mit eigenen Gegnern und 10 Leveln. In Level 5 kommt der Boss der Welt (etwas kleiner), in Level 10 in voller Größe. Nach den 8 Welten geht es schwerer von vorn weiter (II, III, …).</p>
-    <div class="card stack" style="margin-bottom:8px;box-shadow:inset 0 0 0 2px var(--gold)"><b>Belohnungen für Story-Fortschritt</b><span class="sm">🎁 Pro Level bis zu 3 Truhen, nur durch Weiterkommen: Halbe Wellen geschafft = 1 Truhe, letzte Welle erreicht = 2, Level geschafft = alle 3. Auch bei Niederlage, aber jede Truhe nur einmal.</span><span class="sm">🥇 Die ersten 3 Spieler, die ein Kapitel schaffen, bekommen Diamanten, eine Meldung im Erfolgs-Chat und den Titel „Pionier“</span><span class="sm">🔨 Bessere Rüstung durch Fortschritt: die Schmiede kann ab Kapitel 3 Selten, ab 6 Episch, ab 12 Legendär und ab 20 Mythisch schmieden.</span><span class="sm">🛡️ Jeder Kapitel-Boss lässt ein Set-Teil seines Gebiets-Elements fallen. 2/4/6 Teile = Set-Bonus (z. B. Blitz-Set: +10 % Blitzschaden / Kettenblitz / Duo-Ultimate lädt 20 % schneller).</span><span class="sm">🔥 Ab Kapitel 20: Heroisch-Modus. Kapitel 1–10 nochmal schwer, Beute zuerst episch, ab Heroisch 8 legendär, mythisch erst ab Heroisch 15.</span><span class="sm">👑 Wer auf dem Server am weitesten ist, wird „Gebietsherr“: eigener Rahmen und +5 % Patrouille für seine ganze Gilde</span></div>
-    <div class="map">${Array.from({length:Math.max(15,S.ch+6)},(_,i)=>{const n=i+1,c=chName(n),E=ELEM[c[2]],done=n<S.ch,cur=n===S.ch,lp=lvPer(n);let st=0;for(let l=1;l<=lp;l++)st+=done||(cur&&l<S.lvl)?3:(S.lvChests[n+'-'+l]||0);return `<div class="chap ${cur?'cur':''} ${n>S.ch?'lock':''}" style="--cc:${E.c}"><span class="g"><img src="img/e_${WMOD3[(n-1)%8][4]}.webp" style="width:44px;height:44px;object-fit:contain" alt="${c[0]}"></span><span><b>Kapitel ${n}: ${c[1]}</b><br><span class="sm muted">${E.g} ${E.n} · ${done?'abgeschlossen ✓':cur?'Level '+S.lvl+'/'+lp:'🔒 '+lp+' Level'} · 🎁 ${st}/${lp*3} · Empf. ${fmt(reqKK(n,1))} KK</span><br><span class="sm" style="color:var(--gold)">${perk(n)}</span></span><span class="sm">${done?'🎁✓':cur?'▶':''}</span></div>`;}).join('')}<div class="chap lock" style="--cc:#3c4479"><span class="g">♾️</span><span><b>… und immer weiter</b><br><span class="sm muted">Keine Obergrenze. Jedes Kapitel etwas schwerer, Belohnungen wachsen mit.</span></span><span></span></div></div>`);},
-
+  karte(){
+    const round=Math.floor((S.ch-1)/8),base=round*8;
+    const points=[27,67,31,72,29,69,32,70].map((x,i)=>[x,56+i*124]);
+    const chests=n=>Array.from({length:lvPer(n)},(_,i)=>
+      n<S.ch||n===S.ch&&i+1<S.lvl?3:S.lvChests[n+'-'+(i+1)]||0
+    ).reduce((a,b)=>a+b,0);
+    const route=points.slice(1).map(([x,y],i)=>{
+      const [a,b]=points[i],mid=(y+b)/2;
+      return `<path d="M${a} ${b} C${a} ${mid} ${x} ${mid} ${x} ${y}" vector-effect="non-scaling-stroke" class="${base+i+1<S.ch?'visited':''}"/>`;
+    }).join('');
+    const pins=points.map(([x,y],i)=>{
+      const n=base+i+1,c=chName(n),state=n<S.ch?'done':n===S.ch?'cur':'lock';
+      return `<button class="wnode ${state}" data-wn="${n}" aria-pressed="${n===S.ch}" style="left:${x}%;top:${y}px;--ec:${ELEM[c[2]].c}">
+        <span class="wm"><img src="img/e_${WMOD3[i][4]}.webp" alt=""></span><b>${c[1]}</b>
+        <small>${n<S.ch?'Geschafft':n===S.ch?'Level '+S.lvl+' / '+lvPer(n):'🔒 Welt '+(i+1)}</small>
+      </button>`;
+    }).join('');
+    modal('Weltkarte · Runde '+(round+1),`
+      <div id="mapFocus" aria-live="polite"></div>
+      <div class="wpath journey"><svg viewBox="0 0 100 992" preserveAspectRatio="none" aria-hidden="true">${route}</svg>${pins}</div>
+      <details class="mapGuide"><summary>Truhen und Kapitel</summary>
+        <p>In Level 5 und 10 wartet der Wächter. Nach acht Welten beginnt eine schwierigere Runde.</p>
+        <p>Schaffe die halbe Strecke für die erste Truhe, erreiche die letzte Welle für die zweite und gewinne für die dritte. Jede Truhe gibt es einmal pro Level.</p>
+        <div class="map">${Array.from({length:Math.max(15,S.ch+6)},(_,i)=>{
+          const n=i+1,c=chName(n);
+          return `<div class="chap ${n===S.ch?'cur':''} ${n>S.ch?'lock':''}" style="--cc:${ELEM[c[2]].c}"><span class="g">${c[0]}</span><span><b>${n} · ${c[1]}</b><br><small>${chInfo(n)[3]} · ${fmt(reqKK(n,1))} KK</small></span><b>${chests(n)}/${lvPer(n)*3}</b></div>`;
+        }).join('')}</div>
+      </details>`,body=>{
+        const focus=body.querySelector('#mapFocus'),nodes=body.querySelectorAll('[data-wn]');
+        function select(n){
+          nodes.forEach(p=>p.setAttribute('aria-pressed',String(+p.dataset.wn===n)));
+          const info=chInfo(n);
+          focus.innerHTML=`<b>${chName(n)[1]} · ${chests(n)}/${lvPer(n)*3} Truhen</b>
+            <span>${info[3]} · ${n>S.ch?'Ab Kapitel '+(n-1)+'-10':n<S.ch?'Besiegt':fmt(reqKK(n,S.lvl))+' KK empfohlen'}</span>
+            <small>${n===S.ch?'Level '+S.lvl+' · ':''}Baupläne in Level 5 und 10</small>`;
+        }
+        nodes.forEach(p=>p.onclick=()=>select(+p.dataset.wn));
+        select(S.ch);
+        const here=body.querySelector('.wnode.cur');
+        body.scrollTop=Math.max(0,here.offsetTop-body.clientHeight*.34);
+      });
+  },
   weltboss(){const el=wbToday(),E=ELEM[el],W=S.wb;
    const today=wbRivals().concat([[(pName()+' (du)'),W.best]]).sort((a,b)=>b[1]-a[1]);
    const yest=rivals(W.best,[88e3,79e3,61e3,40e3,31e3,22e3],[2,1.6,1.2,.9,.6,.4]).map((v,i)=>[['Koko','MaxPower','Lina','Tiki','Bo','Pip'][i],v]);const chance=[50,20,12,8,6,4];
