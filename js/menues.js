@@ -759,7 +759,7 @@ function viewHome(v){
    <button class="tag" id="moreHome">${quiet?'Seitenleisten':'Kompakt'}</button></div>`;
   $('#moreHome').onclick=()=>{S.homeLayoutSet=true;S.fullHome=quiet;saveGame();render();};
   if(friendPending())$('#rescue').onclick=rescue;
-  $('#pipGuide').onclick=()=>toast('Pip · '+(friendPending()?'Hinter dem Tor wartet ein Freund!':ready?'Hol dein Startgeschenk ab!':isBossLv(S.lvl)?'Bleib in Bewegung und meide rote Flächen!':stats().kk<reqKK(S.ch,S.lvl)?'Verstärke deinen Helden vor dem Kampf.':storyLine));
+  $('#pipGuide').onclick=()=>{window.SFX?.fx('pip');toast('Pip · '+(friendPending()?'Hinter dem Tor wartet ein Freund!':ready?'Hol dein Startgeschenk ab!':isBossLv(S.lvl)?'Bleib in Bewegung und meide rote Flächen!':stats().kk<reqKK(S.ch,S.lvl)?'Verstärke deinen Helden vor dem Kampf.':storyLine));};
   $('#sagaOpen').onclick=()=>chronicle();
   const friend=$('#friend');
   friend.onclick=()=>{
@@ -2499,6 +2499,7 @@ function powerUpBox(){const r=reqKK(S.ch,S.lvl),k=stats().kk,gap=Math.max(0,r-k)
   const arp=(fs,o)=>fs.forEach((f,i)=>tone(Object.assign({f0:f},o,{dl:(o.dl||0)+i*(o.step||.06)})));
   /* Kampf-Geräusche */
   const LIB={
+    pip:()=>arp([1047,1319,1760],{type:'sine',dur:.21,step:.085,vol:.04,rel:.16}),
     hit:()=>{noise({f0:2400,dur:.05,vol:.06,q:.8});tone({f0:240,f1:110,dur:.07,type:'triangle',vol:.05});},
     crit:()=>{noise({f0:3200,dur:.09,vol:.1,q:.7});tone({f0:880,f1:1480,dur:.1,type:'square',vol:.03,lp:3200});},
     kill:()=>{const p=1+Math.random()*.25;tone({f0:480*p,f1:980*p,dur:.09,type:'triangle',vol:.07});noise({f0:900,f1:260,dur:.12,vol:.05,ft:'lowpass'});},
@@ -2568,10 +2569,45 @@ function powerUpBox(){const r=reqKK(S.ch,S.lvl),k=stats().kk,gap=Math.max(0,r-k)
     const P=(sec===2?ph.B:ph.A)[bar],nt=st%2===0?P[st/2]:null;
     if(nt&&!(sec===0&&bar<2&&dr===0)){const o=S.lead==='square'?{type:'square',vol:.028,lp:2400}:S.lead==='sawtooth'?{type:'sawtooth',vol:.026,lp:1900}:{type:'triangle',vol:.05,lp:3000};
       tone(Object.assign({t,f0:NF(nt[0]),dur:sp*nt[1]*.95,rel:sp*.8,at:.01,bus:B},o));}}
+  // Wind, Wasser und Tierstimmen auf dem Effektkanal, Übergänge auf dem Musikkanal.
+  let nextLandscape=0;
+  function landscape(){
+    if(!AC||AC.state!=='running'||document.hidden||mute||cur==='boss'||AC.currentTime<nextLandscape)return;
+    const village=!!document.querySelector("#villScr:not(.hidden)");
+    if(cur==='menu'&&!village&&(S.tab!=='home'||!S.starterReady||$('#scrim')||$('#resOver')))return;
+    const world=village?0:cur==='battle'?(window.BE3D?.worldIndex??0):(S.ch-1)%8;
+    nextLandscape=AC.currentTime+(cur==='battle'?11:8)+Math.random()*5;
+    const [lo,hi]=[[740,1260],[225,430],[870,370],[190,120],[2600,960],[420,1500],[1350,880],[330,170]][world];
+    noise({f0:lo,f1:hi,dur:3.1,vol:.042,at:1.05,q:1.4});
+    if(world===0){
+      const night=new Date().getHours();
+      if(night<6||night>=20){
+        for(let i=0;i<3;i++)tone({f0:3100,f1:3320,vol:.009,dur:.12,dl:.8+i*.18});
+      }else{
+        tone({f0:1470,f1:2140,vol:.017,dur:.2,dl:.45});
+        tone({f0:1860,f1:1280,vol:.017,dur:.3,dl:.72});
+      }
+    }else if(world===1||world===3){
+      for(let i=0;i<4;i++)noise({f0:470+i*260,f1:90,dur:.14,dl:.35+i*.4,vol:.055});
+    }else if(world!==5){
+      const root=[0,0,660,0,1568,0,988,220][world];
+      arp([root,root*1.5],{dur:.8,dl:.6,step:.32,vol:.016,at:.035,rel:.65});
+    }
+  }
+  function bossBridge(){
+    if(musOff||document.hidden||AC.state!=='running')return;
+    const notes=themes[window.BE3D?.worldIndex??0];
+    arp([notes[0]-24,notes[2]-24,notes[1]-12,notes[0]-12].map(NF),
+      {dur:.55,step:.16,type:'triangle',bus:MB,vol:.17,at:.022,rel:.36});
+    tone({bus:MB,f0:98,f1:49,dur:.82,vol:.15,at:.05,rel:.6});
+  }
   function tick(){const a=AC;if(!a)return;
-    if(want!==cur){const old=cur;cur=want;const t=a.currentTime;MG.gain.cancelScheduledValues(t);MG.gain.setValueAtTime(MG.gain.value,t);MG.gain.linearRampToValueAtTime(0,t+.25);
+    if(want!==cur){cur=want;
+      if(cur==='boss')bossBridge();
+      nextLandscape=a.currentTime+1.6;
+      const t=a.currentTime;MG.gain.cancelScheduledValues(t);MG.gain.setValueAtTime(MG.gain.value,t);MG.gain.linearRampToValueAtTime(0,t+.25);
       if(el){const e=el;fadeEl(e,0,()=>e.pause());el=null;elMode=null;}
-      const f=files[cur];if(f){el=new Audio(f);el.preload='auto';el.volume=0;elMode=cur;if(!musOff&&!document.hidden)el.play().catch(()=>{});fadeEl(el,ELV,null);step=-1;return;}
+      const f=files[cur];if(f){el=new Audio(f);el.preload='auto';el.volume=0;elMode=cur;if(!musOff&&!document.hidden)el.play().catch(()=>{});fadeEl(el,ELV,null,cur==='boss'?1050:600);step=-1;return;}
       step=0;nextT=t+.3;newPh(SONGS[cur]);MG.gain.linearRampToValueAtTime(1,t+1.2);}
     if(el){/* Überblenden kurz vor dem Ende, damit die Wiederholung nicht springt */if(!el.paused&&el.duration&&el.currentTime>el.duration-2.2&&!el._x){el._x=1;const o=el;el=new Audio(o.src);el.volume=0;el.play().catch(()=>{});fadeEl(el,ELV,null,1800);fadeEl(o,0,()=>o.pause(),2000);}return;}
     if(step<0||a.state!=='running')return;const S=SONGS[cur];if(!S)return;const sp=60/S.bpm/4;
@@ -2579,7 +2615,7 @@ function powerUpBox(){const r=reqKK(S.ch,S.lvl),k=stats().kk,gap=Math.max(0,r-k)
     while(nextT<a.currentTime+.5){try{stepPlay(S,step,nextT,sp);}catch(e){}step++;nextT+=sp;}}
   function fadeEl(e,to,done,ms){const from=e.volume,t0=performance.now(),D=ms||600;const f=()=>{const k=Math.min(1,(performance.now()-t0)/D);e.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(f);else if(done)done();};f();}
   function mode(){if(window.__musForce)return window.__musForce;const m=document.getElementById('meta');if(m&&m.classList.contains('off')){try{if(window.BE3D&&BE3D.bossAlive&&BE3D.bossAlive())return 'boss';}catch(e){}return 'battle';}return 'menu';}
-  setInterval(()=>{if(!AC)return;want=mode();tick();worldTheme();},100);
+  setInterval(()=>{if(!AC)return;want=mode();tick();worldTheme();landscape();},100);
   ['menu','battle','boss'].forEach(k=>files[k]='snd/m_'+k+'.mp3');
   document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){AC.suspend();if(el)el.pause();}else{AC.resume();if(el&&!musOff)el.play().catch(()=>{});}});
   document.addEventListener('pointerdown',()=>{ac();want=mode();tick();if(el&&el.paused&&!musOff&&!document.hidden)el.play().catch(()=>{});},{capture:true,passive:true});
