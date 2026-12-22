@@ -2097,7 +2097,7 @@ function leadGroup(){
   if(!firstChapter()||ARENA||lab||spawnQ.includes('boss'))return '';
   const group=wave===2?['brecher','Brecher vorn']:
     wave===3?['flieger','Flieger im Anflug']:
-    wave===4?['elite','Elite vorn']:null;
+    wave>=4?['elite','Elite vorn']:null;
   if(!group||!spawnQ.includes(group[0]))return '';
   const lead=group[0];
   spawnQ.sort((a,b)=>Number(b===lead)-Number(a===lead));
