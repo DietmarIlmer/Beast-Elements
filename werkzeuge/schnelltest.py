@@ -64,10 +64,38 @@ def main():
         print('Lade', url)
         pg.goto(url, wait_until='load', timeout=60000)
         pg.wait_for_timeout(7000)
+        # Der erste Autosave darf die Heldenwahl nicht überspringen.
+        assert pg.locator('#starter').is_visible()
+        assert pg.evaluate("localStorage.getItem('be_meta_v1') === null")
+        pg.reload()
+        pg.wait_for_selector('#pickGo')
         schritt('1_start')
-        if pg.get_by_text('Abenteuer starten').count():
-            pg.get_by_text('Abenteuer starten').first.click()
-            pg.wait_for_timeout(3000)
+        for index, key in [(1, 'luchs'), (2, 'otter'), (0, 'schimpanse')]:
+            pg.locator('#picks .pick').nth(index).tap()
+            pg.locator('#pickGo').tap()
+            saved = pg.evaluate("JSON.parse(localStorage.be_meta_v1)")
+            assert saved['main'] == key and saved['starterReady'] and saved['lv'] == 1
+            if index:
+                # Bestandsprofil ohne neues Feld muss erhalten bleiben.
+                pg.evaluate('''() => {
+                    const old = JSON.parse(localStorage.be_meta_v1);
+                    delete old.starterReady;
+                    old.gold = 12345;
+                    old.lvChests['1-1'] = 3;
+                    localStorage.be_meta_v1 = JSON.stringify(old);
+                    // Vor dem Neuladen das Profil unverändert lassen.
+                    Object.assign(BEMETA.S, old);
+                    delete BEMETA.S.starterReady;
+                }''')
+                pg.reload()
+                pg.wait_for_function("() => window.BEMETA && BEMETA.S.starterReady")
+                assert not pg.locator('#starter').is_visible()
+                assert pg.evaluate("BEMETA.S.main") == key
+                assert pg.evaluate("BEMETA.S.gold === 12345 && BEMETA.S.lvChests['1-1'] === 3")
+                with pg.expect_navigation():
+                    pg.evaluate("BEMETA.resetGame()")
+                pg.wait_for_selector('#pickGo')
+        pg.wait_for_function("() => window.BE3D && BE3D.ready", timeout=60000)
         if pg.get_by_text('Überspringen').count():
             pg.get_by_text('Überspringen').first.click()
             pg.wait_for_timeout(800)
@@ -78,7 +106,7 @@ def main():
             fehler.append('Start-Knopf im Menü nicht gefunden')
         try:
             pg.wait_for_function("() => window.BE3D && BE3D.playing && window.__g && __g.st === 'play'", timeout=30000)
-            schritt('3_kampf', '() => __g.sim(6)', 1200)
+            schritt('3_kampf', '() => { __g.startKampf(); __g.sim(6); }', 1200)
             schritt('4_boss', '() => { __g.bossNow({chase: 1}); }', 5000)
             schritt('5_boss_kampf', '() => __g.sim(4)', 800)
         except Exception as e:
