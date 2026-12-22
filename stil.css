@@ -1951,3 +1951,15 @@ body.story #map,body.story #home{display:none!important}
 @keyframes haloOpen{0%{transform:translate(-50%,-50%) scale(.2)}65%{transform:translate(-50%,-50%) scale(1.1)}}
 #meta .sheet #mapFocus small{color:#ffdc81!important;font-size:12px}
 #meta .forgeStock{margin:12px 0 0;font-size:13px;font-weight:900;color:#573419}
+
+/* Mimik und Meilensteine im vorhandenen Ergebnisfenster */
+#meta .storyPrize .worldPlan{background:linear-gradient(110deg,#ddc6ff,#fff0cf);border-color:#a47adc;color:#42255b}
+#meta .storyPrize .levelGain b{white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+ .resultBuddy.happy[data-mood=salute] img{animation:heroSalute .8s .25s both}
+ .resultBuddy.happy[data-mood=sway] img{animation:heroSway .72s .25s both}
+ #meta .storyPrize .levelGain{animation:rankGlow .95s 1.15s both}
+}
+@keyframes heroSalute{32%{transform:scale(1.08,.87)}55%{transform:scale(.97,1.14) rotate(-6deg)}78%{transform:rotate(3deg)}}
+@keyframes heroSway{25%{transform:rotate(-12deg)}58%{transform:translateY(-3px) rotate(9deg)}80%{transform:rotate(-4deg)}}
+@keyframes rankGlow{45%{background:#ffefb0;box-shadow:0 0 12px #ffe792;transform:scale(1.025)}}
