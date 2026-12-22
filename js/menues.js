@@ -1731,7 +1731,7 @@ function buildStarter(){const p=$('#picks');p.innerHTML='';['schimpanse','luchs'
   const h=HEROES[chosen];$('#pickInfo').textContent='Signatur-Fähigkeit: '+(faOf(h.sig)||['',''])[1]+' · Passive: '+h.pas;}
 $('#pickGo').onclick=()=>{delete S.owned[S.starter];S.starter=chosen;S.main=chosen;S.owned[chosen]=Math.max(S.owned[chosen]||0,2);S.sup=S.sup.map(s=>s===chosen?null:s);
   S.weapon.el=HEROES[chosen].el;S.weapon.n=chosen==='schimpanse'?'Blitzstab':chosen==='luchs'?'Flammenstab':'Wasserstab';S.fa={};const sg=HEROES[chosen].sig;S.fa[sg]={q:1,st:0,fr:0};['kette','meteor','zapfen','pfeil','hagel'].filter(k=>k!==sg).slice(0,3).forEach(k=>S.fa[k]={q:0,st:0,fr:0});S.weapon.bon[0]=ELEM[HEROES[chosen].el].n+'schaden +10 %';$('#starter').classList.add('hidden');S.tab='home';S.tut=1;S.starterReady=true;saveGame();render();coach();};
-const TUT=[['Hörst du das Rascheln? Die Käfer sind am Tor! Tippe auf „Start“ und hilf mir, die Lichtung zu retten.']];
+const TUT=[['Du bist wirklich mitgekommen! Hörst du die Käfer am Tor? Tippe auf „Start“ und beschütze mit mir die Lichtung.']];
 function coach(){let el=$('#coachEl');if(!el){el=document.createElement('div');el.id='coachEl';$('#phone').appendChild(el);}
   if(!S.tut||S.tut>TUT.length){el.remove();return;}
   el.className='coach';el.innerHTML=`<canvas width="112" height="112"></canvas><div class="grow"><p>${TUT[S.tut-1][0]}</p><div class="row" style="gap:8px"><button class="btn small" id="tNext">${S.tut<TUT.length?'Weiter':'Los geht’s'}</button><button class="btn small blue" id="tSkip">Überspringen</button><span class="sm muted num">${S.tut}/${TUT.length}</span></div></div>`;
