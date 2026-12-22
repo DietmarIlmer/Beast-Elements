@@ -821,25 +821,47 @@ function starHtml(s,cls){s=s||0;if(s<1)return '';const t=Math.floor((s-1)/5),n=(
 const heroCan=k=>S.owned[k]&&S.owned[k]<HMAX&&(S.hfr[k]||0)>=HSTAR[S.owned[k]];
 function heroGive(k,fr){zlEnsure();if(!S.owned[k]){S.owned[k]=1;return true;}S.hfr[k]=(S.hfr[k]||0)+(fr||HDUP);return false;}
 function heroStar(k){if(!heroCan(k))return;S.hfr[k]-=HSTAR[S.owned[k]];S.owned[k]++;saveGame();if(window.SFX&&SFX.reward)SFX.reward();toast(HEROES[k].n+' → '+S.owned[k]+'★!');}
+function formPreview(k){
+  if(!heroTales[HEROES[k].m3])return '';
+  const current=Math.min(2,formRank(k));
+  return `<div class="formSelect" aria-label="Aussehen ansehen">${[0,1,2].map(i=>
+    `<button data-form="${i}" aria-pressed="${i===current}">${rankNames[i]}<small>${i===current?'Aktuell':i>current?'Vorschau · '+ranks[i]+' ★':'Freigeschaltet'}</small></button>`).join('')}</div>`;
+}
 function heroDetail(k,unlocked=false){zlEnsure();const h=HEROES[k],st=S.owned[k]||0,fr=S.hfr[k]||0,need=st&&st<HMAX?HSTAR[st]:0;
   modal(h.n,`<div class="hdet" style="--rc:${RAR[h.rar||1].c}"><div class="hd-img ${unlocked?'formUp':''}"><img src="${heroArt(k)}" alt="${h.n}"></div>
-   ${st?formPanel(k):''}
+   ${st?formPreview(k)+formPanel(k):''}
    <div class="hd-st">${st?starHtml(st,'big'):'<span class="muted">noch nicht gezogen</span>'}</div>
    <div class="sm muted" style="text-align:center">${ELEM[h.el].g} ${ELEM[h.el].n} · <span style="color:${RAR[h.rar||1].c}">${RAR[h.rar||1].n}</span> · Passive: ${h.pas}</div>
    ${st?`<div class="fbar hd-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i><span class="num">${need?fr+' / '+need+' 🧩 Fragmente':'Max. Sterne'}</span></div>
    <div class="sm" style="text-align:center">Jeder Stern: <b>+4 % ATK und HP</b> wenn er kämpft · +0,3 % HP für das ganze Team</div>
    <button class="btn gold" id="hdUp" style="width:100%" ${heroCan(k)?'':'disabled'}>${st>=HMAX?'Maximal':'⬆️ Aufwerten auf '+(st+1)+'★'}</button>
    <p class="sm muted" style="margin:0;text-align:center">Doppelte Helden aus Ziehungen werden zu ${HDUP} Fragmenten. Nach 5 goldenen Sternen werden sie lila, nach 10 rot.</p>`:''}</div>`,
-  b=>{const u=b.querySelector('#hdUp');if(u)u.onclick=()=>{const before=formRank(k);heroStar(k);render();heroDetail(k,formRank(k)>before);};});}
+  b=>{
+    const forms=b.querySelectorAll('[data-form]');
+    forms.forEach(x=>x.onclick=()=>{
+      forms.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===x)));
+      b.querySelector('.hd-img img').src=heroArt(k,+x.dataset.form);
+    });
+    const u=b.querySelector('#hdUp');if(u)u.onclick=()=>{const before=formRank(k);heroStar(k);render();heroDetail(k,formRank(k)>before);};});}
 function viewHeld(v){
   const st=stats(); const supTxt=['10 %','8 %','6 %'], lock=[null,'Kapitel 8','Level 50'];
-  v.innerHTML=`<h2 class="sec">Heldenaufstellung</h2>
-   <div class="ring" id="ring">
-     <button class="slot main" id="slMain" aria-label="Hauptheld"><canvas width="240" height="240"></canvas></button>
+  v.innerHTML=`   <div class="heroHall">
+     <header><b>${heroOf().n}</b><span>${ELEM[heroOf().el].g} ${rankNames[formRank(S.main)]} · ${S.owned[S.main]} ★</span></header>
+     <div class="hallStage">
+       <img id="stillHero" src="${heroArt(S.main)}" alt="">
+       <canvas id="turnHero" aria-label="Held zum Drehen"></canvas>
+       <div class="hallGear">
+         <button data-item="w" aria-label="Waffe"><img src="img/i_staff1.webp" alt=""><b>+${S.weapon.lvl}</b></button>
+         ${[0,1].map(i=>`<button data-item="${i}" aria-label="${SLOTS[i][0]}">${gIco(i,S.gear[i].rar)}<b>+${S.gear[i].lvl}</b></button>`).join('')}
+       </div>
+     </div>
+     <div class="hallActions"><button id="slMain" class="btn small blue">Held wechseln</button><button id="evolution" class="btn small gold">Entwicklung</button></div>
+   </div>
+   <div class="squad" id="ring">
      ${[0,1,2].map(i=>lock[i]?`<div class="slot sup s${i+1} locked">🔒<br>${lock[i]}</div>`:
        `<button class="slot sup s${i+1}" data-sup="${i}">${S.sup[i]?'<canvas width="120" height="120"></canvas>':'<span class="add">+</span>'}<span class="pct">${supTxt[i]}</span></button>`).join('')}
    </div>
-   <p class="sm muted" style="text-align:center;margin:14px 0 8px">Mitte: <b>${heroOf().n}</b> kämpft · aussen: Unterstützer geben Werte + abgeschwächte Passive</p>
+   <p class="sm muted" style="text-align:center;margin:14px 0 8px">Unterstützer verstärken deinen Helden und teilen einen Teil ihrer passiven Fähigkeiten.</p>
    ${(()=>{const d=duoOf(),pos=DUOS.filter(x=>x[0]===S.main);return `<div class="card stack" style="margin-bottom:10px;${d?'box-shadow:inset 0 0 0 2px var(--gold)':''}"><b>${d?'⚡ Duo-Ultimate aktiv: '+d[2]:'Duo-Ultimates'}</b>${d?`<span class="sm">${HEROES[d[0]].n} + ${HEROES[d[1]].n}: ${d[3]} · +50 % Ultimate-Schaden</span>`:''}${pos.map(x=>`<span class="sm muted">${HEROES[x[0]].n} + ${HEROES[x[1]].n} → <b style="color:var(--ink)">${x[2]}</b> ${S.owned[x[1]]?'':'· 🔒 Held fehlt'}</span>`).join('')||'<span class="sm muted">Für diesen Helden gibt es noch kein Duo.</span>'}</div>`;})()}
    <div class="card stack" style="margin-bottom:10px">
      <div class="row"><b class="grow">Verstärkungen</b><span class="num" style="color:var(--gold)">KK ${fmt(st.kk)}</span></div>
@@ -848,7 +870,15 @@ function viewHeld(v){
    <h2 class="sec" style="margin-top:12px">Helden</h2>
    <div class="row" style="margin-bottom:8px"><span class="grow sm muted">Helden-Tickets: <b class="num" style="color:var(--ink)">${S.ticketsH}</b></span><button class="btn small blue" id="pull">🎟️ Zu den Ziehungen</button></div>
    <div class="heroes" id="heroes"></div>`;
-  portrait($('#slMain canvas'),S.main,'#36449e');
+  const cv=$('#turnHero'),still=$('#stillHero');
+  if(window.BE3D?.ready&&BE3D.heroView){
+    BE3D.heroView(cv,heroOf().m3,{cskin:csk()}).then(()=>{
+      if(cv.isConnected)still.hidden=true;
+    }).catch(()=>{cv.hidden=true;still.hidden=false;});
+  }else cv.hidden=true;
+  $('#evolution').onclick=()=>heroDetail(S.main);
+  v.querySelectorAll('[data-item]').forEach(x=>x.onclick=()=>slotDetail(x.dataset.item));
+
   v.querySelectorAll('[data-sup]').forEach(b=>{const i=+b.dataset.sup;const cv=b.querySelector('canvas');if(cv)portrait(cv,S.sup[i],'#29368c');b.onclick=()=>pickSup(i);});
   $('#slMain').onclick=()=>pickMain();
   const hs=$('#heroes');Object.keys(HEROES).forEach(k=>{const h=HEROES[k],own=S.owned[k];const d=document.createElement('div');d.className='hcard'+(own?'':' off');d.style.setProperty('--rc',RAR[h.rar||1].c);
