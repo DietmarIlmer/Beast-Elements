@@ -1007,7 +1007,7 @@ function viewRuest(v){
       <button class="gslot" data-g="w" style="--rc:${RAR[W.rar].c};width:76px"><span class="g"><img class="gi" src="img/i_staff1.webp" alt=""></span><span class="lv num">+${W.lvl}</span>${W.n}<span class="sock">${sockDots(W,2)}</span>${canUp(W)?'<span class="uparr" data-up="w" role="button" aria-label="Schnell verstärken">▲</span>':''}</button></div>
     <div class="dcol">${[4,5,6,7].map(slot).join('')}</div></div>
    <div class="extras">${Object.keys(EXTRA).map(k=>`<button class="xbtn" data-x="${k}"><span class="g">${xImg(S.extra[k],EXTRA[k][1])}</span>${EXTRA[k][0]}<small>${S.extra[k]||'–'}</small></button>`).join('')}</div>
-   <div class="row" style="gap:8px;margin-top:10px"><button class="btn gold small" id="forge" style="flex:1">🔨 Schmieden <span class="cost num">${S.hammers}</span></button><button class="btn small" id="allUp" style="flex:1">▲ Alle verstärken</button></div>
+   <div class="row" style="gap:8px;margin-top:10px"><button class="btn gold small" id="forge" style="flex:1">${S.pendingForge?'Teil ansehen':'🔨 Schmieden <span class="cost num">'+S.hammers+'</span>'}</button><button class="btn small" id="allUp" style="flex:1">▲ Alle verstärken</button></div>
    <div class="row" style="gap:8px;margin-top:8px"><button class="btn small blue" id="stashB" style="flex:1">🎒 Lager ${S.stash.length}/${stashMax()}</button><button class="btn small blue" id="statsB" style="flex:1">📊 Alle Werte</button></div>
    <p class="sm muted num" style="text-align:center">Grüner Pfeil = mit Schmiedesteinen verstärkbar · Schmiedesteine: ${S.stones} · Slot antippen für Juwelen</p>`;
   {const cv=$('#dollCv'),fb=()=>{cv.width=240;cv.height=300;drawDoll(cv);};if(window.BE3D&&BE3D.ready&&BE3D.heroView)BE3D.heroView(cv,heroOf().m3||'schimpanse',{cskin:csk(),mountKey:XIMG[S.extra.veh]||null}).catch(fb);else fb();}
@@ -1222,20 +1222,53 @@ const itemScore=it=>(it.rar+1)*10+it.bon.length*3;
 function kkDelta(i,it){const old=S.gear[i],k0=stats().kk;S.gear[i]=Object.assign({},old,{rar:it.rar,lvl:old.lvl,bon:it.bon});const k1=stats().kk;S.gear[i]=old;return k1-k0;}
 function kkArrow(dk,big){return dk>0?`<span class="kka up${big?' big':''}"><i>▲</i><b class="num">+${fmt(dk)} KK</b></span>`:dk<0?`<span class="kka dn${big?' big':''}"><i>▼</i><b class="num">−${fmt(-dk)} KK</b></span>`:`<span class="kka eq${big?' big':''}"><i>=</i><b>gleiche KK</b></span>`;}
 function forge(){
-  if(S.hammers<1){toast('Keine Hämmer mehr. Patrouille und Mine liefern neue.');return;}
-  S.hammers--;dq(1);const i=Math.floor(Math.random()*8),r=Math.random(),rar=r<.03?3:r<.15?2:r<.45?1:0;
-  const it={rar,lvl:S.gear[i].lvl,bon:[pick(BONI),...(rar>=2?[pick(BONI)]:[])],gems:[]};const old=S.gear[i];
+  const fresh=!S.pendingForge;
+  if(fresh){
+    if(S.hammers<1){toast('Keine Hämmer mehr. Patrouille und Mine liefern neue.');return;}
+    S.hammers--;dq(1);
+    const slot=Math.floor(Math.random()*8),r=Math.random(),rar=r<.03?3:r<.15?2:r<.45?1:0;
+    S.pendingForge={slot,rar,bon:[pick(BONI),...(rar>=2?[pick(BONI)]:[])]};
+    saveGame();
+    window.SFX?.fx('anvil');
+  }
+  const pending=S.pendingForge,{slot:i,rar,bon}=pending,old=S.gear[i];
+  const it={rar,lvl:old.lvl,bon,gems:old.gems||[]};
+  const finish=action=>{
+    if(S.pendingForge!==pending)return;
+    if(action!=='melt'&&S.stash.length>=stashMax()){
+      toast('Lager voll. Schaffe Platz und öffne das Schmiedestück erneut.');return;
+    }
+    if(action==='keep'){
+      S.stash.unshift({slot:i,rar:old.rar,bon:old.bon});
+      S.gear[i]=it;
+    }else if(action==='store')S.stash.unshift(pending);
+    else S.gold+=120;
+    delete S.pendingForge;
+    saveGame();closeModal();render();
+    toast(action==='keep'?'Angelegt · altes Teil liegt im Lager':action==='store'?'Eingelagert':'+120 Gold');
+  };
   const dk=kkDelta(i,it);const better=dk>0||(dk===0&&itemScore(it)>itemScore(old));
-  const g=warn=>`<div class="fgres" style="--rc:${RAR[rar].c}"><div class="fg-ic"><i class="fg-rays"></i>${gIco(i,rar)}${kkArrow(dk)}</div><b class="fg-n" style="color:${RAR[rar].c}">${RAR[rar].n} ${SLOTS[i][0]}</b>${kkArrow(dk,1)}
+  const g=warn=>`<div class="fgres" style="--rc:${RAR[rar].c}"><div class="anvil ${rar>=2?'rareMetal':''}"><div class="fg-ic"><i class="fg-rays"></i>${gIco(i,rar)}${kkArrow(dk)}</div>${Array.from({length:rar>=2?18:9},(_,j)=>`<i class="ember" style="--dx:${Math.cos(j*2.4)*108}px;--dy:${-36-j%5*12}px;--wait:${j%4*36}ms"></i>`).join('')}</div><b class="fg-n" style="color:${RAR[rar].c}">${RAR[rar].n} ${SLOTS[i][0]}</b>${kkArrow(dk,1)}
    <div class="fg-cmp"><div><span class="sm muted">Neu</span><b style="color:${RAR[rar].c}">${RAR[rar].n}</b><span class="sm">${it.bon.join(', ')}</span></div><i>${dk>0?'▲':dk<0?'▼':'⇄'}</i><div><span class="sm muted">Angelegt</span><b style="color:${RAR[old.rar].c}">${RAR[old.rar].n}</b><span class="sm">${old.bon.join(', ')}</span></div></div></div>
    ${warn?`<div class="card" style="margin-top:10px;box-shadow:inset 0 0 0 2px var(--danger)"><b style="color:var(--danger)">Achtung: Dieses Teil ist besser als dein angelegtes!</b><div class="sm muted">Wirklich zerlegen? Du kannst es auch einlagern.</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn small red" id="meltY">Ja, zerlegen</button><button class="btn small" id="meltN">Abbrechen</button></div></div>`
    :`<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn small" id="keep">Anlegen</button><button class="btn small blue" id="store">Einlagern</button><button class="btn small red" id="melt">Zerlegen <span class="cost">+120 Gold</span></button></div>`}<p class="sm muted num">Hämmer übrig: ${S.hammers} · Lager ${S.stash.length}/${stashMax()}</p>`;
-  const melt=()=>{S.gold+=120;closeModal();render();};
-  modal('Geschmiedet!',g(false),function m(b){
-    const k=b.querySelector('#keep');if(k){k.onclick=()=>{S.stash.unshift({slot:i,rar:old.rar,bon:old.bon});if(S.stash.length>stashMax())S.stash.pop();it.gems=old.gems||[];S.gear[i]=it;toast('Angelegt · altes Teil liegt im Lager');closeModal();render();};
-      b.querySelector('#store').onclick=()=>{if(S.stash.length>=stashMax()){toast('Lager voll. Zerlege oder lege etwas an.');return;}S.stash.unshift({slot:i,rar,bon:it.bon});toast('Eingelagert');closeModal();render();};
-      b.querySelector('#melt').onclick=()=>{if(better){b.innerHTML=g(true);m(b);}else melt();};}
-    const y=b.querySelector('#meltY');if(y){y.onclick=melt;b.querySelector('#meltN').onclick=()=>{b.innerHTML=g(false);m(b);};}});
+  modal(fresh?'Frisch geschmiedet':'Dein Schmiedestück',g(false),b=>{
+    const bind=warn=>{
+      if(warn){
+        b.querySelector('#meltY').onclick=()=>finish('melt');
+        b.querySelector('#meltN').onclick=()=>{b.innerHTML=g(false);bind(false);};
+      }else{
+        b.querySelector('#keep').onclick=()=>finish('keep');
+        b.querySelector('#store').onclick=()=>finish('store');
+        b.querySelector('#melt').onclick=()=>{
+          if(!better)return finish('melt');
+          b.innerHTML=g(true);bind(true);
+        };
+      }
+    };
+    bind(false);
+    if(fresh)b.querySelector('.fgres').classList.add('forgeStrike');
+  });
 }
 function openStash(){
   const rows=S.stash.map((x,j)=>{const cur=S.gear[x.slot],dk=kkDelta(x.slot,x),better=dk>0;return `<li class="rank" style="grid-template-columns:30px 1fr auto auto"><span style="font-size:22px">${gIco(x.slot,x.rar)}</span><span><b style="color:${RAR[x.rar].c}">${RAR[x.rar].n} ${SLOTS[x.slot][0]}</b> ${kkArrow(dk)}<br><span class="sm muted">${x.bon.join(', ')}</span></span><button class="btn small" data-on="${j}">Anlegen</button><button class="btn small red" data-del="${j}">✕</button></li>`;}).join('');
@@ -2531,6 +2564,7 @@ function powerUpBox(){const r=reqKK(S.ch,S.lvl),k=stats().kk,gap=Math.max(0,r-k)
   const arp=(fs,o)=>fs.forEach((f,i)=>tone(Object.assign({f0:f},o,{dl:(o.dl||0)+i*(o.step||.06)})));
   /* Kampf-Geräusche */
   const LIB={
+    anvil:()=>{noise({f0:1900,f1:220,dur:.13,vol:.1});[620,1235,1870].forEach((f,i)=>tone({f0:f,f1:f*.975,type:'sine',vol:.08/(1+i),dur:.55,dl:.01*i}));},
     pip:()=>arp([1047,1319,1760],{type:'sine',dur:.21,step:.085,vol:.04,rel:.16}),
     hit:()=>{noise({f0:2400,dur:.05,vol:.06,q:.8});tone({f0:240,f1:110,dur:.07,type:'triangle',vol:.05});},
     crit:()=>{noise({f0:3200,dur:.09,vol:.1,q:.7});tone({f0:880,f1:1480,dur:.1,type:'square',vol:.03,lp:3200});},
