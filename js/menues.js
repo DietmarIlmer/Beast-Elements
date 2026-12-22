@@ -944,8 +944,8 @@ function previewRank(b,k,i){
   b.querySelector('.practice').textContent=rankNames[i]+' · '+status;
   b.querySelectorAll('[data-form]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.form===i)));
 }
-function heroDetail(k,unlocked=false){zlEnsure();const h=HEROES[k],st=S.owned[k]||0,fr=S.hfr[k]||0,need=st&&st<HMAX?HSTAR[st]:0;
-  modal(h.n,`<div class="hdet" style="--rc:${RAR[h.rar||1].c}"><div class="hd-img ${unlocked?'formUp':''}"><img src="${heroArt(k)}" alt="${h.n}"></div>
+function heroDetail(k,unlocked=false,gain=null){zlEnsure();const h=HEROES[k],st=S.owned[k]||0,fr=S.hfr[k]||0,need=st&&st<HMAX?HSTAR[st]:0;
+  modal(h.n,`<div class="hdet" style="--rc:${RAR[h.rar||1].c}">${gain!==null?`<div class="starWin">★ ${st-1} → ${st} Sterne${gain>0?' · +'+fmt(gain)+' KK':''}${unlocked?' · Neue Form!':''}</div>`:''}<div class="hd-img ${unlocked?'formUp':''}"><img src="${heroArt(k)}" alt="${h.n}"></div>
    ${st?formPreview(k)+formPanel(k):''}
    <div class="hd-st">${st?starHtml(st,'big'):'<span class="muted">noch nicht gezogen</span>'}</div>
    <div class="sm muted" style="text-align:center">${ELEM[h.el].g} ${ELEM[h.el].n} · <span style="color:${RAR[h.rar||1].c}">${RAR[h.rar||1].n}</span> · Passive: ${h.pas}</div>
@@ -956,7 +956,7 @@ function heroDetail(k,unlocked=false){zlEnsure();const h=HEROES[k],st=S.owned[k]
   b=>{
     if(st)previewRank(b,k,formRank(k));
     b.querySelectorAll('[data-form]').forEach(x=>x.onclick=()=>previewRank(b,k,+x.dataset.form));
-    const u=b.querySelector('#hdUp');if(u)u.onclick=()=>{const before=formRank(k);heroStar(k);render();heroDetail(k,formRank(k)>before);};});}
+    const u=b.querySelector('#hdUp');if(u)u.onclick=()=>{if(!u.isConnected||!heroCan(k))return;const before=formRank(k),kk=stats().kk;heroStar(k);render();heroDetail(k,formRank(k)>before,stats().kk-kk);};});}
 function viewHeld(v){
   const st=stats(); const supTxt=['5 %','4 %','3 %'], lock=[null,'Kapitel 8','Level 50'];
   v.innerHTML=`   <div class="heroHall">
@@ -1241,50 +1241,92 @@ function showReveal(out,choice=false){
   const instant=window.__noAnim||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const d=document.createElement('div'),multi=out.length>1;
   d.id='reveal';d.setAttribute('role','dialog');d.setAttribute('aria-label','Ergebnis der Ziehung');
-  d.style.setProperty('--rc',best[2]);
-  const guest=HEROES[best[4]],rare=rank(best)>=3;
-  d.classList.toggle('rareArrival',rare);
-  if(guest){
-    d.dataset.element=guest.el;
-    d.style.setProperty('--accent',ELEM[guest.el].c);
-  }
-  const quote=guest&&(greetings[guest.m3]||heroTales[guest.m3]?.[1]);
-  const motes=Array.from({length:rare?16:8},(_,i)=>
-    `<i style="--turn:${i*137}deg;--delay:${i%5*.08}s"></i>`).join('');
   const art=o=>o[3]?`<img src="${o[3]}" alt="">`:`<span>${o[0]}</span>`;
   const line=o=>o[1].replace('🧩','Fragmente').replace(/ neu!$/,' · Neu!');
-  d.innerHTML=`<div class="summonStage">
-    <div class="arrival" aria-hidden="true">${motes}</div>
-    <div class="spirit">${art(best)}</div>
-    ${guest?`<div class="arrivalName">${ELEM[guest.el].g} ${ELEM[guest.el].n} · ${faOf(guest.sig)?.[1]||guest.sk[1]}</div>`:''}
-    <div class="spiritTitle"><b>${RAR[rank(best)].n}</b><h3>${line(best)}</h3>${quote?`<p>„${quote}“</p>`:''}</div>
-    </div><button class="btn gold" id="rvOk">Überspringen</button>`;
+  d.innerHTML='<div class="summonStage"></div><button class="btn gold" id="rvOk">Überspringen</button>';
   $('#phone').appendChild(d);
-  const next=d.querySelector('#rvOk');
-  let phase=0,timer;
-  function highlight(){
-    phase=1;d.classList.add('summoned');
+  const stage=d.querySelector('.summonStage'),next=d.querySelector('#rvOk');
+  let timer,scroll=0;
+  function detail(o){
+    const guest=HEROES[o[4]],rare=rank(o)>=3;
+    d.classList.remove('allPrizes');
+    d.style.setProperty('--rc',o[2]);
+    d.classList.toggle('rareArrival',rare);
+    d.dataset.element=guest?.el||'';
+    d.style.setProperty('--accent',guest?ELEM[guest.el].c:o[2]);
+    const quote=guest&&(greetings[guest.m3]||heroTales[guest.m3]?.[1]);
+    const motes=Array.from({length:rare?16:8},(_,i)=>
+      `<i style="--turn:${i*137}deg;--delay:${i%5*.08}s"></i>`).join('');
+    const st=guest&&S.owned[o[4]],fr=guest&&S.hfr[o[4]]||0;
+    const goal=st&&st<HMAX?HSTAR[st]:0;
+    stage.innerHTML=`<div class="arrival" aria-hidden="true">${motes}</div>
+      <div class="spirit">${art(o)}</div>
+      ${guest?`<div class="arrivalName">${ELEM[guest.el].g} ${ELEM[guest.el].n} · ${faOf(guest.sig)?.[1]||guest.sk[1]}</div>`:''}
+      <div class="spiritTitle"><b>${RAR[rank(o)].n}</b><h3>${line(o)}</h3>
+      ${quote?`<p>„${quote}“</p>`:''}
+      ${st?`<div class="starGoal">${goal?(fr>=goal?'Aufstieg bereit':fr+' / '+goal+' Fragmente')+' · '+(st+1)+' ★':'Maximale Sterne'}</div>`:''}</div>`;
     next.textContent=multi?'Alle anzeigen':'Weiter';
-    window.SFX?.summon(rank(best));
-    if(guest&&rare&&!instant)window.SFX?.greet(guest.m3);
-    if(multi)timer=setTimeout(list,rare?2100:1250);
+    next.onclick=multi?list:finish;
+    next.focus({preventScroll:true});
   }
   function list(){
-    phase=2;d.classList.add('allPrizes');
-    d.querySelector('.summonStage').innerHTML=`<h3>${choice?'Turmwahl frei!':'Erhalten!'}</h3>
-      <div class="prizes">${out.map((o,i)=>`<div class="prize" style="--qc:${o[2]};--delay:${i*45}ms">
-        ${art(o)}<div><small>${RAR[rank(o)].n}</small><b>${line(o)}</b></div></div>`).join('')}</div>`;
-    next.textContent='Weiter';
+    d.classList.add('allPrizes');
+    const fresh=out.filter(o=>/neu!/i.test(o[1])).length;
+    stage.innerHTML=`<h3>${choice?'Turmwahl frei!':out.length+' Funde'}</h3>
+      <div class="pullHint">${fresh?fresh+' neu · ':''}Für Details antippen</div>
+      <div class="prizes">${out.map((o,i)=>`<button class="prize" style="--qc:${o[2]};--delay:${i*35}ms">
+        ${art(o)}<div><small>${RAR[rank(o)].n}</small><b>${line(o)}</b></div></button>`).join('')}</div>`;
+    stage.scrollTop=scroll;
+    stage.querySelectorAll('.prize').forEach((btn,i)=>btn.onclick=()=>{
+      scroll=stage.scrollTop;detail(out[i]);
+    });
+    next.textContent=choice?'Turm wählen':'Weiter';
+    next.onclick=finish;
   }
-  next.onclick=()=>{
-    clearTimeout(timer);
-    if(!phase){highlight();return;}
-    if(multi&&phase===1){list();return;}
+  function finish(){
     d.remove();
     if(S.bpChoices&&choice)bpChoose();
-  };
-  if(instant){highlight();if(multi){clearTimeout(timer);list();}}
-  else timer=setTimeout(highlight,rare?860:530);
+  }
+  function highlight(){
+    clearTimeout(timer);
+    d.classList.add('summoned');
+    window.SFX?.summon(rank(best));
+    if(best[4]&&rank(best)>=3&&!instant)window.SFX?.greet(HEROES[best[4]].m3);
+    if(multi&&instant)list();
+    else next.textContent=multi?'Alle anzeigen':'Weiter';
+    next.onclick=multi&&!instant?list:finish;
+  }
+  detail(best);
+  if(instant)highlight();
+  else{
+    next.textContent='Überspringen';
+    next.onclick=()=>{highlight();if(multi)list();};
+    timer=setTimeout(highlight,rank(best)>=3?860:530);
+  }
+}
+function openBagChest(kind){
+  const key='truhe'+kind,gold=kind==='G';
+  if(!(S.bag[key]>0))return;
+  S.bag[key]--;
+  const [name,stat,color]=gold?['Gold','','#ffc44c']:pick(GEMS);
+  if(gold)S.gold+=25000;else S.gems[name]+=2;
+  saveGame();refreshTop();
+  const left=S.bag[key],total=gold?S.gold:S.gems[name];
+  modal(gold?'Gold-Truhe':'Juwelen-Truhe',`
+    <div class="chestWin" style="--shine:${color}">
+      <img src="img/i_chest.webp" alt="">
+      ${gold?'<img class="lootCoin" src="img/i_coin.webp" alt="">':'<div class="lootGem"></div>'}
+      <strong>+${gold?'25 000':'2 ×'} ${name}</strong>
+      ${stat?`<span>${stat} · Stufe ${S.gemLv[name]}</span>`:''}
+      <b>Jetzt im Besitz · ${total.toLocaleString('de-AT')}</b>
+    </div>
+    <div class="stack">${left?`<button class="btn gold" id="nextChest">Nächste öffnen (${left})</button>`:''}
+      <button class="btn blue" id="chestDone">Zum Beutel</button></div>`,b=>{
+    const next=b.querySelector('#nextChest');
+    if(next)next.onclick=()=>{if(next.isConnected)openBagChest(kind);};
+    b.querySelector('#chestDone').onclick=modalBack;
+  });
+  window.SFX?.reward?.();
 }
 function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind==='baue')return bpPull(kind==='baue',n);const out=[];
   const cost={held:'ticketsH',begl:'ticketsB',fa:'faT'}[kind];
@@ -1298,7 +1340,7 @@ function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind=
       const hi=heroArt(k);if(heroGive(k)){out.push([g?'⭐':'🐾',HEROES[k].n+' neu!',RAR[HEROES[k].rar||1].c,hi,k]);}else{out.push([g?'⭐':'🧩',HEROES[k].n+' +'+HDUP+' 🧩',RAR[HEROES[k].rar||1].c,hi,k]);}}
     if(kind==='begl'){const [k,g,nw]=compRoll();out.push([g?'⭐':'✨',nw?COMPS[k].n+' neu!':COMPS[k].n+' +'+cDup(k)+' 🧩 · +'+CDUPE+' Essenz',RAR[COMPS[k].rar].c,CIMG[k]?'img/c_'+(CIMG[k]===1?k:CIMG[k])+'.webp':null]);}
     if(kind==='fa'){S.pz.fa++;const q=faRollQ(),fd=pick(FAEH),k=fd[0],f=S.fa[k];let t;if(!f){S.fa[k]={q,st:0,fr:0};t='Neu!';}else if(q>f.q){f.q=q;t='Qualität ↑';}else{f.fr+=QUAL[q][3];t='Fragment ×'+QUAL[q][3];}out.push([fd[3],fd[1]+' · '+t,QUAL[q][1],'img/ab_'+k+'.webp']);}
-    if(kind==='waffe'){const g=zlStep('waffe'),o=zlOdds('waffe'),r=Math.random()*100;let rar=r<o.le?4:r<o.le+o.ep?3:r<o.le+o.ep+o.se?2:1;if(g)rar=Math.max(3,rar);if(rar>=3)zlHit('waffe');if(rar>S.weapon.rar){S.weapon.rar=rar;S.weapon.n=pick(['Donnerstab','Sturmzepter','Funkenstab']);out.push(['🪄',RAR[rar].n+' '+S.weapon.n,RAR[rar].c]);}else{S.stones+=3;out.push([g?'⭐':'🔩',(g?RAR[rar].n+': ':'')+'+3 Schmiedesteine',RAR[rar].c]);}}
+    if(kind==='waffe'){const g=zlStep('waffe'),o=zlOdds('waffe'),r=Math.random()*100;let rar=r<o.le?4:r<o.le+o.ep?3:r<o.le+o.ep+o.se?2:1;if(g)rar=Math.max(3,rar);if(rar>=3)zlHit('waffe');if(rar>S.weapon.rar){S.weapon.rar=rar;S.weapon.n=pick(['Donnerstab','Sturmzepter','Funkenstab']);out.push(['🪄',S.weapon.n+' · Neu!',RAR[rar].c,'img/i_staff'+rar+'.webp']);}else{S.stones+=3;out.push([g?'⭐':'🔩','+3 Schmiedesteine',RAR[rar].c,'img/i_ore.webp']);}}
   }
   if(kind==='fa'&&faLv()>lv0)toast('Ziehungslevel '+(faLv()+1)+'! Bessere Chancen auf Lila und Rot.');
   pullRefresh();showReveal(out);
@@ -1597,7 +1639,7 @@ const MODALS={
      <div class="bag">${cats[t].map(x=>`<div class="bag-it ${x[3]?'chest':''} ${+x[2]>0?'':'empty'}" data-bi="${x[1]}"><div class="bag-ic">${icoOf(x[0],x[1])}<span class="num">${x[2]}</span></div><b>${shy(x[1])}</b>${x[3]&&x[2]>0?`<button class="btn small gold" data-op="${x[3]}">Öffnen</button>`:''}</div>`).join('')}</div>
      <p class="sm muted">Material und Truhen. Währungen siehst du in den Shops, wo du sie ausgibst, Tickets bei den Ziehungen, Juwelen unter Ausrüstung.</p>`;
    modal('Beutel',g(),function m(b){b.querySelectorAll('[data-bt]').forEach(x=>x.onclick=()=>{t=MODALS.btab=x.dataset.bt;MODALS.beutel();});
-     b.querySelectorAll('[data-op]').forEach(x=>x.onclick=()=>{if(x.dataset.op==='G'){B.truheG--;S.gold+=25000;toast('+25 000 Gold');}else{B.truheJ--;const n=pick(GEMS)[0];S.gems[n]+=2;toast('+2 '+n);}refreshTop();MODALS.beutel();});});},
+     b.querySelectorAll('[data-op]').forEach(x=>x.onclick=()=>{if(x.isConnected)openBagChest(x.dataset.op);});});},
   rad(){const W=S.wheel;if(W.skip==null)W.skip=false;
    const P=[['img/i_gem.webp','50 💎',()=>S.dia+=50,'#ff5a8a','#c02a5a'],['img/i_ticket.webp','Helden-Ticket',()=>S.ticketsH++,'#ffb02e','#d0700a'],['img/i_hammer.webp','10 Hämmer',()=>S.hammers+=10,'#ffe14a','#c8a00a'],['img/i_scroll.webp','3 Fähigk.-Tick.',()=>S.faT+=3,'#7ae05a','#2f9a2a'],
      ['img/i_coin.webp','10k Gold',()=>S.gold+=1e4,'#3fd8c8','#1a8a8a'],['img/i_pick.webp','10 Hacken',()=>S.mine.picks+=10,'#4aa8ff','#1a5ad0'],['🍀','5 Marken',()=>S.marks+=5,'#9a7aff','#5a3ad0'],['img/i_crystal.webp','Juwel',()=>S.gems[pick(GEMS)[0]]++,'#ff7ad8','#b03aa0']];

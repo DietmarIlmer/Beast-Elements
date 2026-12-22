@@ -1929,6 +1929,28 @@ body.story #map,body.story #home{display:none!important}
 @media(prefers-reduced-motion:no-preference){#meta .journey .wnode.cur .wm{animation:mapGlint 2s ease-in-out infinite}}
 @keyframes mapGlint{50%{filter:brightness(1.25) drop-shadow(0 0 9px #ffe178)}}
 
+
+/* Funde im Portal und Belohnungen im Beutel */
+#meta #reveal .summonStage{position:relative}
+#meta #reveal .spiritTitle{inset:66% 0 0;overflow:auto;padding:3px 4px;background:linear-gradient(transparent,#060d26d9 35%,#060d26bd 75%,transparent);border-radius:24px}
+#meta .starGoal,#meta .pullHint{margin:8px auto 0;color:#ffe194;font:900 14px/1.3 var(--font-b);text-shadow:0 2px 3px #020415}
+#meta #reveal .prize{color:white;text-align:left;font-family:var(--font-b);cursor:pointer}
+#meta #reveal .prize:active{filter:brightness(1.35)}
+#meta #reveal .prize:focus-visible{outline:2px solid white!important}
+#meta .chestWin,#meta .starWin{border:2px solid #e6b960;border-radius:18px;text-align:center;padding:14px;color:#ffe599;background:linear-gradient(130deg,#103937,#112238);box-shadow:inset 0 0 0 3px #ffffff18,0 3px 6px #29120b55;margin-bottom:12px}
+#meta .starWin{font:900 17px/1.3 var(--font-b)}
+#meta .chestWin{display:grid;justify-items:center;gap:8px;background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--shine) 60%,#12264e),#111c42 65%)}
+#meta .chestWin img:first-child{width:min(38vw,21dvh);filter:drop-shadow(0 5px 6px #060e29aa)}
+#meta .lootGem,#meta .lootCoin{width:48px;aspect-ratio:1;margin-top:-38px;position:relative;filter:drop-shadow(0 0 10px var(--shine))}
+#meta .lootGem{background:conic-gradient(from 45deg,#fff,var(--shine),#2228,var(--shine),white),var(--shine);clip-path:polygon(25% 0,75% 0,100% 35%,50% 100%,0 35%)}
+#meta .chestWin strong{font:400 28px/1.2 var(--font-d);color:white;text-shadow:0 2px 4px #0e1025}
+#meta .chestWin b{padding:6px 12px;border-radius:20px;background:#030d24a8;color:#fff4d8}
+@media(prefers-reduced-motion:no-preference){
+ #meta .starWin,#meta .chestWin img:first-child{animation:spiritArrives .4s both}
+ #meta .lootCoin,#meta .lootGem{animation:lootRise .5s .14s both}
+}
+@keyframes lootRise{from{transform:translateY(-42px) scale(.2);opacity:0}70%{transform:translateY(5px) scale(1.15)}}
+
 #meta .arrival{position:absolute;top:38%;left:50%;width:min(72%,36dvh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
 #meta .rareArrival .arrival{border:2px solid var(--accent,var(--rc));box-shadow:0 0 16px var(--accent,var(--rc)),inset 0 0 30px var(--rc)}
 #meta .arrival i{position:absolute;inset:2%;transform:rotate(var(--turn))}
