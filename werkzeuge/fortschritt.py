@@ -105,12 +105,56 @@ def wasser(pg, url):
     }""")
 
 
+def patrouille(pg, url):
+    """Simulierte Zeit in einem frischen Profil, ohne echte Wartezeiten."""
+    pg.goto(url)
+    pg.locator('#pickGo').tap()
+    pg.locator('#tSkip').tap()
+    pg.evaluate("""() => {
+        const {S,MODALS}=BEMETA;
+        const check=(ok,name)=>{if(!ok)throw Error(name)};
+        const click=id=>{MODALS.offline();document.getElementById(id).click()};
+        const now=Date.now();
+        S.sta=0;S.staT=now-30*60000;S.offline=S.staT;
+        click('claim');
+        check(S.sta===10&&S.hammers===4&&S.faT===0,'30 Minuten');
+        S.offline-=30*60000;click('claim');
+        check(S.hammers===6&&S.faT===1,'Zwei halbe Stunden');
+        click('quick');
+        check(S.quickUsed===1&&S.sta===10&&S.faT===3,'Täglich gratis');
+        click('quick');
+        check(S.sta===0&&S.faT===5&&S.lv===2&&S.pxp===32,'Bezahlte Patrouille');
+        S.calendarDay--;S.staT=now-86400000;S.offline=now-86400000;
+        click('claim');
+        check(S.sta===70&&S.faT===17&&!S.quickUsed,'Tag und 12-Stunden-Grenze');
+        S.priv=true;S.offline=now-2*86400000;
+        click('claim');
+        check(S.faT===41,'24-Stunden-Grenze');
+        S.priv=false;S.calendarWeek-=7;S.calendarDay-=7;
+        S.weekly[1][1]=10;S.sta=0;S.staT=now-7*86400000;
+        BEMETA.saveGame();
+    }""")
+    pg.add_init_script("""(() => {
+        const original=Date.now;
+        Date.now=()=>original()+8*86400000;
+    })()""")
+    pg.reload()
+    pg.wait_for_function("window.BEMETA && BEMETA.S.starterReady")
+    assert pg.evaluate("""() => {
+        const s=BEMETA.S;
+        return s.weekly[1][1]===0 && s.sta===140 && s.faT===51 && s.dia===250;
+    }""")
+    pg.reload()
+    pg.wait_for_function("window.BEMETA && BEMETA.S.starterReady")
+    assert pg.evaluate("BEMETA.S.faT===51 && BEMETA.S.dia===250")
+
+
 if __name__ == "__main__":
     srv, url = server()
     try:
         with sync_playwright() as p:
             b = browser(p)
-            for test in (pruefen, kombi, wasser):
+            for test in (pruefen, kombi, wasser, patrouille):
                 page = b.new_page(viewport=dict(width=360, height=760), is_mobile=True, has_touch=True)
                 test(page, url)
                 page.close()
