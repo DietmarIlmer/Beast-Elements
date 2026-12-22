@@ -1,0 +1,59 @@
+name: Hochformat
+on:
+  push:
+    branches: [codex/probe-57-c2eaa970]
+permissions:
+  contents: read
+jobs:
+  mobil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check js/menues.js
+          node --input-type=module --check < js/kampf3d.js
+          python -m pip install playwright
+          python -m playwright install chromium --only-shell
+          mkdir -p schnelltest_bilder
+      - run: python werkzeuge/fortschritt.py
+      - run: python werkzeuge/schnelltest.py
+      - name: Grafik
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,"werkzeuge")
+          from schnelltest import *
+          srv,url=server()
+          with sync_playwright() as p:
+              b=browser(p)
+              for w in (360,412,430):
+                  pg=b.new_page(viewport=dict(width=w,height=640 if w==360 else w*2+40),is_mobile=True,has_touch=True)
+                  errors=[]
+                  pg.on("pageerror",lambda e: errors.append(str(e)))
+                  pg.goto(url)
+                  pg.locator("#picks button").nth([360,412,430].index(w)).tap()
+                  pg.locator("#pickGo").tap()
+                  pg.locator("#tSkip").tap()
+                  pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
+                  pg.evaluate("""()=>{let s=BEMETA.S;s.vil.coins=250;s.vil.tab='shop';for(let k of ['erdmann','pinguin','hase','wolf','lamm','adler','wildschwein','gorilla','waschbaer','eisbaer'])s.owned[k]=2;BEMETA.MODALS.dorf()}""")
+                  pg.locator('[data-vb="3"]').tap(timeout=5000)
+                  pg.wait_for_timeout(600)
+                  pg.locator('[data-frag=eisbaer]').tap(timeout=5000)
+                  pg.wait_for_timeout(450)
+                  pg.screenshot(path=f'schnelltest_bilder/laden{w}.png')
+                  pg.locator('#fragPay').tap(timeout=4500)
+                  assert pg.evaluate("BEMETA.S.vil.coins===0&&BEMETA.S.hfr.eisbaer===5")
+                  assert pg.locator('[data-vb="3"]').is_disabled()
+                  assert not errors,errors
+                  pg.close()
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Handytest
+          path: schnelltest_bilder/
+          retention-days: 2
