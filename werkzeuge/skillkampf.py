@@ -15,6 +15,8 @@ window.skillTest=()=>{
     for(const k in own)delete own[k];
     enemies.forEach((e,i)=>{
       e.hp=e.max=1e6;e.bladeT=0;
+      e.lastElement=e.tintElement=e.kb=null;
+      e.tintTime=e.stunT=e.slowT=e.burnT=e.markT=e.burnAcc=0;
       e.g.position.set(pos.x+(i%3-1)*1.6,0,pos.z-3.8-Math.floor(i/3)*1.7);
     });
   }
@@ -45,7 +47,7 @@ window.skillTest=()=>{
     own[id]=3;abT[id]=100;
     check(id==='klinge'||cast(id),id+' Start');
     const marks=advance(94);
-    check(enemies.some(e=>e.hp<e.max),id+' Treffer');
+    check(enemies.some(e=>e.hp<e.max&&e.lastElement===AB[id].el),id+' Treffer');
     check(marks.has(AB[id].el),id+' Elementspur');
   }
   for(const el of Object.keys(COMBO)){
@@ -60,6 +62,22 @@ window.skillTest=()=>{
     for(const id of [a,b])if(id!=='klinge')check(cast(id),id);
     check(advance(90).has(el),el+' Verbindung');
   }
+  reset();
+  const target=enemies[0],colors=new Set();
+  target.inv=1;
+  dmgEnemy(target,10,{element:'wind'});
+  check(!target.lastElement&&target.hp===target.max,'Unverwundbarkeit');
+  target.inv=0;
+  for(const el of Object.keys(COMBO)){
+    dmgEnemy(target,10,{element:el,noCrit:true});
+    bodyLight(target,.01);
+    colors.add(target.body.material.emissive.getHex());
+  }
+  check(colors.size===8,'Trefferfarben');
+  target.flash=0;bodyLight(target,2);
+  check(!target.body.material.emissive.getHex(),'Nachleuchten');
+  dmgEnemy(target,10,{noCrit:true});
+  check(!target.lastElement,'Neutraler Folgetreffer');
   reset();
   for(const id of ['ring','meteor','nova','zapfen']){own[id]=3;abT[id]=100;}
   drawSlots();
@@ -76,8 +94,15 @@ window.skillTest=()=>{
   teleEnd(teles.pop());
   reset();
   check(!zones.length&&!fx.length&&!projs.length&&!bills.length&&!fallers.length&&!timers.length,'Aufräumen');
+  const before=kills;
+  target.hp=1;dmgEnemy(target,50,{element:'wind',noCrit:true});
+  enemiesUpdate(.03,T);enemiesUpdate(.03,T);
+  check(kills===before+1&&target.fallAge>0,'Fallanimation und Wertung');
 };
 window.quietSkills=()=>{
+  const e=enemies[1],count=parts.length,rot=e.g.rotation.y;
+  e.sparkAt=0;reactToHit(e,'wind',false);elementFall(e,.08);
+  if(parts.length!==count||rot!==e.g.rotation.y)throw Error('Ruhige Reaktion');
   for(const id of ['flut','ring','nova']){own[id]=3;abT[id]=100;cast(id);}
   skillMark('flut',hero.obj.position,1);
   visualFx(.05);
