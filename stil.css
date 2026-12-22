@@ -1736,3 +1736,21 @@ body.story #map,body.story #home{display:none!important}
 #meta .formPanel small{color:#c6efff;font-weight:800}
 @media(prefers-reduced-motion:no-preference){#meta .hd-img.formUp{animation:spiritArrives .55s both}}
 @media(prefers-reduced-motion:reduce){#meta .hd-img img{animation:none}}
+
+/* Pips Heimweg */
+#meta #sagaOpen{color:#fff3ca;border:1px solid #ffd58799;background:#171630df;min-height:30px;padding:4px 13px}
+#meta .relicIcon{display:block;width:46px;aspect-ratio:1;flex:none;background:url(img/reliquien.webp) 0 0/400% 200% no-repeat}
+#meta .chronicle{display:grid;gap:12px}
+#meta .relicGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#meta .relicGrid button{display:grid;place-items:center;position:relative;padding:6px;border-radius:12px;background:linear-gradient(#322446,#171836);border:2px solid #966d4a}
+#meta .relicGrid button:disabled{filter:grayscale(1);opacity:.6}
+#meta .relicGrid button[aria-pressed=true]{border-color:#ffe08b;box-shadow:0 0 0 2px #93481a}
+#meta .relicGrid small{position:absolute;bottom:1px;right:2px;background:#1f1128e8;color:#ffe7a4;padding:2px 5px;border-radius:12px}
+#meta .sagaScene{display:grid;place-items:center;gap:4px;background:linear-gradient(#0b122cbd,transparent 35%,#0a0a23ec),var(--vista) center 36%/cover;border-radius:18px;color:white;text-shadow:0 2px 3px #101225;padding:10px}
+#meta .sagaScene .relicIcon{width:clamp(74px,13dvh,132px);filter:drop-shadow(0 4px 5px #0e0920)}
+#meta .sagaScene strong{font:24px var(--font-d);color:#ffe49d}
+#meta .sagaScene small{font-weight:900}
+#meta .sagaText p{margin:0;font-size:15px;line-height:1.4}
+#meta .sagaText p+p{border-top:1px solid #b5814a80;margin-top:8px;padding-top:8px}
+#meta .sagaWin{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffe8b6;background:#351f30;border-radius:14px;font-size:12px;border:1px solid #fed070}
+#meta .sagaWin .relicIcon{width:42px}
