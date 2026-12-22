@@ -2071,7 +2071,38 @@ async function storyHero(o){clearRide();setSups(o.sups);const k=MODELS[o.hero]?o
   $('#staffBtn').textContent=staffIdx<0?'🪄 kein Stab':'🪄 '+STAFFS[staffIdx].n;
   loadRide(o.mountKey).catch(e=>console.warn('Reittier nicht verfügbar',e));
   try{cskin(hero.obj,o.cskin,elcOf(k));}catch(e){console.warn(e);}}
-function storyFinish(win,quit){endKong();const o=STORY;if(!o)return;clearRide();STORY=null;document.body.classList.remove('story');
+// Ein gemeinsames Bodensiegel pro Story-Kampf. Keine Änderung an den Tiermodellen.
+let crest=null;
+function clearCrest(){
+  if(!crest)return;
+  scene.remove(crest);crest.geometry.dispose();crest.material.map.dispose();crest.material.dispose();crest=null;
+}
+function makeCrest(rank,el){
+  clearCrest();
+  if(!rank)return;
+  const cv=document.createElement('canvas');cv.width=cv.height=256;
+  const c=cv.getContext('2d');c.translate(128,128);
+  c.fillStyle=c.strokeStyle='#fff';c.lineWidth=5;
+  c.beginPath();c.arc(0,0,94,0,2*Math.PI);c.stroke();
+  const count=[0,3,5,8,12][rank];
+  for(let i=0;i<count;i++){
+    c.rotate(2*Math.PI/count);
+    c.beginPath();c.moveTo(0,-122);c.lineTo(9,-98);c.lineTo(0,-80);c.lineTo(-9,-98);c.fill();
+    if(rank>=2){c.beginPath();c.arc(0,0,108,.13,2*Math.PI/count-.13);c.stroke();}
+  }
+  if(rank>=3){c.lineWidth=3;c.beginPath();c.arc(0,0,76,0,Math.PI*2);c.stroke();}
+  const material=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),color:ELC[el]||0xffdf74,transparent:true,opacity:.85,depthWrite:false});
+  crest=new THREE.Mesh(new THREE.PlaneGeometry(2.35,2.35),material);
+  crest.rotation.x=-Math.PI/2;crest.name='Heldenzeichen';scene.add(crest);
+}
+function followCrest(){
+  if(!crest)return;
+  crest.visible=!!STORY&&hero.dead<=0&&!kongShot;
+  const p=hero.obj.position;
+  crest.position.set(p.x,.05,p.z);
+  crest.rotation.z=reduced.matches?0:T*.32;
+}
+function storyFinish(win,quit){endKong();clearCrest();const o=STORY;if(!o)return;clearRide();STORY=null;document.body.classList.remove('story');
   const res={win:!!win,quit:!!quit,wave,waves:WAVES.length,kills,base:Math.max(0,base.hp)/base.max};
   enemies.splice(0).forEach(e=>scene.remove(e.g));bossClear();spawnQ.length=0;state='menu';$('#winFx')?.remove();$('#over').style.display='none';$('#lvup').style.display='none';hero.lock=0;
   o.onEnd(res);}
@@ -2324,7 +2355,7 @@ window.BE3D={ready:false,heroView,heroViewStop,bossAlive:()=>enemies.some(e=>e.t
     vorlage=vorlage.map(twFix);document.body.classList.add('story');$('#home').style.display='none';$('#map').style.display='none';$('#over').style.display='none';
     try{await storyHero(o);}catch(e){console.warn(e);}
     CUR={w:o.w,l:o.l};STORY.pow=1;if(o.w!==WI){WAVES=genWaves(o.w,o.l);await setWorld(o.w);}
-    STORY.pow=storyPow();[STORY.powA,STORY.powH]=storyPowAH();await startLevel(o.w,o.l);
+    STORY.pow=storyPow();[STORY.powA,STORY.powH]=storyPowAH();await startLevel(o.w,o.l);makeCrest(o.form,o.el);
     if(firstBuild())toast(autoBau?'Beschütze dein Lager! Auto-Bau baut für dich.':'Tippe auf einen Bauplatz und baue deinen ersten Turm.',3600);
     else toast((o.cycle?chTitle(o):'')+'🌍 '+W().n+' · Level '+(o.l+1)+(o.l===4||o.l===9?' · 👹 Boss-Level':''),2600);},
   testMode(){STORY=null;document.body.classList.remove('story');$('#home').style.display='flex';state='menu';},
@@ -2391,7 +2422,7 @@ function step(dt){if(state!=='play'||kongShot)dodgeHint.hidden=true;if(kongShot)
       if(state==='win'){camera.position.lerp(new THREE.Vector3(o.x,11,o.z+12),Math.min(1,dt*1.1));camTgt.lerp(new THREE.Vector3(o.x,1,o.z),Math.min(1,dt*2));camera.lookAt(camTgt);}
       else{const ax=ARENA?ARENA.x:0,tgt=new THREE.Vector3(ax+(o.x-ax)*.5,0,o.z-5);camera.position.lerp(new THREE.Vector3(ax+(tgt.x-ax)*.6,24,tgt.z+20),Math.min(1,dt*6));camTgt.lerp(tgt,Math.min(1,dt*6));camera.lookAt(camTgt);}}
     padAnim();dayNight(dt);nearBuild();gateAnim(dt);portalAnim(dt);{const al=$('#autoLbl');const on=autoF&&state==='play'&&(phase==='kampf'||!!WB)&&joy.id===null&&!lab;if(al.classList.contains('on')!==on){al.classList.toggle('on',on);if(on)$('#hint').style.opacity=0;}}const PZ=state==='choose'||state==='build';if(!PZ){bolts_fx(dt);abilFx(dt);partsUpdate(dt);}towersFx(dt);numsUpdate(dt);if(glanceBone){glanceBone.quaternion.copy(restHead);glanceBone=null;}
-    hero.mixer.update(PZ?0:hitStop>0?dt*.1:dt);if(!PZ)idleGlance();if(ride){if(STORY)updateRide();else clearRide();}groundUpdate(dt);tailUpdate(dt);staffUpdate(dt);compUpdate(dt);autoHero(dt);
+    hero.mixer.update(PZ?0:hitStop>0?dt*.1:dt);if(!PZ)idleGlance();if(ride){if(STORY)updateRide();else clearRide();}followCrest();groundUpdate(dt);tailUpdate(dt);staffUpdate(dt);compUpdate(dt);autoHero(dt);
     $('#hpb').style.width=(hero.hp/hero.max*100)+'%';$('#baseb').style.width=Math.max(0,base.hp/base.max*100)+'%';$('#kills').textContent=kills+' besiegt';$('#gold').textContent='🪙 '+gold;kitLabels();$('#lvl').textContent=lvl+1;$('#xpi').style.width=(xp/xpNeed()*100)+'%';$('#xpt').textContent=xp+'/'+xpNeed()+' EP';
     $('#cd1').style.height=(hero.s1/hero.s1Max*100)+'%';$('#cdU').style.height=(100-hero.ult)+'%';$('#ult').style.boxShadow=hero.ult>=100?'inset 0 0 0 3px #fff27a,0 0 18px #ffe45c':'';
   }}
