@@ -2347,8 +2347,52 @@ function villageChange(change){
 function villageLight(hour){
   return hour<6||hour>=20?'night':hour<9?'dawn':hour>=17?'dusk':'day';
 }
+// Der Heimweg folgt dem Kapitelstand, auch auf älteren Profilen.
+const homeTalk=[
+  ['Pip','Ich klopfe dreimal. Klopfst du zurück?','Nur zweimal. Den dritten Schlag machen wir zusammen.'],
+  ['Pip','Warum liegt die Trommel vor meiner Tür?','Damit wir dich auch hören, wenn es donnert.'],
+  ['Pip','Der Hammer ist noch warm. Darf ich hier schlafen?','Ich bleib bei dir, bis die Glut erlischt.'],
+  ['Pip','Hörst du das Lied in der Muschel auch?','Ja. Sing die erste Zeile. Ich summ den Rest.'],
+  ['Pip','Lumis Handschuh passt mir gar nicht mehr.','Dann bist du gewachsen. Das wird sie staunen lassen.'],
+  ['Pip','Ich hab die Glocke heute zweimal geläutet.','Ich weiß. Ich hab zwei Schüsseln mehr gedeckt.'],
+  ['Pip','Kannst du das Windrad ans Fenster stellen?','Genau hier. Dann siehst du vom Bett aus, woher der Wind kommt.'],
+  ['Pip','Die Feder leuchtet sogar unter meiner Decke!','Lass einen Spalt frei. Vielleicht sieht sie uns.'],
+  ['Lumi','Pip hat mir erzählt, du kannst unser Klopfzeichen.','Die ersten beiden Schläge schon. Der dritte gehört uns allen.']
+];
+const villageJobs={
+  banane:'Ich hänge die reifen Bananen in den Schatten.',
+  muehle:'Hörst du das Rad? Ich hab die Schaufeln geflickt.',
+  ofen:'Ich brenne heute kleine Schalen für Pip.',
+  steinbruch:'Ich haue Stufen für den Weg zum Tor.',
+  eishaus:'Ich lege frischen Schnee unter die Beeren.',
+  windrad:'Ich öle die Achse. Jetzt hört man wieder die Vögel.'
+};
+function villageHearth(){
+  const n=Math.min(8,S.ch-1),[speaker,line,answer]=homeTalk[n];
+  const workers=S.vil.plots.filter(p=>p.w&&HEROES[p.w]&&villageJobs[p.b]);
+  const friend=workers[0]?.w||S.main;
+  const lines=[[speaker,line,null],[HEROES[friend].n,answer,friend],
+    ...workers.map(p=>[HEROES[p.w].n+' · '+VB[p.b][0],villageJobs[p.b],p.w])];
+  const talk=$('#vTalk'),shelf=$('#vShelf');
+  let turn=0;
+  function show(){
+    const [name,words,k]=lines[turn];
+    talk.innerHTML=(k?'<img alt="" src="'+heroArt(k)+'">':'<i aria-hidden="true" class="pipLight '+(n===8?'lumi':'')+'"></i>')+
+      '<span><b>'+name+'</b>'+words+'</span><strong>›</strong>';
+  }
+  show();
+  talk.onclick=()=>{
+    turn=(turn+1)%lines.length;show();
+    const k=lines[turn][2];
+    if(k)window.SFX?.greet(HEROES[k].m3);
+  };
+  shelf.innerHTML=(n?relicIcon(n-1):'<i class="pipLight" aria-hidden="true"></i>')+'<b>'+n+'/8</b>';
+  shelf.setAttribute('aria-label',(n?relics[n-1][0]:'Pips Heimweg')+' · Chronik öffnen');
+  shelf.onclick=()=>chronicle(Math.max(0,n-1));
+}
 function villageLife(){
-  const guests=[S.main,...Object.keys(S.owned).filter(k=>k!==S.main&&S.owned[k]>0)].slice(0,3);
+  const busy=new Set(S.vil.plots.map(p=>p.w));
+  const guests=[S.main,...Object.keys(S.owned).filter(k=>k!==S.main&&S.owned[k]>0)].filter(k=>!busy.has(k)).slice(0,3);
   return '<div class="villLife" aria-hidden="true">'+guests.map(k=>'<span><img src="'+heroArt(k)+'" alt=""></span>').join('')+
     Array.from({length:12},(_,i)=>'<i style="left:'+(9+i*37%83)+'%;top:'+(16+i*13%70)+'%;animation-delay:-'+i*1.3+'s"></i>').join('')+'</div>';
 }
@@ -2360,7 +2404,7 @@ function renderVillage(){const V=S.vil,el=$('#villScr');const tabs=[['dorf','�
     body=`<div class="scene sc-dorf" data-light="${villageLight(new Date().getHours())}"><div class="stage"><img src="img/dorftal.webp" alt="" draggable="false">${villageLife()}${V.plots.map((p,i)=>{const sp=SCSPOTS.dorf[i];if(!sp)return '';
       if(!p.b)return `<button class="vplot empty" data-p="${i}" style="left:${sp.x}%;top:${sp.y}%"><span class="vadd">+</span><span class="plate sm">Bauplatz</span></button>`;
       const d=VB[p.b],st=p.t?Math.floor(vStock(p)):0;return `<button class="vplot" data-tier="${Math.min(3,Math.ceil(p.lv/2))}" data-p="${i}" style="left:${sp.x}%;top:${sp.y}%">${st>=1?`<span class="vbub num"><img src="img/i_coin.webp" alt="">${st}</span>`:''}<i aria-hidden="true" class="vb villageArt" style="background-position:${VI[p.b]%3*50}% ${Math.floor(VI[p.b]/3)*50}%"></i><span class="plate">${p.b==='banane'?'Plantage':p.b==='lager'?'Lager':d[0]} <i class="num">Lv ${p.lv}</i></span>${p.w?`<canvas class="wk" width="40" height="40" data-w="${p.w}"></canvas>`:''}</button>`;}).join('')}</div>
-      <div class="vtop"><img src="img/i_coin.webp" alt=""><b class="num">${Math.floor(V.coins)}</b><span>Dorfstufe ${V.lv} · ${used}/${Math.min(9,maxB)} bebaut</span><button class="btn small gold" id="vAll">Einsammeln</button></div></div>`;}
+      <div class="hearth"><button id="vTalk" aria-live="polite"></button><button id="vShelf"></button></div><div class="vtop"><img src="img/i_coin.webp" alt=""><b class="num">${Math.floor(V.coins)}</b><span>Dorfstufe ${V.lv} · ${used}/${Math.min(9,maxB)} bebaut</span><button class="btn small gold" id="vAll">Einsammeln</button></div></div>`;}
   if(V.tab==='bew'){const busy=V.plots.map(p=>p.w).filter(Boolean);body=`<p class="sm muted" style="margin-top:0">Jeder gesammelte Held lebt im Dorf und kann in einem Gebäude arbeiten. Passt sein Element zum Gebäude, produziert es 50 % mehr, sonst 15 %.</p><ul class="list">${Object.keys(S.owned).map(k=>{const pl=V.plots.find(p=>p.w===k);return `<li class="rank" style="grid-template-columns:44px 1fr"><canvas width="88" height="88" data-w="${k}" style="width:44px;height:44px"></canvas><span><b>${HEROES[k].n}</b> ${ELEM[HEROES[k].el].g}<br><span class="sm muted">${pl?'arbeitet in: '+VB[pl.b][0]:'frei'}</span></span></li>`;}).join('')}</ul>`;}
   if(V.tab==='shop'){body=`<div class="vcard row" style="margin-bottom:8px"><span style="font-size:26px">🪙</span><b class="grow">Dorfmünzen</b><b class="num">${Math.floor(V.coins)}</b></div><ul class="list">${[['🔨','Schmiedehämmer ×10',120],['⛏️','Spitzhacken ×10',100],['💣','Bombe ×2',150],['🧩','Helden-Fragmente (Wahl) ×5',250],['✨','Essenz ×40',90],['🏠','Dorf-Kostüm „Bauernhut“ (+1 % HP Besitz)',800]].map((x,i)=>!villageRewards[i]?'':`<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}</span><button class="btn small gold" data-vb="${i}" data-c="${x[2]}" ${V.coins<x[2]?'disabled':''}>${x[2]} 🪙</button></li>`).join('')}</ul>`;}
   if(V.tab==='info'){body=`<div class="vcard stack"><b>Das Dschungeldorf</b><span class="sm">1. Baue auf freien Plätzen Produktionsgebäude (je Element eines).</span><span class="sm">2. Setze Helden als Bewohner ein – passendes Element = +50 %.</span><span class="sm">3. Sammle Dorfmünzen ein und kaufe im Dorfladen.</span><span class="sm">4. Baue das Rathaus aus: mehr Bauplätze, höhere Gebäudestufen.</span><span class="sm">5. Das Vorratslager bestimmt, wie lange Gebäude offline sammeln.</span><span class="sm muted">Später: Freunde besuchen und beim Bauen helfen, Dorf-Rangliste.</span></div>`;}
@@ -2368,6 +2412,7 @@ function renderVillage(){const V=S.vil,el=$('#villScr');const tabs=[['dorf','�
   $('#vX').onclick=()=>{el.classList.add('hidden');render();};
   el.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{V.tab=b.dataset.vt;renderVillage();});
   el.querySelectorAll('canvas[data-w]').forEach(c=>portrait(c,c.dataset.w));
+  if(V.tab==='dorf')villageHearth();
   const all=$('#vAll');if(all)all.onclick=()=>{let n=0;
     const now=Date.now();
     for(const p of V.plots){
