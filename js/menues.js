@@ -2312,7 +2312,38 @@ function genOpps(){const my=stats().kk,A=S.arena,names=['Grimm','Nox','Vela','Ki
 function openArena(){if(!S.arena.opps)genOpps();$('#eventScr').classList.remove('hidden');renderArena();}
 // Nur Angebote mit umgesetzter Gutschrift anzeigen. Nummern bleiben für alte Kaufzähler stabil.
 const arenaRewards={2:()=>S.mine.bombs+=2,3:()=>S.mine.drills++,4:()=>S.gems.Smaragd++,5:()=>S.stones+=15,6:()=>S.arena.fights++};
-const villageRewards={0:()=>S.hammers+=10,1:()=>S.mine.picks+=10,2:()=>S.mine.bombs+=2,4:()=>S.essenz+=40};
+function chooseVillageFragments(price){
+  zlEnsure();
+  const eligible=k=>HEROES[k]&&S.owned[k]>0&&S.owned[k]<HMAX&&
+    (S.hfr[k]||0)<HSTAR.slice(S.owned[k]).reduce((a,b)=>a+b,0);
+  const keys=Object.keys(S.owned).filter(eligible).sort((a,b)=>Number(b===S.main)-Number(a===S.main));
+  if(!keys.length){toast('Alle Helden haben genug Fragmente.');return;}
+  modal('5 Heldenfragmente',`<div class="fragmentChoice">
+    <div class="fragBuy"><strong>Für wen?</strong><button class="btn small gold" id="fragPay" disabled>${price} 🪙</button></div>
+    ${keys.map(k=>`<button data-frag="${k}" aria-pressed="false">
+      <img src="${heroArt(k)}" alt=""><span><b>${HEROES[k].n}</b>
+      <small>${S.owned[k]} ★ · ${S.hfr[k]||0} / ${HSTAR[S.owned[k]]} Fragmente</small></span></button>`).join('')}
+  </div>`,body=>{
+    const buy=body.querySelector('#fragPay'),choices=body.querySelectorAll('[data-frag]');
+    let selected=null;
+    choices.forEach(btn=>btn.onclick=()=>{
+      selected=btn.dataset.frag;
+      choices.forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));
+      body.querySelector('.fragBuy strong').textContent=HEROES[selected].n+' · +5';
+      buy.textContent='Kaufen · '+price+' 🪙';
+      buy.disabled=S.vil.coins<price;
+    });
+    buy.onclick=()=>{
+      if(!buy.isConnected||buy.disabled||!eligible(selected)||S.vil.coins<price)return;
+      buy.disabled=true;
+      S.vil.coins-=price;
+      S.hfr[selected]=(S.hfr[selected]||0)+5;
+      saveGame();closeModal();renderVillage();
+      toast(HEROES[selected].n+' · +5 Fragmente'+(heroCan(selected)?' · Aufstieg bereit!':''));
+    };
+  });
+}
+const villageRewards={3:chooseVillageFragments,0:()=>S.hammers+=10,1:()=>S.mine.picks+=10,2:()=>S.mine.bombs+=2,4:()=>S.essenz+=40};
 const stormRewards={4:()=>S.faT+=5,5:()=>S.stones+=20};
 const sparkRewards={1:()=>compGive('sternfunke'),6:()=>S.stones+=20};
 function renderArena(){const A=S.arena,el=$('#eventScr');el.style.background='radial-gradient(120% 70% at 50% 0%,#3b2a6a 0%,#1a1438 60%,#0d0a20 100%)';
@@ -2501,7 +2532,7 @@ function renderVillage(){const V=S.vil,el=$('#villScr');const tabs=[['dorf','�
       n+=whole;p.t=now-(stock-whole)*vInterval/vRate(p);
     }
     V.coins+=n;saveGame();toast(n?'+'+n+' Dorfmünzen':'Noch nichts zum Einsammeln');renderVillage();};
-  el.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const i=+b.dataset.vb,c=+b.dataset.c;if(!villageRewards[i]||V.coins<c)return;V.coins-=c;villageRewards[i]();saveGame();toast('Gekauft');renderVillage();});
+  el.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const i=+b.dataset.vb,c=+b.dataset.c;if(!b.isConnected||!villageRewards[i]||V.coins<c)return;if(i===3)return villageRewards[i](c);V.coins-=c;villageRewards[i]();saveGame();toast('Gekauft');renderVillage();});
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>villPlot(+b.dataset.p));
 }
 function villPlot(i){const V=S.vil,p=V.plots[i],maxB=3+V.lv*2;

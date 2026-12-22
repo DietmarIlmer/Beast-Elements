@@ -286,12 +286,38 @@ def waechterbuch(pg, url):
     }""")
 
 
+def dorffragmente(pg, url):
+    pg.goto(url)
+    pg.locator("#pickGo").tap()
+    pg.locator("#tSkip").tap()
+    pg.evaluate("""() => {
+        const {S,MODALS}=BEMETA;
+        S.vil.tab='shop';S.vil.coins=249;MODALS.dorf();
+        const open=()=>document.querySelector('[data-vb="3"]');
+        if(!open().disabled)throw Error('Preisgrenze');
+        S.vil.coins=500;S.owned.hase=2;S.owned.wolf=15;MODALS.dorf();open().click();
+        if(document.querySelector('[data-frag=wolf]'))throw Error('Maximalrang');
+        document.querySelector('[data-frag=hase]').click();
+        document.querySelector('#mx').click();
+        if(S.vil.coins!==500||S.hfr.hase)throw Error('Abbruch');
+        open().click();
+        const pay=document.querySelector('#fragPay');
+        if(!pay.disabled)throw Error('Keine Auswahl');
+        document.querySelector('[data-frag=hase]').click();
+        pay.click();pay.disabled=false;pay.click();
+        if(S.vil.coins!==250||S.hfr.hase!==5)throw Error('Doppelkauf');
+    }""")
+    pg.reload()
+    pg.wait_for_function("window.BEMETA && BEMETA.S.starterReady")
+    assert pg.evaluate("BEMETA.S.vil.coins===250 && BEMETA.S.hfr.hase===5")
+
+
 if __name__ == "__main__":
     srv, url = server()
     try:
         with sync_playwright() as p:
             b = browser(p)
-            for test in (pruefen, kombi, wasser, patrouille, chronik, dorflager, schmiedestueck, waechterbuch):
+            for test in (pruefen, kombi, wasser, patrouille, chronik, dorflager, schmiedestueck, waechterbuch, dorffragmente):
                 page = b.new_page(viewport=dict(width=360, height=760), is_mobile=True, has_touch=True)
                 test(page, url)
                 page.close()
