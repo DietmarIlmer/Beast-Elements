@@ -1,0 +1,70 @@
+name: Hochformat
+on:
+  push:
+    branches: [codex/probe-23-06635555]
+permissions:
+  contents: read
+jobs:
+  mobil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check js/menues.js
+          node --input-type=module --check < js/kampf3d.js
+          python -m pip install playwright
+          python -m playwright install chromium --only-shell
+          mkdir -p schnelltest_bilder
+      - run: python werkzeuge/fortschritt.py
+      - run: python werkzeuge/schnelltest.py
+      - name: Grafik
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,"werkzeuge")
+          from schnelltest import *
+          srv,url=server()
+          with sync_playwright() as p:
+              b=browser(p)
+              for w in (360,412,430):
+                  pg=b.new_page(viewport=dict(width=w,height=w*2+40),is_mobile=True,has_touch=True)
+                  errors=[]
+                  pg.on("pageerror",lambda e: errors.append(str(e)))
+                  pg.goto(url)
+                  pg.locator("#picks button").nth([360,412,430].index(w)).tap()
+                  pg.locator("#pickGo").tap()
+                  pg.locator("#tSkip").tap()
+                  pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
+                  pg.wait_for_timeout(650)
+                  pg.evaluate("""()=>{const s=BEMETA.S;s.lvl=10;s.lv=40;BEMETA.storyEnd({win:true,wave:6,waves:6,base:.8,kills:100})}""")
+                  pg.wait_for_timeout(1400)
+                  pg.locator('#sagaWin').tap()
+                  pg.wait_for_timeout(650)
+                  pg.screenshot(path=f'schnelltest_bilder/schatz{w}.png')
+                  pg.locator('#sagaClaim').tap()
+                  pg.locator('#sagaHero').tap()
+                  pg.locator('#hdUp').tap()
+                  pg.wait_for_timeout(1050)
+                  pg.screenshot(path=f'schnelltest_bilder/stern{w}.png')
+                  pg.locator('#mx').tap()
+                  pg.locator('#ovOk').tap()
+                  pg.wait_for_timeout(700)
+                  pg.screenshot(path=f'schnelltest_bilder/reise{w}.png')
+                  assert pg.evaluate("()=>BEMETA.S.hfr[BEMETA.S.starter]===5")
+                  pg.evaluate("()=>{const s=BEMETA.S;s.ch=10;BEMETA.render()}")
+                  pg.locator('#sagaOpen').tap()
+                  pg.locator('#sagaClaim').tap()
+                  assert pg.evaluate("()=>BEMETA.S.hfr[BEMETA.S.starter]===145")
+                  assert not errors,errors
+                  pg.close()
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Handytest
+          path: schnelltest_bilder/
+          retention-days: 2
