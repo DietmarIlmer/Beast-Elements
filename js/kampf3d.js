@@ -764,13 +764,29 @@ function bossStage(e,won=false){
   label.className='bossStage';
   label.textContent=won?'Boss besiegt':e.mini?'Zwischenboss':'Boss · Phase '+(e.bph+1)+'/3';
   label.style.color=won?'#afffce':['#ffe397','#ffb984','#ff9991'][e.bph];
+  if(!won){
+    const track=document.createElement('span');
+    track.className=e.mini?'bossTrack':'bossTrack phases';
+    track.setAttribute('aria-hidden','true');
+    e.hpFill=document.createElement('i');
+    track.appendChild(e.hpFill);label.appendChild(track);
+    e.shownHP=-1;updateBossTrack(e);
+  }
   $('#wave').replaceChildren(label);
   if(reduced.matches)return;
   const c=won?0xffd362:ELC[e.el],p=epos(e,1);
   emit(p,{tex:won?TEX.star:sealTex,col:c,size:1,end:won?4:3,life:.55});
   if(won||e.bph)emit(p,{tex:TEX.star,col:[c,0xffedb5],n:12,spd:6,lift:1.6,grav:5,life:.88,size:.54,end:.05});
 }
+function updateBossTrack(e){
+  if(!e.hpFill)return;
+  const percent=Math.max(0,Math.min(100,Math.ceil(100*e.hp/e.max)));
+  if(e.shownHP===percent)return;
+  e.shownHP=percent;
+  e.hpFill.style.transform='scaleX('+(percent/100)+')';
+}
 function bossAI(e,dt,dh){const K=e.kit;
+  updateBossTrack(e);
   if(e.armT>0){e.armT-=dt;if(e.shell)e.shell.rotation.y+=dt*.8;if(e.armT<=0&&e.shell){e.g.remove(e.shell);e.shell.traverse(m=>{m.geometry&&m.geometry.dispose();m.material&&m.material.dispose();});e.shell=null;}}
   if(e.inv>0)e.inv-=dt;if(e.vulnT>0){e.vulnT-=dt;if(Math.random()<dt*9)emit(epos(e,1.8).add(new THREE.Vector3(rnd(-.6,.6),0,rnd(-.6,.6))),{n:1,col:0xffe45c,tex:TEX.star,spd:1.2,life:.5,size:.45,end:.1});}
   if(!e.mini){const fr=e.wb&&WB?Math.max(0,WB.t)/(WB.t0||(WB.t0=Math.max(1,WB.t))):e.hp/e.max,ph=fr<.34?2:fr<.67?1:0;
@@ -2077,9 +2093,32 @@ function startGame(){impactReady=shake=hitStop=0;endKong();$('#hint').style.opac
   bossClear();
   play('idle',.1,{restart:true});resetAbil();resetBuild();startBau();$('#over').style.display='none';
 }
-function nextWave(){wave++;SX('wave');spawnQ=[];const w=WAVES[wave-1];for(let i=0;i<w.length;i+=2){const c=w[i];let n=w[i+1];if(c!=='x'&&c!=='e')n=Math.round(n*WMOD[WI].n*(WI===7&&c==='n'?1.5:1));for(let k=0;k<n;k++)spawnQ.push(WCODE[c]);}
-  spawnQ.sort(()=>Math.random()-.5);const bi=spawnQ.indexOf('boss');if(bi>=0){spawnQ.splice(bi,1);spawnQ.push('boss');}
-  spawnT=1.2;$('#wave').textContent='Welle '+wave+'/'+WAVES.length;toast(w.includes('x')?'Welle '+wave+' · 👹 Boss: '+W().nm.boss+'!':'Welle '+wave);$('#wave').textContent=lvTag()+' · '+wave+'/'+WAVES.length;}
+function leadGroup(){
+  if(!firstChapter()||ARENA||lab||spawnQ.includes('boss'))return '';
+  const group=wave===2?['brecher','Brecher vorn']:
+    wave===3?['flieger','Flieger im Anflug']:
+    wave===4?['elite','Elite vorn']:null;
+  if(!group||!spawnQ.includes(group[0]))return '';
+  const lead=group[0];
+  spawnQ.sort((a,b)=>Number(b===lead)-Number(a===lead));
+  return group[1];
+}
+function nextWave(){
+  wave++;SX('wave');spawnQ=[];
+  const w=WAVES[wave-1];
+  for(let i=0;i<w.length;i+=2){
+    const c=w[i];let n=w[i+1];
+    if(c!=='x'&&c!=='e')n=Math.round(n*WMOD[WI].n*(WI===7&&c==='n'?1.5:1));
+    for(let k=0;k<n;k++)spawnQ.push(WCODE[c]);
+  }
+  spawnQ.sort(()=>Math.random()-.5);
+  const bi=spawnQ.indexOf('boss');
+  if(bi>=0){spawnQ.splice(bi,1);spawnQ.push('boss');}
+  const cue=bi>=0?'👹 Boss: '+W().nm.boss+'!':leadGroup();
+  spawnT=1.2;
+  toast('Welle '+wave+(cue?' · '+cue:''));
+  $('#wave').textContent=lvTag()+' · '+wave+'/'+WAVES.length;
+}
 function nearest(p,max){let b=null,bd=max*max;for(const e of enemies){if(e.hp<=0||e.under)continue;const d=(e.g.position.x-p.x)**2+(e.g.position.z-p.z)**2;if(d<bd){bd=d;b=e;}}return b;}
 function handPos(){const v=new THREE.Vector3();if(hero.staff){_ax.set(0,1,0).applyQuaternion(hero.staff.quaternion);return v.copy(hero.staff.position).addScaledVector(_ax,hero.staffL*.93);} // Schüsse kommen aus dem Kristall
   if(hero.hand)hero.hand.getWorldPosition(v);else v.copy(hero.obj.position).setY(1.2);return v;}
@@ -2939,4 +2978,4 @@ function step(dt){if(state!=='play'||kongShot)dodgeHint.hidden=true;if(kongShot)
 if(META)new MutationObserver(wakeBattle).observe(META,{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',wakeBattle);
 resize();wakeBattle();
-window.__g={dangerAt,dodgeDir,get teles(){return teles},get hz(){return hazards},bossNow(o={}){spawnQ.length=0;enemies.splice(0).forEach(e=>scene.remove(e.g));bossClear();if(o.l!=null)CUR.l=o.l;const b=makeBug('boss');const h=hero.obj.position;b.g.position.set(o.x??h.x,0,o.z??h.z-7);b.lx=b.g.position.x;b.lz=b.g.position.z;if(o.chase)b.chase=1;if(o.bT!=null)b.bT=o.bT;if(o.bi!=null)b.bi=o.bi;if(o.hp)b.hp=b.max=o.hp;if(b.worm){b.wst='rise';b.wt=.7;b.under=0;b.g.visible=true;}if(o.intro)kongEntrance(b);return b;},cast,offer,get scene(){return scene},THREE,get own(){return own},drawSlots,get hero(){return hero},get state(){return state},portraitTower,portraitBd,TW,portraitEnemy,portraitShot,WORLDS,MODELS,startLevel,openMap,genWaves,get CUR(){return CUR},get lab(){return lab},labOpen,labPlay,labSpawn,get wave(){return wave},base,get kills(){return kills},enReady,setWorld,enInst,makeBug0,applyWorld,get WI(){return WI},get E(){return enemies},get ens(){return enemies.map(e=>(e.nm||e.type)+':'+(e.anim||'-')+(e.under?'(u)':'')+':'+Math.round(e.hp)+'/'+e.max)},get wallHp(){return wallHp},MK,BP,buildAt,startKampf,upLager,get phase(){return phase},get lagerLv(){return lagerLv},get gold(){return gold},set gold(v){gold=v},openBau,closeBau,loadTw,abT,AB,drawSlots,cast,skill1,ult,spawn:(t,n)=>{for(let i=0;i<n;i++){const e=makeBug(t);e.g.position.set(rnd(-3.5,3.5),0,hero.obj.position.z-rnd(2.5,7));}},sim:(sec)=>{for(let i=0;i<sec*30;i++)step(1/30);},get st(){return state},get T(){return T},get own(){return own},offer,choose,get xp(){return xp},SCFG,attachStaff,up:upperShot,uu:upperUpdate,hero,get nb(){return bolts.length},get np(){return parts.length},get n(){return enemies.length},get q(){return spawnQ.length},get p(){return enemies.map(e=>[e.g.position.x.toFixed(1),e.g.position.z.toFixed(1)])},get cam(){return camera.position.toArray().map(v=>v.toFixed(1))},skip:()=>{spawnQ=[];enemies.splice(0).forEach(e=>scene.remove(e.g));nextWave();}};
+window.__g={dangerAt,dodgeDir,get teles(){return teles},get hz(){return hazards},bossNow(o={}){spawnQ.length=0;enemies.splice(0).forEach(e=>scene.remove(e.g));bossClear();if(o.l!=null)CUR.l=o.l;const b=makeBug('boss');const h=hero.obj.position;b.g.position.set(o.x??h.x,0,o.z??h.z-7);b.lx=b.g.position.x;b.lz=b.g.position.z;if(o.chase)b.chase=1;if(o.bT!=null)b.bT=o.bT;if(o.bi!=null)b.bi=o.bi;if(o.hp)b.hp=b.max=o.hp;if(b.worm){b.wst='rise';b.wt=.7;b.under=0;b.g.visible=true;}bossStage(b);if(o.intro)kongEntrance(b);return b;},cast,offer,get scene(){return scene},THREE,get own(){return own},drawSlots,get hero(){return hero},get state(){return state},portraitTower,portraitBd,TW,portraitEnemy,portraitShot,WORLDS,MODELS,startLevel,openMap,genWaves,get CUR(){return CUR},get lab(){return lab},labOpen,labPlay,labSpawn,get wave(){return wave},base,get kills(){return kills},enReady,setWorld,enInst,makeBug0,applyWorld,get WI(){return WI},get E(){return enemies},get ens(){return enemies.map(e=>(e.nm||e.type)+':'+(e.anim||'-')+(e.under?'(u)':'')+':'+Math.round(e.hp)+'/'+e.max)},get wallHp(){return wallHp},MK,BP,buildAt,startKampf,upLager,get phase(){return phase},get lagerLv(){return lagerLv},get gold(){return gold},set gold(v){gold=v},openBau,closeBau,loadTw,abT,AB,drawSlots,cast,skill1,ult,spawn:(t,n)=>{for(let i=0;i<n;i++){const e=makeBug(t);e.g.position.set(rnd(-3.5,3.5),0,hero.obj.position.z-rnd(2.5,7));}},sim:(sec)=>{for(let i=0;i<sec*30;i++)step(1/30);},get st(){return state},get T(){return T},get own(){return own},offer,choose,get xp(){return xp},SCFG,attachStaff,up:upperShot,uu:upperUpdate,hero,get nb(){return bolts.length},get np(){return parts.length},get n(){return enemies.length},get q(){return spawnQ.length},get p(){return enemies.map(e=>[e.g.position.x.toFixed(1),e.g.position.z.toFixed(1)])},get cam(){return camera.position.toArray().map(v=>v.toFixed(1))},skip:()=>{spawnQ=[];enemies.splice(0).forEach(e=>scene.remove(e.g));nextWave();}};

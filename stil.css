@@ -2048,3 +2048,8 @@ body.story #map,body.story #home{display:none!important}
 #meta .storyPrize .planPrize{display:flex;align-items:center;gap:8px}
 #meta .storyPrize .planPrize img{flex:none;object-fit:contain;background:#272041;border-radius:8px}
 #meta .storyPrize .planPrize small{display:block;font-size:12px;margin-top:2px}
+
+#app .bossStage{display:block;text-align:center;font-size:12px}
+#app .bossTrack{position:relative;display:block;margin:3px 0 1px;height:6px;border-radius:4px;background:#140e29;overflow:hidden}
+#app .bossTrack i{display:block;height:100%;background:currentColor;transform-origin:left}
+#app .bossTrack.phases:after{content:"";position:absolute;inset:0;background:linear-gradient(to right,transparent 33%,#241537 33% 35%,transparent 35% 66%,#241537 66% 68%,transparent 68%)}
