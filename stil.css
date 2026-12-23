@@ -1163,8 +1163,8 @@ body.story #map,body.story #home{display:none!important}
 #meta .over.storyPrize{overflow-y:auto;align-items:safe center;padding-block:48px 18px}
 #meta .storyPrize .wcard{flex-shrink:0;max-height:none}
 #meta .storyPrize .wrew .row:nth-child(-n+3):before{content:"";width:22px;height:22px;flex:none;background:center/contain no-repeat var(--prize-icon)}
-#meta .storyPrize .wrew .row:first-child{--prize-icon:url(img/i_coin.webp)}
-#meta .storyPrize .wrew .row:nth-child(2){--prize-icon:url(img/i_scroll.webp)}
+#meta .storyPrize .wrew .row:first-child{--prize-icon:url(img/icons/curr_gold.webp)}
+#meta .storyPrize .wrew .row:nth-child(2){--prize-icon:url(img/icons/item_skill_ticket.webp)}
 #meta .storyPrize .wrew .row:nth-child(3){--prize-icon:url(img/i_medal.webp)}
 #meta .storyPrize .wrew.paidTwice .row:nth-child(-n+2) b{color:#106449}
 @media(prefers-reduced-motion:no-preference){
@@ -2471,7 +2471,7 @@ body.story #map,body.story #home{display:none!important}
 @media(prefers-reduced-motion:no-preference){
  #meta .lootBurst i{position:absolute;left:45%;top:48%;width:10%;aspect-ratio:1;opacity:0;
    animation:lootArc .95s calc(120ms + var(--wait)) linear both}
- #meta .coins i{background:url(img/i_coin.webp) center/contain no-repeat}
+ #meta .coins i{background:url(img/icons/curr_gold.webp) center/contain no-repeat}
  #meta .gems i{background:linear-gradient(125deg,#fff 25%,var(--shine) 60%,#fff);clip-path:polygon(50% 0,85% 50%,50% 100%,15% 50%)}
  #meta .rareArrival.summoned .arrival:before,#meta .chestWin:before{animation:lightTurn 2s ease-out both}
 }
@@ -2650,7 +2650,7 @@ body.story #map,body.story #home{display:none!important}
 #meta .chestBag .bag-ic{width:min(100%,100px)}
 #meta .chestBag .bag-it b{font-size:13px!important;height:auto}
 #meta .chestBag .bag-it .btn{width:100%;min-height:40px}
-#meta .bn-waffe .bn-art img[src$="i_ore.webp"],#meta .fres img[src$="i_ore.webp"],#meta #reveal img[src$="i_ore.webp"]{filter:drop-shadow(0 0 6px #fff2c8)}
+#meta .bn-waffe .bn-art img[src$="mat_forge_stone.webp"],#meta .fres img[src$="mat_forge_stone.webp"],#meta #reveal img[src$="mat_forge_stone.webp"]{filter:drop-shadow(0 0 6px #fff2c8)}
 #meta .top .chip.fbtn{gap:3px!important;padding:2px 5px!important}
 #meta .top .chip.fbtn span{font-size:10px;font-weight:900}
 #meta .top .chip.fbtn img{width:16px;height:16px}
@@ -2669,3 +2669,5 @@ body.story #map,body.story #home{display:none!important}
 #meta .wishSlot.selected{box-shadow:inset 0 0 0 2px #e2a62d;background:#fff0bb}
 
 #meta #view[data-tab=home] .trail:empty{display:none}
+
+#meta #buildGoldIcon.building{background:url(img/icons/curr_build_gold.webp) center/contain no-repeat;border-radius:0;width:22px;height:22px}
