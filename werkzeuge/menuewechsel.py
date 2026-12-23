@@ -157,7 +157,8 @@ def pruefen(pg, url):
     pg.tap('#mbody [data-k=dorf] .plate')
     solid(pg, '#villScr')
     assert pg.locator('#phone>.screen:not(.hidden)').count()==1
-    pg.tap('#vAll')
+    # Keine echte Produktionszeit verstreichen lassen, wenn WebGL im Test langsam läuft.
+    pg.evaluate("()=>{for(const p of BEMETA.S.vil.plots)if(p.t)p.t=Date.now();document.querySelector('#vAll').click()}")
     toast_in(pg, '#villScr', 'sammeln')
     pg.tap('[data-vt=bew]')
     no_toast(pg)
