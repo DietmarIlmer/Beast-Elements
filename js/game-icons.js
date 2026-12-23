@@ -334,7 +334,72 @@ I('bulb','Idee','\ud83d\udca1',C(32,24,18,'gold')+R(23,38,18,12,'steel',3)+R(25,
 I('drill','Bohrer','',P('M14 30 29 13 53 13 59 22 51 39H31L23 57H9L15 37Z','steel')+P('M53 15 62 25 53 35Z','gold')+R(14,32,12,23,'wood',2)+R(28,18,19,12,'red',3)+L('M31 19H43 M18 36V47','#fff',2.4));
 /* Keep the original illustrated Gold-Truhe artwork when present. Its SVG is
    still available as fallback, and the same slot can be set for any key. */
-ICON_REGISTRY['treasure-chest'].assetUrl='img/i_chest.webp';
+// Lokale WebP-Grafiken für DOM und Canvas. SVG bleibt als Ersatz erhalten.
+const artwork = {
+  "earth": "elem_earth",
+  "ice": "elem_ice",
+  "lightning": "elem_lightning",
+  "water": "elem_water",
+  "wind": "elem_wind",
+  "fire": "elem_fire",
+  "shadow": "elem_shadow",
+  "light": "elem_light",
+  "gold": "curr_gold",
+  "gold-coins": "curr_gold",
+  "diamond": "curr_diamond",
+  "diamond-small": "shop_gem_small",
+  "diamond-pouch": "shop_gem_medium",
+  "diamond-chest": "shop_gem_large",
+  "diamond-vault": "shop_gem_chest",
+  "guild-coin": "curr_guild_coin",
+  "medal": "curr_fame_coin",
+  "crystal": "curr_depth_crystal",
+  "book": "curr_skill_xp",
+  "spark": "curr_spark",
+  "smith-stone": "mat_forge_stone",
+  "element-core": "mat_element_core",
+  "jewel": "mat_jewel",
+  "hero-ticket": "item_hero_ticket",
+  "ability-scroll": "item_skill_ticket",
+  "key": "item_forge_key",
+  "treasure-key": "item_forge_key",
+  "clover": "item_luck_token",
+  "pickaxe": "tool_pickaxe",
+  "bomb": "tool_bomb",
+  "drill": "tool_drill",
+  "hammer": "tool_thunder_hammer",
+  "crate": "chest_wood",
+  "treasure-chest": "chest_gold",
+  "gift": "item_gift_pack",
+  "swords": "nav_battle",
+  "tower": "mode_tower",
+  "map": "nav_adventure",
+  "compass": "nav_adventure",
+  "trophy": "mode_trophy",
+  "shop": "nav_shop",
+  "clipboard": "nav_quests",
+  "shield": "nav_guild",
+  "slot-machine": "mode_slot_machine",
+  "wheel": "mode_lucky_wheel",
+  "video": "ui_video_ad",
+  "hole": "nav_underground",
+  "star": "ui_star",
+  "star-glow": "ui_star",
+  "lock": "ui_lock",
+  "success": "ui_check",
+  "handshake": "ui_help",
+  "help": "ui_help",
+  "bulb": "ui_tip",
+  "dice": "ui_dice",
+  "fast-forward": "ui_speed",
+  "camp": "ui_camp_hp",
+  "cosmetic-aura": "cosmetic_element_aura",
+  "cosmetic-gold": "cosmetic_gold_glow",
+  "cosmetic-crystal": "cosmetic_crystal_shine"
+};
+for(const [key,name] of Object.entries(artwork)){
+  ICON_REGISTRY[key].assetUrl='img/icons/'+name+'.webp';
+}
 
 const GLYPH_RE=/\p{Extended_Pictographic}[\uFE0E\uFE0F]?(?:\u200D\p{Extended_Pictographic}[\uFE0E\uFE0F]?)*/gu;
 const keyFor=name=>ICON_REGISTRY[name]?name:aliases.get(String(name).replace(/[\uFE0E\uFE0F]/g,''));

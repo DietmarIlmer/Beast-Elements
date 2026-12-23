@@ -80,13 +80,13 @@
     <div class="pinfo"><span class="nm" id="topNm">Spieler</span><span class="kk num" id="kk">KK –</span></div>
     <div class="res">
       <div class="res-row">
-        <span class="chip"><img class="rico" src="img/i_coin.webp" alt=""><span class="num" id="rGold">0</span><button class="plus" data-plus="gold" aria-label="Gold holen">+</button></span>
-        <span class="chip"><img class="rico" src="img/i_gem.webp" alt=""><span class="num" id="rDia">0</span><button class="plus" data-plus="dia" aria-label="Diamanten holen">+</button></span>
+        <span class="chip"><img class="rico" src="img/icons/curr_gold.webp" alt=""><span class="num" id="rGold">0</span><button class="plus" data-plus="gold" aria-label="Gold holen">+</button></span>
+        <span class="chip"><img class="rico" src="img/icons/curr_diamond.webp" alt=""><span class="num" id="rDia">0</span><button class="plus" data-plus="dia" aria-label="Diamanten holen">+</button></span>
       </div>
       <div class="res-row">
         <button class="chip fbtn" id="topFr" aria-label="Freunde"><img class="ii" src="img/i_friends.webp" alt=""><span>Freunde</span></button>
         <button class="chip fbtn" id="topPost" aria-label="Postfach" style="position:relative"><img class="ii" src="img/i_mail.webp" alt=""><span>Post</span><i class="dot" hidden style="width:9px;height:9px;top:-2px;right:-2px"></i></button>
-        <span class="chip"><img class="rico" src="img/i_energy.webp" alt=""><span class="num" id="rSta">–</span><button class="plus" data-plus="sta" aria-label="Ausdauer kaufen">+</button></span>
+        <span class="chip"><img class="rico" src="img/icons/elem_lightning.webp" alt=""><span class="num" id="rSta">–</span><button class="plus" data-plus="sta" aria-label="Ausdauer kaufen">+</button></span>
       </div>
     </div>
   </div>
@@ -94,12 +94,12 @@
   <div class="view" id="view"></div>
 
   <nav class="nav" id="nav">
-    <button class="tab" data-tab="fa"><span class="g"><img class="ii" src="img/i_scroll.webp" alt=""></span>Fähigkeiten</button>
+    <button class="tab" data-tab="fa"><span class="g"><img class="ii" src="img/icons/item_skill_ticket.webp" alt=""></span>Fähigkeiten</button>
     <button class="tab" data-tab="ausr"><span class="g"><img class="ii" src="img/i_helm.webp" alt=""></span>Ausrüstung</button>
-    <button class="tab big on" data-tab="home"><span class="g"><img class="ii" src="img/i_swords.webp" alt=""></span>Kampf</button>
+    <button class="tab big on" data-tab="home"><span class="g"><img class="ii" src="img/icons/nav_battle.webp" alt=""></span>Kampf</button>
     <button class="tab" data-tab="zieh"><span class="g"><img class="ii" src="img/i_cards.webp" alt=""></span>Ziehungen</button>
-    <button class="tab" data-tab="unter"><span class="g"><img class="ii" src="img/i_pick.webp" alt=""></span>Untergrund</button>
-    <button class="tab" data-tab="gilde"><span class="g"><img class="ii" src="img/i_shield.webp" alt=""></span>Gilde</button>
+    <button class="tab" data-tab="unter"><span class="g"><img class="ii" src="img/icons/nav_underground.webp" alt=""></span>Untergrund</button>
+    <button class="tab" data-tab="gilde"><span class="g"><img class="ii" src="img/icons/nav_guild.webp" alt=""></span>Gilde</button>
   </nav>
 
   <!-- 2D-Rückfallmodus: unabhängig vom 3D-HUD in #app. -->
@@ -108,7 +108,7 @@
     <div class="hud">
       <div class="stack" style="gap:4px">
         <div class="hpill"><span class="num" id="hWave">Bauphase</span><div class="bar"><i id="hBase" style="width:100%"></i></div><span class="sm muted" id="hBaseL">Lager</span></div>
-        <div class="hpill"><span class="row" style="gap:4px"><i class="ico i-gold"></i><span class="num" id="hGold">0</span></span><span class="sm muted" id="hGoldL">Baugold</span></div>
+        <div class="hpill"><span class="row" style="gap:4px"><i class="ico i-gold" id="buildGoldIcon"></i><span class="num" id="hGold">0</span></span><span class="sm muted" id="hGoldL">Baugold</span></div>
         <div class="hpill"><span class="sm">Fähigkeiten-EP</span><div class="bar"><i id="hXp" style="width:0%;background:linear-gradient(90deg,#b47dff,#e0c8ff)"></i></div><div class="faslots" id="hFa"></div></div>
         <div class="sups" id="hSups"></div>
       </div>
