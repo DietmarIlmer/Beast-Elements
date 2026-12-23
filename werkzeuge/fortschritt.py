@@ -371,6 +371,12 @@ def wellen(pg, url):
             boss.hp=boss.max*p/100;
             __g.sim(1/30);
         }""", prozent)
+        if phase == 3:
+            # Bei einem schnellen zweiten Treffer bleibt die vorige Reaktion
+            # zunächst lesbar. Das Leben wird trotzdem sofort aktualisiert.
+            assert pg.locator('.bossStage').text_content() == 'Boss · Phase 2/3'
+            assert pg.locator('.bossTrack.phases').get_attribute('aria-valuenow') == str(prozent)
+            pg.evaluate('() => __g.sim(1.2)')
         assert pg.locator('.bossStage').text_content() == f'Boss · Phase {phase}/3'
         balken = pg.locator('.bossTrack.phases')
         assert balken.get_attribute('aria-valuenow') == str(prozent)

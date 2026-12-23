@@ -793,14 +793,33 @@ function bossAI(e,dt,dh){const K=e.kit;
   updateBossTrack(e);
   if(e.armT>0){e.armT-=dt;if(e.shell)e.shell.rotation.y+=dt*.8;if(e.armT<=0&&e.shell){e.g.remove(e.shell);e.shell.traverse(m=>{m.geometry&&m.geometry.dispose();m.material&&m.material.dispose();});e.shell=null;}}
   if(e.inv>0)e.inv-=dt;if(e.vulnT>0){e.vulnT-=dt;if(Math.random()<dt*9)emit(epos(e,1.8).add(new THREE.Vector3(rnd(-.6,.6),0,rnd(-.6,.6))),{n:1,col:0xffe45c,tex:TEX.star,spd:1.2,life:.5,size:.45,end:.1});}
-  if(!e.mini){const fr=e.wb&&WB?Math.max(0,WB.t)/(WB.t0||(WB.t0=Math.max(1,WB.t))):e.hp/e.max,ph=fr<.34?2:fr<.67?1:0;
-    if(ph>e.bph&&!e.bz&&!(e.stunT>0)&&!(e.worm&&e.wst!=='up')){e.bph=ph;bossStage(e);try{K.phase&&K.phase(e,ph);}catch(err){console.warn(err);}e.bT=Math.max(e.bT,1.3);return;}}
-  if(e.bz||e.stunT>0||e.under||(e.worm&&e.wst!=='up')||hero.dead>0)return;
+  if(e.hp<=0||hero.dead>0)return;
+  // Das Halten der Animation endet bei Serienangriffen oft vor dem letzten
+  // angekündigten Treffer. Phasen erst nach Ende der ganzen Angriffsfamilie wechseln.
+  e.bActionT=Math.max(0,(e.bActionT||0)-dt);
+  const inactive=e.bz||e.stunT>0||e.under||(e.worm&&e.wst!=='up');
+  if(!e.mini){
+    const fr=e.wb&&WB?Math.max(0,WB.t)/(WB.t0||(WB.t0=Math.max(1,WB.t))):e.hp/e.max;
+    const target=fr<.34?2:fr<.67?1:0;
+    // Auch nach einer Heilung bleibt eine bereits erreichte Schwelle vorgemerkt.
+    e.bNext=Math.max(e.bNext??e.bph,target);
+    const safe=!inactive&&e.bActionT<=0&&!teles.some(o=>o.src===e);
+    if(e.bPhaseWait>0)e.bPhaseWait=safe?Math.max(0,e.bPhaseWait-dt):1;
+    if(e.bNext>e.bph){
+      if(!safe||e.bPhaseWait>0){if(!inactive)e.bT=Math.max(0,e.bT-dt);return;}
+      // Nie Phase 2 überspringen, auch nicht bei einem besonders starken Treffer.
+      const ph=++e.bph;
+      bossStage(e);try{K.phase&&K.phase(e,ph);}catch(err){console.warn(err);}
+      // Zwischen zwei Phasenreaktionen mindestens eine Sekunde ohne neue Warnfläche.
+      e.bPhaseWait=1;e.bT=Math.max(e.bT,1.3);return;
+    }
+  }
+  if(inactive)return;
   e.bT-=dt;if(e.bT>0)return;
   const n=e.mini?1:K.moves.length;let mv=null;for(let i=0;i<n;i++){const c=K.moves[(e.bi+i)%n];if(!c.range||dh<c.range){mv=c;e.bi=(e.bi+i+1)%n;break;}}
   if(!mv){e.bT=.6;return;}
   let dur=1.5;try{dur=mv.go(e,dh)||1.5;}catch(err){console.warn(err);e.bz=null;}
-  bossSay(e,mv.n);e.bT=dur+K.gap*(1-.13*e.bph)*(e.mini?1.3:1);}
+  bossSay(e,mv.n);e.bActionT=dur;e.bT=dur+K.gap*(1-.13*e.bph)*(e.mini?1.3:1);}
 /*BOSS-END*/
 // Einschlag der Boss-Kreise: je Welt-Element ein anderer Effekt
 function markHit(m,hp){const P=m.p,el=W().el,inn=Math.hypot(hp.x-P.x,hp.z-P.z)<1.6,D=Math.round(22*WMOD[WI].dmg*(WB?.5:1)),c=ELC[el],up=P.clone().setY(.3);
