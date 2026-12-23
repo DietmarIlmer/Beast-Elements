@@ -1645,7 +1645,7 @@ const MODALS={
    const g=()=>`<p class="sm muted" style="margin:0 2px 8px">Persönliche Erfolge geben Diamanten. Die ersten 3 Spieler des Servers erscheinen zusätzlich im Erfolgs-Chat.</p><ul class="list">${A.map(a=>{const done=a[2]>=a[3],cl=S.achClaimed2[a[0]];return `<li class="rank" style="grid-template-columns:1fr auto"><span>${a[1]} <span class="tag sm">${a[4]}</span><br><span class="sm muted num">${fmt(Math.min(a[2],a[3]))}/${fmt(a[3])} · +80 💎</span><div class="bar" style="margin-top:3px"><i style="width:${Math.min(100,a[2]/a[3]*100)}%"></i></div></span><button class="btn small ${cl?'':'gold'}" data-ac="${a[0]}" ${!done||cl?'disabled':''}>${cl?'✓':done?'Abholen':'Offen'}</button></li>`;}).join('')}</ul>`;
    modal('Ziele',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-ac]').forEach(x=>x.onclick=()=>{S.achClaimed2[x.dataset.ac]=1;S.dia+=80;toast('+80 Diamanten');refreshTop();b.innerHTML=seg+g();m(b);});});},
   season(seg,bind){const Z=S.season;const fr=l=>l%5===0?['🎟️','2 Helden-Tickets']:['💰','5 000 Gold'],pr=l=>l===30?['🪽','Flügel „Saisonschwingen“']:l%5===0?['💎','150 Diamanten']:['📜','2 Fähigkeiten-Tickets'];
-   const g=()=>`<div class="card stack" style="margin-bottom:8px"><div class="row"><b class="grow">Saison 1 · noch 18 Tage</b><b class="num">Stufe ${Z.lv}/30</b></div><div class="bar gold"><i style="width:${Z.xp}%"></i></div><span class="sm muted num">${Z.xp}/100 Saison-EP · aus Dailies (+10 je Aufgabe) und Wochenaufgaben</span>
+   const g=()=>`<div class="card stack" style="margin-bottom:8px"><div class="row"><b class="grow">Saison 1 · noch 18 Tage</b><b class="num">Stufe ${Z.lv}/30</b></div><div class="bar gold"><i style="width:${Z.lv===30?100:Z.xp}%"></i></div><span class="sm muted num">${Z.lv===30?'Höchste Stufe erreicht':Z.xp+'/100 Saison-EP · +10 je Tagesaufgabe'}</span>
      ${Z.prem?'<span class="tag">Premium aktiv</span>':'<button class="btn small gold" id="sPrem">Premium freischalten · 9,99 €</button>'}</div>
      <div class="sprow" style="margin-bottom:4px"><span></span><b class="sm" style="text-align:center">Gratis</b><b class="sm" style="text-align:center;color:var(--gold)">Premium</b></div>
      <div class="stack" style="gap:6px">${Array.from({length:30},(_,i)=>i+1).map(l=>{const ok=l<=Z.lv,f=fr(l),p=pr(l),cf=Z.claimed['f'+l],cp=Z.claimed['p'+l];return `<div class="sprow"><span class="n">${l}</span><button class="spc ${cf?'done':ok?'ok':'lock'}" data-sf="${l}">${f[0]} ${f[1]}${cf?' ✓':''}</button><button class="spc ${cp?'done':ok&&Z.prem?'ok':'lock'}" data-sp="${l}">${Z.prem?'':'🔒 '}${p[0]} ${p[1]}${cp?' ✓':''}</button></div>`;}).join('')}</div>
@@ -1839,17 +1839,70 @@ const MODALS={
      [()=>{},()=>S.mine.picks+=20,()=>S.kerne+=10,()=>S.arena.ruhm+=100,()=>S.stones+=20,()=>S.ticketsH+=2][i]();
      S.wkClaimed[i]=1;S.dia+=+S.weekly[i][3].match(/💎 (\d+)/)[1];addPxp(100);saveGame();refreshTop();toast(S.weekly[i][3]+' · +100 Spieler-EP');b.innerHTML=seg+g();m(b);});});},
   dailyOld(seg,bind){const tot=S.dailies.length;
+   if(calendar())saveGame();
    const DR=[['💰','3 000 Gold',()=>S.gold+=3000],['🔩','5 Schmiedesteine',()=>S.stones+=5],['⛏️','5 Spitzhacken',()=>S.mine.picks+=5],['🌀','3 Elementkerne',()=>S.kerne+=3],['🪙','20 Gildenmünzen',()=>S.guild.coins+=20],['📜','2 Fähigkeiten-Tickets',()=>S.faT+=2],['🌀','5 Elementkerne',()=>S.kerne+=5],['🔩','8 Schmiedesteine',()=>S.stones+=8],['💰','5 000 Gold',()=>S.gold+=5000]];
    const CH=[[3,'🎁','5 000 Gold · 3 Fähigkeiten-Tickets · 20 💎',()=>{S.gold+=5000;S.faT+=3;S.dia+=20;}],[6,'🧰','10 Schmiedesteine · Gold-Truhe · 30 💎',()=>{S.stones+=10;S.bag.truheG++;S.dia+=30;}],[9,'👑','Helden-Ticket · Juwelen-Truhe · 3 Marken · 50 💎',()=>{S.ticketsH++;S.bag.truheJ++;S.marks+=3;S.dia+=50;}]];
    const left=()=>{const d=new Date(),m=(24*60)-(d.getHours()*60+d.getMinutes());return Math.floor(m/60)+' Std '+(m%60)+' Min';};
-   const g=()=>{const n=Object.keys(S.dailyClaimed).length;return `<div class="act"><div class="act-h"><b>Tägliche Aktivität</b><span class="act-t">⏱ noch ${left()}</span></div>
+   const ready=i=>!S.dailyClaimed[i]&&S.dailies[i][1]>=S.dailies[i][2];
+   let receipt='';
+   const g=()=>{
+    const n=Object.keys(S.dailyClaimed).length;
+    const tasks=S.dailies.filter((_,i)=>ready(i)).length;
+    const chests=CH.filter(([k])=>!S.dcm[k]&&n+tasks>=k).length;
+    const next=CH.find(([k])=>n+tasks<k);
+    const available=[tasks&&(tasks===1?'1 Aufgabe':tasks+' Aufgaben'),chests&&(chests===1?'1 Truhe':chests+' Truhen')].filter(Boolean).join(' + ');
+    return `<div class="act dayPlan"><div class="act-h"><b>Abgeholt · ${n}/${tot}</b><span class="act-t">Noch ${left()}</span></div>
+    <div class="dayCollect">${available?`<span>${available}</span><button class="btn gold" id="dayAll">Alles abholen</button>`:`<b>${next?'Noch '+(next[0]-n)+((next[0]-n)===1?' Aufgabe':' Aufgaben')+' bis zur Truhe':'Heute alles geschafft!'}</b>`}</div>
+    ${receipt}
     <div class="act-row"><div class="act-med"><img src="img/i_medal.webp" alt=""><b class="num">${n}</b></div><div class="act-bar"><i style="width:${n/tot*100}%"></i>${CH.map(c=>`<button class="act-ch ${S.dcm[c[0]]?'done':n>=c[0]?'ready':''}" data-ch="${c[0]}" style="left:${c[0]/tot*100}%" title="${c[2]}"><img src="img/i_chest.webp" alt=""><span class="num">${c[0]}</span></button>`).join('')}</div></div>
     <div class="act-rw">${CH.map(c=>`<span class="${S.dcm[c[0]]?'done':''}"><b>${c[0]}:</b> ${c[2]}</span>`).join('')}</div></div>
     <div class="qlist">${S.dailies.map((d,i)=>{const done=d[1]>=d[2],cl=S.dailyClaimed[i];return `<div class="q ${cl?'cl':done?'rd':''}"><div class="q-tx"><b>${d[0]} <span class="num">(${Math.min(d[1],d[2])}/${d[2]})</span></b><div class="q-rw"><span class="q-ic">${DR[i][0]}<small class="num">${DR[i][1].split(' ')[0]}</small></span><span class="q-ic">⭐<small>20 EP</small></span></div></div>${cl?'<span class="q-btn ok">✓</span>':done?`<button class="q-btn gold" data-i="${i}">Abholen</button>`:`<button class="q-btn go" data-go="${i}" aria-label="Hingehen">➜</button>`}</div>`;}).join('')}</div>`;};
    modal('Ziele',seg+g(),function m(b){bind(b);const n=()=>Object.keys(S.dailyClaimed).length;
-     b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const i=+x.dataset.i;if(S.dailyClaimed[i])return;if(S.dailies[i][1]<S.dailies[i][2])return;S.dailyClaimed[i]=1;if(n()===tot)week(0);ft('daily');DR[i][2]();S.season.xp+=10;addPxp(20);saveGame();toast('+'+DR[i][1]+' · +20 Spieler-EP');refreshTop();b.innerHTML=seg+g();m(b);});
+     function collect(button,task,chest){
+       if(!button.isConnected)return;
+       if(calendar()){
+         saveGame();refreshTop();receipt='';b.innerHTML=seg+g();m(b);
+         toast('Ein neuer Tag hat begonnen.');return;
+       }
+       const all=button.id==='dayAll',items=[];
+       let xp=0,tasks=0;
+       S.dailies.forEach((_,i)=>{
+         if((!all&&task!==i)||!ready(i))return;
+         S.dailyClaimed[i]=1;
+         DR[i][2]();items.push(DR[i][1]);tasks++;xp+=20;
+       });
+       if(tasks){
+         ft('daily');
+         if(n()===tot)week(0);
+       }
+       // Erst nach den Aufgaben prüfen, welche Truhen jetzt offen sind.
+       for(const [k,,label,give] of CH){
+         if((!all&&chest!==k)||S.dcm[k]||n()<k)continue;
+         S.dcm[k]=1;give();items.push(label);xp+=k*17;
+       }
+       if(!xp)return;
+       const seasonXP=advanceSeason(tasks*10);
+       addPxp(xp);
+       if(all)$('#toastRoot').replaceChildren();
+       saveGame();refreshTop();
+       if(!dailyDot())$('#view [data-m="daily"] .dot')?.remove();
+       window.SFX?.reward?.();
+       receipt=`<details class="dayReceipt"><summary>Erhalten · +${xp} EP${seasonXP?' · +'+seasonXP+' Saison-EP':''}</summary>
+         <ul>${items.map(label=>`<li>${label}</li>`).join('')}</ul></details>`;
+       b.innerHTML=seg+g();m(b);
+       if(all)b.scrollTop=0;
+       else toast('+'+items[0]+' · +'+xp+' Spieler-EP');
+     }
+     const all=b.querySelector('#dayAll');
+     if(all)all.onclick=()=>collect(all);
+     b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>collect(x,+x.dataset.i));
      b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>dailyGo(S.dailies[+x.dataset.go][0]));
-     b.querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>{const k=+x.dataset.ch,c=CH.find(c=>c[0]===k);if(S.dcm[k]||n()<k)return;S.dcm[k]=1;c[3]();addPxp(k*17);toast(k+' Aufgaben: '+c[2]+' · +'+k*17+' Spieler-EP');refreshTop();b.innerHTML=seg+g();m(b);});});},
+     b.querySelectorAll('[data-ch]').forEach(x=>{
+       x.disabled=!x.classList.contains('ready');
+       x.setAttribute('aria-label','Truhe für '+x.dataset.ch+' Aufgaben · '+x.title);
+       x.onclick=()=>collect(x,null,+x.dataset.ch);
+     });
+   });},
   post(){const L=[['m1','📦','Willkommen in Beast Elements!','Als Geschenk für deinen Start.',[['i_gem','300'],['i_ticket','5']],()=>{S.dia+=300;S.ticketsH+=5;}],['m2','🛠️','Wartung Do 06:00','Entschuldigung für die Wartung.',[['i_gem','200']],()=>{S.dia+=200;}],['m3','🏟️','Arena-Saison','Du bist in Liga Silber. Saisonbelohnung kommt in 6 Tagen.',[],null],['m4','🎁','7-Tage-Login · Tag 3','Heute: 2 Begleiter-Tickets. Tag 7: ein epischer Held!',[],null]];
    if(!S.mailCl)S.mailCl={};const open=L.filter(m=>m[5]&&!S.mailCl[m[0]]);
    modal('Postfach',`<div class="mail">${L.map(m=>`<div class="mail-it ${m[5]&&!S.mailCl[m[0]]?'new':''}"><span class="mail-ic">${m[1]}</span><div class="mail-tx"><b>${m[2]}</b><small>${m[3]}</small>${m[4].length?`<div class="mail-rw">${m[4].map(r=>`<span><img src="img/${r[0]}.webp" alt=""><i class="num">${r[1]}</i></span>`).join('')}</div>`:''}</div>${m[5]?(S.mailCl[m[0]]?'<span class="mail-ok">✓</span>':`<button class="btn small gold" data-ml="${m[0]}">Abholen</button>`):''}</div>`).join('')}</div>
@@ -1990,6 +2043,16 @@ function spendEnergy(n){
 }
 function contribute(i,n=1){
   const t=S.guild.gt.c[i];t[0]=Math.min(t[1],t[0]+n);
+}
+// Ältere Spielstände können mehr als 100 Saison-EP auf einer Stufe enthalten.
+function advanceSeason(points){
+  const z=S.season;
+  z.xp??=0;
+  const earned=Math.max(0,Math.min(points,(30-z.lv)*100-z.xp));
+  const total=z.xp+earned;
+  z.lv=Math.min(30,z.lv+Math.floor(total/100));
+  z.xp=z.lv===30?0:total%100;
+  return earned;
 }
 function week(i,n=1){calendar();const w=S.weekly[i];w[1]=Math.min(w[2],w[1]+n);}
 function dq(i,n=1){calendar();
@@ -3154,7 +3217,7 @@ else {
 const vacant=S.vil.plots.find(p=>!p.b);
 if(vacant&&S.vil.coins<100&&!S.vil.plots.some(p=>vRate(p)>0))
   Object.assign(vacant,{b:'banane',lv:1,t:Date.now()});
-calendar();tallyEvent();saveGame();
+calendar();tallyEvent();advanceSeason(0);saveGame();
 function checkDate(){
   if(!document.hidden)staTick();
   if(!document.hidden&&calendar()){
