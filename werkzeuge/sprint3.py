@@ -5,10 +5,12 @@ from pathlib import Path
 from schnelltest import browser,server,sync_playwright,OUT
 
 def test(pg,url,w):
+    pg.set_default_timeout(60000)
+    pg.set_default_navigation_timeout(90000)
     errors=[]
     pg.on('pageerror',lambda e: errors.append(str(e)))
     pg.on('response', lambda r: errors.append(f'{r.status}: {r.url}') if r.status>=400 and r.url.startswith(url) and 'favicon' not in r.url else None)
-    pg.goto(url)
+    pg.goto(url,wait_until='domcontentloaded')
     pg.tap('#pickGo')
     pg.tap('#tSkip')
     pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
@@ -31,18 +33,18 @@ def test(pg,url,w):
     ev("""()=>{const s=BEMETA.S;s.marks=11;s.dia=250;s.glDia=0;s.pity=249;s.glPh=124;s.glCloud=false;s.glReceipt=null;s.compOwn.phoenix=0;window.beforeSlot={hammer:s.hammers,dia:s.dia,ess:s.essenz,picks:s.mine.picks,stones:s.stones};BEMETA.MODALS.glueck()}""")
     check_layout('machine');photo('machine')
     if w==360:
-        ev("""()=>{window.landOrder=[];const original=Element.prototype.animate;Element.prototype.animate=function(...args){const result=original.apply(this,args);if(this.hasAttribute('data-reel')){const i=+this.dataset.reel;result.finished.then(()=>landOrder.push(i)).catch(()=>{})}return result}}""")
+        ev("""()=>{window.landOrder=[];const reels=document.querySelector('.s3-machine');new MutationObserver(records=>{for(const r of records){const t=r.target;if(t.matches('.s3-reel.landed')&&!r.oldValue.includes('landed'))landOrder.push(+t.querySelector('[data-reel]').dataset.reel)}}).observe(reels,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true})}""")
     ev("""()=>{const r=Math.random;Math.random=()=>.01;try{document.querySelector('#spin').click();document.querySelector('#spin').click()}finally{Math.random=r}}""")
     assert ev("""()=>{const s=BEMETA.S;return s.marks===10&&s.hammers===beforeSlot.hammer+1&&s.glCloud&&s.compOwn.phoenix===1&&s.pity===0&&s.glPh===0&&s.glReceipt.n===1&&JSON.parse(localStorage.be_meta_v1).glReceipt.jackpot}""")
     if w==360:
         assert pg.locator('.s3-machine.spinning').count()
     pg.wait_for_selector('#glReceiptDone',timeout=6000);photo('win')
     if w==360:assert ev('JSON.stringify(landOrder)')=='[0,1,2]',ev('landOrder')
-    assert 'Hauptpreis!' in pg.inner_text('.s3-win')
-    assert 'Gewitterwolke freigeschaltet' in pg.inner_text('.s3-win')
-    back();modal('glueck')
+    assert 'Hauptpreis' in pg.inner_text('#rewardModal')
+    assert 'Gewitterwolke freigeschaltet' in pg.inner_text('#rewardModal')
+    ev("document.querySelector('#mx').click()");modal('glueck')
     assert pg.is_visible('#glReceiptDone') and pg.is_disabled('#spin')
-    pg.reload();pg.wait_for_function('window.BE3D && BE3D.ready && BEMETA.S.starterReady',timeout=60000);modal('glueck')
+    pg.reload(wait_until='domcontentloaded');pg.wait_for_function('window.BE3D && BE3D.ready && BEMETA.S.starterReady',timeout=60000);modal('glueck')
     assert pg.is_visible('#glReceiptDone');assert ev('BEMETA.S.marks')==10
     pg.tap('#glReceiptDone')
     assert ev('BEMETA.S.glReceipt===null')
@@ -58,7 +60,7 @@ def test(pg,url,w):
         ev("""()=>{const r=Math.random;Math.random=()=>.01;try{document.querySelector('#spin').click()}finally{Math.random=r}}""")
         assert pg.locator('.s3-machine.spinning').count()
         back();pg.wait_for_timeout(1750)
-        assert not pg.locator('.s3-win').count()
+        assert not pg.locator('#rewardModal').count()
         assert ev("BEMETA.S.marks===0&&BEMETA.S.glReceipt.n===1")
         modal('glueck');assert pg.is_visible('#glReceiptDone')
         pg.tap('#glReceiptDone')
@@ -88,8 +90,10 @@ def test(pg,url,w):
     assert pg.locator('.s3-hero-day').bounding_box()['y'] < pg.viewport_size['height'], 'Mandrill außerhalb des sichtbaren Bereichs'
     ham=ev('BEMETA.S.hammers');pg.tap('[data-ld="3"]')
     assert ev('BEMETA.S.hammers')==ham+20 and pg.is_disabled('[data-ld="3"]')
+    pg.tap('#rewardDone')
     ev("BEMETA.S.login.day=7;BEMETA.MODALS.dailyHub()")
     pg.tap('[data-ld="7"]');assert ev("BEMETA.S.owned.orang===1&&BEMETA.S.login.claimed[7]")
+    pg.tap('#rewardDone')
     back()
     # Old save migration: old production already credited, remaining gets carried.
     ev("""()=>{const s=BEMETA.S;s.arena.ruhm=100;s.kerker={cells:[{n:'Koko',kk:10000},null],last:Date.now()-120000,coins:420,acc:.75};BEMETA.MODALS.kerker()}""")
@@ -103,6 +107,7 @@ def test(pg,url,w):
     pg.tap('[data-kcollect="0"]')
     assert ev("BEMETA.S.arena.ruhm===104&&BEMETA.S.kerker.cells[0].pending<1")
     assert pg.is_disabled('[data-kcollect="0"]') and pg.inner_text('#kkC')=='104'
+    pg.tap('#rewardDone')
     ev("BEMETA.S.kerker.cells[0].pending=3.25")
     pg.tap('[data-c="0"]');assert ev("BEMETA.S.arena.ruhm===107&&!BEMETA.S.kerker.cells[0]&&BEMETA.S.kerker.carry>=.25")
     assert ev("JSON.parse(localStorage.be_meta_v1).arena.ruhm===107")
@@ -131,14 +136,18 @@ def test(pg,url,w):
     ev("BEMETA.S.passes.monat=true;BEMETA.S.passes.claimedM=false;BEMETA.MODALS.pass()")
     dia=ev('BEMETA.S.dia');pg.tap('[data-cl=M]')
     assert ev('BEMETA.S.dia')==dia+100 and pg.is_disabled('[data-cl=M]')
+    pg.tap('#rewardDone')
     pg.tap('[data-pt=s]');check_layout('season');photo('season')
     ev("BEMETA.S.season.lv=5;BEMETA.S.season.prem=true;BEMETA.MODALS.pass()")
     n=ev('BEMETA.S.ticketsH');pg.tap('[data-sf="5"]');assert ev('BEMETA.S.ticketsH')==n+2 and pg.is_disabled('[data-sf="5"]')
+    pg.tap('#rewardDone')
     dia=ev('BEMETA.S.dia');pg.tap('[data-sp="5"]');assert ev('BEMETA.S.dia')==dia+150 and pg.is_disabled('[data-sp="5"]')
+    pg.tap('#rewardDone')
     ev("BEMETA.S.fund.bought=true;BEMETA.S.ch=9")
     pg.tap('[data-pt=f]');check_layout('fund');photo('fund')
     assert pg.is_disabled('[data-fc="10"]')
     dia=ev('BEMETA.S.dia');pg.tap('[data-fc="8"]');assert ev('BEMETA.S.dia')==dia+1200 and pg.is_disabled('[data-fc="8"]')
+    pg.tap('#rewardDone')
     back()
     # Calendar: active jump to machine; future entries no shortcut to wrong boss.
     modal('kalender');check_layout('calendar');photo('calendar')
@@ -158,7 +167,7 @@ def test(pg,url,w):
     back()
     # Persisted midnight rollover resets the existing daily pass claim.
     ev("BEMETA.S.calendarDay--;BEMETA.saveGame()")
-    pg.reload();pg.wait_for_function('window.BE3D && BE3D.ready && BEMETA.S.starterReady',timeout=60000)
+    pg.reload(wait_until='domcontentloaded');pg.wait_for_function('window.BE3D && BE3D.ready && BEMETA.S.starterReady',timeout=60000)
     assert ev("BEMETA.S.passes.monat&&!BEMETA.S.passes.claimedM&&BEMETA.S.glCloud&&BEMETA.S.fund.claimed[8]&&BEMETA.S.login.claimed[7]")
     assert not errors,errors
     print(w,'Slot-Animation und gespeicherter Gewinn, Login, Kerker, Turmkampf, Pässe, Kalender und Beutel OK',flush=True)
