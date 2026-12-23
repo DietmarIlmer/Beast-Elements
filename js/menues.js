@@ -1065,7 +1065,7 @@ function viewAusrHub(v){
   const T=[['ruest','Rüstung'],['held','Held'],['tuerme','Türme'],['juwel','Juwelen'],['buch','Sammelbuch']];
   if(S.asub==='staerke'||S.asub==='begl')S.asub='ruest';
   zlEnsure();const hCan=Object.keys(S.owned).some(heroCan),cCan=Object.keys(S.compOwn).some(compCan);
-  v.innerHTML=`<div class="seg" style="margin-top:4px">${T.map(x=>`<button data-a="${x[0]}" class="${S.asub===x[0]?'on':''}" style="position:relative">${x[1]}${(x[0]==='held'&&hCan)||(x[0]==='begl'&&cCan)?'<i class="dot" style="top:-2px;right:-2px;width:9px;height:9px"></i>':''}</button>`).join('')}</div><div id="asub"></div>`;
+  v.innerHTML=`<div class="seg" style="margin-top:4px">${T.map(x=>`<button data-a="${x[0]}" class="${S.asub===x[0]?'on':''}" style="position:relative">${x[1]}${(x[0]==='held'&&hCan)||(x[0]==='begl'&&cCan)||(x[0]==='buch'&&bookReady().length)?'<i class="dot" style="top:-2px;right:-2px;width:9px;height:9px"></i>':''}</button>`).join('')}</div><div id="asub"></div>`;
   v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S.asub=b.dataset.a;render();});
   ({ruest:viewRuest,held:viewHeld,tuerme:viewTuerme,begl:viewBegl,juwel:viewJuwel,buch:viewBuch})[S.asub]($('#asub'));
 }
@@ -1121,9 +1121,9 @@ const g2Cost=x=>20+x.lv*8;
 function drawExtras(c,x,y,s,t){const k=s/30;
   if(S.extra.wing){c.save();c.translate(x,y-4*k);const f=Math.sin(t*6)*0.12;[-1,1].forEach(d=>{c.save();c.scale(d,1);c.rotate(-0.35+f);const g=c.createLinearGradient(0,0,34*k,-10*k);g.addColorStop(0,'rgba(140,240,160,.95)');g.addColorStop(1,'rgba(200,255,210,.35)');c.fillStyle=g;c.beginPath();c.moveTo(4*k,0);c.quadraticCurveTo(30*k,-26*k,40*k,-6*k);c.quadraticCurveTo(28*k,2*k,34*k,10*k);c.quadraticCurveTo(18*k,6*k,4*k,6*k);c.fill();c.restore();});c.restore();}
   if(S.extra.veh){c.save();c.translate(x,y+29*k+Math.sin(t*3)*1.5*k);c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(0,10*k,26*k,4*k,0,0,7);c.fill();c.fillStyle='#b8323a';c.beginPath();c.moveTo(-26*k,0);for(let i=0;i<=8;i++){const xx=-26*k+i*6.5*k;c.lineTo(xx,Math.sin(t*5+i)*1.5*k);}c.lineTo(26*k,5*k);c.lineTo(-26*k,5*k);c.fill();c.strokeStyle='#ffc93a';c.lineWidth=1.5*k;c.stroke();c.restore();}}
-function pickExtra(k){const E=EXTRA[k];if(G2[k])return pickG2(k);
-  modal(E[0],`<div class="coll">${E[2].map((x,i)=>`<button class="coll-it ${x[2]?'':'lock'} ${S.extra[k]===x[0]?'on':''}" data-e="${x[0]}" data-o="${x[2]}" style="--rc:${['#5fb0ff','#b47dff','#ff9d3a','#ff5a5a'][Math.min(3,i)]}"><div class="coll-ic">${xImg(x[0],E[1])}${x[2]?'':'<i class="coll-lk">🔒</i>'}${S.extra[k]===x[0]?'<i class="coll-eq">angelegt</i>':''}</div><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')}</div><p class="sm muted" style="text-align:center;margin-top:10px">Jedes besessene Teil zählt dauerhaft als Besitzbonus.</p>`,
-   b=>b.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{if(x.dataset.o!=='1'&&!S.inf){toast('Noch nicht im Besitz · kommt aus Events oder Pay-Events');return;}S.extra[k]=x.dataset.e;closeModal();render();}));}
+function pickExtra(k){const base=EXTRA[k],E=k==='frame'?[base[0],base[1],[...base[2],['Sammlerrahmen','50 % einer Sammlung · kosmetisch',bookHas(50)?1:0]]]:base;if(G2[k])return pickG2(k);
+  modal(E[0],`<div class="coll">${E[2].map((x,i)=>`<button class="coll-it ${x[2]?'':'lock'} ${S.extra[k]===x[0]?'on':''}" data-e="${x[0]}" data-o="${x[2]}" style="--rc:${['#5fb0ff','#b47dff','#ff9d3a','#ff5a5a'][Math.min(3,i)]}"><div class="coll-ic">${xImg(x[0],E[1])}${x[2]?'':'<i class="coll-lk">🔒</i>'}${S.extra[k]===x[0]?'<i class="coll-eq">angelegt</i>':''}</div><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')}</div><p class="sm muted" style="text-align:center;margin-top:10px">${k==='frame'?'Den Sammlerrahmen schaltest du im Sammelbuch frei. Er schmückt dein Profil.':'Jedes besessene Teil zählt dauerhaft als Besitzbonus.'}</p>`,
+   b=>b.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{if(x.dataset.o!=='1'&&!S.inf){toast('Noch nicht im Besitz · Sammelbuch oder Events');return;}S.extra[k]=x.dataset.e;saveGame();closeModal();render();}));}
 function pickG2(k){const E=EXTRA[k],X=S.gear2[k],G=G2[k];
   const g=()=>{const c=g2Cost(X),need=(X.st+1)*3;return `<div class="card stack" style="text-align:center"><span class="xbig">${xImg(S.extra[k],E[1])}</span><b class="disp" style="font-size:20px">${S.extra[k]||'–'}</b><span class="stars">${'★'.repeat(X.st)}${'☆'.repeat(5-X.st)}</span>
     <div class="stat" style="text-align:left"><span>Stufe</span><b class="num">${X.lv}</b><span>${G[1]}</span><b class="num">+${X.lv*G[2]} %</b><span>Kampfbonus</span><b>${k==='wing'?'Ausweichen +'+(X.st*2)+' %':'Tempo +'+(X.st*3)+' %'}</b></div>
@@ -1135,16 +1135,95 @@ function pickG2(k){const E=EXTRA[k],X=S.gear2[k],G=G2[k];
     b.querySelector('#gS').onclick=()=>toast('Prototyp: Duplikate kommen aus Events und Shops.');
     b.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{if(x.dataset.o!=='1'&&!S.inf){toast('Noch nicht im Besitz · kommt aus Events oder Pay-Events');return;}S.extra[k]=x.dataset.e;saveGame();b.innerHTML=g();m(b);render();});});
 }
+// Feste Gruppen- und Etappen-IDs aus den alten Spielständen beibehalten.
+const BOOK_GROUPS=[
+  {name:'Helden',keys:Object.keys(HEROES),label:k=>HEROES[k].n,owns:k=>!!S.owned[k],ticket:'ticketsH',ticketName:'Helden-Ticket',art:k=>`<canvas width="96" height="96" data-bh="${k}"></canvas>`},
+  {name:'Begleiter',keys:Object.keys(COMPS),label:k=>COMPS[k].n,owns:k=>!!S.compOwn[k],ticket:'ticketsB',ticketName:'Begleiter-Ticket',art:k=>`<canvas width="96" height="96" data-bc="${k}"></canvas>`},
+  {name:'Fähigkeiten',keys:FAEH.map(f=>f[0]),label:k=>faOf(k)[1],owns:k=>!!S.fa[k],ticket:'faT',ticketName:'Fähigkeiten-Ticket',art:k=>`<img src="img/ab_${k}.webp" alt="" loading="lazy">`}
+];
+const BOOK_TIERS=[
+  {pct:25,dia:50,tickets:1},{pct:50,dia:100,tickets:2,extra:'Sammlerrahmen'},
+  {pct:75,dia:150,tickets:3},{pct:100,dia:300,tickets:5,extra:'Titel „Sammler“'}
+];
+let bookTab=0;
+function bookClaimed(){
+  // Einige alte Profile enthalten nur einen Teil des verschachtelten Objekts.
+  if(!S.book||typeof S.book!=='object'||Array.isArray(S.book))S.book={};
+  if(!S.book.claimed||typeof S.book.claimed!=='object'||Array.isArray(S.book.claimed))S.book.claimed={};
+  return S.book.claimed;
+}
+function bookHas(pct){const claims=bookClaimed();return BOOK_GROUPS.some((_,i)=>!!claims[i+'-'+pct]);}
+function bookProfile(b){
+  b.querySelector('#pfCv').classList.toggle('bookFrame',S.extra.frame==='Sammlerrahmen'&&bookHas(50));
+  if(bookHas(100)&&!b.querySelector('.bookTitle')){
+    const title=document.createElement('span');title.className='bookTitle';title.textContent='★ Sammler';
+    b.querySelector('.pf-id .tag').after(title);
+  }
+}
+function bookProgress(){
+  const claims=bookClaimed();
+  return BOOK_GROUPS.map((g,i)=>{
+    const total=g.keys.length,have=g.keys.filter(g.owns).length;
+    return {g,i,total,have,tiers:BOOK_TIERS.map(t=>{
+      const id=i+'-'+t.pct,need=Math.ceil(total*t.pct/100),claimed=!!claims[id];
+      return {...t,id,need,claimed,ready:!claimed&&have>=need,g};
+    })};
+  });
+}
+function bookReady(){return bookProgress().flatMap(g=>g.tiers).filter(t=>t.ready);}
+function bookLoot(icon,txt){return `<span class="bookLoot"><img src="img/${icon}.webp" alt=""><b>${txt}</b></span>`;}
+function bookTickets(g,n){return n+' '+g.ticketName+(n===1?'':'s');}
+function claimBook(ids){
+  // Immer am aktuellen Besitz prüfen, nicht an veralteten DOM-Buttons.
+  const ready=bookReady().filter(t=>ids.includes(t.id));
+  if(!ready.length)return;
+  const claims=bookClaimed(),hadFrame=bookHas(50),hadTitle=bookHas(100);
+  const added={dia:0,ticketsH:0,ticketsB:0,faT:0};
+  for(const t of ready){
+    claims[t.id]=1;
+    added.dia+=t.dia;added[t.g.ticket]+=t.tickets;
+  }
+  for(const k of Object.keys(added))S[k]=(Number(S[k])||0)+added[k];
+  const loot=[bookLoot('i_gem',added.dia+' Diamanten'),
+    ...BOOK_GROUPS.filter(g=>added[g.ticket]).map(g=>bookLoot('i_ticket',bookTickets(g,added[g.ticket])))];
+  if(!hadFrame&&bookHas(50))loot.push(bookLoot('i_frame','Sammlerrahmen freigeschaltet'));
+  if(!hadTitle&&bookHas(100))loot.push('<span class="bookLoot"><i>★</i><b>Titel „Sammler“ erreicht</b></span>');
+  saveGame();
+  const y=$('#view').scrollTop;
+  render();$('#view').scrollTop=y;
+  window.SFX?.reward();
+  modal('Sammelbelohnung',`<div class="bookWin card stack"><img class="bookChest" src="img/i_chest.webp" alt="">
+    <b>${ready.length===1?'Etappe geschafft!':ready.length+' Etappen geschafft!'}</b>
+    <div class="bookWinLoot">${loot.join('')}</div>
+    ${!hadFrame&&bookHas(50)?'<small>Wähle den Sammlerrahmen unter Rüstung → Rahmen.</small>':''}
+    <button class="btn gold" id="bookContinue">Weiter</button></div>`,b=>b.querySelector('#bookContinue').onclick=closeModal);
+}
 function viewBuch(v){
-  const groups=[['Helden',Object.keys(HEROES),k=>HEROES[k].n,k=>!!S.owned[k],k=>`<canvas width="80" height="80" data-bh="${k}" style="width:40px;height:40px"></canvas>`],
-    ['Begleiter',Object.keys(COMPS),k=>COMPS[k].n,k=>!!S.compOwn[k],k=>`<canvas width="80" height="80" data-bc="${k}" style="width:40px;height:40px"></canvas>`],
-    ['Fähigkeiten',FAEH.map(f=>f[0]),k=>faOf(k)[1],k=>!!S.fa[k],k=>`<span style="font-size:26px">${faOf(k)[3]}</span>`]];
-  const tiers=[[25,'50 💎'],[50,'100 💎 + Rahmen'],[100,'300 💎 + Titel „Sammler“']];
-  v.innerHTML=`<h2 class="sec">Sammelbuch</h2><p class="sm muted" style="margin:0 2px 8px">Jede vollständige Sammlung gibt Belohnungen. Alles, was du besitzt, zählt dauerhaft als Besitzbonus.</p>${groups.map((gp,gi)=>{const have=gp[1].filter(gp[3]).length,pct=Math.round(have/gp[1].length*100);return `<div class="card stack" style="margin-bottom:8px"><div class="row"><b class="grow">${gp[0]}</b><b class="num">${have}/${gp[1].length} · ${pct} %</b></div><div class="bar gold"><i style="width:${pct}%"></i></div>
-     <div class="bk-grid">${gp[1].map(k=>`<div class="${gp[3](k)?'':'no'}">${gp[4](k)}<br>${shy(gp[2](k))}</div>`).join('')}</div>
-     <div class="row" style="gap:6px;flex-wrap:wrap">${tiers.map(t=>{const id=gi+'-'+t[0],ok=pct>=t[0],cl=S.book.claimed[id];return `<button class="btn small ${ok&&!cl?'gold':''}" data-bk="${id}" ${!ok||cl?'disabled':''}>${t[0]} %: ${t[1]}${cl?' ✓':''}</button>`;}).join('')}</div></div>`;}).join('')}`;
-  v.querySelectorAll('[data-bh]').forEach(c=>portrait(c,c.dataset.bh));v.querySelectorAll('[data-bc]').forEach(c=>compPortrait(c,c.dataset.bc));
-  v.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{S.book.claimed[b.dataset.bk]=1;const t=+b.dataset.bk.split('-')[1];S.dia+=t===25?50:t===50?100:300;toast('Sammelbuch-Belohnung erhalten');render();});
+  const progress=bookProgress(),{g,total,have,tiers}=progress[bookTab];
+  const all=progress.flatMap(p=>p.tiers),ready=all.filter(t=>t.ready);
+  const got=progress.reduce((n,p)=>n+p.have,0),max=progress.reduce((n,p)=>n+p.total,0);
+  const next=tiers.find(t=>!t.claimed&&!t.ready);
+  const reward=t=>bookLoot('i_gem',t.dia+' Diamanten')+bookLoot('i_ticket',bookTickets(t.g,t.tickets))+
+    (t.extra?`<span class="bookLoot">${t.pct===50?'<img src="img/i_frame.webp" alt="">':'<i>★</i>'}<b>${t.extra}</b></span>`:'');
+  v.innerHTML=`<section class="collectionBook">
+    <div class="card bookSummary"><div><b>Sammelbuch</b><span>${got} / ${max} entdeckt · ${all.filter(t=>t.claimed).length} / ${all.length} Etappen abgeholt</span></div>
+      ${ready.length?`<button class="btn gold" id="bookAll">Alle abholen (${ready.length})</button>`:''}</div>
+    <div class="bookTabs seg">${progress.map(p=>`<button data-book-tab="${p.i}" class="${p.i===bookTab?'on':''}" aria-pressed="${p.i===bookTab}" aria-label="${p.g.name}: ${p.have} von ${p.total}, ${p.tiers.filter(t=>t.ready).length} Belohnungen verfügbar"><b>${p.g.name}</b><small>${p.have}/${p.total}${p.tiers.some(t=>t.ready)?' · !':''}</small></button>`).join('')}</div>
+    <div class="card stack bookTarget"><div class="row"><b class="grow">${g.name}</b><b class="num">${have}/${total} · ${Math.floor(100*have/total)} %</b></div>
+      <div class="bar gold" role="progressbar" aria-label="${g.name} gesammelt" aria-valuenow="${have}" aria-valuemax="${total}" aria-valuemin="0"><i style="width:${100*have/total}%"></i></div>
+      <span class="bookNext">${have===total?'Sammlung vollständig!':next?'Noch '+(next.need-have)+' bis zur '+next.pct+'-%-Etappe.':'Alle erreichbaren Etappen geschafft.'}</span>
+      <div class="bookTiers">${tiers.map(t=>`<div class="bookTier ${t.ready?'ready':t.claimed?'done':''}"><div class="bookTierHead"><b>${t.pct} %</b><small>${t.need}/${total}</small></div>
+        <div class="bookTierLoot">${reward(t)}</div>
+        <button class="btn small ${t.ready?'gold':''}" data-bk="${t.id}" ${!t.ready?'disabled':''}>${t.claimed?'✓ Abgeholt':t.ready?'Abholen':(t.need-have)+(t.need-have===1?' fehlt':' fehlen')}</button></div>`).join('')}</div>
+    </div>
+    <div class="card stack bookGallery"><div class="row"><b class="grow">Entdeckte und fehlende ${g.name}</b><small class="num">${have}/${total}</small></div>
+      <div class="bk-grid">${g.keys.map(k=>`<div class="${g.owns(k)?'got':'no'}" aria-label="${g.label(k)} · ${g.owns(k)?'Im Besitz':'Fehlt'}"><span class="bookPortrait">${g.art(k)}${g.owns(k)?'<i aria-hidden="true">✓</i>':'<i aria-hidden="true">🔒</i>'}</span><b>${shy(g.label(k))}</b></div>`).join('')}</div>
+    </div></section>`;
+  v.querySelectorAll('[data-bh]').forEach(c=>portrait(c,c.dataset.bh));
+  v.querySelectorAll('[data-bc]').forEach(c=>compPortrait(c,c.dataset.bc));
+  v.querySelectorAll('[data-book-tab]').forEach(b=>b.onclick=()=>{if(!b.isConnected)return;bookTab=+b.dataset.bookTab;viewBuch(v);});
+  v.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{if(b.isConnected&&!b.disabled)claimBook([b.dataset.bk]);});
+  const claim=v.querySelector('#bookAll');if(claim)claim.onclick=()=>{if(claim.isConnected)claimBook(bookReady().map(t=>t.id));};
 }
 let TOT_OPEN=null,TOT_FX=null;
 function viewStaerke(v){
@@ -1627,7 +1706,7 @@ const MODALS={
      <div class="pf-st">${T.map(t=>`<div><span>${t[0]}</span><small>${t[1]}</small><b class="num">${t[2]}</b></div>`).join('')}</div>
      <div class="pf-g">${G.map(x=>`<button data-pm="${x[0]}"><span>${x[1]}</span><b>${x[2]}</b></button>`).join('')}</div>
      <h2 class="sec" style="margin-top:12px">Aufstellung</h2><div class="row" style="justify-content:center;gap:8px">${[S.main,...S.sup].map((k,i)=>k?`<canvas data-pa="${k}" width="${i?80:120}" height="${i?80:120}" style="width:${i?44:64}px;height:${i?44:64}px;border-radius:50%;box-shadow:0 0 0 3px #b07a2a"></canvas>`:'').join('')}</div>
-     <div class="sm muted" style="text-align:center;margin-top:10px">Server 17 · Spieler-ID 17-482913</div>`,b=>{portrait(b.querySelector('#pfCv'),S.main,'#36449e');b.querySelectorAll('[data-pa]').forEach(c=>portrait(c,c.dataset.pa,'#29368c'));b.querySelectorAll('[data-pm]').forEach(x=>x.onclick=()=>MODALS[x.dataset.pm]());b.querySelector('#pfRen').onclick=()=>MODALS.rename();});},
+     <div class="sm muted" style="text-align:center;margin-top:10px">Server 17 · Spieler-ID 17-482913</div>`,b=>{bookProfile(b);portrait(b.querySelector('#pfCv'),S.main,'#36449e');b.querySelectorAll('[data-pa]').forEach(c=>portrait(c,c.dataset.pa,'#29368c'));b.querySelectorAll('[data-pm]').forEach(x=>x.onclick=()=>MODALS[x.dataset.pm]());b.querySelector('#pfRen').onclick=()=>MODALS.rename();});},
   rename(){const cost=S.renames?200:0;modal('Umbenennen',`<div class="card stack" style="text-align:center"><span class="sm">${cost?'Jede weitere Namensänderung kostet <b>💎 200</b>.':'Die erste Namensänderung ist <b>gratis</b>. Danach kostet sie 💎 200.'}</span><input id="rnIn" maxlength="14" value="${pName()}" style="font:800 18px var(--font-b);text-align:center;padding:10px;border-radius:12px;border:2px solid #c9a674;background:#fffaf0;color:#3e2610"><button class="btn gold" id="rnGo">${cost?'💎 200 · ':''}Name übernehmen</button></div>`,b=>{const i=b.querySelector('#rnIn');i.focus();i.select();b.querySelector('#rnGo').onclick=()=>{const v=i.value.trim().replace(/[<>&"']/g,'');if(v.length<3){toast('Mindestens 3 Zeichen');return;}if(v===pName()){modalBack();return;}if(cost&&S.dia<cost){toast('Nicht genug Diamanten');return;}if(cost)S.dia-=cost;S.name=v;S.renames++;saveGame();refreshTop();toast('Du heißt jetzt '+v);modalBack();};});},
   epinfo(){modal('EP-Quellen',`<div class="stack">${[['⚡','Ausdauer (Story & Schnell-Patrouille)',epSta()+' EP pro Ausdauer'],['🗺️','Kapitel zum ersten Mal geschafft','100 EP × Kapitel'],['📋','Dailies','20 EP je Aufgabe'],['🐲','Weltboss-Versuch','30 EP'],['🗼','Neue Turm-Etage','25 EP'],['⛏️','Alle 10 m Minentiefe','50 EP'],['🏟️','Arena-Kampf · Dungeon-Lauf','10 EP'],['🛡️','Gildenspende','30 EP'],['📖','Wissensrolle','+2 000 EP']].map(x=>`<div class="card row"><span style="font-size:22px">${x[0]}</span><span class="grow">${x[1]}</span><b class="num sm">${x[2]}</b></div>`).join('')}</div>`);},
   code(){modal('Geschenk-Code',`<p class="sm muted" style="margin-top:0">Codes gibt es auf Social Media, bei Influencern und nach Wartungen.</p><div class="row" style="gap:8px"><input id="cIn" aria-label="Code" placeholder="Code eingeben" style="flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid #3c4479;border-radius:12px;padding:10px;color:var(--ink);font:inherit;text-transform:uppercase"><button class="btn small gold" id="cGo">Einlösen</button></div><p class="sm muted">Zum Testen: BEAST2026 oder DSCHUNGEL</p>`,b=>{b.querySelector('#cGo').onclick=()=>{const c=b.querySelector('#cIn').value.trim().toUpperCase();const C={BEAST2026:[300,'300 Diamanten',()=>S.dia+=300],DSCHUNGEL:[0,'5 Helden-Tickets',()=>S.ticketsH+=5]};

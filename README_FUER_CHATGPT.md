@@ -96,7 +96,7 @@ Laut Konzept (Nachträge vom 4. und 10. November). Vor dem Bauen kurz im Spiel n
 2. **3D-Modelle für Fliegender Teppich (`veh1`) und Raketenbrett (`veh2`):** heute gebaute Platzhalter (`mountMesh`). Bilder: `img/x_veh1.webp`, `img/x_veh2.webp`.
 3. **Boss-Stärke am Handy einstellen:** Schaden und Zeiten je Angriff in `BOSS_KIT` sind nur gerechnet, nicht in echten Kämpfen eingespielt.
 4. **Helden-Skins (Outfits)** ausbauen, Event-Skins als echte 3D-Modelle.
-5. **Sammelbuch:** die Belohnungen je Stufe sind noch dünn.
+5. **Sammelbuch-Balance:** Helden, Begleiter und Fähigkeiten haben vier Etappen (25/50/75/100 %). Die alten Diamantbeträge bleiben erhalten, die neue 75-%-Etappe und passende Ziehungstickets kommen hinzu (maximal 600 Diamanten und 11 passende Tickets pro Sammlung). Bereits abgeholte Etappen zahlen nicht erneut aus. Ein Sammelrahmen fürs Profil und der Titel „Sammler“ sind echte kosmetische Freischaltungen. Das Tempo bis zur vollständigen Sammlung muss noch mit Spielern geprüft werden.
 6. **Gilden-Hilfe** (Bauzeit im Dorf verkürzen) ist nur angedeutet.
 7. **Licht- und Schatten-Helden** erst nach 2–3 Monaten freischalten (noch nicht abgebildet).
 8. **Liga-Abzeichen** für die Arena.
