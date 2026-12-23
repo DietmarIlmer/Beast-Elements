@@ -97,7 +97,7 @@ def test(pg,url,w):
 
 if __name__=='__main__':
     # Any reintroduced native emoji literal in the active app is a failure.
-    subprocess.run(['node','-e',r"""const fs=require('fs');const files=['index.html','stil.css','design-system.css',...fs.readdirSync('js').filter(s=>s.endsWith('.js')).map(s=>'js/'+s)];for(const p of files)if(/[\p{Extended_Pictographic}\p{Emoji_Presentation}]/u.test(fs.readFileSync(p,'utf8')))throw Error('Emoji literal: '+p);"""],cwd=ROOT,check=True)
+    subprocess.run(['node','-e',r"""const fs=require('fs');const files=['index.html',...fs.readdirSync('.').filter(s=>s.endsWith('.css')),...fs.readdirSync('js').filter(s=>s.endsWith('.js')).map(s=>'js/'+s)];for(const p of files)if(/[\p{Extended_Pictographic}\p{Emoji_Presentation}]/u.test(fs.readFileSync(p,'utf8')))throw Error('Emoji literal: '+p);"""],cwd=ROOT,check=True)
     srv,url=server()
     with sync_playwright() as p:
         b=browser(p)
