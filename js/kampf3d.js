@@ -2090,6 +2090,7 @@ function recycleSprite(s){s.removeFromParent();ppool.push(s);}
 function clearBattleEffects(){
   timers.length=0;
   clearZones();clearBlades();
+  cpClear();
   releaseMesh(klDisc);klDisc=klC=null;
   for(const list of [fields,risers,pillars])list.splice(0).forEach(f=>releaseMesh(f.o));
   marks.splice(0).forEach(m=>{releaseMesh(m.o);releaseMesh(m.r);});
@@ -2929,11 +2930,11 @@ if(fax>0.){float fsg=sign(transformed.x-uWc);float fa=uFA*sin(uFT)*(.75+.5*fax/u
 function cpFlapMat(mat,base,wg,U,key){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uFT:U.t,uFA:U.a,uWc:{value:wg.c},uWx0:{value:wg.x0},uWx1:{value:wg.x1},uWw:{value:wg.w},uWy:{value:wg.y},uWb:{value:wg.b},uWh:{value:wg.h},uWt:{value:wg.t}});
     sh.vertexShader='uniform float uFT,uFA,uWc,uWx0,uWx1,uWw,uWy,uWb,uWh,uWt;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+CP_GLSL);if(base)base(sh);};
   mat.customProgramCacheKey=()=>key;mat.needsUpdate=true;}
-const cpGl={},cpLive={};let cpT=0;
+const cpGl={},cpLive=[];let cpT=0;
 function cpLoad(k){return cpGl[k]||(cpGl[k]=fetchGlb('./models/cp_'+(CPF[k]||k)+'.glb.txt').then(gl=>{const o=gl.scene;o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o,true);
   const W=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z,bb.max.y-bb.min.y);const c=CPM[k];const ms=[];o.traverse(n=>{if(n.isMesh)ms.push(n);});
   ms.forEach(n=>{n.geometry.computeBoundingBox();const b=n.geometry.boundingBox,hw=(b.max.x-b.min.x)/2;n.userData.wing={c:(b.max.x+b.min.x)/2,w:hw,x0:hw*c.x0,x1:hw*Math.max(c.x1||0,c.x0),t:c.t||2,b:b.min.y,h:b.max.y-b.min.y,y:b.min.y+(b.max.y-b.min.y)*c.y};});
-  return {o,W,cy:(bb.min.y+bb.max.y)/2};}).catch(e=>{console.warn('Begleiter-Modell fehlt',k,e);return null;}));}
+  return {o,W,cy:(bb.min.y+bb.max.y)/2};}).catch(e=>{delete cpGl[k];console.warn('Begleiter-Modell fehlt',k,e);return null;}));}
 function cpMake(k,P){const c=CPM[k];const root=new THREE.Group();const o=P.o.clone(true);const U={t:{value:0},a:{value:c.a}};const sc=1/P.W;o.scale.setScalar(sc);o.position.y=-P.cy*sc;
   const ms=[];o.traverse(n=>{if(n.isMesh)ms.push(n);});
   ms.forEach(n=>{n.castShadow=true;n.frustumCulled=false;const wg=n.userData.wing;const m=mkMat({map:n.material.map,gradientMap:gradTex});sharpMap(m);const b0=m.onBeforeCompile;cpFlapMat(m,b0,wg,U,'cpb'+k+n.geometry.uuid);n.material=m;
@@ -2947,12 +2948,45 @@ let ahT=0;function autoHero(dt){if(!autoF||state!=='play'||!hero.obj||hero.dead>
   const L=live();if(!L.length)return;const hp=hero.obj.position;const near=L.filter(e=>e.g.position.distanceTo(hp)<8).length;const boss=L.some(e=>e.type==='boss');
   if(hero.ult>=100&&(near>=4||boss||L.length>=8)){ult();return;}
   if(hero.s1<=0&&near>=1)skill1();}
-function compUpdate(dt){if(!hero.obj)return;cpT+=dt;const want=(window.BEMETA&&BEMETA.S&&BEMETA.S.comp)||[];const P0=packs[curModel];const H=P0&&P0.grip?P0.grip.h*P0.obj.scale.x:1.8;
-  for(const id in cpLive){const L=cpLive[id];if(want[L.slot]!==L.k){scene.remove(L.root);delete cpLive[id];}}
-  want.forEach((k,i)=>{if(!k||!CPM[k])return;const id=i+':'+k;if(cpLive[id]||cpLive[id]===0)return;cpLive[id]=0;cpLoad(k).then(P=>{if(!P||want[i]!==k){delete cpLive[id];return;}const L=cpMake(k,P);L.slot=i;scene.add(L.root);cpLive[id]=L;});});
+function cpRemove(i){
+  const current=cpLive[i];
+  cpLive[i]=null;
+  if(!current?.root)return;
+  scene.remove(current.root);
+  // cpMake erzeugt eigene Materialien. Geometrien und Texturen gehören zur Vorlage.
+  current.root.traverse(n=>{if(n.isMesh)n.material.dispose();});
+}
+function cpClear(){
+  for(let i=0;i<cpLive.length;i++)cpRemove(i);
+  cpLive.length=0;
+}
+function cpEquip(i,k){
+  if(cpLive[i]?.k===k)return;
+  if(cpLive[i])cpRemove(i);
+  if(!k||!CPM[k])return;
+  // Jeder Auftrag gilt nur für diese Belegung, auch beim erneuten Einsetzen desselben Tiers.
+  const pending=cpLive[i]={k};
+  cpLoad(k).then(P=>{
+    if(cpLive[i]!==pending)return;
+    if(window.BEMETA?.S?.comp?.[i]!==k){cpRemove(i);return;}
+    if(!P)return; // Erst bei neuer Belegung oder im nächsten Kampf erneut laden.
+    const companion=cpLive[i]=cpMake(k,P);
+    scene.add(companion.root);
+  });
+}
+function compUpdate(dt){
+  if(!hero.obj||state==='menu')return;
+  cpT+=dt;
+  const want=window.BEMETA?.S?.comp;
+  const P0=packs[curModel],H=P0&&P0.grip?P0.grip.h*P0.obj.scale.x:1.8;
   const yaw=hero.obj.rotation.y,q=hero.obj.quaternion;
-  for(const id in cpLive){const L=cpLive[id];if(!L)continue;const c=CPM[L.k],sl0=CP_SLOT[L.slot]||CP_SLOT[0],sd=P0&&P0.grip&&P0.grip.ph.x>0?1:-1,sl=[sl0[0]*sd,sl0[1],sl0[2]];
-    const t=cpT+L.ph;_tp.set(sl[0]*H*.5+Math.sin(t*1.3)*.08*H,0,sl[2]*H*.5+Math.cos(t*1.1)*.06*H).applyQuaternion(q).add(hero.obj.position);_tp.y=hero.obj.position.y+sl[1]*H+Math.sin(t*2.4)*.06*H;
+  const sd=P0?.grip?.ph.x>0?1:-1;
+  for(let i=0;i<CP_SLOT.length;i++){
+    cpEquip(i,want?.[i]);
+    const L=cpLive[i];
+    if(!L?.root)continue;
+    const c=CPM[L.k],sl=CP_SLOT[i];
+    const t=cpT+L.ph;_tp.set(sl[0]*sd*H*.5+Math.sin(t*1.3)*.08*H,0,sl[2]*H*.5+Math.cos(t*1.1)*.06*H).applyQuaternion(q).add(hero.obj.position);_tp.y=hero.obj.position.y+sl[1]*H+Math.sin(t*2.4)*.06*H;
     if(!L.init){L.root.position.copy(_tp);L.init=1;L.yaw=yaw;}
     const prev=_sv.copy(L.root.position);L.root.position.lerp(_tp,1-Math.exp(-dt*4));const vx=(L.root.position.x-prev.x)/Math.max(dt,1e-3),vz=(L.root.position.z-prev.z)/Math.max(dt,1e-3);
     let dy=yaw-L.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));L.yaw+=dy*(1-Math.exp(-dt*6));L.root.rotation.set(0,0,0);L.root.rotation.y=L.yaw;
