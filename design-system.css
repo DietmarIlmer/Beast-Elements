@@ -1,0 +1,214 @@
+/* Beast Elements — shared Jungle / Parchment / Wood / Gold design system.
+   Loaded after the original layout stylesheet. Art-directed screens keep
+   their existing illustrations and masks; these are component/material tokens. */
+:root{
+  --be-ink:#3b2518;--be-ink-soft:#69492e;--be-cream:#fff1d2;
+  --be-pine-deep:#0a2525;--be-pine:#123e35;--be-pine-hi:#295a48;
+  --be-slate:#151c30;--be-slate-hi:#353a50;--be-slate-ink:#f6eed5;
+  --be-brass:#e9bd73;--be-brass-dark:#996330;--be-wood:#583923;--be-wood-deep:#2e2119;
+  --be-paper-top:#fff8df;--be-paper-mid:#f1ddaf;--be-paper-base:#d4ad73;
+  --be-paper:linear-gradient(150deg,var(--be-paper-top),var(--be-paper-mid) 80%,#eacb95);
+  --be-dark:linear-gradient(155deg,var(--be-slate-hi),var(--be-slate) 85%);
+  --be-jungle:linear-gradient(180deg,var(--be-pine-hi),var(--be-pine) 52%,var(--be-pine-deep));
+  --be-wood-grain:linear-gradient(160deg,#9f7243,#6d482b 50%,#442e21);
+  --be-frame-paper:inset 0 1px 0 #fffef4,inset 0 0 0 2px #fff3d4b8,0 2px 0 #a97a40,0 5px 9px #39220f31;
+  --be-frame-dark:inset 0 1px 0 #fde4aa36,inset 0 0 0 1px #e6bc733b,0 2px 0 #0b1518,0 5px 12px #07171955;
+  --be-edge:0 2px 0 var(--be-brass),0 4px 0 var(--be-wood-deep),0 7px 12px #160f0c44;
+  --be-radius:15px;--be-card-radius:13px;
+  --be-touch:44px;
+  --be-gold-top:#fff4ac;--be-gold-mid:#efc34e;--be-gold-end:#c18422;--be-gold-edge:#885019;--be-gold-ink:#432711;
+  --be-green-top:#9ee4a7;--be-green-mid:#4fb679;--be-green-end:#24704e;--be-green-edge:#174635;--be-green-ink:#12392c;
+  --be-neutral-top:#f6deb0;--be-neutral-mid:#c79b65;--be-neutral-end:#a46f43;--be-neutral-edge:#684326;--be-neutral-ink:#3b2416;
+  --be-danger-top:#b96150;--be-danger-mid:#a33f37;--be-danger-end:#6b242c;--be-danger-edge:#5b252a;--be-danger-ink:#fff5da;
+  --be-focus:#7cf1c9;
+}
+#meta,#app{
+  --brass:var(--be-brass);--paper:var(--be-cream);--pine:var(--be-pine);--bark:var(--be-wood-deep);
+  --menu-pine:var(--be-jungle);--menu-paper:var(--be-paper);--menu-edge:var(--be-edge);
+  --menu-gold:linear-gradient(var(--be-gold-top),var(--be-gold-mid) 55%,var(--be-gold-end));
+}
+/* The dedicated art of the scenic hubs, summons and ability cards is not
+   flattened by shared management-card backgrounds. */
+#meta :is(.sheet,.screen):not(:has(.scene)){background:var(--be-jungle)!important}
+#meta :is(.sheet .body,#eventScr .scr-body,.popw .pop-b):not(.heroClearing):not(:has(.scene,.heroClearing,#modiv,.fd-h)){
+  background:var(--be-paper)!important;box-shadow:var(--be-frame-paper),0 0 0 2px var(--be-brass-dark)!important;
+  --ink:var(--be-ink);--muted:var(--be-ink-soft);
+}
+#meta .view[data-tab=fa],#meta .view[data-tab=zieh],#meta .sheet .body:has(.fd-h),#meta #reveal{
+  --ink:var(--be-slate-ink);--muted:#e3ddca;
+}
+#meta #phone .sheet .body:has(.fd-h){background:var(--be-dark)!important;box-shadow:var(--be-frame-dark)!important;color:var(--be-slate-ink)}
+#meta #phone :is(.sheet .body,.view,.screen .scr-body,.popw .pop-b,.ocard) .card:not(:is(.scene *,.thain *,.bn *,.hero-ev *,.gb-card *,.en-boss *,.view[data-tab=fa] *,.view[data-tab=zieh] *,.body:has(.fd-h) *,.card:has(.dn-ban,.show,.scene))):not([style*="background"]){
+  background:var(--be-paper)!important;border:1px solid #c69a56!important;border-radius:var(--be-card-radius);
+  box-shadow:var(--be-frame-paper)!important;color:var(--be-ink);
+}
+#meta #phone :is(.sheet .body,.screen .scr-body,.view[data-tab=shop]) :is(.rank,.q,.vcard,.wishList,.chestBag .bag-it):not(:is(.scene *,.thain *,.view[data-tab=fa] *,.body:has(.fd-h) *,.hero-ev *)){
+  background:var(--be-paper)!important;border:1px solid #cea66a!important;box-shadow:var(--be-frame-paper)!important;
+  border-radius:var(--be-card-radius);color:var(--be-ink)
+}
+#meta #phone :is(.sheet,.screen,.view) .menuBar,#meta .sheet>header,#meta .scr-head{
+  background:var(--be-jungle)!important;box-shadow:var(--be-edge)!important;color:var(--be-cream)
+}
+#meta .popw,#meta .ocard,#meta #infoOverlay .infoDialog{
+  border:1px solid var(--be-brass);border-radius:calc(var(--be-radius) + 3px);
+  box-shadow:inset 0 1px 0 #fff5d58c,0 0 0 2px var(--be-wood-deep),0 8px 26px #0e171870;
+}
+#meta .popw{background:var(--be-wood-grain)}
+#meta #infoOverlay .infoDialog{background:var(--be-paper);color:var(--be-ink)}
+/* All action buttons share material variables, independent of layout.
+   Explicit data-ui roles take precedence over compatibility color classes.
+   Existing external Start/Onboarding call-to-action artwork remains intact. */
+#meta #phone :where(.btn,.zbtn,.q-btn):where(:not(#enter,#pickGo)),#app :where(.btn,.pill,.tb):where(:not(#playBtn)){
+  --be-action-top:var(--be-gold-top);--be-action-mid:var(--be-gold-mid);--be-action-end:var(--be-gold-end);--be-action-edge:var(--be-gold-edge);--be-action-ink:var(--be-gold-ink);
+}
+#meta #phone :is(.btn.blue,.zbtn.blue,[data-ui="secondary"]),#app :is(.pill,[data-ui="secondary"]){
+  --be-action-top:var(--be-green-top);--be-action-mid:var(--be-green-mid);--be-action-end:var(--be-green-end);--be-action-edge:var(--be-green-edge);--be-action-ink:var(--be-green-ink)
+}
+#meta #phone :is([data-ui="neutral"],#stashB,#statsB,.btn.off-empty,.q-btn.ok),#app :is(.tb,[data-ui="neutral"]){
+  --be-action-top:var(--be-neutral-top);--be-action-mid:var(--be-neutral-mid);--be-action-end:var(--be-neutral-end);--be-action-edge:var(--be-neutral-edge);--be-action-ink:var(--be-neutral-ink)
+}
+#meta #phone :is(.btn.red,[data-ui="danger"],#bExit),#app :is(#quitBtn,[data-ui="danger"]){
+  --be-action-top:var(--be-danger-top);--be-action-mid:var(--be-danger-mid);--be-action-end:var(--be-danger-end);--be-action-edge:var(--be-danger-edge);--be-action-ink:var(--be-danger-ink)
+}
+#meta #phone :is([data-ui="primary"],.zbtn[data-p],.btn[data-op],.btn[data-dp]),#app [data-ui="primary"]{
+  --be-action-top:var(--be-gold-top);--be-action-mid:var(--be-gold-mid);--be-action-end:var(--be-gold-end);--be-action-edge:var(--be-gold-edge);--be-action-ink:var(--be-gold-ink)
+}
+#meta #phone :is(.btn,.zbtn,.q-btn):where(:not(#enter,#pickGo)),#app :is(.btn,.pill,.tb):where(:not(#playBtn)){
+  background:linear-gradient(180deg,var(--be-action-top) 0%,var(--be-action-mid) 49%,var(--be-action-end) 100%)!important;
+  border:1px solid var(--be-action-edge)!important;color:var(--be-action-ink)!important;
+  box-shadow:inset 0 1px 0 #fff9d8bd,inset 0 -2px 0 #39221d36,0 3px 0 var(--be-action-edge),0 5px 7px #21170d50!important;
+  text-shadow:0 1px 0 #fff9d546!important;-webkit-text-stroke:0!important;
+}
+#meta #phone :is(.btn,.zbtn,.q-btn):where(:not(#enter,#pickGo)):active:not(:disabled),#app :is(.btn,.pill,.tb):where(:not(#playBtn)):active:not(:disabled){
+  transform:translateY(2px);box-shadow:inset 0 1px 0 #fff9d8a0,inset 0 -2px 0 #39221d36,0 1px 0 var(--be-action-edge)!important
+}
+#meta #phone :is(.btn,.zbtn,.q-btn):disabled,#app :is(.btn,.pill,.tb):disabled{
+  background:linear-gradient(#c0b9a2,#918b7c)!important;border-color:#827762!important;color:#493e30!important;
+  box-shadow:inset 0 1px 0 #f6ecd14a,0 2px 0 #6c6252!important;text-shadow:none!important;opacity:.72
+}
+#meta #phone :is(.btn,.zbtn,.q-btn) :is(small,.cost),#app :is(.btn,.pill,.tb) small{
+  color:inherit!important;text-shadow:none!important;
+}
+#meta #phone :is(.btn,.zbtn,.q-btn) .cost{background:#28160920;border-radius:6px;padding:2px 4px}
+#meta #phone .equipmentActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+#meta #phone .equipmentActions .btn{
+  width:100%;min-height:var(--be-touch);padding:7px 6px;font-size:clamp(12px,3.55vw,14px);
+  white-space:normal;line-height:1.2;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;gap:4px
+}
+#meta #phone .equipmentActions .btn .game-icon{--gi-size:21px}
+#meta .menuBar :is(.x,.ib),#meta .tdx{
+  background:linear-gradient(var(--be-neutral-top),var(--be-neutral-mid))!important;color:var(--be-neutral-ink)!important;
+  border:1px solid var(--be-neutral-edge)!important;box-shadow:inset 0 2px 0 #fff9d8a8,0 3px 0 var(--be-neutral-edge)!important
+}
+/* Shared navigation material and icon wells. */
+#meta #phone :is(#nav,.scr-tabs){
+  background:var(--be-jungle)!important;gap:4px!important;padding:5px 4px calc(7px + env(safe-area-inset-bottom,0px))!important;
+  border-top:2px solid var(--be-brass)!important;border-radius:14px 14px 0 0;box-shadow:0 -3px 0 #513723,0 -6px 12px #0a1a1a65!important
+}
+#meta #phone :is(#nav .tab,.scr-tabs button){
+  display:grid!important;grid-template-rows:35px auto!important;place-items:center;align-content:center;
+  min-width:0;min-height:61px;padding:4px 1px!important;gap:4px!important;
+  background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:11px;
+  font:900 clamp(9px,2.7vw,12px)/1.1 var(--font-b)!important;letter-spacing:0;color:var(--be-cream)!important;
+  -webkit-text-stroke:0!important;text-shadow:0 1px 2px #061c1a!important;overflow-wrap:anywhere;transform:none!important
+}
+#meta #phone :is(#nav .tab,.scr-tabs button) .g{
+  display:grid!important;place-items:center;width:34px!important;height:34px!important;min-width:0;line-height:1;
+  background:linear-gradient(#426b50,#123c33)!important;box-shadow:inset 0 1px 0 #e7d8ab65,0 1px 0 #061915!important;border-radius:10px;
+  filter:none!important;margin:0!important;font-size:22px!important
+}
+#meta #phone :is(#nav .tab,.scr-tabs button) .g :is(img,.game-icon){--gi-size:29px;width:29px!important;height:29px!important;object-fit:contain}
+#meta #phone :is(#nav .tab.on,.scr-tabs button.on){
+  background:linear-gradient(#fbe2a1,#d9a64d)!important;border-color:#eac07a!important;
+  box-shadow:inset 0 1px 0 #fff8cc,0 2px 0 var(--be-gold-edge)!important;color:var(--be-ink)!important;text-shadow:none!important
+}
+#meta #phone :is(#nav .tab.on,.scr-tabs button.on) .g{
+  background:linear-gradient(#fff4c4,#e7bd60)!important;box-shadow:inset 0 1px 0 #fff,0 1px 0 #a36a2d!important
+}
+#meta #phone :is(.seg,.bookTabs){
+  background:var(--be-jungle)!important;border:1px solid var(--be-brass-dark)!important;
+  box-shadow:inset 0 1px 0 #fee8b744,0 2px 0 var(--be-wood-deep)!important;border-radius:12px!important
+}
+#meta #phone :is(.seg,.bookTabs) button.on{
+  background:linear-gradient(var(--be-gold-top),var(--be-gold-mid))!important;color:var(--be-ink)!important;
+  box-shadow:inset 0 1px 0 #fff6cf,0 1px 0 var(--be-gold-edge)!important
+}
+#meta #phone :is(.seg,.bookTabs) button{min-height:var(--be-touch);border-radius:9px}
+#meta #phone :is(button,[role=button],[role=switch]):focus-visible,#app :is(button,summary):focus-visible{
+  outline:3px solid var(--be-focus)!important;outline-offset:2px;z-index:2
+}
+/* One cached vector image per icon key; intrinsic size follows typography
+   unless an explicit GameIcon(name,size) or component-specific size is given. */
+#meta #phone .game-icon,#app .game-icon,.game-icon{
+  display:inline-block!important;width:var(--gi-size,1.28em)!important;height:var(--gi-size,1.28em)!important;
+  min-width:0;max-width:none;flex:none;object-fit:contain;vertical-align:-.26em;margin:0 .04em;
+  filter:drop-shadow(0 1px 1px #2b210957);pointer-events:none;user-select:none
+}
+#meta :is(.coll-ic,.wishPlus,.fres) .game-icon{--gi-size:38px}
+#meta .ms .g .game-icon{--gi-size:30px}
+#meta .hero-ev>div:first-child .game-icon{--gi-size:64px}
+#meta .sh-ic .game-icon{--gi-size:32px}
+#meta .bag-ic .game-icon{--gi-size:55px}
+#meta .whl-s .game-icon{--gi-size:35px}
+#meta .diamond-shop .sh-ic{width:53px;height:53px;display:grid;place-items:center}
+#meta .diamond-shop .sh-ic .game-icon{--gi-size:50px}
+#meta .diamond-shop .rank{grid-template-columns:53px minmax(0,1fr) auto!important;min-height:67px;padding:7px}
+#meta :is(.skin-emblem,.csw) .game-icon,#meta .game-icon[data-icon^="cosmetic-"]{--gi-size:52px;filter:drop-shadow(0 0 5px #ffe6aa80)}
+#meta .extras .game-icon[data-icon^="cosmetic-"]{--gi-size:37px}
+#meta .fa-e .game-icon,#meta .tdb .game-icon{--gi-size:17px}
+#app :is(.sk .g,.ci,.tgrid .g,.lc .g) .game-icon{--gi-size:1.3em}
+#app .tb .game-icon{--gi-size:15px}
+/* Native select replacement: actual buttons and an expanded choice group. */
+#meta .smithPanel .bonusChoice{position:relative;text-align:left;margin:7px 0 10px}
+#meta .smithPanel .bonusChoice label{display:block;color:var(--be-cream);margin:0 0 5px;text-align:left;font-weight:900}
+#meta .bonusTrigger,#meta .bonusOptions button{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:var(--be-touch);
+  border:1px solid var(--be-brass);border-radius:10px;padding:9px 11px;text-align:left;
+  color:var(--be-cream);background:var(--be-jungle);box-shadow:var(--be-frame-dark);font:800 14px/1.2 var(--font-b)
+}
+#meta .bonusTrigger::after{content:"⌄";font:900 20px/1 var(--font-b);color:var(--be-brass)}
+#meta .bonusTrigger[aria-expanded=true]::after{content:"⌃"}
+#meta .bonusOptions{display:grid;gap:6px;margin-top:7px;padding:7px;background:#0a2226;border:1px solid #b99256;border-radius:11px}
+#meta .bonusOptions button[aria-pressed=true]{color:var(--be-ink);background:var(--be-paper);box-shadow:var(--be-frame-paper)}
+#meta .bonusOptions button[aria-pressed=true]::after{content:"✓";color:#226246;font-size:16px}
+#meta .bonusOptions[hidden]{display:none!important}
+/* The switch is a real button with switch semantics, not an invisible native input. */
+#meta .fantasySwitch{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:49px;
+  padding:9px 13px;border:1px solid #b88d53;border-radius:12px;color:var(--be-ink);background:var(--be-paper);
+  box-shadow:var(--be-frame-paper);font:900 14px/1.25 var(--font-b);text-align:left}
+#meta .fantasySwitch .switchTrack{width:50px;height:28px;flex:none;border-radius:18px;border:2px solid #6c4a31;position:relative;background:linear-gradient(#9b8c76,#6f6556);box-shadow:inset 0 2px 5px #23191380}
+#meta .fantasySwitch .switchTrack::before{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;
+  border:1px solid var(--be-gold-edge);background:linear-gradient(var(--be-gold-top),var(--be-gold-mid));box-shadow:0 2px 3px #2e201f70;transition:transform .16s ease}
+#meta .fantasySwitch[aria-checked=true] .switchTrack{background:linear-gradient(#75cd87,#2d7451);border-color:#27513b}
+#meta .fantasySwitch[aria-checked=true] .switchTrack::before{transform:translateX(21px)}
+#meta .fantasySwitch .switchState{font-size:12px;font-weight:900;color:#6b4c32;margin-left:auto}
+@media(prefers-reduced-motion:reduce){#meta .fantasySwitch .switchTrack::before{transition:none}}
+#app .devHeroSelect{position:relative;min-width:0}
+#app .devHeroSelect summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:39px}
+#app .devHeroSelect summary::-webkit-details-marker{display:none}
+#app #heroChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0;max-height:180px;overflow:auto;touch-action:pan-y}
+#app #heroChoices button{font-size:11px;min-height:39px}
+#app #heroChoices button[aria-pressed=true]{--be-action-top:var(--be-gold-top);--be-action-mid:var(--be-gold-mid);--be-action-end:var(--be-gold-end)}
+#meta #phone .bonusTrigger{background:var(--be-jungle);border-color:var(--be-brass);color:var(--be-cream);border-radius:10px}
+
+/* Retain the active-state cue without reverting to the old purple material. */
+#app .tb.on:not(#quitBtn){--be-action-top:var(--be-green-top);--be-action-mid:var(--be-green-mid);--be-action-end:var(--be-green-end);--be-action-edge:var(--be-green-edge);--be-action-ink:var(--be-green-ink);color:var(--be-action-ink)!important;background:linear-gradient(var(--be-action-top),var(--be-action-mid),var(--be-action-end))!important}
+#app #quitBtn{background:linear-gradient(var(--be-danger-top),var(--be-danger-mid),var(--be-danger-end))!important;color:var(--be-danger-ink)!important}
+#meta #phone #bExit{background:linear-gradient(var(--be-danger-top),var(--be-danger-mid),var(--be-danger-end))!important;color:var(--be-danger-ink)!important;border-color:var(--be-danger-edge)!important}
+/* Six main destinations must fit on one line even at 360 px. Sub-tabs
+   share the same construction but can keep their roomier type size. */
+#meta #phone #nav{gap:2px!important;padding-inline:3px!important}
+#meta #phone #nav .tab{font-size:clamp(8px,2.35vw,10px)!important;white-space:nowrap;overflow-wrap:normal;padding-inline:0!important;letter-spacing:-.12px}
+#meta #phone .zbtn b{color:inherit!important;-webkit-text-stroke:0!important;text-shadow:0 1px 0 #fff8ce48!important;font-weight:900;font-size:clamp(15px,4.4vw,19px)}
+#meta #phone .coll-ic .game-icon[data-icon^="cosmetic-"]{--gi-size:78px}
+/* Keep the ability detail consistent with the existing dark illustrated
+   collection. Paper-colored legacy rows need their own contrast treatment. */
+#meta .sheet .body:has(.fd-h) :is(.skillProgress,.skillPair,.fd-list .fd-r){
+  background:linear-gradient(145deg,#293b45,#172833)!important;color:var(--be-slate-ink)!important;
+  border:1px solid #aa8758;box-shadow:inset 0 1px 0 #f7d8a52a,0 2px 0 #111b20
+}
+#meta .sheet .body:has(.fd-h) .fd-list .fd-r.on{
+  background:linear-gradient(145deg,#32594d,#193d37)!important;border-color:#84b38d
+}
+#meta .sheet .body:has(.fd-h) .skillPower{color:#a5e8ca}
+#meta .sheet .body:has(.fd-h) .fd-list .fd-r.sp .fd-t b{color:#ffdc91}

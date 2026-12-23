@@ -115,3 +115,8 @@ Laut Konzept (Nachträge vom 4. und 10. November). Vor dem Bauen kurz im Spiel n
 - **Große Dateien nicht in den Chat kopieren:** Die Modelle sind riesige Textdateien. Im Code gezielt mit der Code-Karte und `grep -n` arbeiten.
 - **Syntax prüfen** ohne Browser: `node --check js/menues.js`; für das Modul `cp js/kampf3d.js /tmp/k.mjs && node --check /tmp/k.mjs`.
 - **Lieferung:** die geänderten Dateien (oder ein Zip mit derselben Ordnerstruktur) und eine kurze Liste, was sich geändert hat und was man testen soll.
+
+### Zentrales UI-System (Sprint 2)
+- `design-system.css` enthält Material-, Navigations- und Aktions-Tokens. Neue Aktionsbuttons verwenden `data-ui="primary|secondary|neutral|danger"`; vorhandene Layout-Klassen bleiben erhalten.
+- `js/game-icons.js`: `GameIcon("tower", 32)` liefert ein lokales Fantasy-Icon, `GameIcons.draw` zeichnet dasselbe Symbol in Canvas. Alle Keys und die optionale Bild-Asset-Zuweisung: [Icon-Registry](doku/ICON_REGISTRY.md). Alte gespeicherte Text-/Symbolwerte bleiben kompatibel; neue UI nutzt die semantischen Icon-Keys.
+- `python3 werkzeuge/sprint2.py` prüft Registry, Emoji-Literale, Touch-Controls und Menüwechsel in 360/390/430 px.
