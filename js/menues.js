@@ -1493,6 +1493,15 @@ const rivals=(mine,base,fs)=>base.map((b,i)=>Math.max(b,Math.round((mine||0)*fs[
 const wbRivals=()=>rivals(S.wb.best,[82e3,64e3,51e3,38e3,27e3,19e3],[1.9,1.45,1.1,.8,.55,.35]).map((v,i)=>[['MaxPower','Lina','Koko','Tiki','Rumo','Zara'][i],v]);
 const shy=n=>String(n).replace(/^(Schmiede|Tiefen|Element|Fähigkeiten|Begleiter|Helden|Juwelen|Rüstungs|Wind|Glüh|Schmetter|Funken|Marien|Moos|Frost|Nacht|Phönix|Schnee|Donner|Kristall|Sturm|Schatten|Sternen|Wasser|Sonnen|Flammen|Wirbel|Stein|Ketten|Wappen|Quallen|Fleder|Licht)(?=[a-zäöü]{4})/,'$1\u00ad');
 const pTitle=()=>{const l=S.lv;return l<10?'Dschungel-Neuling':l<25?'Pfadfinder':l<50?'Fährtenleser':l<100?'Dschungelwächter':l<200?'Bestienmeister':'Legende des Dschungels';};
+const LOGIN_REWARDS=[['💎','100 Diamanten'],['🎟️','3 Helden-Tickets'],['🔨','20 Schmiedehämmer'],['🐝','3 Begleiter-Tickets'],['💠','Juwelen-Truhe'],['📜','10 Fähigkeiten-Tickets'],['🦧','Epischer Held: Mandrill']];
+const MAIL_GIFTS=[
+  {id:'m1',title:'Willkommenspaket',icon:'i_chest',dia:300,tickets:5},
+  {id:'m2',title:'Wartungsgeschenk',icon:'i_gift',dia:200,tickets:0}
+];
+const openMail=()=>MAIL_GIFTS.filter(m=>!S.mailCl?.[m.id]);
+function updateMailDot(){
+  $('#topPost .dot').hidden=!openMail().length;
+}
 const MODALS={
   kalender(sel){const DAYS=14,WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],now=new Date();
    const g=Math.max(1,6-S.ev.day),pv=Math.max(1,6-S.pev.day);
@@ -1637,7 +1646,7 @@ const MODALS={
     <span class="sm">Es gibt noch keine Cloud-Sicherung. Auch frühere Google- und Apple-Schaltflächen haben keine Sicherung erstellt.</span></div>`);},
   recht(){modal('Rechtliches & Hilfe',`<ul class="list">${[['🔞','Altersfreigabe','USK 12 · PEGI 12 (Vorschlag)'],['🔒','Datenschutz','Datenschutzerklärung, Daten exportieren oder löschen (DSGVO)'],['📊','Wahrscheinlichkeiten','Alle Ziehungs-Chancen offen einsehbar'],['💳','Kauflimits','Monatliches Ausgabelimit selbst festlegen'],['🧑‍💼','Kundendienst','Ticket schreiben, Antwort per Post im Spiel'],['📜','Nutzungsbedingungen','AGB und Fair-Play-Regeln']].map(x=>`<li class="rank" style="grid-template-columns:30px 1fr"><span style="font-size:20px">${x[0]}</span><span><b>${x[1]}</b><br><span class="sm muted">${x[2]}</span></span></li>`).join('')}</ul>`);},
 
-  login(seg,bind){const L=S.login,R7=[['💎','100 Diamanten'],['🎟️','3 Helden-Tickets'],['🔨','20 Schmiedehämmer'],['🐝','3 Begleiter-Tickets'],['💠','Juwelen-Truhe'],['📜','10 Fähigkeiten-Tickets'],['🦧','Epischer Held: Mandrill']];
+  login(seg,bind){const L=S.login,R7=LOGIN_REWARDS;
    const g=()=>`<p class="sm muted" style="margin:0 2px 8px">Jeden Tag einloggen und abholen. Tag 7: ein epischer Held!</p><div class="days">${R7.map((r,i)=>{const d=i+1,done=L.claimed[d],ready=!done&&d<=L.day;return `<button class="day ${i===6?'big':''} ${done?'done':ready?'ready':''}" data-ld="${d}"><b>Tag ${d}</b><span class="g">${r[0]}</span>${r[1]}${done?'<span>✓</span>':''}</button>`;}).join('')}</div>`;
    modal('Ziele',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-ld]').forEach(x=>x.onclick=()=>{const d=+x.dataset.ld;if(L.claimed[d]||d>L.day)return;L.claimed[d]=1;if(d===1)S.dia+=100;if(d===2)S.ticketsH+=3;if(d===3)S.hammers+=20;if(d===4)S.ticketsB+=3;if(d===5)S.bag.truheJ++;if(d===6)S.faT+=10;if(d===7)heroGive('orang');saveGame();toast('Tag '+d+': '+R7[d-1][1]);refreshTop();b.innerHTML=seg+g();m(b);});
      });},
@@ -1903,11 +1912,53 @@ const MODALS={
        x.onclick=()=>collect(x,null,+x.dataset.ch);
      });
    });},
-  post(){const L=[['m1','📦','Willkommen in Beast Elements!','Als Geschenk für deinen Start.',[['i_gem','300'],['i_ticket','5']],()=>{S.dia+=300;S.ticketsH+=5;}],['m2','🛠️','Wartung Do 06:00','Entschuldigung für die Wartung.',[['i_gem','200']],()=>{S.dia+=200;}],['m3','🏟️','Arena-Saison','Du bist in Liga Silber. Saisonbelohnung kommt in 6 Tagen.',[],null],['m4','🎁','7-Tage-Login · Tag 3','Heute: 2 Begleiter-Tickets. Tag 7: ein epischer Held!',[],null]];
-   if(!S.mailCl)S.mailCl={};const open=L.filter(m=>m[5]&&!S.mailCl[m[0]]);
-   modal('Postfach',`<div class="mail">${L.map(m=>`<div class="mail-it ${m[5]&&!S.mailCl[m[0]]?'new':''}"><span class="mail-ic">${m[1]}</span><div class="mail-tx"><b>${m[2]}</b><small>${m[3]}</small>${m[4].length?`<div class="mail-rw">${m[4].map(r=>`<span><img src="img/${r[0]}.webp" alt=""><i class="num">${r[1]}</i></span>`).join('')}</div>`:''}</div>${m[5]?(S.mailCl[m[0]]?'<span class="mail-ok">✓</span>':`<button class="btn small gold" data-ml="${m[0]}">Abholen</button>`):''}</div>`).join('')}</div>
-    <button class="btn gold" id="mlAll" style="width:100%;margin-top:10px" ${open.length?'':'disabled'}>Alle abholen${open.length?' ('+open.length+')':''}</button>`,b=>{const cl=id=>{const m=L.find(x=>x[0]===id);if(!m||S.mailCl[id])return;S.mailCl[id]=1;m[5]();};
-     b.querySelectorAll('[data-ml]').forEach(x=>x.onclick=()=>{cl(x.dataset.ml);if(window.SFX)SFX.reward();refreshTop();saveGame();MODALS.post();});b.querySelector('#mlAll').onclick=()=>{open.forEach(m=>cl(m[0]));if(window.SFX)SFX.reward();refreshTop();saveGame();MODALS.post();};});},
+  post(){
+    if(calendar())saveGame();
+    const prize=(dia,tickets)=>dia+' Diamanten'+(tickets?' · '+tickets+' Helden-Tickets':'');
+    const total=gifts=>gifts.reduce((sum,m)=>({dia:sum.dia+m.dia,tickets:sum.tickets+m.tickets}),{dia:0,tickets:0});
+    const view=(receipt='')=>{
+      const open=openMail(),L=S.login,pts=S.arena.pts,next=LEAGUES.find(l=>l[1]>pts);
+      const {dia,tickets}=total(open);
+      const ready=LOGIN_REWARDS.findIndex((r,i)=>i<L.day&&!L.claimed[i+1]);
+      const login=ready>=0?'Tag '+(ready+1)+' · '+LOGIN_REWARDS[ready][1]:
+        L.day<7?'Morgen · '+LOGIN_REWARDS[L.day][1]:'Alle sieben Geschenke abgeholt';
+      return `<div class="mail">
+        <div class="mail-head">
+          <div class="mail-tx" role="status"><b>${open.length?open.length+(open.length===1?' Paket bereit':' Pakete bereit'):'Alle Pakete abgeholt'}</b>
+            <small>${receipt||(open.length?prize(dia,tickets):'Dein Postfach ist aktuell')}</small></div>
+          ${open.length>1?'<button class="btn gold small" id="mlAll">Alle abholen</button>':''}
+        </div>
+        ${MAIL_GIFTS.map(m=>`<div class="mail-it ${open.includes(m)?'new':''}">
+          <img class="mail-ic" src="img/${m.icon}.webp" alt="">
+          <div class="mail-tx"><b>${m.title}</b><small>${prize(m.dia,m.tickets)}</small></div>
+          ${open.includes(m)?`<button class="btn small gold" data-ml="${m.id}" aria-label="${m.title} abholen">Abholen</button>`:'<span class="mail-ok">✓ Erhalten</span>'}
+        </div>`).join('')}
+        <div class="mail-it"><img class="mail-ic" src="img/i_clip.webp" alt="">
+          <div class="mail-tx"><b>7-Tage-Login</b><small>${login}</small></div>
+          <button class="btn small" id="mailLogin">Ansehen</button>
+        </div>
+        <div class="mail-it">${lgImg(pts,40)}
+          <div class="mail-tx"><b>Arena · ${leagueOf(pts)[0]}</b><small>${pts} Punkte · ${next?'Noch '+(next[1]-pts)+' bis '+next[0]:'Höchste Liga'}</small></div>
+        </div>
+      </div>`;
+    };
+    modal('Postfach',view(),function bind(b){
+      const claim=button=>{
+        if(!button.isConnected)return;
+        const gifts=openMail().filter(m=>button.id==='mlAll'||m.id===button.dataset.ml);
+        if(!gifts.length)return;
+        S.mailCl??={};
+        const {dia,tickets}=total(gifts);
+        for(const m of gifts)S.mailCl[m.id]=1;
+        S.dia+=dia;S.ticketsH+=tickets;
+        saveGame();refreshTop();updateMailDot();
+        b.innerHTML=view('Erhalten · '+prize(dia,tickets));bind(b);
+        if(window.SFX)SFX.reward();
+      };
+      b.querySelectorAll('[data-ml],#mlAll').forEach(x=>x.onclick=()=>claim(x));
+      b.querySelector('#mailLogin').onclick=()=>{MODALS.dtab='login';MODALS.dailyHub();};
+    });
+  },
   rang(){const me=n=>[(pName()+' (du)'),n];
    const CAT=[['kk','⚔️ KK','Wöchentlich: Top 1 Rahmen „Champion“ + 500 💎 · Top 10: 200 💎'],['lv','⭐ Level','Saisonende: Top 3 Titel „Veteran“'],['story','🗺️ Story','Gebietsherr: Rahmen + 5 % Patrouille für die ganze Gilde'],['mine','⛏️ Mine','Monatlich: Top 3 Juwelen-Truhe'],['turm','🗼 Turm','Monatlich: Top 1 Rahmen „Turmbezwinger“'],['arena','🏟️ Arena','Saisonende: Liga-Belohnung + Ruhmesmünzen'],['wb','🐲 Weltboss','Täglich: Top 6 werden geehrt'],['gilde','🛡️ Gilden','Wöchentlich: Top 3 Gildentruhe für alle Mitglieder']];
    const data={kk:[['MaxPower','412k',1],['Lina','371k',0],['Koko','358k',2],['Tiki','290k',-1],['Rumo','244k',0],[(pName()+' (du)'),fmt(stats().kk),3,38]],lv:[['MaxPower','Lv 34',0],['Koko','Lv 33',1],['Lina','Lv 31',-1],['Tiki','Lv 28',0],['Bo','Lv 26',0],[(pName()+' (du)'),'Lv '+S.lv,2,58]],story:[['Koko','Kap. 13-4',0],['MaxPower','Kap. 12-11',0],['Lina','Kap. 12-2',1],['Zara','Kap. 11-8',-1],['Tiki','Kap. 10-9',0],[(pName()+' (du)'),'Kap. '+S.ch+'-'+S.lvl,4,52]],mine:[['Lina','412 m',0],['MaxPower','388 m',1],['Tiki','301 m',-1],['Koko','287 m',0],['Pip','240 m',2],[(pName()+' (du)'),S.mine.depth+' m',-2,61]],turm:[['Koko','Etage 84',0],['MaxPower','Etage 80',0],['Lina','Etage 71',1],['Rumo','Etage 66',-1],['Bo','Etage 60',0],[(pName()+' (du)'),'Etage '+S.tower.floor,5,44]],arena:[['MaxPower','2 980',0],['Zara','2 610',1],['Koko','2 540',-1],['Lina','2 390',0],['Tiki','2 210',0],[(pName()+' (du)'),fmt(S.arena.pts),1,33]],wb:[['MaxPower','82k',0],['Lina','64k',1],['Koko','51k',-1],['Tiki','38k',0],['Rumo','27k',0],[(pName()+' (du)'),fmt(S.wb.best),0,61]],gilde:[['Dschungelkrone','St. 18',0],['Vulkanfaust','St. 15',1],['Eisklaue','St. 14',-1],['Wolkenreiter','St. 12',0],['Lagunenwacht','St. 10',0],['Deine Gilde','St. '+S.guild.lv,1,9]]};
@@ -3217,6 +3268,7 @@ else {
 const vacant=S.vil.plots.find(p=>!p.b);
 if(vacant&&S.vil.coins<100&&!S.vil.plots.some(p=>vRate(p)>0))
   Object.assign(vacant,{b:'banane',lv:1,t:Date.now()});
+updateMailDot();
 calendar();tallyEvent();advanceSeason(0);saveGame();
 function checkDate(){
   if(!document.hidden)staTick();
