@@ -352,7 +352,59 @@ function drawBug(c,e,t){
 }
 
 /* ---------- UI Helfer ---------- */
-function toast(t){const r=$('#toastRoot');r.innerHTML='<div class="toast">'+t+'</div>';clearTimeout(toast.t);toast.t=setTimeout(()=>r.innerHTML='',1900);}
+// Eine Meldung gehört genau zu dem Screen, auf dem sie entstanden ist.
+const toastRoot=$('#toastRoot'),toastPhone=$('#phone');
+toastRoot.setAttribute('role','status');toastRoot.setAttribute('aria-live','polite');toastRoot.setAttribute('aria-atomic','true');
+let toastScope=null,toastTimer=0,toastFadeTimer=0,menuVisit=0;
+function toastDestination(){
+  if($('#meta').classList.contains('off')||$('#reveal'))return null;
+  const dialog=$('#scrim :is(.sheet,.popw)');
+  if(dialog)return {key:'dialog:'+dialog.getAttribute('aria-label'),host:dialog};
+  const result=$('#resOver .ocard');
+  if(result)return {key:result,host:result};
+  const screen=$('#phone>.screen:not(.hidden)');
+  if(screen)return {key:'screen:'+screen.id+':'+screen.dataset.toastPage,host:screen,before:screen.querySelector('.scr-tabs')};
+  const battle=$('#battle:not(.hidden)');
+  if(battle)return {key:battle,host:battle,battle:true};
+  return {key:'view:'+$('#view').dataset.toastPage,host:toastPhone,before:$('#nav')};
+}
+function clearToast(){
+  clearTimeout(toastTimer);clearTimeout(toastFadeTimer);toastScope=null;
+  toastRoot.replaceChildren();toastRoot.classList.remove('toast-battle');
+  if(toastRoot.parentNode!==toastPhone||toastRoot.nextElementSibling!==$('#nav'))toastPhone.insertBefore(toastRoot,$('#nav'));
+}
+function leaveToastScope(){menuVisit++;clearToast();}
+function syncToast(){
+  if(!toastRoot.firstElementChild){if(!toastRoot.isConnected)clearToast();return;}
+  const dst=toastDestination();
+  if(!dst||dst.key!==toastScope){leaveToastScope();return;}
+  toastRoot.classList.toggle('toast-battle',!!dst.battle);
+  if(toastRoot.parentNode!==dst.host||(dst.before&&toastRoot.nextElementSibling!==dst.before)){
+    dst.host.insertBefore(toastRoot,dst.before||null);
+  }
+}
+function toast(t){
+  clearToast();
+  const dst=toastDestination();if(!dst)return;
+  const msg=document.createElement('div');msg.className='toast';msg.textContent=t;
+  toastScope=dst.key;toastRoot.appendChild(msg);syncToast();
+  toastTimer=setTimeout(()=>{
+    if(toastRoot.firstElementChild!==msg)return;
+    msg.classList.add('toast-out');
+    toastFadeTimer=setTimeout(()=>{if(toastRoot.firstElementChild===msg)clearToast();},200);
+  },1900);
+}
+// Auch programmgesteuerte Screen-Wechsel (Kampfende, Ergebnis, Ziehung)
+// und neu gerenderte Event-Inhalte werden vor dem nächsten Bild abgeglichen.
+const toastObserver=new MutationObserver(syncToast);
+toastObserver.observe(toastPhone,{childList:true});
+toastObserver.observe($('#modalRoot'),{childList:true});
+for(const el of [$('#eventScr'),$('#villScr'),$('#battle'),$('#meta')]){
+  toastObserver.observe(el,{childList:true,attributes:true,attributeFilter:['class']});
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest?.('#meta :is(#nav,.seg,.scr-tabs) button,#meta :is(.menuBar,.scr-head) .x'))leaveToastScope();
+},true);
 let EMB=null;
 function menuBar(title,id,extra=''){
   const primary=id==='backHome',sheet=id==='mx';
@@ -364,6 +416,7 @@ function menuBar(title,id,extra=''){
 function modal(title,html,mount){
   if(EMB&&EMB.title===title&&document.body.contains(EMB.el)){closeModal();EMB.el.innerHTML=html;if(mount)mount(EMB.el);return;}
   const previous=$('#mbody'),same=previous&&CURT===title;
+  if(!same)leaveToastScope();
   if(!previous)MST=[];
   else if(!same&&DISPM&&!NOPUSH)MST.push({show:DISPM,y:previous.scrollTop});
   CURT=title;
@@ -373,10 +426,11 @@ function modal(title,html,mount){
   const r=$('#modalRoot');r.innerHTML='<div class="scrim" id="scrim" data-motion="'+motion+'"><div class="sheet" role="dialog" aria-label="'+title+'">'+menuBar(title,'mx')+'<div class="body" id="mbody">'+html+'</div></div></div>';
   if(window.SFX&&!same&&!NOPUSH)SFX.open();  $('#mx').onclick=modalBack; $('#scrim').onclick=e=>{if(e.target.id==='scrim')closeModal();};
   if(mount) mount($('#mbody'));
+  syncToast();
 }
 let MST=[],DISPM=null,PENDM=null,CURT=null,NOPUSH=0;
-function popup(title,html,mount){closeModal();const r=$('#modalRoot');r.innerHTML=`<div class="scrim pop-scrim" id="scrim"><div class="popw" role="dialog" aria-label="${title}"><div class="pop-rings"><i></i><i></i><i></i><i></i></div><h3 class="pop-t">${title}</h3><div class="pop-b" id="mbody">${html}</div></div><div class="pop-hint">Zum Schließen auf eine freie Stelle tippen</div></div>`;if(window.SFX)SFX.open();$('#scrim').onclick=e=>{if(e.target.id==='scrim'||e.target.classList.contains('pop-hint'))closeModal();};if(mount)mount($('#mbody'));}
-function closeModal(){$('#modalRoot').innerHTML='';SUB=null;MST=[];DISPM=null;CURT=null;syncSceneCounters();}
+function popup(title,html,mount){leaveToastScope();closeModal();const r=$('#modalRoot');r.innerHTML=`<div class="scrim pop-scrim" id="scrim"><div class="popw" role="dialog" aria-label="${title}"><div class="pop-rings"><i></i><i></i><i></i><i></i></div><h3 class="pop-t">${title}</h3><div class="pop-b" id="mbody">${html}</div></div><div class="pop-hint">Zum Schließen auf eine freie Stelle tippen</div></div>`;if(window.SFX)SFX.open();$('#scrim').onclick=e=>{if(e.target.id==='scrim'||e.target.classList.contains('pop-hint'))closeModal();};if(mount)mount($('#mbody'));}
+function closeModal(){if($('#scrim'))leaveToastScope();$('#modalRoot').innerHTML='';SUB=null;MST=[];DISPM=null;CURT=null;syncSceneCounters();}
 function modalBack(){
   if(!MST.length){closeModal();return;}
   const {show,y}=MST.pop();
@@ -489,7 +543,9 @@ function bpDetail(k){const d=bpOf(k),b=S.bp[k],q=BPQ[d[3]];
 function bpForBattle(){bpEnsure();const o={};Object.keys(S.bp).forEach(k=>o[k]={st:S.bp[k].st});return o;}
 function addPxp(n,inline=false){S.pxp+=n;let up=0;while(S.pxp>=pxpNeed()){S.pxp-=pxpNeed();S.lv++;up++;S.dia+=50;S.ticketsH++;}
   if(inline)return up;
-  if(up)setTimeout(()=>modal('Spielerlevel '+S.lv+'!',`<div class="card stack" style="text-align:center"><b class="disp" style="font-size:26px;color:var(--gold)">Level ${S.lv}</b><span class="sm">+${50*up} 💎 · +${up} Helden-Ticket · +1 % ATK und HP · keine Obergrenze</span>${[10,15,20,25,35,40,50].includes(S.lv)?'<span class="sm" style="color:var(--leaf)">Neuer Modus freigeschaltet!</span>':''}${S.lv%10===0?'<span class="sm">Neuer Avatarrahmen „Level '+S.lv+'“</span>':''}</div><p class="sm muted">Story und Schnell-Patrouille geben je ${epSta()} EP pro Ausdauer. Auch Tagesaufgaben bringen EP.</p>`),300);}
+  if(up){const visit=menuVisit,scope=toastDestination()?.key,level=S.lv;
+    setTimeout(()=>{if(scope==null||visit!==menuVisit||toastDestination()?.key!==scope)return;
+      modal('Spielerlevel '+level+'!',`<div class="card stack" style="text-align:center"><b class="disp" style="font-size:26px;color:var(--gold)">Level ${level}</b><span class="sm">+${50*up} 💎 · +${up} Helden-Ticket · +1 % ATK und HP · keine Obergrenze</span>${[10,15,20,25,35,40,50].includes(level)?'<span class="sm" style="color:var(--leaf)">Neuer Modus freigeschaltet!</span>':''}${level%10===0?'<span class="sm">Neuer Avatarrahmen „Level '+level+'“</span>':''}</div><p class="sm muted">Story und Schnell-Patrouille geben je ${epSta()} EP pro Ausdauer. Auch Tagesaufgaben bringen EP.</p>`);},300);}}
 function countTo(el,v,pre){if(!el)return;const o=el._v;el._v=v;if(o===undefined||o===v||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=(pre||'')+fmt(v);return;}
   const t0=performance.now(),D=Math.min(900,350+Math.abs(v-o)/Math.max(1,Math.abs(o))*400);cancelAnimationFrame(el._r);
   if(v>o){const c=el.closest('.chip')||el;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');}
@@ -517,6 +573,9 @@ window.addEventListener('resize',()=>{try{fitTop();}catch(e){}});
 /* ---------- Ansichten ---------- */
 let pvRAF=0;
 function render(){
+  const view=$('#view'),page=S.tab+(S.tab==='ausr'?':'+S.asub:S.tab==='shop'?':'+shopSeg:'');
+  if(view.dataset.toastPage!==page&&toastRoot.parentNode===toastPhone)leaveToastScope();
+  view.dataset.toastPage=page;
   cancelAnimationFrame(pvRAF);
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
   {const nb={zieh:S.bpChoices||S.ticketsH>0||S.ticketsB>0||S.faT>=10,ausr:S.stones>=30};document.querySelectorAll('.tab').forEach(b=>{let d=b.querySelector('.tdot');const on=!!nb[b.dataset.tab]&&b.dataset.tab!==S.tab;if(on&&!d){d=document.createElement('i');d.className='dot tdot';b.appendChild(d);}else if(!on&&d)d.remove();});}
@@ -532,7 +591,7 @@ function render(){
     else tab.removeAttribute('aria-current');
   }
   {const sv=document.getElementById('subv');if(SUB&&sv)SUB(sv);}
-  refreshTop();
+  refreshTop();syncToast();
 }
 /* ---------- Szenen (Untergrund, Gilde): gerenderte Karte mit Gebäuden zum Antippen ---------- */
 const SCSPOTS={"untergrund": [{"k": "mine", "n": "Mine", "x": 30, "y": 28, "ty": 12}, {"k": "tief", "n": "Tiefenwerk", "x": 74, "y": 34, "ty": 10}, {"k": "staerke", "n": "Statuen", "x": 24, "y": 82, "ty": 60}, {"k": "kerker", "n": "Kerker", "x": 77, "y": 80, "ty": 62}], "gilde": [{"k": "boss", "n": "Gildenboss", "x": 55, "y": 24, "ty": 9}, {"k": "shop", "n": "Gildenshop", "x": 20, "y": 36, "ty": 24}, {"k": "spende", "n": "Schatzkammer", "x": 82, "y": 40, "ty": 27}, {"k": "aufg", "n": "Aufgaben", "x": 45, "y": 40, "ty": 32}, {"k": "mit", "n": "Mitglieder", "x": 17, "y": 56, "ty": 45}, {"k": "home", "n": "Gildenhalle", "x": 48, "y": 62, "ty": 52}, {"k": "tech", "n": "Technik", "x": 20, "y": 86, "ty": 72}, {"k": "war", "n": "Festung", "x": 80, "y": 88, "ty": 73}], "modi": [{"k": "turm", "n": "Turm der Pr\u00fcfungen", "x": 27.75, "y": 28.41, "ty": 13.43}, {"k": "dun", "n": "Dungeons", "x": 72.5, "y": 29.98, "ty": 21.88}, {"k": "weltboss", "n": "Weltboss", "x": 26.97, "y": 50, "ty": 39.83}, {"k": "arena", "n": "Arena", "x": 74.39, "y": 53.18, "ty": 46.41}, {"k": "fort", "n": "Gildenfestung", "x": 25.91, "y": 79.48, "ty": 72.31}, {"k": "dorf", "n": "Dschungeldorf", "x": 76.39, "y": 80.95, "ty": 75.62}], "dorf": [{"k": "p0", "n": "", "x": 23.56, "y": 34.59, "ty": 29.14}, {"k": "p1", "n": "", "x": 48.4, "y": 34.59, "ty": 29.14}, {"k": "p2", "n": "", "x": 73.24, "y": 34.59, "ty": 29.14}, {"k": "p3", "n": "", "x": 25.2, "y": 50, "ty": 44.86}, {"k": "p4", "n": "", "x": 52.66, "y": 50, "ty": 44.86}, {"k": "p5", "n": "", "x": 80.12, "y": 50, "ty": 44.86}, {"k": "p6", "n": "", "x": 17.32, "y": 69.04, "ty": 64.54}, {"k": "p7", "n": "", "x": 48.02, "y": 69.04, "ty": 64.54}, {"k": "p8", "n": "", "x": 78.72, "y": 69.04, "ty": 64.54}]};
@@ -1726,7 +1785,7 @@ const MODALS={
   rename(){const cost=S.renames?200:0;modal('Umbenennen',`<div class="card stack" style="text-align:center"><span class="sm">${cost?'Jede weitere Namensänderung kostet <b>💎 200</b>.':'Die erste Namensänderung ist <b>gratis</b>. Danach kostet sie 💎 200.'}</span><input id="rnIn" maxlength="14" value="${pName()}" style="font:800 18px var(--font-b);text-align:center;padding:10px;border-radius:12px;border:2px solid #c9a674;background:#fffaf0;color:#3e2610"><button class="btn gold" id="rnGo">${cost?'💎 200 · ':''}Name übernehmen</button></div>`,b=>{const i=b.querySelector('#rnIn');i.focus();i.select();b.querySelector('#rnGo').onclick=()=>{const v=i.value.trim().replace(/[<>&"']/g,'');if(v.length<3){toast('Mindestens 3 Zeichen');return;}if(v===pName()){modalBack();return;}if(cost&&S.dia<cost){toast('Nicht genug Diamanten');return;}if(cost)S.dia-=cost;S.name=v;S.renames++;saveGame();refreshTop();toast('Du heißt jetzt '+v);modalBack();};});},
   epinfo(){modal('EP-Quellen',`<div class="stack">${[['⚡','Ausdauer (Story & Schnell-Patrouille)',epSta()+' EP pro Ausdauer'],['🗺️','Kapitel zum ersten Mal geschafft','100 EP × Kapitel'],['📋','Dailies','20 EP je Aufgabe'],['🐲','Weltboss-Versuch','30 EP'],['🗼','Neue Turm-Etage','25 EP'],['⛏️','Alle 10 m Minentiefe','50 EP'],['🏟️','Arena-Kampf · Dungeon-Lauf','10 EP'],['🛡️','Gildenspende','30 EP'],['📖','Wissensrolle','+2 000 EP']].map(x=>`<div class="card row"><span style="font-size:22px">${x[0]}</span><span class="grow">${x[1]}</span><b class="num sm">${x[2]}</b></div>`).join('')}</div>`);},
   code(){modal('Geschenk-Code',`<p class="sm muted" style="margin-top:0">Codes gibt es auf Social Media, bei Influencern und nach Wartungen.</p><div class="row" style="gap:8px"><input id="cIn" aria-label="Code" placeholder="Code eingeben" style="flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid #3c4479;border-radius:12px;padding:10px;color:var(--ink);font:inherit;text-transform:uppercase"><button class="btn small gold" id="cGo">Einlösen</button></div><p class="sm muted">Zum Testen: BEAST2026 oder DSCHUNGEL</p>`,b=>{b.querySelector('#cGo').onclick=()=>{const c=b.querySelector('#cIn').value.trim().toUpperCase();const C={BEAST2026:[300,'300 Diamanten',()=>S.dia+=300],DSCHUNGEL:[0,'5 Helden-Tickets',()=>S.ticketsH+=5]};
-     if(!C[c]){toast('Code ungültig oder abgelaufen.');return;}if(S.code.used[c]){toast('Diesen Code hast du schon eingelöst.');return;}S.code.used[c]=1;C[c][2]();refreshTop();toast('Eingelöst: '+C[c][1]);closeModal();};});},
+     if(!C[c]){toast('Code ungültig oder abgelaufen.');return;}if(S.code.used[c]){toast('Diesen Code hast du schon eingelöst.');return;}S.code.used[c]=1;C[c][2]();refreshTop();closeModal();toast('Eingelöst: '+C[c][1]);};});},
   konto(){modal('Spielstand',`<div class="card stack"><b>Nur in diesem Browser</b>
     <span>Dein Spielstand liegt auf diesem Gerät. Beim Löschen der Websitedaten oder im privaten Modus kann er verloren gehen.</span>
     <span class="sm">Es gibt noch keine Cloud-Sicherung. Auch frühere Google- und Apple-Schaltflächen haben keine Sicherung erstellt.</span></div>`);},
@@ -2163,7 +2222,7 @@ function coach(){
   portrait(el.querySelector('canvas'),S.main,'#29368c');
   $('#tSkip').onclick=closeCoach;
 }
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{const ch=S.tab!==b.dataset.tab;if(!ch&&!document.querySelector('#modalRoot .scrim')){$('#view').scrollTop=0;return;}S.tab=b.dataset.tab;closeModal();render();if(ch){const v=$('#view');v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');}});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{const ch=S.tab!==b.dataset.tab;if(!ch&&!document.querySelector('#modalRoot .scrim')){$('#view').scrollTop=0;return;}leaveToastScope();S.tab=b.dataset.tab;closeModal();render();});
 document.querySelectorAll('[data-plus]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.plus;if(k==='sta')MODALS.staBuy();else MODALS.tagesshop();});
 $('#topAva').onclick=()=>MODALS.profil();
 $('#topFr').onclick=()=>MODALS.freunde();
@@ -2469,19 +2528,31 @@ const PE_PITY=100,PE_MS=[[10,'💎','200 Diamanten'],[20,'🔩','Schmiedesteine 
 const PE_SHOP=[['🔨','Donnerhammer-Splitter ×10 (Sterne)',150,5],['🌠','Mythischer Begleiter „Sternenfunke“',900,1],['🐉','Reittier-Essenz ×30',120,3],['🪽','Epische Flügel „Funkenschwingen“',500,1],['🖼️','Rahmen „Funkenschmied“',300,1],['💠','Juwel Topas Stufe 3',150,3],['🔩','Schmiedesteine ×20',60,10]];
 const PE_POOL=[['🔩','Schmiedesteine ×5','#5ccf6c',.24,()=>S.stones+=5],['✨','Essenz ×10','#4aa8ff',.18,()=>S.essenz+=10],['💎','50 Diamanten','#4aa8ff',.14,()=>S.dia+=50],['📜','Fähigkeiten-Ticket ×2','#4aa8ff',.14,()=>S.faT+=2],['🔨','Donnerhammer-Splitter ×2','#b47dff',.14,()=>{}],['💠','Juwel Rubin','#b47dff',.08,()=>S.gems.Rubin++],['✴️','Funken ×20','#ff9d3a',.08,()=>S.pev.coins+=20]];
 // Den aufrufenden Dialog beim Zurückgehen wiederherstellen, auch nach einem Reiterwechsel.
+function showMenuScreen(id){
+  leaveToastScope();
+  for(const screen of toastPhone.querySelectorAll(':scope>.screen')){
+    const active=screen.id===id;screen.classList.toggle('hidden',!active);
+    if(!active)delete screen.dataset.parentMenu;
+  }
+}
+function prepareMenuScreen(el,page){
+  if(el.dataset.toastPage!==page){leaveToastScope();el.dataset.toastPage=page;}
+  // Bei einer Aktualisierung derselben Seite den reservierten Bereich wieder einsetzen.
+  queueMicrotask(syncToast);
+}
 function fromMenu(parent,open){
   closeModal();open();
   const screen=$('#phone .screen:not(.hidden)');
   if(screen)screen.dataset.parentMenu=parent;
 }
 function leaveScreen(el){
-  const parent=el.dataset.parentMenu;
+  leaveToastScope();const parent=el.dataset.parentMenu;
   delete el.dataset.parentMenu;
   el.classList.add('hidden');el.style.background='';render();
   if(parent)MODALS[parent]();
 }
-function openPay(){$('#eventScr').classList.remove('hidden');renderPay();}
-function renderPay(){const E=S.pev,el=$('#eventScr');const tabs=[['zieh','🎰','Ziehen'],['auf','📋','Aufgaben'],['shop','🏪','Funken-Shop'],['pak','🎁','Pakete']];let body='';
+function openPay(){showMenuScreen('eventScr');renderPay();}
+function renderPay(){const E=S.pev,el=$('#eventScr');prepareMenuScreen(el,'pay:'+E.tab);const tabs=[['zieh','🎰','Ziehen'],['auf','📋','Aufgaben'],['shop','🏪','Funken-Shop'],['pak','🎁','Pakete']];let body='';
   if(E.tab==='zieh')body=`<div class="hero-ev" style="background:linear-gradient(180deg,rgba(255,157,58,.2),rgba(0,0,0,.25));box-shadow:inset 0 0 0 2px #ff9d3a"><div style="font-size:72px;line-height:1.1">🔨⚡</div><b class="disp" style="font-size:22px;display:block;color:#ffd08a">Mythische Waffe „Donnerhammer“</b><span class="sm muted">+40 % ATK · Kettenblitz +2 · Blitzschaden +20 %</span>
      <div class="row sm" style="margin-top:8px"><span class="grow" style="text-align:left">Garantiert in</span><b class="num">${PE_PITY-E.pity} Zügen</b></div><div class="bar"><i style="width:${E.pity}%;background:linear-gradient(90deg,#ff9d3a,#ffe0a8)"></i></div>
      <span class="sm muted" style="display:block;margin-top:6px">Jeder Zug 0,5 % Chance auf den Hauptpreis. Der Zähler gilt nur in diesem Event. Nächstes Pay-Event: Mythisches Reittier „Gewittervogel“.</span></div>
@@ -2508,8 +2579,8 @@ function renderPay(){const E=S.pev,el=$('#eventScr');const tabs=[['zieh','🎰',
   el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b,x=PE_SHOP[i];if(!sparkRewards[i]||E.coins<x[2]||(E.bought[i]||0)>=x[3])return;sparkRewards[i]();E.coins-=x[2];E.bought[i]=(E.bought[i]||0)+1;saveGame();toast('Gekauft: '+x[1]);renderPay();});
   el.querySelectorAll('.list .btn.gold:not([data-b]):not([data-t])').forEach(b=>b.onclick=()=>toast('Prototyp: hier öffnet sich später der App-Store-Kauf.'));
 }
-function openEvent(){$('#eventScr').classList.remove('hidden');renderEvent();}
-function renderEvent(){const E=S.ev,el=$('#eventScr');const tabs=[['zieh','🎰','Ziehen'],['auf','📋','Aufgaben'],['shop','🏪','Event-Shop'],['pak','🎁','Pakete']];
+function openEvent(){showMenuScreen('eventScr');renderEvent();}
+function renderEvent(){const E=S.ev,el=$('#eventScr');prepareMenuScreen(el,'event:'+E.tab);const tabs=[['zieh','🎰','Ziehen'],['auf','📋','Aufgaben'],['shop','🏪','Event-Shop'],['pak','🎁','Pakete']];
   let body='';
   if(E.tab==='zieh'){const F=HEROES[E.feat];body=`<div class="hero-ev"><canvas id="evGor" width="220" height="220" style="width:130px;height:130px"></canvas><b class="disp" style="font-size:22px;display:block;color:#ffb3b3">Mythischer ${F.n}</b><span class="sm muted">${ELEM[F.el].g} ${F.pas}</span>
      <div class="row" style="gap:6px;margin-top:10px">${[['Stufe 1',`${F.n} garantiert`],['Stufe 2','👑 Wahlheld: du suchst aus']].map((x,i)=>`<div class="card stack grow" style="padding:8px;${E.stage===i?'box-shadow:inset 0 0 0 2px var(--gold)':'opacity:.55'}"><b class="sm">${x[0]}${E.stage===i?' · aktiv':''}</b><span class="sm">${x[1]}</span><span class="sm muted num">bei ${(i+1)*80} Zügen</span></div>`).join('')}</div>
@@ -2599,6 +2670,9 @@ function renderArena(){const A=S.arena,el=$('#eventScr');el.style.background='ra
    <div class="scr-tabs" style="grid-template-columns:repeat(3,1fr)">${[['kampf','⚔️','Kampf'],['liga','🏆','Liga'],['shop','🏪','Ruhmesshop']].map(t=>`<button data-at="${t[0]}" class="${A.tab===t[0]?'on':''}"><span class="g">${t[1]}</span>${t[2]}</button>`).join('')}</div>`;
   $('#aX').onclick=()=>{cancelAnimationFrame(arRAF);leaveScreen(el);};
   el.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{cancelAnimationFrame(arRAF);A.tab=b.dataset.at;renderArena();});
+  // Die Arena wird auch aus anderen Vollbild-Menüs aufgerufen.
+  if(!el.classList.contains('hidden')&&$('#villScr:not(.hidden)'))showMenuScreen('eventScr');
+  prepareMenuScreen(el,'arena:'+A.tab);
   el.querySelectorAll('canvas[data-oc]').forEach(c=>portrait(c,c.dataset.oc,'#3a2a6a'));
   el.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{if(A.fights>0)A.fights--;else{if(S.dia<50)return;S.dia-=50;refreshTop();}dq(3);addPxp(10);arenaFight(A.opps[+b.dataset.of]);});
   const rf=$('#arRef');if(rf)rf.onclick=()=>{genOpps();renderArena();};
@@ -2632,8 +2706,8 @@ function arenaFight(o){const A=S.arena;$('#arList').hidden=true;const box=$('#ar
 }
 /* ================= GILDENFESTUNG ================= */
 const FORT={own:[['Lina','feuer',61],['MaxPower','blitz',82],['Koko','eis',51],['Tiki','wasser',38],['Du','',0],['Rumo','erde',27],['Zara','wind',19],['Bo','feuer',31]],enemy:[['Grimm','erde',70],['Nox','eis',64],['Vela','blitz',55],['Kiro','feuer',48],['Sami','wind',40],['Yuu','wasser',33],['Pia','erde',29],['Taro','eis',22]],tab:'feind',tries:3,down:[0,0,1,0,0,0,1,0],pts:[1840,1610],placed:false};
-function openFort(){$('#eventScr').classList.remove('hidden');renderFort();}
-function renderFort(){const F=FORT,el=$('#eventScr');el.style.background='radial-gradient(120% 70% at 50% 0%,#2a3b6a 0%,#141c38 60%,#0b1024 100%)';
+function openFort(){showMenuScreen('eventScr');renderFort();}
+function renderFort(){const F=FORT,el=$('#eventScr');prepareMenuScreen(el,'fort:'+F.tab);el.style.background='radial-gradient(120% 70% at 50% 0%,#2a3b6a 0%,#141c38 60%,#0b1024 100%)';
   const map=(list,own)=>{const pos=[[60,90],[180,70],[300,90],[60,190],[180,170],[300,190],[110,280],[250,280]];
     return `<div style="position:relative;width:100%;max-width:360px;aspect-ratio:360/360;margin:0 auto;border-radius:18px;background:linear-gradient(180deg,#3d6b4a,#2a4f36);box-shadow:inset 0 0 0 3px #1a2f22;overflow:hidden">
       <div style="position:absolute;left:4%;right:4%;top:4%;height:6%;border-radius:8px;background:repeating-linear-gradient(90deg,#9b7a55 0 12px,#8a6a48 12px 24px)"></div>
@@ -2745,8 +2819,8 @@ function villageLife(){
     Array.from({length:12},(_,i)=>'<i style="left:'+(9+i*37%83)+'%;top:'+(16+i*13%70)+'%;animation-delay:-'+i*1.3+'s"></i>').join('')+'</div>';
 }
 function vReady(){return S.vil.plots.some(p=>p.t&&vStock(p)>=5);}
-function openVillage(){$('#villScr').classList.remove('hidden');renderVillage();}
-function renderVillage(){const V=S.vil,el=$('#villScr');const tabs=[['dorf','🏡','Dorf'],['bew','🐾','Bewohner'],['shop','🏪','Dorfladen'],['info','ℹ️','So geht’s']];
+function openVillage(){showMenuScreen('villScr');renderVillage();}
+function renderVillage(){const V=S.vil,el=$('#villScr');prepareMenuScreen(el,'village:'+V.tab);const tabs=[['dorf','🏡','Dorf'],['bew','🐾','Bewohner'],['shop','🏪','Dorfladen'],['info','ℹ️','So geht’s']];
   const used=V.plots.filter(p=>p.b).length,maxB=3+V.lv*2;let body='';
   if(V.tab==='dorf'){
     body=`<div class="scene sc-dorf" data-light="${villageLight(new Date().getHours())}"><div class="stage"><img src="img/dorftal.webp" alt="" draggable="false"><div class="vGreen">${villageDecor(V.lv)}</div>${villageLife()}${V.plots.map((p,i)=>{const sp=SCSPOTS.dorf[i];if(!sp)return '';
@@ -2780,7 +2854,7 @@ function villPlot(i){const V=S.vil,p=V.plots[i],maxB=3+V.lv*2;
   const d=VB[p.b],cost=Math.round(80*Math.pow(1.6,p.lv)),maxLv=p.b==='rathaus'?10:V.lv*2+1;
   modal(d[0],`<div class="card stack"><div class="row">${villageIcon(p.b)}<div class="grow"><b>Stufe ${p.lv}</b><div class="sm muted">${d[4]}</div></div></div>${vRate(p)?`<span class="sm num">Produktion: ${vRate(p).toFixed(0)} 🪙 pro 10 min · Lager ${vCap()} h</span>`:''}${d[2]?`<span class="sm">Bewohner: ${p.w?HEROES[p.w].n:'keiner'} · bestes Element: ${ELEM[d[2]].g} ${ELEM[d[2]].n}</span>`:''}</div>
    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn small" id="vUp" ${p.lv>=maxLv?'disabled':''}>${p.lv>=maxLv?(p.b==='rathaus'?'Maximal':'Erst Rathaus ausbauen'):'Ausbauen · '+cost+' 🪙'}</button>${d[2]?'<button class="btn small blue" id="vW">Bewohner wählen</button>':''}</div>`,b=>{
-   b.querySelector('#vUp').onclick=()=>{if(V.coins<cost){toast('Nicht genug Dorfmünzen.');return;}villageChange(()=>{V.coins-=cost;p.lv++;if(p.b==='rathaus')V.lv=p.lv;});toast(d[0]+' Stufe '+p.lv);closeModal();renderVillage();};
+   b.querySelector('#vUp').onclick=()=>{if(V.coins<cost){toast('Nicht genug Dorfmünzen.');return;}villageChange(()=>{V.coins-=cost;p.lv++;if(p.b==='rathaus')V.lv=p.lv;});closeModal();renderVillage();toast(d[0]+' Stufe '+p.lv);};
    const w=b.querySelector('#vW');if(w)w.onclick=()=>{const free=Object.keys(S.owned).filter(k=>!V.plots.some(q=>q.w===k)||p.w===k);
      modal('Bewohner wählen',`<ul class="list">${free.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" data-w="${k}" style="width:40px;height:40px"></canvas><span><b>${HEROES[k].n}</b> ${ELEM[HEROES[k].el].g}<small>${HEROES[k].el===d[2]?'passendes Element: +50 %':'+15 %'}</small></span></button></li>`).join('')}</ul>`,b2=>{b2.querySelectorAll('canvas[data-w]').forEach(c=>portrait(c,c.dataset.w,'#29368c'));b2.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{villageChange(()=>{p.w=x.dataset.k;});closeModal();renderVillage();});});};});
 }

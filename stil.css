@@ -1781,6 +1781,28 @@ body.story #map,body.story #home{display:none!important}
  #meta [data-motion=back] .sheet .body{animation:menuStep .16s ease-out;--step-x:-16px}
 }
 @keyframes menuStep{from{transform:translate(var(--step-x,0),var(--step-y,0));opacity:.6}}
+
+/* Menuwechsel ersetzen Inhalte sofort; nur kleine Belohnungseffekte animieren sich. */
+#meta .view{isolation:isolate}
+#meta .view[data-tab]{background-color:#b9dcae}
+#meta .view.vin,#meta .screen,#meta .scrim,#meta .sheet,#meta .sheet .body,#meta .popw,#meta #resOver .over{animation:none!important;opacity:1;transform:none}
+#meta .scrim:not(.pop-scrim){background:#102e2a!important}
+#meta .sheet{position:relative;isolation:isolate;overflow:hidden}
+#meta .sheet .body{flex:1 1 auto;min-height:0}
+#meta .sheet .body:has(.scene,#modiv){background-color:#102e2a!important}
+#meta .screen{background-color:#102e2a;isolation:isolate}
+#meta .popw{display:flex;flex-direction:column;max-height:calc(100% - 46px);min-height:0}
+#meta .popw .pop-b{min-height:0;overflow-y:auto}
+#meta #resOver .over{background-color:#091c24}
+#meta #resOver .ocard{max-height:100%;overflow:auto}
+/* Der aktive Screen reserviert eine Meldungszeile – keine Überlagerung von Header oder Tabs. */
+#meta #toastRoot{display:flex;flex:0 0 auto;justify-content:center;align-items:center;min-width:0;padding:7px 12px 9px;position:relative;z-index:3;pointer-events:none;background:#103831}
+#meta #toastRoot:empty{display:none}
+#meta .popw>#toastRoot,#meta .ocard>#toastRoot{background:transparent;padding:9px 3px 4px}
+#meta #toastRoot .toast{position:relative;left:auto;top:auto;transform:none;max-width:100%;width:fit-content;margin:0;padding:8px 13px;color:#fff4d8;background:#163d34!important;border:1px solid #e8bc73!important;box-shadow:0 2px 6px #051c20aa!important;border-radius:12px!important;font:800 13px/1.25 var(--font-b);overflow-wrap:anywhere;opacity:1;transition:opacity .18s ease-out;animation:none!important}
+#meta #toastRoot .toast.toast-out{opacity:0}
+#meta #toastRoot.toast-battle{position:absolute;left:8px;right:8px;top:104px;background:transparent;padding:0;z-index:60}
+@media(prefers-reduced-motion:reduce){#meta #toastRoot .toast{transition:none}}
 #meta .sheet .body :is(.prefs .card,.pf-card,.mail-it,.pf-st>div,.card:has(#quick,#cpy)){
  background:linear-gradient(#fffaf0,#ffefcf)!important;border-radius:16px;
  box-shadow:inset 0 0 0 2px #fff9e6,0 0 0 1.5px #bc8e4b,0 4px 0 #97653a!important
