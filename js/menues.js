@@ -10,10 +10,26 @@ const gates={ausr:1,daily:1,dailyOld:1,woche:1,erfolge:1,modi:2,dun:2,turm:2,wel
   unter:3,mine:3,begl:3,gilde:4,events:4,glueck:4,startp:4};
 const retired=new Set(['rad','rang','arena','dorf','kerker','news','discord','freunde','chat',
   'sprint','kalender','modiList','unterOld','tiefenwerk','event']);
+// Nur Spielstände vor Einführung der Vorschau anhand ihrer Bestände einstufen.
+// Neue Profile haben bereits Startjuwelen und Spitzhacken.
+function legacyAccess(o){
+  const keep=new Set();
+  if(o.lv>=10)return Object.keys(gates);
+  if(Object.values(o.gemLv||{}).some(n=>n>0)||Object.values(o.gems||{}).some(n=>n>0)||o.forgedItems>0)keep.add('ausr');
+  if(o.mine?.picks>0||o.mine?.depth>0||o.crystals>0||o.tw?.r?.some(n=>n>0)){
+    keep.add('unter');keep.add('mine');
+  }
+  if(Object.keys(o.compOwn||{}).length||o.ticketsB>0)keep.add('begl');
+  if(o.guild?.coins>0||o.guild?.lv>1||o.guild?.xp>0||o.guild?.boss?.my>0||
+      Object.values(o.guild?.tech||{}).some(n=>n>0))keep.add('gilde');
+  if(o.tower?.best>0||o.wb?.record>0||Object.values(o.dun||{}).some(d=>d[0]>0))
+    for(const k of ['modi','turm','dun','weltboss'])keep.add(k);
+  return [...keep];
+}
 function available(key){
   if(!ENABLE_V2_MODES&&retired.has(key))return false;
   const w=gates[key];
-  return !w||unlockAll||S.ch>w||(S.ch===w&&(w>1||S.lvl>=5));
+  return !w||unlockAll||S.keptModes?.includes(key)||S.ch>w||(S.ch===w&&(w>1||S.lvl>=5));
 }
 function firstGoal(k){return available(k==='up'?'ausr':k);}
 function migrateSolo(){
@@ -227,6 +243,7 @@ const S={
 };
 // Nur vor der ersten Wahl aufrufen. Geladene Profile bleiben unangetastet.
 function newPlayer(){
+  S.keptModes=[];
   Object.assign(S,{
     name:'Abenteurer',lv:1,pxp:0,sta:70,gold:500,dia:0,sp:0,offline:Date.now(),
     ticketsH:1,ticketsB:0,hammers:3,marks:0,pity:0,glDia:0,glPh:0,glCloud:false,glReceipt:null,eventPity:0,faT:0,stones:0,
@@ -667,12 +684,26 @@ window.addEventListener('resize',()=>{try{fitTop();}catch(e){}});
 
 /* ---------- Ansichten ---------- */
 let pvRAF=0;
+const unlockWorld=key=>gates[key]===1?'1-5':gates[key]+'-1';
+function previewMode(button,key){
+  const locked=!available(key);
+  button.classList.toggle('modeLocked',locked);
+  button.querySelector('.modeLock')?.remove();
+  if(!locked){button.removeAttribute('aria-label');return;}
+  const world=unlockWorld(key);
+  const hint='Freischaltung ab Welt '+world;
+  button.setAttribute('aria-label',button.textContent.trim().split('\\n')[0]+' · '+hint);
+  button.insertAdjacentHTML('beforeend','<i class="modeLock" aria-hidden="true">'+GameIcon('lock',22)+'</i>');
+  const note=button.querySelector('small');
+  if(note)note.textContent='Ab '+world;
+}
+function lockedHint(key){
+  toast('Freischaltung ab Welt '+unlockWorld(key));
+}
 function render(){
   if(!['home','fa','zieh','ausr','unter','gilde','shop'].includes(S.tab)||!available(S.tab)&&!(S.tab==='ausr'&&S.asub==='held'))S.tab='home';
   const tabs=[...document.querySelectorAll('#nav .tab')];
-  for(const t of tabs)t.style.setProperty('display',available(t.dataset.tab)?'':'none','important');
-  $('#nav').style.gridTemplateColumns='repeat('+tabs.filter(t=>available(t.dataset.tab)).length+',minmax(0,1fr))';
-
+  for(const t of tabs)previewMode(t,t.dataset.tab);
   const view=$('#view'),page=S.tab+(S.tab==='ausr'?':'+S.asub:S.tab==='shop'?':'+shopSeg:'');
   const changed=view.dataset.toastPage!==page;if(changed&&toastRoot.parentNode===toastPhone)leaveToastScope();
   view.dataset.toastPage=page;
@@ -1223,6 +1254,7 @@ function viewHome(v){
        <button class="qbtn" id="soloHero"><span class="g"><img class="ii" src="${heroArt(S.main)}" alt=""></span>Held</button>
        <button class="qbtn" data-m="offline"><span class="g"><img class="ii" src="img/icons/chest_wood.webp" alt=""></span><span>Offline<small class="num">${Math.floor(om/60)} h ${om%60} min</small></span></button>
        <button class="qbtn" data-m="modi"><span class="g"><img class="ii" src="img/icons/nav_adventure.webp" alt=""></span><span>Abenteuer<small>Modi</small></span></button>
+       <button class="qbtn" data-m="unter"><span class="g"><img class="ii" src="img/icons/nav_underground.webp" alt=""></span><span>Untergrund<small>Mine &amp; Totems</small></span></button>
        <button class="qbtn" data-m="begl"><span class="g"><img class="ii" src="img/c_drache.webp" alt="" style="border-radius:8px"></span><span>Begleiter<small class="num">${S.comp.filter(Boolean).length}/3 aktiv</small></span></button>
      </div>
    </div>
@@ -1243,7 +1275,12 @@ function viewHome(v){
   $('#friend').onclick=()=>heroClearing();
   v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>MODALS[b.dataset.m]());
   $('#soloHero').onclick=()=>{S.asub='held';S.tab='ausr';render();};
-  v.querySelectorAll('[data-m]').forEach(b=>{if(!available(b.dataset.m))b.remove();});
+  v.querySelectorAll('[data-m]').forEach(b=>{
+    const key=b.dataset.m;
+    if(available(key))return;
+    if(!['modi','unter'].includes(key)){b.remove();return;}
+    previewMode(b,key);b.onclick=()=>lockedHint(key);
+  });
   if(available('daily'))v.querySelector('[data-m="loginHome"]')?.remove();
 
   const quick=v.querySelector('.quick');
@@ -1372,7 +1409,7 @@ function viewHeld(v){
   $('#slMain').onclick=()=>pickMain();
   const hs=$('#heroes');Object.keys(HEROES).forEach(k=>{const h=HEROES[k],own=S.owned[k];const d=document.createElement('div');d.className='hcard'+(own?'':' off');d.style.setProperty('--rc',RAR[h.rar||1].c);
     const need=own&&own<HMAX?HSTAR[own]:0,fr=(S.hfr||{})[k]||0;
-    d.innerHTML=`<canvas width="128" height="128"></canvas>${heroCan(k)?'<span class="h-up">▲</span>':''}<span>${h.n}</span>${own?starHtml(own)+`<span class="h-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i></span>`:`<span class="stars">\ud83d\udd12 ${h.rar===5?'Zurzeit nicht verfügbar':h.rar?'Ziehung':'Story'}${h.later?' · Monat 2–3':''}</span>`}`;
+    d.innerHTML=`<canvas width="128" height="128"></canvas>${heroCan(k)?'<span class="h-up">▲</span>':''}<span>${h.n}</span>${own?starHtml(own)+`<span class="h-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i></span>`:`<span class="stars">\ud83d\udd12 ${h.later?'Demnächst':h.rar===5?'Zurzeit nicht verfügbar':h.rar?'Ziehung':'Story'}</span>`}`;
     d.onclick=()=>heroDetail(k);if(heroCan(k))d.classList.add('can');hs.appendChild(d);portrait(d.querySelector('canvas'),k);});
   $('#pull').onclick=()=>{document.querySelector('#modalRoot .scrim')&&closeModal();document.querySelector('[data-tab=zieh]').click();};
 }
@@ -1444,6 +1481,7 @@ function viewAusrHub(v){
   if(!T.some(([k])=>k===S.asub))S.asub=T[0][0];
   zlEnsure();
   v.innerHTML=`<div class="seg" style="margin-top:4px">${T.map(x=>`<button data-a="${x[0]}" class="${S.asub===x[0]?'on':''}" style="position:relative">${x[1]}${x[0]==='buch'&&bookReady().length?'<i class="dot" style="top:-2px;right:-2px;width:9px;height:9px"></i>':''}</button>`).join('')}</div><div id="asub"></div>`;
+  if(T.length===1)v.querySelector('.seg').remove();
   v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S.asub=b.dataset.a;render();});
   ({ruest:viewRuest,held:viewHeld,tuerme:viewTuerme,begl:viewBegl,juwel:viewJuwel,buch:viewBuch})[S.asub]($('#asub'));
 }
@@ -2048,7 +2086,7 @@ function offerIcon(i){
   const stack=n>=28?3:n>=13?2:1;
   return '<span class="callPack">'+GameIcon('hero-ticket',30+stack*3).repeat(stack)+'</span>';
 }
-function shopList(items,cur,variant=''){return `<ul class="list ${variant}">${items.map(i=>`<li class="rank" style="grid-template-columns:50px minmax(0,1fr) auto"><span class="sh-ic">${offerIcon(i)}</span><span>${shopAmount(i[1])}</span><button class="btn small gold" onclick="this.disabled=true;this.textContent='Gekauft'">${i[2]} <span class="cost">${cur}</span></button></li>`).join('')}</ul>`;}
+function shopList(items,cur,variant=''){return `<ul class="list ${variant}">${items.map(i=>`<li class="rank" style="grid-template-columns:50px minmax(0,1fr) auto"><span class="sh-ic">${offerIcon(i)}</span><span>${variant==='diamond-shop'?i[1]:shopAmount(i[1])}</span><button class="btn small gold" onclick="this.disabled=true;this.textContent='Gekauft'">${i[2]} <span class="cost">${cur}</span></button></li>`).join('')}</ul>`;}
 
 let shopSeg='tag';
 const DSHOP=[['\ud83c\udf9f\ufe0f','Helden-Ticket',150,5,()=>S.ticketsH++],['\ud83d\udc1d','Begleiter-Ticket',120,5,()=>S.ticketsB++],['\ud83d\udcdc','Fähigkeiten-Tickets ×10',100,3,()=>S.faT+=10],['\ud83d\udd28','Schmiedehämmer ×20',150,2,()=>S.hammers+=20],['\u26cf\ufe0f','Spitzhacken ×15',120,2,()=>S.mine.picks+=15],['\ud83d\udd29','Schmiedesteine ×20',120,2,()=>S.stones+=20],['\u2728','Essenz ×30',100,2,()=>S.essenz+=30]];
@@ -2062,7 +2100,7 @@ function viewShop(v){
     c.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ds,x=DSHOP[i];if(S.dia<x[2]||(S.dshop[i]||0)>=x[3])return;S.dia-=x[2];S.dshop[i]=(S.dshop[i]||0)+1;x[4]();toast('Gekauft: '+x[1]);render();});
     const f=$('#free');if(f)f.onclick=()=>{if(S.freePack||!f.isConnected)return;const before=rewardSnapshot();S.freePack=true;S.hammers+=3;S.dia+=20;saveGame();render();showRewards(before,'Gratis-Paket');};}
   if(shopSeg==='dia'){c.innerHTML=`
-    <h2 class="sec">Diamanten kaufen <span class="sm muted" style="font-family:var(--font-b)">· erster Kauf je Paket doppelt</span></h2>${shopList([['\ud83d\udc8e','80 Diamanten','0,99 €','diamond-small'],['\ud83d\udc8e','500 Diamanten','4,99 €','diamond-pouch'],['\ud83d\udc8e','1.100 Diamanten','9,99 €','diamond-chest'],['\ud83d\udc8e','2.400 Diamanten','19,99 €','diamond-chest'],['\ud83d\udc8e','6.500 Diamanten','49,99 €','diamond-vault'],['\ud83d\udc8e','14.000 Diamanten','99,99 €','diamond-vault']],'','diamond-shop')}`;}
+    <h2 class="sec">Diamanten kaufen <span class="sm muted" style="font-family:var(--font-b)">· erster Kauf je Paket doppelt</span></h2>${shopList([['\ud83d\udc8e','80 Diamanten','0,99 €','diamond-small'],['\ud83d\udc8e','500 Diamanten','4,99 €','diamond-pouch'],['\ud83d\udc8e','1.100 Diamanten','9,99 €','diamond-chest'],['\ud83d\udc8e','2.400 Diamanten','19,99 €','diamond-vault'],['\ud83d\udc8e','6.500 Diamanten','49,99 €','diamond-vault'],['\ud83d\udc8e','14.000 Diamanten','99,99 €','diamond-vault']],'','diamond-shop')}`;}
 }
 
 /* ---------- Modals ---------- */
@@ -2192,7 +2230,7 @@ const MODALS={
     if(calendar())saveGame();const P=S.passes;
     const rows=[
       ['M','Monatspass','4,99 €','diamond-vault','Höchste Tagesbelohnung',100,()=>P.monat,()=>{P.monat=true;S.dia+=300;},'claimedM','Sofort 300 Diamanten','blue'],
-      ['P','Privilegienpass','9,99 €','crown','Mehr Komfort',60,()=>S.priv,()=>{S.priv=true;S.staMax=100;},'claimedP','100 Ausdauer-Maximum · Modi 4× · Tempo ×2 · 24 Std Offline · Lager 40','gold'],
+      ['P','Privilegienpass','9,99 €','trophy','Mehr Komfort',60,()=>S.priv,()=>{S.priv=true;S.staMax=100;},'claimedP','100 Ausdauer-Maximum · Modi 4× · Tempo ×2 · 24 Std Offline · Lager 40','gold'],
       ['W','Werbefrei-Karte','7,99 €','shield','Dauerhaft',20,()=>S.adFree,()=>{S.adFree=true;},'claimedW','Werbe-Belohnungen ohne Werbung · +10 % Patrouille','jade']
     ];
     const g=()=>`<section class="s3-scene s3-passes">${rows.map(r=>{const own=r[6](),cl=P[r[8]];return `<article class="s3-pass-card"><div class="s3-pass-banner ${r[10]}"><div><span class="s3-kicker">${r[4]}</span><h2>${r[1]}</h2>${own?'<span class="s3-active">Aktiv</span>':''}</div>${GameIcon(r[3],78)}</div><div class="s3-pass-benefits"><div>${GameIcon(r[0]==='M'?'gift':'shield',32)}<div><small>${r[0]==='M'?'Sofort-Belohnung':'Extras'}</small><b>${r[9]}</b></div></div><div>${GameIcon('diamond',32)}<div><small>Täglich</small><b>+${r[5]} Diamanten</b></div></div></div><div class="s3-pass-action">${own?`<button class="btn gold" data-cl="${r[0]}" ${cl?'disabled':''}>${cl?'✓ Heute abgeholt':'Täglich abholen'}</button>`:`<button class="btn gold" data-buy="${r[0]}">${r[2]}</button>`}</div></article>`;}).join('')}<div class="s3-note">Testversion: Es wird kein Geld abgebucht.</div></section>`;
@@ -2300,20 +2338,38 @@ const MODALS={
       if(d===1)S.dia+=100;if(d===2)S.ticketsH+=3;if(d===3)S.hammers+=20;if(d===4)S.ticketsB+=3;if(d===5)S.bag.truheJ++;if(d===6)S.faT+=10;if(d===7)heroGive('orang');
       saveGame();refreshTop();b.innerHTML=seg+g();m(b);showRewards(before,'Login-Geschenk · Tag '+d,{emblem:d===7?'crown':'gift'});});});},
   erfolge(seg,bind){const A=achievementRows();
-   const g=()=>`<p class="sm muted" style="margin:0 2px 8px">Persönliche Erfolge geben Diamanten. Die ersten 3 Spieler des Servers erscheinen zusätzlich im Erfolgs-Chat.</p><ul class="list">${goalOrder(A,a=>a[2]>=a[3],a=>S.achClaimed2[a[0]]).map(({row:a})=>{const done=a[2]>=a[3],cl=S.achClaimed2[a[0]];return `<li class="rank milestone" style="grid-template-columns:1fr auto"><span>${a[1]} <span class="tag sm">${a[4]}</span><br><span class="sm muted num">${fmt(Math.min(a[2],a[3]))}/${fmt(a[3])} · +80 \ud83d\udc8e</span>${goalBar(a[2],a[3])}</span><button class="btn small ${cl?'':'gold'}" data-ac="${a[0]}" ${!done||cl?'disabled':''}>${cl?'✓ Abgeholt':done?'Abholen':'Offen'}</button></li>`;}).join('')}</ul>`;
+   const g=()=>`<p class="sm muted" style="margin:0 2px 8px">Persönliche Erfolge geben Diamanten.</p><ul class="list">${goalOrder(A,a=>a[2]>=a[3],a=>S.achClaimed2[a[0]]).map(({row:a})=>{const done=a[2]>=a[3],cl=S.achClaimed2[a[0]];return `<li class="rank milestone" style="grid-template-columns:1fr auto"><span>${a[1]} <span class="tag sm">${a[4]}</span><br><span class="sm muted num">${fmt(Math.min(a[2],a[3]))}/${fmt(a[3])} · +80 \ud83d\udc8e</span>${goalBar(a[2],a[3])}</span><button class="btn small ${cl?'':'gold'}" data-ac="${a[0]}" ${!done||cl?'disabled':''}>${cl?'✓ Abgeholt':done?'Abholen':'Offen'}</button></li>`;}).join('')}</ul>`;
    modal('Ziele',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-ac]').forEach(x=>x.onclick=()=>{const a=A.find(row=>row[0]===x.dataset.ac);
        if(!a||a[2]<a[3]||S.achClaimed2[a[0]])return;
        const before=rewardSnapshot();S.achClaimed2[a[0]]=1;S.dia+=80;saveGame();refreshTop();b.innerHTML=seg+g();m(b);showRewards(before,'Erfolg geschafft');});});},
   season(seg,bind){
-    const Z=S.season,fr=l=>l%5===0?['hero-ticket','2 Helden-Tickets']:['gold-coins','5.000 Gold'],pr=l=>l%5===0?['diamond','150 Diamanten']:['ability-scroll','2 Fähigkeiten-Tickets'];
+    const Z=S.season;
+    const ready=()=>Array.from({length:Math.min(30,Z.lv)},(_,i)=>i+1)
+      .flatMap(l=>Z.prem?['f'+l,'p'+l]:['f'+l]).filter(k=>!Z.claimed[k]);
+    const fr=l=>l%5===0?['hero-ticket','2 Helden-Tickets']:['gold-coins','5.000 Gold'],pr=l=>l%5===0?['diamond','150 Diamanten']:['ability-scroll','2 Fähigkeiten-Tickets'];
     const g=()=>`<section class="s3-scene s3-passes"><article class="s3-pass-card"><div class="s3-pass-banner gold"><div><span class="s3-kicker">Saison 1</span><h2>Stufe ${Z.lv}/30</h2><small>${Z.lv===30?'Höchste Stufe erreicht':Z.xp+'/100 Saison-EP'}</small></div>${GameIcon('trophy',78)}</div><div class="s3-pass-progress"><div class="s3-meter"><i style="width:${Z.lv===30?100:Z.xp}%"></i></div><small>+10 Saison-EP je Tagesaufgabe</small></div>
       <div class="s3-pass-action">${Z.prem?'<span class="s3-active">Premium aktiv</span>':'<button class="btn gold" id="sPrem">Premium · 9,99 €</button>'}</div></article>
+      ${ready().length>=2?'<button class="btn gold" id="seasonAll">Alle abholen</button>':''}
       <div class="sprow s3-season-label"><span></span><b>Gratis</b><b>Premium</b></div><div class="s3-season-track">${Array.from({length:30},(_,i)=>i+1).map(l=>{const ok=l<=Z.lv,f=fr(l),p=pr(l),cf=Z.claimed['f'+l],cp=Z.claimed['p'+l];const cell=(r,done,ready,key)=>`<button class="spc ${done?'done':ready?'ok':'lock'}" data-s${key}="${l}" ${!ready||done?'disabled':''}>${GameIcon(r[0],26)}<span>${r[1]}</span><small>${done?'✓ Abgeholt':ready?'Abholen':'Gesperrt'}</small></button>`;return `<div class="sprow s3-season-row ${l%5===0?'milestone':''}"><span class="n">${l}</span>${cell(f,cf,ok,'f')}${cell(p,cp,ok&&Z.prem,'p')}</div>`;}).join('')}</div>
       ${devMode?'<button class="btn small" id="sXp">Test: +1 Stufe</button>':''}<div class="s3-note">Testversion: Es wird kein Geld abgebucht.</div></section>`;
     modal('Pässe',seg+g(),function m(b){bind(b);const rr=()=>{saveGame();refreshTop();b.innerHTML=seg+g();m(b);};const p2=b.querySelector('#sPrem');if(p2)p2.onclick=()=>{if(!b.isConnected||Z.prem)return;Z.prem=true;rr();toast('Premium-Testpass freigeschaltet');};
       const test=b.querySelector('#sXp');if(test)test.onclick=()=>{Z.lv=Math.min(30,Z.lv+1);rr();};
-      b.querySelectorAll('[data-sf]').forEach(x=>x.onclick=()=>{const l=+x.dataset.sf;if(!b.isConnected||l<1||l>30||l>Z.lv||Z.claimed['f'+l])return;const before=rewardSnapshot();Z.claimed['f'+l]=1;if(l%5===0)S.ticketsH+=2;else S.gold+=5000;rr();showRewards(before,'Saisonbelohnung');});
-      b.querySelectorAll('[data-sp]').forEach(x=>x.onclick=()=>{const l=+x.dataset.sp;if(!b.isConnected||!Z.prem||l<1||l>30||l>Z.lv||Z.claimed['p'+l])return;const before=rewardSnapshot();Z.claimed['p'+l]=1;if(l%5===0)S.dia+=150;else S.faT+=2;rr();showRewards(before,'Premium-Saisonbelohnung');});
+      function collect(key){
+        if(!b.isConnected||RewardModal.open)return;
+        const keys=ready().filter(k=>!key||key===k);
+        if(!keys.length)return;
+        const before=rewardSnapshot();
+        for(const k of keys){
+          const milestone=Number(k.slice(1))%5===0;
+          Z.claimed[k]=1;
+          if(k[0]==='f'){if(milestone)S.ticketsH+=2;else S.gold+=5000;}
+          else if(milestone)S.dia+=150;else S.faT+=2;
+        }
+        rr();showRewards(before,keys.length>1?'Saisonbelohnungen':'Saisonbelohnung');
+      }
+      const all=b.querySelector('#seasonAll');if(all)all.onclick=()=>collect();
+      b.querySelectorAll('[data-sf]').forEach(x=>x.onclick=()=>collect('f'+x.dataset.sf));
+      b.querySelectorAll('[data-sp]').forEach(x=>x.onclick=()=>collect('p'+x.dataset.sp));
     });},
   fund(seg,bind){
     const F=S.fund,steps=[[3,500],[5,800],[8,1200],[10,1600],[15,2500],[20,3500]],total=steps.reduce((a,x)=>a+x[1],0);
@@ -2766,7 +2822,7 @@ function dailyGo(t){const tab=k=>{closeModal();S.tab=k;render();};
   if(/Story|Level/i.test(t))tab('home');else if(/Schmied|Rüstung|aufwert/i.test(t)){S.asub='ruest';tab('ausr');}else if(/Mine|graben/i.test(t)){closeModal();S.tab='unter';render();}
   else if(/Patrouille/i.test(t))MODALS.offline();else if(/Weltboss/i.test(t))MODALS.weltboss();else if(/Dungeon/i.test(t))MODALS.dun();else if(/Zieh|Ticket/i.test(t))tab('zieh');else tab('home');}
 function icoOf(e,n){
-  const key=/^\d+ Helden-Tickets/.test(n||'')?'hero-ticket':/Bohrer/.test(n||'')?'drill':/Schmiedestein/.test(n||'')?'smith-stone':/Elementkern/.test(n||'')?'element-core':/Juwelen-Truhe/.test(n||'')?'diamond-chest':/Gold-Truhe/.test(n||'')?'treasure-chest':GameIcons.keyFor(e);
+  const key=/^(?:\d+ )?Helden-Ticket/.test(n||'')?'hero-ticket':/Bohrer/.test(n||'')?'drill':/Schmiedestein/.test(n||'')?'smith-stone':/Elementkern/.test(n||'')?'element-core':/Juwelen-Truhe/.test(n||'')?'diamond-chest':/Gold-Truhe/.test(n||'')?'treasure-chest':GameIcons.keyFor(e);
   return key?GameIcon(key):`<i>${GameIcons.plain(e)}</i>`;
 }
 function feedDrop(tx){if(!ENABLE_V2_MODES)return;S.serverFeed.unshift({id:'d'+Date.now(),who:(pName()+' (du)'),tx,v:10,drop:1});}
@@ -2855,7 +2911,7 @@ function coach(){
   portrait(el.querySelector('canvas'),S.main,'#29368c');
   $('#tSkip').onclick=closeCoach;
 }
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(!available(b.dataset.tab))return;const ch=S.tab!==b.dataset.tab;if(!ch&&!document.querySelector('#modalRoot .scrim')){$('#view').scrollTop=0;return;}leaveToastScope();S.tab=b.dataset.tab;closeModal();render();});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(!available(b.dataset.tab))return lockedHint(b.dataset.tab);const ch=S.tab!==b.dataset.tab;if(!ch&&!document.querySelector('#modalRoot .scrim')){$('#view').scrollTop=0;return;}leaveToastScope();S.tab=b.dataset.tab;closeModal();render();});
 document.querySelectorAll('[data-plus]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.plus;if(k==='sta')MODALS.staBuy();else MODALS.tagesshop();});
 $('#topAva').onclick=()=>MODALS.profil();
 
@@ -3786,6 +3842,7 @@ function loadGame(){try{knownSave=localStorage.getItem(SAVE_KEY);if(!knownSave)r
     if(!o||!o.fa||!o.owned||!HEROES[o.main])throw Error('Spielstand ungültig');
     // Alte Spielstände haben kein Kennzeichen. Im Zweifel Fortschritt erhalten.
     if(o.starterReady===false)return false;
+    if(!Array.isArray(o.keptModes))o.keptModes=legacyAccess(o);
     for(const k of ['guild','mine','wb','tw']){
       const defaults=S[k],old=o[k]||{};
       if(k==='guild'){
