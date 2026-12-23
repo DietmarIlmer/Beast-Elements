@@ -140,7 +140,7 @@ function register(key,label,glyphs,art,assetUrl){
  for(const glyph of glyphs?glyphs.split(' '):[])aliases.set(glyph.replace(/[\uFE0E\uFE0F]/g,''),key);
 }
 const I=(k,label,glyph,art)=>register(k,label,glyph,art);
-I('guild-coin','Gildenmünze','\ud83e\ude99',coin('gold'));
+I('guild-coin','Lager-Münze','\ud83e\ude99',coin('gold'));
 I('heart','Leben','\u2764',heart());
 I('camp','Lager','\ud83c\udfd5',tent());
 I('robot','Auto','\ud83e\udd16',robot());

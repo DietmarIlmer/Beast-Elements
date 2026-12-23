@@ -1,0 +1,128 @@
+"""Playwright-Regression für die Solo-Navigation und alte lokale Profile."""
+from schnelltest import server, browser, sync_playwright
+
+srv, url = server()
+with sync_playwright() as p:
+    b = browser(p)
+    page = b.new_page(viewport={'width': 360, 'height': 740}, is_mobile=True, has_touch=True)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(e.stack))
+    page.on('response', lambda r: errors.append(r.url) if r.status >= 400 and r.url.startswith(url) else None)
+    page.route("https://fonts.**", lambda r: r.abort())
+    page.goto(url+'?dev=1', wait_until='domcontentloaded')
+    run = page.evaluate
+    page.wait_for_selector('#picks .pick')
+    run("""() => {
+      document.querySelector('#picks .pick').click();
+      document.querySelector('#pickGo').click();
+      document.querySelector('#tSkip')?.click();
+      const S=BEMETA.S;
+      S.gold=12345;S.guild.coins=1200;S.guild.tech.fell=3;S.guild.boss.my=334;
+      delete S.guild.campClaims;delete S.guild.boss.personal;delete S.mine.pickTime;
+      S.tab='gilde';S.gtab='war';S.usub='kerker';S.crystals=120;
+      BEMETA.saveGame();
+    }""")
+    page.reload(wait_until='domcontentloaded')
+    assert run("""() => {const s=BEMETA.S;return s.gold===12345&&s.guild.coins===1200&&s.guild.tech.fell===3&&
+        s.guild.boss.personal===334&&s.tab==='home'&&s.mine.pickTime>0}""")
+    run("""() => {BEMETA.MODALS.menu();document.querySelector('#unlockAll').click()}""")
+    assert page.locator('#nav [data-tab=gilde]').is_visible() and run('BEMETA.S.ch===1')
+    page.reload(wait_until='domcontentloaded')
+    assert not page.locator('#nav [data-tab=gilde]').is_visible()
+    checks = run("""() => {
+      const {S,MODALS,render}=BEMETA, q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+      const results=[];
+      function check(ok,msg){if(!ok)throw Error(msg);results.push(msg)}
+      function click(s){
+        const el=q(s);
+        check(el&&!el.disabled,s);
+        el.click();
+        const text=q('#phone').innerText;
+        check(!/Dschungeldorf|Kerker|Gildenfestung|Ruhmeshalle|Rangliste|MaxPower|Glücksrad|Arena|Schatzkammer|Discord|Gildenspende|Lina|Koko|Tiki|Rumo/.test(text),s+' Solo '+(text.match(/Arena|Gilde|Lina|Koko|Tiki|Rumo/)||''));
+      }
+      const close=()=>q('#scrim')?.click();
+      const tab=k=>click('#nav [data-tab="'+k+'"]');
+      const home=()=>{close();tab('home')};
+      const mode=k=>click('[data-m="'+k+'"]');
+      const spot=k=>click('.spot[data-k="'+k+'"]');
+      for(const [ch,lvl,count] of [[1,1,3],[1,4,3],[1,5,4],[2,1,4],[3,1,5],[4,1,6]]){
+        Object.assign(S,{ch,lvl,tab:'home'});render();
+        check(all('#nav .tab').filter(t=>t.offsetWidth).length===count,'Navigation '+ch+'-'+lvl);
+        for(const [k,ok] of Object.entries({modi:ch>=2,begl:ch>=3,events:ch>=4,glueck:ch>=4,daily:ch>1||lvl>=5}))
+          check(!!q('[data-m="'+k+'"]')===ok,k+' '+ch+'-'+lvl);
+        tab('zieh');check(!!q('.bn-begl')===(ch>=3),'Begleiter-Ziehung');home();
+        if(lvl===1&&ch===1){
+          for(const k of ['arena','dorf','kerker','rang','chat','news','rad','dun','mine','begl','glueck','events','daily'])MODALS[k]();
+          check(!q('#scrim'),'gesperrte Direktaufrufe');
+          mode('loginHome');check(q('[data-ld]'),'Login');close();click('#soloHero');check(!q('[data-a="ruest"]'),'Held');home();
+        }
+      }
+      for(const k of ['fa','zieh','ausr','unter','gilde']){tab(k);home()}
+      for(const k of ['tagesshop','pass','offline','begl','beutel','ftue','glueck','karte']){mode(k);home()}
+      click('#topPost');click('#mailLogin');close();click('#topAva');
+      for(const k of ['konto','code','recht','epinfo','menu']){
+        click('[data-pm="'+k+'"]');close();click('#topAva');
+      }
+      close();mode('daily');
+      for(const k of ['woche','login','erf','daily'])click('[data-dt="'+k+'"]');
+      close();mode('events');check(all('[data-ev]').length===2,'Eventzahl');click('[data-ev="startp"]');close();
+      mode('events');click('[data-ev="pay"]');
+      for(const k of ['auf','shop','pak','zieh'])click('[data-et="'+k+'"]');
+      click('#evX');home();
+      for(const k of ['turm','dun','weltboss']){
+        mode('modi');check(all('.spot').length===3,'Abenteuer');spot(k);
+        if(k==='dun')check(all('[data-dp]').length===3,'Dungeons');
+        if(k==='weltboss')check(!q('#honor')&&q('#go'),'Weltboss');
+        close();
+      }
+      tab('ausr');
+      for(const k of ['held','tuerme','juwel','buch','ruest'])click('[data-a="'+k+'"]');
+      click('#look');for(const k of ['cost','frame','veh','wing'])click('[data-look="'+k+'"]');close();
+      tab('unter');check(all('.spot').length===2,'Untergrund');spot('staerke');click('[data-tk]');close();
+      spot('mine');click('#mineUp summary');click('[data-mine-up="0"]');click('[data-mine-up="1"]');
+      check(S.tw.r[0]===1&&S.tw.r[1]===1&&S.crystals===114,'Upgrades');click('.mc.can');close();
+      tab('gilde');check(all('.spot').length===4,'Lager');spot('boss');check(q('#campFight'),'Titan');close();
+      spot('shop');click('[data-gbuy="steine"]');check(S.guild.coins===1050,'Kauf');close();
+      spot('tech');click('[data-tc="krallen"]');check(S.guild.tech.krallen===1&&S.guild.coins===950,'Forschung');close();
+      S.dailies[0][1]=1;spot('aufg');click('[data-camp="0"]');check(S.guild.coins===1010,'Lager-Auftrag');
+      return results.length;
+    }""")
+    # Nur die Ergebnisse der 3D-Kämpfe simulieren. Menü, Buchung und Rückweg sind echt.
+    run("""() => {
+      const {S,MODALS}=BEMETA, q=s=>document.querySelector(s);
+      const click=s=>q(s).click(),close=()=>q('#scrim')?.click();
+      const check=(v,m)=>{if(!v)throw Error(m)};
+      const engine=window.BE3D;
+      try{
+        let fight;
+        window.BE3D={ready:true,boss:async o=>{fight=o},trial:o=>{fight=o}};
+        close();
+        click('[data-k="boss"]');click('#campFight');
+        const coins=S.guild.coins,dia=S.dia;
+        check(fight.onStart()&&fight.onStart()&&S.guild.boss.tries===1,'Versuch doppelt');
+        fight.onEnd({dmg:66000});
+        check(S.guild.coins===coins+40&&S.dia===dia+300&&S.guild.boss.personal===66000,'Titan');
+        close();click('#nav [data-tab="home"]');
+        MODALS.weltboss();click('#go');fight.onEnd({quit:true});
+        check(S.wb.tries===3,'Abbruch');
+        click('#go');fight.onStart();fight.onEnd({dmg:35000});
+        check(S.wb.best===35000&&S.wb.tries===2&&S.dia===dia+450,'Weltboss');
+        click('#ovOk');close();
+        MODALS.turm();click('#tFight');fight.onEnd({win:true,kills:5});
+        check(S.tower.floor===2,'Turm');click('#ovOk');close();
+        for(const k of ['gold','stein','juwel']){
+          MODALS.dun();click('[data-dp="'+k+'"]');fight.onEnd({win:true,kills:5});
+          click('#ovOk');click('[data-ds="'+k+'"]');close();
+          check(S.dun[k][0]===1&&S.dun[k][1]===1,k);
+        }
+        S.calendarDay--;MODALS.daily();
+        check(!S.guild.campClaims[0]&&S.guild.boss.personal===0&&S.wb.best===0&&S.wb.record===35000,'Tageswechsel');
+        close();MODALS.glueck();S.marks=11;close();MODALS.glueck();click('#spin');
+        check(S.marks===10&&S.glReceipt,'Glücksmaschine');
+      }finally{window.BE3D=engine;}
+    }""")
+    page.wait_for_timeout(550)
+    assert not errors, errors
+    print(checks, 'Prüfungen erfolgreich')
+    b.close()
+srv.shutdown()
