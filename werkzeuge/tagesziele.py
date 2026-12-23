@@ -18,6 +18,8 @@ def pruefen(b, url, w, h):
         window.initial=JSON.parse(JSON.stringify(S));
         MODALS.daily();
     }""")
+    assert '3.000' in pg.inner_text('.qlist')
+    assert '5.000 Gold' in pg.inner_text('#mbody')
     assert '3 Aufgaben + 1 Truhe' in pg.inner_text('.dayCollect')
     assert pg.locator('#dayAll').bounding_box()['height'] >= 44
     assert pg.evaluate("document.querySelector('#mbody').scrollWidth<=document.querySelector('#mbody').clientWidth")
