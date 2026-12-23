@@ -20,6 +20,37 @@ html,body{margin:0;height:100%;background:#0a0e28;color:var(--ink);font-family:N
 #app button{font:inherit;color:inherit;border:0;cursor:pointer}
 #app .tb{background:var(--panel);border-radius:12px;padding:7px 10px;font-size:12px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 #app .tb.on{box-shadow:inset 0 0 0 2px var(--gold),0 3px 0 rgba(0,0,0,.35);color:var(--gold)}
+/* Die Story-Hinweise lassen die vier Tasten oben rechts frei. */
+body.story #app #toast{
+  top:max(22%,calc(146px + env(safe-area-inset-top)));left:12px;right:110px;
+  width:fit-content;max-width:calc(100% - 126px);margin-inline:auto;transform:none;
+  padding:7px 12px;font-size:13px
+}
+#app #hint[data-guide]{
+  left:auto;right:108px;bottom:calc(63px + env(safe-area-inset-bottom));transform:translateY(50%);
+  padding:9px 16px;max-width:calc(100% - 122px);border:2px solid #efc679;
+  background:linear-gradient(#235649f7,#103831fa);box-shadow:0 0 0 2px #362115,0 5px 9px #22150555;
+  color:#fff5da;border-radius:16px;text-align:left;line-height:1.3;font-size:12px;
+  text-shadow:0 1px #0a231b;transition:none
+}
+#app #hint[data-guide] b{display:block;color:#ffdf89;font-size:15px}
+#app #hint[data-guide="skill"]:after{
+  content:"";position:absolute;right:-14px;top:50%;transform:translateY(-50%);
+  border:8px solid transparent;border-left:10px solid #ffdf89;border-right:0
+}
+#app #hint[data-guide="move"]{padding-left:56px}
+#app #hint[data-guide="move"]:before{
+  content:"";position:absolute;left:11px;top:50%;margin-top:-17px;width:30px;height:30px;
+  background:#08252099;border:2px solid #a1e8c5;border-radius:50%
+}
+#app #hint[data-guide="move"]:after{
+  content:"";position:absolute;left:22px;top:50%;margin-top:-7px;width:14px;height:14px;
+  background:#ffdf89;border-radius:50%;box-shadow:0 1px 3px #071915
+}
+@media (prefers-reduced-motion:no-preference){
+  #app #hint[data-guide="move"]:after{animation:guideDrag 1.5s ease-in-out infinite}
+  @keyframes guideDrag{0%,100%{transform:translate(0)}45%,65%{transform:translate(-7px,-8px)}}
+}
 #app #joy{position:absolute;left:0;top:0;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);pointer-events:none;opacity:0;transition:opacity .12s}
 #app #joy.on{opacity:1}
 #app #hint{position:absolute;left:0;right:0;bottom:calc(120px + env(safe-area-inset-bottom));text-align:center;font-size:13px;font-weight:800;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6);pointer-events:none;transition:opacity .4s}

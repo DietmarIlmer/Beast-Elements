@@ -1754,6 +1754,51 @@ function mkUpdate(dt){if(!KAS.lv)return;const lv=KAS.lv;MK.forEach((u,i)=>{const
 function payday(){SX('coin');const li=Math.round(LAGER_INC[lagerLv-1]*(1+.05*(gS('lager')-1)));let mi=0;gold+=li;dmgNum(new THREE.Vector3(0,2.2,Z_BASE+1.5),'+'+li+' 🪙','gd');
   MINES.forEach(s=>{if(s.lv){const v=Math.round(MINE_INC[s.lv-1]*(1+.08*(gS('mine')-1)));mi+=v;gold+=v;dmgNum(new THREE.Vector3(s.x,1.2,s.z),'+'+v+' 🪙','gd');emit(new THREE.Vector3(s.x,.8,s.z),{n:8,col:[0xffc93a,0xfff1a0],tex:TEX.star,spd:2.5,life:.7,size:.3,end:.1,lift:1.5});}});
   return [li,mi];}
+// Kleine Hilfen nur in der ersten Story-Welle. Die Wellenansage bleibt frei.
+let firstGuide=null;
+function guideStep(kind){
+  const hint=$('#hint');
+  if((hint.dataset.guide||'')===kind)return;
+  hint.hidden=!kind;
+  if(!kind){
+    delete hint.dataset.guide;
+    hint.style.opacity=0;
+    return;
+  }
+  hint.dataset.guide=kind;
+  hint.innerHTML=kind==='move'
+    ? '<b>Zum Laufen ziehen</b>Du greifst automatisch an'
+    : '<b>'+KIT[heroEl()].s+'</b>Jetzt antippen';
+  hint.style.opacity=1;
+}
+function endGuide(){
+  if(!firstGuide)return;
+  firstGuide=null;
+  guideStep('');
+}
+function updateGuide(dt){
+  if(!firstGuide)return;
+  if(!STORY||phase!=='kampf'||wave!==1||autoF||hero.dead>0||hero.s1>0)return endGuide();
+  if(state!=='play'||kongShot||teles.length||enemies.some(e=>e.type==='boss')){
+    guideStep('');
+    return;
+  }
+  const g=firstGuide,p=hero.obj.position;
+  g.age+=dt;
+  if(g.age>=14)return endGuide();
+  if(Math.hypot(p.x-g.x,p.z-g.z)>.35||g.age>=5)g.moved=true;
+  // Der Daumen und der Joystick haben Vorrang vor dem Hinweis.
+  if(joy.id!==null)return guideStep('');
+  if(!g.moved)return guideStep('move');
+  // Der erste Gegner entsteht hinter dem oberen Bildrand. Erst auf die
+  // Taste zeigen, wenn das Ziel unterhalb der oberen Leiste zu sehen ist.
+  const visible=enemies.some(e=>{
+    if(e.hp<=0||e.under||!e.g.visible)return false;
+    const v=g.screen.copy(e.g.position).project(camera);
+    return Math.abs(v.x)<.85&&v.y<.64&&v.y>-.6&&Math.abs(v.z)<1;
+  });
+  guideStep(visible?'skill':'');
+}
 function firstBuild(){return firstChapter()&&CUR.l===0&&wave===0;}
 function startBau(){
   $('#fightB').textContent='⚔️ Kampf starten';
@@ -1773,7 +1818,11 @@ function startKampf(){if(phase!=='bau'||state!=='play')return;
   const intro=firstBuild();
   closeBau();phase='kampf';fightT=0;$('#fight').style.display='none';$('.skills').style.visibility='';nextWave();
   if(STORY?.ch&&!WB&&!ARENA)window.SFX?.refrain?.(WI,wave);
-  if(intro)toast(autoF?'Auto kämpft. Ziehen übernimmt die Steuerung.':'Ziehen zum Laufen · Angriff automatisch',3200);
+  if(intro&&!autoF){
+    const p=hero.obj.position;
+    firstGuide={age:0,x:p.x,z:p.z,moved:false,screen:new THREE.Vector3()};
+    updateGuide(0);
+  }
 }
 $('#fightB').onclick=startKampf;
 
@@ -2053,6 +2102,7 @@ function releaseFx(f){
 }
 function recycleSprite(s){s.removeFromParent();ppool.push(s);}
 function clearBattleEffects(){
+  endGuide();
   timers.length=0;
   clearZones();clearBlades();
   releaseMesh(klDisc);klDisc=klC=null;
@@ -2931,6 +2981,7 @@ function step(dt){if(state!=='play'||kongShot)dodgeHint.hidden=true;if(kongShot)
     else{const o=hero.obj.position;let dr=0-hero.obj.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));hero.obj.rotation.y+=dr*Math.min(1,dt*6);
       if(state==='win'){camera.position.lerp(new THREE.Vector3(o.x,11,o.z+12),Math.min(1,dt*1.1));camTgt.lerp(new THREE.Vector3(o.x,1,o.z),Math.min(1,dt*2));camera.lookAt(camTgt);}
       else{const ax=ARENA?ARENA.x:0,tgt=new THREE.Vector3(ax+(o.x-ax)*.5,0,o.z-5);camera.position.lerp(new THREE.Vector3(ax+(tgt.x-ax)*.6,24,tgt.z+20),Math.min(1,dt*6));camTgt.lerp(tgt,Math.min(1,dt*6));camera.lookAt(camTgt);}}
+    updateGuide(dt);
     padAnim();dayNight(dt);nearBuild();gateAnim(dt);portalAnim(dt);{const al=$('#autoLbl');const on=autoF&&state==='play'&&(phase==='kampf'||!!WB)&&joy.id===null&&!lab;if(al.classList.contains('on')!==on){al.classList.toggle('on',on);if(on)$('#hint').style.opacity=0;}}const PZ=state==='choose'||state==='build';if(!PZ){bolts_fx(dt);abilFx(dt);partsUpdate(dt);}towersFx(dt);numsUpdate(dt);if(glanceBone){glanceBone.quaternion.copy(restHead);glanceBone=null;}
     hero.mixer.update(PZ?0:hitStop>0?dt*.1:dt);if(!PZ)idleGlance();if(ride){if(STORY)updateRide();else clearRide();}followCrest();followParty(dt);groundUpdate(dt);tailUpdate(dt);staffUpdate(dt);compUpdate(dt);autoHero(dt);
     $('#hpb').style.width=(hero.hp/hero.max*100)+'%';$('#baseb').style.width=Math.max(0,base.hp/base.max*100)+'%';$('#kills').textContent=kills+' besiegt';$('#gold').textContent='🪙 '+gold;kitLabels();$('#lvl').textContent=lvl+1;$('#xpi').style.width=(xp/xpNeed()*100)+'%';$('#xpt').textContent=xp+'/'+xpNeed()+' EP';
