@@ -221,6 +221,7 @@ I('lock','Gesperrt','\ud83d\udd12',lock());
 I('success','Erledigt','\u2705',check());
 I('pause','Pause','\u23f8',badge(R(19,17,9,30,'paper',2)+R(36,17,9,30,'paper',2),'dark'));
 I('thunder-hammer','Donnerhammer','',hammer());
+I('build-gold','Baugold','',hammer());
 I('hammer','Schmiedehammer','\ud83d\udd28',hammer());
 I('backpack','Beutel','\ud83c\udf92',bag());
 I('statistics','Statistik','\ud83d\udcca',chart());
@@ -345,6 +346,7 @@ const artwork = {
   "fire": "elem_fire",
   "shadow": "elem_shadow",
   "light": "elem_light",
+  "build-gold": "curr_build_gold",
   "gold": "curr_gold",
   "gold-coins": "curr_gold",
   "diamond": "curr_diamond",

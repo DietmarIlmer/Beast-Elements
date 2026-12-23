@@ -1,0 +1,46 @@
+#ldCover{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 34%,#275c49e0,#071c1bf7 72%),url(img/donnerpfad.webp) center/cover;color:#fff4d8}
+#ldCover>div{width:min(82vw,345px)}
+#ldCover small,#ldCover strong{display:block;color:#ffda75;font-weight:900;margin:9px auto}
+#ldCover h2{font:30px 'Lilita One',sans-serif;margin:8px 0 24px}
+#ldCover progress{width:85%;height:13px;border:1px solid #ffdc7f;border-radius:20px;overflow:hidden;appearance:none}
+#ldCover progress::-webkit-progress-bar{background:#0b211d}
+#ldCover progress::-webkit-progress-value{background:linear-gradient(#fff095,#ffa630)}
+#ldCover b{display:block;font:16px 'Lilita One',sans-serif;margin:8px}
+#ldCover p{margin:28px auto 0;background:#0d2826aa;padding:15px 8px;border:1px solid #fbd57655;border-radius:18px;font-size:14px}
+#app #bau{inset:auto 0 0;margin:auto;width:min(100%,470px);height:auto;max-height:51dvh;padding:14px 14px calc(13px + env(safe-area-inset-bottom));background:linear-gradient(#20483e,#0c2420)!important;border:1px solid #be9953;border-radius:23px 23px 0 0;box-shadow:0 -8px 32px #0006;gap:8px;z-index:35}
+#app #bau #bauT{font-size:21px!important;-webkit-text-stroke:0;text-shadow:0 2px #081d1c}
+#bauC{width:100%;display:grid;gap:6px;overflow:auto;overscroll-behavior:contain}
+#bauC .blueprint{display:grid;grid-template-columns:46px 1fr 85px;align-items:center;text-align:left;gap:7px;border-radius:14px;border:1px solid #efce8755;background:linear-gradient(#214a41,#132e2a);padding:8px;color:#fff4da;box-shadow:inset 0 1px #ffffff18;min-height:72px}
+#bauC .blueprint b{font:16px 'Lilita One',sans-serif}
+#bauC .blueprint small{display:block;font-size:12px;color:#bfe3d2;line-height:1.28;margin-top:3px}
+#bauC .blueprint strong,#app #bauX{background:linear-gradient(#ffe797,#fcad31);color:#2a1805;border-radius:12px;text-align:center;padding:6px;font-size:14px;font-weight:900;box-shadow:0 3px #8e511b}
+#bauC .blueprint:disabled strong{background:#435955;color:#d4dedb;box-shadow:0 2px #182122}
+#app #bauX{width:100%;min-height:38px;background:#22483e;color:#ffe099;box-shadow:inset 0 0 0 1px #af9257}
+#app:has(#bau[style*="flex"]) :is(#fight,#toast),body.wb #app :is(#gold,#baseChip,#fight,#autoBtn,#bvBtn){display:none!important}
+#app #hint,#app #hint[data-guide]{bottom:calc(22px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(90%,350px)!important;text-align:center;pointer-events:none}
+#app .skills{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+#app .skills .sk{overflow:visible!important;position:relative}
+#app .sk .cd{position:absolute;inset:-4px;height:auto!important;border-radius:50%;background:conic-gradient(#84ffe7 var(--ready),#061e20c7 0);mask:radial-gradient(closest-side,transparent calc(100% - 5px),black calc(100% - 4px));pointer-events:none}
+#app .sk:after{content:attr(data-time);position:absolute;top:15%;left:50%;transform:translateX(-50%);border-radius:14px;background:#081619de;color:white;font:16px 'Lilita One',sans-serif;padding:3px 6px;white-space:nowrap}
+#app .sk.charged:after{display:none}
+#app .skills .sk.charged{box-shadow:0 0 16px #75ffbb,0 0 4px #ffe992!important}
+#app .tbtns :is(#quitBtn,#spd,#autoF){width:36px!important;min-width:36px!important;height:36px!important;border-radius:50%!important;padding:0!important;background:linear-gradient(#21483e,#0a221f)!important;color:#ffdf92!important;box-shadow:inset 0 0 0 1px #e6b458,0 2px 6px #0007!important}
+#app .tbtns #quitBtn,#app .tbtns #autoF{font-size:0!important}
+#app #quitBtn:before{content:'×';font:26px/1 sans-serif;color:#ffd9ac}
+#app #autoF img{width:24px!important;height:24px!important}
+#app .tbtns #autoF.on{background:#14986e!important;box-shadow:0 0 10px #72ffcb!important}
+#app #bossLife{position:absolute;z-index:3;top:calc(134px + env(safe-area-inset-top));width:58%;left:21%;padding:3px;border:1px solid #ffd586;background:#280e20;border-radius:15px;overflow:hidden;text-align:center;pointer-events:none}
+#bossLife i{position:absolute;inset:0;background:linear-gradient(#ff684a,#9c1739)}
+#bossLife b{position:relative;color:white;text-shadow:0 2px 3px #160906;font:14px 'Lilita One',sans-serif}
+#app #wave .bossTrack{display:none}
+#app #dmg b.cr{font-size:28px;color:#ffdb53}
+#app #dmg b.chain{z-index:4;font-size:15px;white-space:nowrap;background:#092320de;padding:4px 8px;border-radius:14px;-webkit-text-stroke:0;color:#9befff;box-shadow:0 0 10px currentColor}
+#app #dmg b:is(.vortex,.lava){color:#ffaf57}
+#app #dmg b.eclipse{color:#ebaaff}
+#app #lvC .chainBadge{background:#0d423b!important;color:#fff5be!important;border:1px solid #78ffe2;box-shadow:0 0 10px #51ffd990;font-weight:900;padding:6px;line-height:1.25}
+#app #lvC .ic img{width:100%;height:100%;object-fit:contain}
+#app[data-phase=kampf] .tbtns{flex:0 0 36px;align-items:flex-end}
+#app[data-phase=bau] .tbtns{align-items:flex-end}
+#app:has(#lvup[style*="flex"]) :is(#toast,.skills,#bossLife){visibility:hidden}
+#app #toast{background:linear-gradient(#1b493d,#0c211f)!important;color:#ffedc5!important;border:1px solid #deb862;box-shadow:0 4px 12px #07191555!important}
+#app .blueprint .game-icon{vertical-align:middle}

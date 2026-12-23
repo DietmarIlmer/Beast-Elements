@@ -85,7 +85,7 @@ const ELEM={blitz:{n:'Blitz',c:'#ffe45c',g:'\u26a1'},feuer:{n:'Feuer',c:'#ff8a3d
 const HEROES={
   schimpanse:{n:'Schimpanse',el:'blitz',fur:'#6b4426',face:'#dcae82',ear:'round',pas:'Betäubung +3 %',sk:['Blitzwurf','Gewittersturm'],sig:'kette'},
   luchs:{n:'Katze',el:'feuer',fur:'#e0a35a',face:'#f8e2c0',ear:'tuft',pas:'Krit-Chance +4 %',sk:['Krallenfunke','Feuerpfote'],sig:'ring'},
-  otter:{n:'Ente',el:'wasser',fur:'#f2c94c',face:'#fff1b8',ear:'none',pas:'Wasserschaden +6 %',sk:['Wasserstrahl','Flutwelle'],sig:'strahl',fx:'beak'},
+  otter:{n:'Ente',el:'wasser',fur:'#f2c94c',face:'#fff1b8',ear:'none',pas:'Wasserschaden +6 %',sk:['Wasserstrahl','Tsunami'],sig:'strahl',fx:'beak'},
   erdmann:{n:'Erdmännchen',el:'erde',fur:'#c7a26a',face:'#ead2a6',ear:'small',pas:'DEF +6 %',sk:['Steinwurf','Erdbeben'],sig:'hagel'},
   pinguin:{n:'Pinguin',el:'eis',fur:'#1d2433',face:'#f2f4f8',ear:'none',pas:'Gegner −5 % Tempo',sk:['Eissplitter','Blizzard'],sig:'zapfen'},
   hase:{n:'Kolibri',el:'wind',fur:'#2fb39a',face:'#e6f7f1',ear:'none',pas:'Ausweichen +4 %',sk:['Windklinge','Wirbelsturm'],sig:'pfeil',fx:'beak'},
@@ -181,7 +181,7 @@ const faLv=()=>{let i=0;FA_LV.forEach((l,j)=>{if(S.pz.fa>=l[0])i=j;});return i;}
 const faOdds=()=>FA_LV[faLv()];
 function faRollQ(){const o=faOdds(),r=Math.random()*100;return r<o[3]?2:r<o[3]+o[2]?1:0;}
 function faLvHtml(){const i=faLv(),o=FA_LV[i],nx=FA_LV[i+1];return `<div class="card stack" style="margin-bottom:8px"><div class="row"><b class="grow">Ziehungslevel ${i+1}/${FA_LV.length} <span class="sm" style="color:var(--leaf)">+${i} % Fähigkeiten-Schaden</span></b><span class="sm num">\ud83d\udd35 ${o[1]} % · \ud83d\udfe3 ${o[2]} % · \ud83d\udd34 ${o[3]} %</span></div>${nx?`<div class="bar gold"><i style="width:${(S.pz.fa-o[0])/(nx[0]-o[0])*100}%"></i></div><span class="sm muted num">${S.pz.fa}/${nx[0]} Ziehungen bis Level ${i+2} (dann \ud83d\udd34 ${nx[3]} %)</span>`:'<span class="sm muted">Maximales Level erreicht</span>'}</div>`;}
-const DUOS=[['schimpanse','otter','Gewitterregen','Blitze und 30 % Heilung'],['luchs','hase','Feuersturm','Feuerregen mit Windstößen'],['pinguin','erdmann','Gletscherbruch','Alle Gegner kurz eingefroren'],['otter','pinguin','Eisflut','Flutwelle, die Gegner verlangsamt'],['erdmann','luchs','Vulkan','Glühende Felsen auf alle Gegner'],['hase','schimpanse','Donnersturm','Sturm mit Kettenblitzen']];
+const DUOS=[['schimpanse','otter','Gewitterregen','Blitze und 30 % Heilung'],['luchs','hase','Feuersturm','Feuerregen mit Windstößen'],['pinguin','erdmann','Gletscherbruch','Alle Gegner kurz eingefroren'],['otter','pinguin','Tsunami','Flutwelle, die Gegner verlangsamt'],['erdmann','luchs','Vulkan','Glühende Felsen auf alle Gegner'],['hase','schimpanse','Donnersturm','Sturm mit Kettenblitzen']];
 const duoOf=()=>DUOS.find(d=>d[0]===S.main&&S.owned[d[1]]&&S.sup.includes(d[1]));
 const duoTalk={
   schimpanse:['Was, wenn der Donner mich übertönt?','Dann klopfe ich mit dem Schnabel den Takt.'],
@@ -1225,6 +1225,7 @@ function heroClearing(selected=S.main){
 let villagePreload;
 function warmVillage(){if(!villagePreload){villagePreload=new Image();villagePreload.decoding='async';villagePreload.src='img/dorftal.webp';villagePreload.decode?.().catch(()=>{});}}
 function viewHome(v){
+  if(S.starterReady)window.BE3D?.previewWorld?.((S.ch-1)%8,heroOf().m3);
 
   const first=S.ch===1,world=(S.ch-1)%8+1,quiet=S.homeLayoutSet&&!S.fullHome;
   v.dataset.land=world>=3?String(world):'';
@@ -2473,6 +2474,7 @@ const MODALS={
      });
      b.querySelectorAll('[data-ds]').forEach(x=>x.onclick=()=>{const k=x.dataset.ds;if(!x.isConnected||D[k][1]<1||D[k][0]<1)return;const before=rewardSnapshot();D[k][1]--;dq(8);addPxp(10,true);give(k,D[k][0]);b.innerHTML=g();m(b);showRewards(before,'Dungeon-Beute');});});},
   turm(){const T=S.tower;
+    window.BE3D?.previewWorld?.(T.floor%8,heroOf().m3);
     const rew=f=>f%50===0?['crown','500 Diamanten + 10 Elementkerne + 2 Gold-Truhen']:f%10===0?['treasure-chest','200 Diamanten + 10 Elementkerne + Gold-Truhe']:f%5===0?['ability-scroll','5 Fähigkeiten-Tickets']:['gold-coins',numDE(1500*f)+' Gold'];
     const g=()=>{const f=T.floor+1,need=Math.round(8000*Math.pow(1.12,T.floor)),w=(f-1)%8,big=f%5===0,k=big?4:1,kk=stats().kk;
       const path=Array.from({length:5},(_,i)=>f+4-i).map(n=>{const r=rew(n),boss=n%5===0,milestone=n%10===0,now=n===f;
@@ -2984,7 +2986,7 @@ function castOne(){const h=B.hero;if(h.s1>0||h.dead>0||B.phase!=='fight')return;
 function castUlt(){const h=B.hero;if(h.ult<100||h.dead>0||B.phase!=='fight')return;h.ult=0;h.cast=.6;const d=duoOf();const mul=d?6:4;
   B.fx.push({k:'flash',t:d?.6:.35,col:B.el.c});
   if(d){const sup=d[1],el=ELEM[HEROES[sup].el];B.fx.push({k:'duo',t:1.4,a:S.main,b:sup,n:d[2]});toast('Duo-Superangriff: '+d[2]+'!');
-    B.enemies.forEach(e=>{bolt(e.x+rnd(-10,10),-10,e.x,e.y,B.el.c,4);bolt(e.x+rnd(-20,20),-10,e.x,e.y,el.c,3);dmgEnemy(e,h.atk*mul*B.mods.dmg,true);if(d[2]==='Gletscherbruch'||d[2]==='Eisflut')e.slow=3;});
+    B.enemies.forEach(e=>{bolt(e.x+rnd(-10,10),-10,e.x,e.y,B.el.c,4);bolt(e.x+rnd(-20,20),-10,e.x,e.y,el.c,3);dmgEnemy(e,h.atk*mul*B.mods.dmg,true);if(d[2]==='Gletscherbruch'||d[2]==='Tsunami')e.slow=3;});
     if(d[2]==='Gewitterregen')h.hp=Math.min(h.max,h.hp+h.max*.3);}
   else B.enemies.forEach(e=>{bolt(e.x+rnd(-10,10),-10,e.x,e.y,B.el.c,4);dmgEnemy(e,h.atk*mul*B.mods.dmg,true);});}
 $('#sOne').onclick=castOne;$('#sUlt').onclick=castUlt;
@@ -3939,7 +3941,7 @@ function startTrial(c){if(!window.BE3D||!BE3D.ready||!BE3D.trial)return false;cl
     onEnd:r=>{$('#meta').classList.remove('off');if(r.quit){render();toast('Kampf verlassen');if(c.back)c.back();return;}
       const before=rewardSnapshot();c.done(r);saveGame();render();
       if(showRewards(before,r.win?c.title+' geschafft!':'Versuch beendet',{
-        subtitle:(r.win?'Sieg':c.title)+' · '+r.kills+' Gegner besiegt',
+        subtitle:(r.win?'Sieg':c.title)+' · '+r.kills+' Gegner · Kettenreaktionen '+(r.chains||0),
         emblem:r.win?'trophy':'growth',onClose:c.back
       }))return;
       const d=document.createElement('div');d.id='resOver';
@@ -4059,7 +4061,7 @@ function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
   const drop=win?bpLevelDrop(S.ch,S.lvl):'';
   let winGold=0,winFa=0,levelGain=r.entryLevels||0;
   if(win){delete S.spirit[key];const g=1800+S.lvl*150+(boss?1500:0);S.gold+=g;S.faT+=2+(boss?2:0);winGold=g;winFa=2+(boss?2:0);S.lvl++;if(S.lvl>lvPer(S.ch)){S.lvl=1;S.ch++;chUp=1;levelGain+=addPxp(100*(S.ch-1),true);}dq(0);
-    html=`<div class="over win storyPrize ${trophy?'chapterPrize':''}">${winDeco(chUp?40:boss?24:12)}<div class="ocard wcard"><div class="wbig">${chUp?'WELTSIEG!':boss?'BOSS-SIEG!':'SIEG!'}</div><div class="wsub">${chUp&&finales[S.ch-2]||'Level '+key+' geschafft'}</div><span class="sm muted">${boss?'\ud83d\udc79 '+done[3]+' besiegt · ':''}${r.kills} Gegner · Lager ${Math.round(r.base*100)} %</span>${buddy}${chestRow}<div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+${2+(boss?2:0)}</b></div><div class="row"><span class="grow">Spieler-EP beim Start</span><b class="num">+${r.entryXP??5*epSta()}</b></div>${drop?`<div class="row"><span class="grow planPrize ${chUp?'worldPlan':''}">${drop}</span></div>`:''}${levelGain?`<div class="levelGain"><b>★ Level ${S.lv-levelGain} → ${S.lv}</b> · +${50*levelGain} \ud83d\udc8e · +${levelGain} Helden-Ticket · +${levelGain} % ATK und HP${[10,15,20,25,35,40,50].includes(S.lv)?' · Neuer Modus!':''}${S.lv%10===0?' · Neuer Avatarrahmen!':''}</div>`:''}${chUp?`<div class="row"><span class="grow">Bonus-EP</span><b class="num">+${100*(S.ch-1)}</b></div><div class="row"><span class="grow">Neue Welt</span><b>${chName(S.ch)[0]} ${chName(S.ch)[1]}</b></div>`:''}</div><div class="row wacts" style="gap:8px;justify-content:center">${chapterAction(key)?`<button class="btn small blue" id="chapterAct">${chapterAction(key)}</button>`:`<button class="btn small blue" id="ovAd" ${adWinLeft()?'':'disabled'}>${S.adFree?'\u2728':'\ud83d\udcfa'} Belohnung ×2 <small class="num">${adWinLeft()}/5</small></button>`}<button class="btn small" id="ovOk">Zurück</button></div><button class="btn gold wgo" id="ovNext">\u2694\ufe0f Nächstes Level <small style="font-size:13px">\u26a15</small></button></div></div>`;}
+    html=`<div class="over win storyPrize ${trophy?'chapterPrize':''}">${winDeco(chUp?40:boss?24:12)}<div class="ocard wcard"><div class="wbig">${chUp?'WELTSIEG!':boss?'BOSS-SIEG!':'SIEG!'}</div><div class="wsub">${chUp&&finales[S.ch-2]||'Level '+key+' geschafft'}</div><span class="sm muted">${boss?'\ud83d\udc79 '+done[3]+' besiegt · ':''}${r.kills} Gegner · Lager ${Math.round(r.base*100)} % · Kettenreaktionen ${r.chains||0}</span>${buddy}${chestRow}<div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+${2+(boss?2:0)}</b></div><div class="row"><span class="grow">Spieler-EP beim Start</span><b class="num">+${r.entryXP??5*epSta()}</b></div>${drop?`<div class="row"><span class="grow planPrize ${chUp?'worldPlan':''}">${drop}</span></div>`:''}${levelGain?`<div class="levelGain"><b>★ Level ${S.lv-levelGain} → ${S.lv}</b> · +${50*levelGain} \ud83d\udc8e · +${levelGain} Helden-Ticket · +${levelGain} % ATK und HP${[10,15,20,25,35,40,50].includes(S.lv)?' · Neuer Modus!':''}${S.lv%10===0?' · Neuer Avatarrahmen!':''}</div>`:''}${chUp?`<div class="row"><span class="grow">Bonus-EP</span><b class="num">+${100*(S.ch-1)}</b></div><div class="row"><span class="grow">Neue Welt</span><b>${chName(S.ch)[0]} ${chName(S.ch)[1]}</b></div>`:''}</div><div class="row wacts" style="gap:8px;justify-content:center">${chapterAction(key)?`<button class="btn small blue" id="chapterAct">${chapterAction(key)}</button>`:`<button class="btn small blue" id="ovAd" ${adWinLeft()?'':'disabled'}>${S.adFree?'\u2728':'\ud83d\udcfa'} Belohnung ×2 <small class="num">${adWinLeft()}/5</small></button>`}<button class="btn small" id="ovOk">Zurück</button></div><button class="btn gold wgo" id="ovNext">\u2694\ufe0f Nächstes Level <small style="font-size:13px">\u26a15</small></button></div></div>`;}
   else html=`<div class="over retry"><div class="ocard">
     <div class="retryBody">
       <h3>Lager gefallen</h3>
@@ -4161,6 +4163,11 @@ function powerUpBox(){
   const arp=(fs,o)=>fs.forEach((f,i)=>tone(Object.assign({f0:f},o,{dl:(o.dl||0)+i*(o.step||.06)})));
   /* Kampf-Geräusche */
   const LIB={
+    arc:()=>arp([530,1050,1580],{step:.035,type:'triangle',dur:.1,vol:.09}),
+    frost:()=>arp([1680,1270,2110],{step:.075,type:'sine',dur:.26,vol:.07}),
+    vortex:()=>noise({f0:340,f1:1750,dur:.48,vol:.14}),
+    lava:()=>{noise({f0:360,f1:65,dur:.48,vol:.13});tone({f0:130,f1:48,dur:.34,vol:.13});},
+    eclipse:()=>{tone({f0:240,f1:40,dur:.44,vol:.17});arp([392,587,784],{step:.055,dur:.35,vol:.06});},
     mine:()=>{tone({f0:190,f1:70,dur:.13,type:'triangle',vol:.12});noise({f0:500,dur:.09,vol:.07});},
     mineHeavy:()=>{tone({f0:120,f1:40,dur:.36,type:'triangle',vol:.18});noise({f0:280,dur:.28,vol:.14,ft:'lowpass'});},
     wood:()=>{tone({f0:370,f1:185,dur:.07,type:'triangle',vol:.045});noise({f0:1050,f1:480,dur:.045,vol:.035,q:.7});},
