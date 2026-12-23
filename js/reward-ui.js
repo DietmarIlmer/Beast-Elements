@@ -95,7 +95,7 @@
     Fragmente:'Fragment',Tickets:'Ticket',Truhen:'Truhe',Hämmer:'Hammer'
   };
   function counted(label,count){
-    if(count!==1)return label.replace(/-Truhe$/, '-Truhen');
+    if(count!==1)return label==='Schmiedehammer'?'Schmiedehämmer':label.replace(/-Truhe$/, '-Truhen');
     return label.replace(/[^\s-]+(?= \(|$)/u,w=>singular[w]||w.replace(/münzen$/,'münze'));
   }
   window.RewardModal={counted,show,cancel:()=>remove(false),get open(){return !!active;},transition};
