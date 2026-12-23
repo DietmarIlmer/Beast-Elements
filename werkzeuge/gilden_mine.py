@@ -67,7 +67,7 @@ def pruefen(pg, url):
     pg.tap(".ib")
     assert pg.locator(".ib-pop p").count()==1
     assert "im Beutel unter Material" in pg.inner_text(".ib-pop")
-    pg.tap(".ib-pop")
+    pg.tap("#infoClose")
     pg.tap("#mx")
     d,c=pg.evaluate("[BEMETA.S.mine.depth,BEMETA.S.crystals]")
     counter=pg.inner_text("#view .sc-top span")
