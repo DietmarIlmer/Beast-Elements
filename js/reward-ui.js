@@ -6,7 +6,7 @@
   let haptics=pref('be_haptics','1')!=='0';
   window.triggerHaptic=function(kind='light'){
     if(!haptics||document.hidden||typeof navigator.vibrate!=='function')return;
-    try{navigator.vibrate(({light:8,medium:16,success:[14,30,22]})[kind]||8);}catch(_){}
+    try{navigator.vibrate(({arc:[9,24,9],vortex:[22,32,14],frost:24,lava:[14,40,14],eclipse:[32,22,18],light:8,medium:16,success:[14,30,22]})[kind]||8);}catch(_){}
   };
   window.GameHaptics={get enabled(){return haptics;},set enabled(v){haptics=!!v;setPref('be_haptics',haptics?'1':'0');if(!haptics&&typeof navigator.vibrate==='function')try{navigator.vibrate(0);}catch(_){}}};
   const RAR={common:['Gewöhnlich','#aebfb3'],uncommon:['Ungewöhnlich','#85dd84'],rare:['Selten','#64c7ff'],epic:['Episch','#d599ff'],legendary:['Legendär','#ffd36b'],mythic:['Mythisch','#ff7d73']};
