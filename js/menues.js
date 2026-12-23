@@ -35,6 +35,7 @@ function firstGoal(k){return available(k==='up'?'ausr':k);}
 function migrateSolo(){
   // Vorhandene Aufgaben und Abholmarken behalten ihre Indizes und Fortschritte.
   const G=S.guild;
+  G.tech={krallen:0,fell:0,tower:0,reaction:0,buildGold:0,beute:0,...G.tech};
   G.campClaims??={};G.boss.personal??=G.boss.my||0;
   if(!S.mine.pickTime)S.mine.pickTime=Date.now();
   S.wb.record=Math.max(S.wb.record||0,S.wb.best);
@@ -224,7 +225,7 @@ const S={
   dailyClaimed:{},dailyComplete:null, achClaimed:{}, tab:'home', freePack:false, donated:false, bossTries:2,
   fa:{klinge:{q:0,st:1,fr:120},meteor:{q:2,st:3,fr:900},kette:{q:1,st:2,fr:260},zapfen:{q:0,st:0,fr:40},ring:{q:1,st:0,fr:80}}, faT:35,
   stones:60, stash:[{slot:0,rar:2,bon:['Krit +3 %','Bossschaden +5 %']},{slot:6,rar:3,bon:['Blitzschaden +6 %','Kombo +2 %']}], rerolls:{}, adFree:false, priv:false, bag:{truheG:2,truheJ:1,bombs:0}, gear2:{wing:{lv:3,st:1},veh:{lv:2,st:0}}, sprintC:12, sprintTab:'rang', sprintBought:{},
-  guild:{campClaims:{},boss:{personal:null,el:'feuer',lv:4,dealt:0.58,tries:2,my:0,claimed:{},log:[['Lina',4.1e6],['MaxPower',6.8e6],['Koko',3.2e6],['Zara',1.9e6],['Tiki',1.1e6]]},gt:{c:[[6120,10000],[38,60],[1240,2000],[18,30],[146,200]],cl:{},d:{}},lv:5,xp:9800,coins:840,don:{g:false,d:false},gifts:3,shopDay:0,shopBought:{},shopLog:[],tech:{krallen:2,fell:1,beute:1,dorf:0}},discord:false,
+  guild:{campClaims:{},boss:{personal:null,el:'feuer',lv:4,dealt:0.58,tries:2,my:0,claimed:{},log:[['Lina',4.1e6],['MaxPower',6.8e6],['Koko',3.2e6],['Zara',1.9e6],['Tiki',1.1e6]]},gt:{c:[[6120,10000],[38,60],[1240,2000],[18,30],[146,200]],cl:{},d:{}},lv:5,xp:9800,coins:840,don:{g:false,d:false},gifts:3,shopDay:0,shopBought:{},shopLog:[],tech:{tower:0,reaction:0,buildGold:0,krallen:2,fell:1,beute:1,dorf:0}},discord:false,
   pz:{fa:120,held:17,begl:9,waffe:4,hP:17,bP:9,wP:4}, wheel:{free:true,ads:3}, code:{used:{}}, invite:{n:2,claimed:{}}, linked:{g:false,a:false}, book:{claimed:{}}, gHelp:[['Lina','Wassermühle Stufe 3',2,5],['Koko','Rathaus Stufe 4',4,5],['Tiki','Lehmofen Stufe 2',0,5]], newsSeen:false,
   dun:{gold:[5,3],dia:[3,3],stein:[4,3],kern:[2,3],juwel:[2,3]}, tower:{floor:12,best:12}, kerne:40,
   statues:{blitz:2,feuer:1,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0}, mastery:{blitz:3,feuer:0,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0},
@@ -632,7 +633,7 @@ function rewardSnapshot(){
   currency('gold',S.gold,'Gold','gold-coins');currency('dia',S.dia,'Diamanten','diamond','rare');currency('guild',S.guild.coins,'Lager-Münzen','guild-coin','rare');
   add('guildXP',S.guild.xp,'Lager-EP','shield','rare');add('seasonXP',(S.season.lv||0)*100+(S.season.xp||0),'Saison-EP','trophy','rare');
   for(const [id,value,label,icon,rarity] of [
-    ['sta',S.sta,'Ausdauer','lightning','common'],['hammers',S.hammers,'Schmiedehämmer','hammer','common'],['stones',S.stones,'Schmiedesteine','smith-stone','rare'],['ticketsH',S.ticketsH,'Helden-Tickets','hero-ticket','rare'],['ticketsB',S.ticketsB,'Begleiter-Tickets','bee','rare'],['faT',S.faT,'Fähigkeiten-Tickets','ability-scroll','rare'],['ticketsBP',S.ticketsBP,'Bauplan-Tickets','clipboard','rare'],['marks',S.marks,'Glücksmarken','clover','rare'],['essenz',S.essenz,'Essenz','light','rare'],['kerne',S.kerne,'Elementkerne','element-core','rare'],['crystals',S.crystals,'Tiefenkristalle','crystal','epic'],['picks',S.mine.picks,'Spitzhacken','pickaxe','common'],['bombs',S.mine.bombs,'Bomben (Mine)','bomb','epic'],['drills',S.mine.drills,'Bohrer (Mine)','drill','epic'],['ruhm',S.arena.ruhm,'Ruhmesmünzen','medal','rare'],['arenaFights',S.arena.fights,'Arena-Versuche','swords','rare'],['truheG',S.bag.truheG,'Gold-Truhe','treasure-chest','legendary'],['truheJ',S.bag.truheJ,'Juwelen-Truhe','diamond-chest','epic'],['sparks',S.pev.coins,'Funken','spark','rare'],['keys',S.pev.tickets,'Schatzschlüssel','treasure-key','rare'],['hammerShards',S.pev.hammerShards,'Donnerhammer-Splitter','fragment','epic'],['storm',S.ev.coins,'Sturmmünzen','thunderstorm','rare'],['calls',S.ev.tickets,'Heldenrufe','horn','rare'],['sprintC',S.sprintC,'Sprintmünzen','medal','rare'],['vcoins',S.vil.coins,'Dorfmünzen','gold-coins','rare']])add(id,value,label,icon,rarity);
+    ['sta',S.sta,'Ausdauer','lightning','common'],['hammers',S.hammers,'Schmiedehämmer','hammer','common'],['stones',S.stones,'Schmiedesteine','smith-stone','rare'],['ticketsH',S.ticketsH,'Helden-Tickets','hero-ticket','rare'],['ticketsB',S.ticketsB,'Begleiter-Tickets','bee','rare'],['faT',S.faT,'Fähigkeiten-Tickets','ability-scroll','rare'],['ticketsBP',S.ticketsBP,'Bauplan-Tickets','clipboard','rare'],['marks',S.marks,'Glücksmarken','clover','rare'],['essenz',S.essenz,'Essenz','essence','rare'],['kerne',S.kerne,'Elementkerne','element-core','rare'],['crystals',S.crystals,'Tiefenkristalle','crystal','epic'],['picks',S.mine.picks,'Spitzhacken','pickaxe','common'],['bombs',S.mine.bombs,'Bomben (Mine)','bomb','epic'],['drills',S.mine.drills,'Bohrer (Mine)','drill','epic'],['ruhm',S.arena.ruhm,'Ruhmesmünzen','medal','rare'],['arenaFights',S.arena.fights,'Arena-Versuche','swords','rare'],['truheG',S.bag.truheG,'Gold-Truhe','treasure-chest','legendary'],['truheJ',S.bag.truheJ,'Juwelen-Truhe','diamond-chest','epic'],['sparks',S.pev.coins,'Funken','spark','rare'],['keys',S.pev.tickets,'Schatzschlüssel','treasure-key','rare'],['hammerShards',S.pev.hammerShards,'Donnerhammer-Splitter','fragment','epic'],['storm',S.ev.coins,'Sturmmünzen','thunderstorm','rare'],['calls',S.ev.tickets,'Heldenrufe','horn','rare'],['sprintC',S.sprintC,'Sprintmünzen','medal','rare'],['vcoins',S.vil.coins,'Dorfmünzen','gold-coins','rare']])add(id,value,label,icon,rarity);
   for(const [k,h] of Object.entries(HEROES)){const rar=rewardRarity(h.rar);add('hero:'+k,S.owned[k]>0?1:0,h.n+' freigeschaltet','monkey',rar,{src:heroArt(k,0)});add('hfr:'+k,S.hfr?.[k],h.n+'-Fragmente','fragment',rar,{src:heroArt(k,0)});}
   for(const [k,c] of Object.entries(COMPS)){const rar=rewardRarity(c.rar),src=CIMG[k]?'img/c_'+(CIMG[k]===1?k:CIMG[k])+'.webp':undefined;add('comp:'+k,S.compOwn?.[k]>0?1:0,c.n+' freigeschaltet','bee',rar,{src});add('cfr:'+k,S.cfr?.[k],c.n+'-Fragmente','fragment',rar,{src});}
   for(const [n] of GEMS)add('gem:'+n,S.gems[n],n,'jewel','epic');
@@ -760,6 +761,17 @@ function sceneView(v,key,img,dots,on,top){const L=SCSPOTS[key],BX=SCBOX[key]||{}
 }
 
 function destinations(v,key,rows,open){
+  if(key==='modi'){
+    const art={turm:['sc_modi','icons/mode_tower'],dun:['bn_dn_gold','icons/shop_gem_chest'],weltboss:['bn_ev_arena','e_kong']};
+    v.innerHTML='<div class="expeditions">'+rows.map(([k,label,detail])=>{
+      const [scene,icon]=art[k];
+      const badge=k==='dun'?['gold','stein','juwel'].reduce((sum,id)=>sum+S.dun[id][1],0)+' Versuche übrig':detail;
+      return `<button class="expedition" data-k="${k}" style="--scene:url('img/${scene}.webp')">
+        <img src="img/${icon}.webp" alt=""><span><b>${label}</b><small>${badge}</small><strong>Spielen ›</strong></span></button>`;
+    }).join('')+'</div>';
+    v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>open(b.dataset.k));
+    return;
+  }
   v.innerHTML='<div class="destinations sc-'+key+'">'+rows.map(([k,label,detail,y])=>
     '<button class="spot" data-k="'+k+'" aria-label="'+label+'">'+
     '<img src="img/sc_'+key+'.webp" alt="" style="--landmark:-'+y+'%">'+
@@ -840,13 +852,19 @@ function campStation(v,gtab){
     <span>60 Sekunden · Bestwert heute ${fmt(B.personal)}</span>
     <span>Je Kampf 40 Lager-Münzen und mindestens 40 Diamanten. Es zählt die höchste erreichte Stufe.</span>
     <button class="btn gold" id="campFight" ${B.tries?'':'disabled'}>Angreifen · ${B.tries}/2</button></div>${milestones(B.personal)}`;
-  if(gtab==='aufg')body=tasks.map(([name,n,total],i)=>
-    `<div class="card stack"><b>${name} · ${n}/${total}</b>${goalBar(n,total)}
+  if(gtab==='aufg')body=tasks.map(([name,n,total],i)=>({name,n,total,i,order:G.campClaims[i]?2:n>=total?0:1}))
+    .sort((a,b)=>a.order-b.order).map(({name,n,total,i,order})=>
+    `<div class="card stack campOrder order${order}"><small>${['Abholbereit','In Arbeit','Abgeschlossen'][order]}</small><b>${name} · ${n}/${total}</b>${goalBar(n,total)}
     <button class="btn small gold" data-camp="${i}" ${G.campClaims[i]||n<total?'disabled':''}>${G.campClaims[i]?'Abgeholt':'60 Lager-Münzen · 25 Lager-EP'}</button></div>`).join('');
   if(gtab==='shop'){
     body=`<div class="guild-shop-note">Einmal pro Angebot und Tag · nur Lager-Münzen.</div><ul class="list guild-shop-list">${GSHOP.map(([id,ic,name,price])=>`<li class="rank"><span class="sh-ic">${icoOf(ic,name())}</span><span><b>${shopAmount(name())}</b><small class="muted">${G.shopBought[id]?'Heute abgeholt':G.coins<price?'Nicht genug Münzen':'Heute verfügbar'}</small></span><button class="btn small ${G.shopBought[id]||G.coins<price?'':'gold'}" data-gbuy="${id}" ${G.shopBought[id]||G.coins<price?'disabled':''}>${G.shopBought[id]?'Gekauft':price+' \ud83e\ude99'}</button></li>`).join('')}</ul>`;
   }
-  if(gtab==='tech')body=`<p class="sm muted" style="margin:6px 2px 8px">Dauerhafte Kampfboni. Höchststufe = Lagerstufe × 2.</p><ul class="list">${GTECH.map(t=>{const lv=G.tech[t[0]],c=100+lv*60,max=G.lv*2;return `<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${t[1]}</span><span><b>${t[2]}</b> <span class="muted num">Stufe ${lv}/${max}</span><br><span class="sm muted">${t[3]} pro Stufe</span></span><button class="btn small gold" data-tc="${t[0]}" data-c="${c}" ${G.coins<c||lv>=max?'disabled':''}>${c} \ud83e\ude99</button></li>`;}).join('')}</ul>`;
+  if(gtab==='tech')body=`<div class="labGrid">${GTECH.map(([id,icon,name,stat,step])=>{
+    const lv=G.tech[id]||0,c=100+lv*60,max=G.lv*2,full=lv>=max,unit=id==='buildGold'?'':' %';
+    return `<article>${GameIcon(icon,42)}<b>${name}</b><small>Stufe ${lv} / ${max}</small>
+      <span>${stat}<br><strong>+${lv*step}${unit}${full?'':' → +'+(lv+1)*step+unit}</strong></span>
+      <button class="btn small gold" data-tc="${id}" ${G.coins<c||full?'disabled':''}>${full?'Maximum':GameIcon('guild-coin',22)+' '+c}</button></article>`;
+  }).join('')}</div><small>Jede Lagerstufe ermöglicht zwei Forschungsstufen. Alle Boni bleiben erhalten.</small>`;
   v.innerHTML='<div class="stack"><b>Lagerstufe '+G.lv+' · '+fmt(G.coins)+' Lager-Münzen</b>'+body+'</div>';
   if(gtab==='boss')v.querySelector('#campFight').onclick=gbAttack;
   v.querySelectorAll('[data-camp]').forEach(b=>b.onclick=()=>{
@@ -1273,7 +1291,7 @@ function viewHome(v){
   $('#pipGuide').onclick=()=>{window.SFX?.fx('pip');toast('Pip · '+(friendPending()?'Hinter dem Tor wartet ein Freund!':ready?'Hol dein Startgeschenk ab!':isBossLv(S.lvl)?'Bleib in Bewegung und meide rote Flächen!':stats().kk<reqKK(S.ch,S.lvl)?'Verstärke deinen Helden vor dem Kampf.':storyLine));};
   if(S.ch>8)$('#lumiGuide').onclick=()=>{window.SFX?.fx('pip');chronicle(7);};
   $('#sagaOpen').onclick=()=>chronicle();
-  $('#friend').onclick=()=>heroClearing();
+  $('#friend').onclick=()=>{S.asub='held';S.tab='ausr';render();};
   v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>MODALS[b.dataset.m]());
   $('#soloHero').onclick=()=>{S.asub='held';S.tab='ausr';render();};
   v.querySelectorAll('[data-m]').forEach(b=>{
@@ -1396,7 +1414,7 @@ function viewHeld(v){
    </div>
    <h2 class="sec" style="margin-top:12px">Helden</h2>
    <div class="row" style="margin-bottom:8px"><span class="grow sm muted">Helden-Tickets: <b class="num" style="color:var(--ink)">${S.ticketsH}</b></span><button class="btn small blue" id="pull">\ud83c\udf9f\ufe0f Zu den Ziehungen</button></div>
-   <div class="heroes" id="heroes"></div>`;
+   <div class="heroes" id="heroes"></div><details id="upcoming"><summary></summary><div class="heroes"></div></details>`;
   const cv=$('#turnHero'),still=$('#stillHero');
   if(window.BE3D?.ready&&BE3D.heroView){
     BE3D.heroView(cv,heroOf().m3,{cskin:csk()}).then(()=>{
@@ -1411,8 +1429,11 @@ function viewHeld(v){
   const hs=$('#heroes');Object.keys(HEROES).forEach(k=>{const h=HEROES[k],own=S.owned[k];const d=document.createElement('div');d.className='hcard'+(own?'':' off');d.style.setProperty('--rc',RAR[h.rar||1].c);
     const need=own&&own<HMAX?HSTAR[own]:0,fr=(S.hfr||{})[k]||0;
     d.innerHTML=`<canvas width="128" height="128"></canvas>${heroCan(k)?'<span class="h-up">▲</span>':''}<span>${h.n}</span>${own?starHtml(own)+`<span class="h-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i></span>`:`<span class="stars">\ud83d\udd12 ${h.later?'Demnächst':h.rar===5?'Zurzeit nicht verfügbar':h.rar?'Ziehung':'Story'}</span>`}`;
-    d.onclick=()=>heroDetail(k);if(heroCan(k))d.classList.add('can');hs.appendChild(d);portrait(d.querySelector('canvas'),k);});
-  $('#pull').onclick=()=>{document.querySelector('#modalRoot .scrim')&&closeModal();document.querySelector('[data-tab=zieh]').click();};
+    d.onclick=()=>heroDetail(k);if(heroCan(k))d.classList.add('can');const later=!own&&(h.later||h.rar===5);
+    (later?$('#upcoming .heroes'):hs).appendChild(d);portrait(d.querySelector('canvas'),k);});
+  const pending=$('#upcoming .heroes').childElementCount;
+  $('#upcoming').hidden=!pending;$('#upcoming summary').textContent='Kommende Helden ('+pending+')';
+  $('#pull').onclick=()=>{summonHero='held';document.querySelector('#modalRoot .scrim')&&closeModal();document.querySelector('[data-tab=zieh]').click();};
 }
 function verst(){const st=stats();return [['Spielerlevel '+S.lv,'+'+fmt(trainEq().atk*1.6)+' ATK'],['Ausrüstung & Waffe','+'+S.gear.reduce((a,g)=>a+g.lvl,0)+' Stufen'],['Unterstützer',S.sup.filter(Boolean).length?'+'+S.sup.filter(Boolean).length*5+' %':'–'],['Juwelen (Resonanz)','Gesamtstufe '+Object.values(S.gemLv).reduce((a,b)=>a+b,0)],['Sammlung ('+Object.keys(S.owned).length+' Helden)','+'+Object.keys(S.owned).length*2+' % HP'],['Rahmen & Kostüme (Besitz)','+3 % ATK']];}
 function pickSup(i){
@@ -1452,8 +1473,8 @@ function compDetail(k,upgraded=false){cEnsure();const d=COMPS[k],st=S.compOwn[k]
    <div class="cd-g ${st&&cGabeOn(k)?'on':''}"><span class="sm"><b>Gabe</b> · ${st<3?'\ud83d\udd12 ab 3★':cGabeOn(k)?'\u2705 aktiv':'\u23f8\ufe0f inaktiv'}</span><b>${cTxt(d.g[1],st>=3?cGM(st):1)}</b><span class="sm muted">${CCOND[d.g[0]]}${d.g[0]==='el'||d.g[0]==='wel'?' ('+ELEM[d.el].g+' '+ELEM[d.el].n+')':''} · ab 3★, jeder weitere Stern +10 %</span></div>
    <div class="sm muted" style="text-align:center">${CFAM[d.fam][0]} Familie ${CFAM[d.fam][1]} · 2 gleiche: ${cTxt(CFAM[d.fam][2])} · 3 gleiche: doppelt</div>
    ${d.rar===2||d.rar===3?`<button class="btn small ${S.cwish[d.rar]===k?'gold':''}" id="cdW" style="width:100%">${S.cwish[d.rar]===k?'\u2b50 Dein '+RAR[d.rar].n+'-Wunsch':'☆ Als '+RAR[d.rar].n+'-Wunsch setzen'}</button><p class="sm muted" style="margin:-4px 0 0;text-align:center">Ziehst du einen ${RAR[d.rar].n}en Begleiter, ist es zu ${Math.round(CWISH*100)} % dein Wunsch.</p>`:''}
-   ${st?`<div class="row" style="gap:6px"><button class="btn blue grow" id="cdL1" ${lv<mx&&S.essenz>=cCost(lv)?'':'disabled'}>Level +1 <span class="cost">${lv<mx?cCost(lv)+' \u2728':'max.'}</span></button><button class="btn blue" id="cdL10" ${lv<mx&&S.essenz>=cCost(lv)?'':'disabled'}>+10</button></div>
-   <div class="sm muted" style="text-align:center">Essenz: <b class="num" style="color:var(--ink)">${S.essenz}</b> · jedes Level +2 % Werte · max. Level = Sterne × 10</div>
+   ${st?`<div class="row" style="gap:6px"><button class="btn blue grow" id="cdL1" ${lv<mx&&S.essenz>=cCost(lv)?'':'disabled'}>Level +1 <span class="cost">${lv<mx?cCost(lv)+' '+GameIcon('essence',21):'max.'}</span></button><button class="btn blue" id="cdL10" ${lv<mx&&S.essenz>=cCost(lv)?'':'disabled'}>+10</button></div>
+   <div class="sm muted" style="text-align:center">${GameIcon("essence",24)} Essenz: <b class="num" style="color:var(--ink)">${S.essenz}</b> · jedes Level +2 % Werte · max. Level = Sterne × 10</div>
    <div class="fbar hd-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i><span class="num">${need?fr+' / '+need+' \ud83e\udde9 Fragmente':'Max. Sterne'}</span></div>
    <button class="btn gold" id="cdUp" style="width:100%" ${compCan(k)?'':'disabled'}>${st>=HMAX?'Maximal':'\u2b06\ufe0f Aufwerten auf '+(st+1)+'★'}</button>
    <div class="row" style="gap:6px">${[0,1].map(i=>`<button class="btn small grow ${slot===i?'gold':''}" data-sl="${i}">${slot===i?'✓ fliegt auf Platz '+(i+1):'Auf Platz '+(i+1)}</button>`).join('')}</div>
@@ -1500,8 +1521,15 @@ const stashMax=()=>S.priv?40:30;
 const upCost=it=>1+Math.floor(it.lvl/5);
 const goldCost=it=>Math.round(400+it.lvl*120);const canUp=it=>S.stones>=upCost(it)&&S.gold>=goldCost(it);const payUp=it=>{S.stones-=upCost(it);S.gold-=goldCost(it);};
 const sockN=it=>Math.min(4,1+Math.floor(it.lvl/20));
-const gemCol=n=>(GEMS.find(g=>g[0]===n)||[0,0,'#888'])[2];
-function sockDots(it,n){let h='';for(let k=0;k<n;k++){const x=(it.gems||[])[k];h+=`<i style="${x?'background:'+gemCol(x.n):''}"></i>`;}return h;}
+function jewel(n){
+  const i=GEMS.findIndex(g=>g[0]===n);
+  if(i<0)return GameIcon('jewel',36);
+  return `<span class="cutGem" aria-hidden="true" style="background-position:${i%4*100/3}% ${i<4?0:100}%"></span>`;
+}
+const weaponIcon=e=>GameIcon(({blitz:'lightning',feuer:'fire',wasser:'water',erde:'earth',eis:'ice',wind:'wind',licht:'light',schatten:'shadow'})[e],32);
+function sockDots(it,n){
+  return Array.from({length:n},(_,i)=>it.gems?.[i]?jewel(it.gems[i].n):'<i></i>').join('');
+}
 const EXTRA={wing:['Flügel','<img class="gi" src="img/i_wings.webp" alt="">',[['Blätterflügel','+2 % ATK',1],['Sturmflügel','Kettenblitz +1 · +20 % Blitzschaden',0]]],cost:['Kostüm','<img class="gi" src="img/i_costume.webp" alt="">',[['Standard','–',1],['Dschungelkönig','+2 % ATK · Besitzbonus +1 %',1],['Sturmfürst','+5 % ATK (Spezial-Event)',0],['Element-Aura','Farb-Skin · Held leuchtet in seiner Elementfarbe · ab 3 Sternen',1],['Goldglanz','Farb-Skin · goldener Held mit Glanz · ab 5 Sternen',1],['Kristall','Farb-Skin · schimmernder Kristall-Held · Event-Shop',0],['Schattenform','Farb-Skin · dunkler Held mit lila Glut · Spezial-Event',0]]],veh:['Fahrzeug','<img class="gi" src="img/i_carpet.webp" alt="">',[['Fliegender Teppich','+10 % Patrouille · Start',1],['Riesenblatt','+5 % HP',0],['Lotusblüte','+5 % Wasserschaden · Saisonpass',0],['Schildkrötenpanzer','+8 % Verteidigung · Turm Etage 50',0],['Gewitterwolke','+20 % Blitzschaden · Glücksmaschine',0],['Runenplattform','+8 % Erdschaden · Untergrund 300 m',0],['Eisscholle','+8 % Eisschaden · Weltboss',0],['Raketenbrett','+10 % Angriffstempo',0],['Lavaplatte','+12 % Feuerschaden · Donnerschmiede',0],['Mondsichel','+12 % Schattenschaden',0],['Sonnenscheibe','+12 % Lichtschaden · Saisonpass',0],['Wirbelsturm','+12 % Windschaden',0],['Drachenrücken','+15 % ATK · Spezial-Event',0],['Phönixfeder','+15 % HP, Wiederbelebung · Startpaket',0],['Kristallthron','+10 % alle Werte · Jahres-Event',0]]],frame:['Rahmen','<img class="gi" src="img/i_frame.webp" alt="">',[['Goldranke','+1 % HP',1],['Sprint-Champion','+2 % ATK (14 Tage)',0]]]};
 function viewRuest(v){
   const W=S.weapon,st=stats();
@@ -1592,9 +1620,9 @@ const reforgeCost=it=>{const n=Math.max(0,Math.floor(+it.reforgeCount||0));retur
 const reforgePrice=c=>smithNum(c.gold)+' Gold · '+stoneCount(c.stones);
 function slotDetail(k,receipt=null){
   const W=S.weapon,it=k==='w'?W:S.gear[+k],name=k==='w'?W.n:SLOTS[+k][0],n=k==='w'?2:sockN(it);if(!it.gems)it.gems=[];
-  const sk=[];for(let s2=0;s2<n;s2++){const x=it.gems[s2];sk.push(x?`<button class="skt" data-s="${s2}"><i style="background:${gemCol(x.n)}"></i><b>${x.n}</b><span class="muted">Stufe ${x.lv}</span></button>`:`<button class="skt empty" data-s="${s2}"><i></i><span class="muted">+ Juwel</span></button>`);}
+  const sk=[];for(let s2=0;s2<n;s2++){const x=it.gems[s2];sk.push(x?`<button class="skt" data-s="${s2}">${jewel(x.n)}<b>${x.n}</b><span class="muted">Stufe ${x.lv}</span></button>`:`<button class="skt empty" data-s="${s2}"><i></i><span class="muted">+ Juwel</span></button>`);}
   const next=k==='w'||n===4?'':` · nächster bei +${n*20}`;
-  const detailHtml=()=>`${upgradeCard(k,it,receipt)}${k==='w'?`<div class="smithSockets">${synText()}</div><h2 class="sec" style="margin-top:10px">Element der Waffe</h2><div class="row" style="gap:4px;flex-wrap:wrap">${Object.keys(ELEM).map(e=>`<button class="btn small ${e===(W.el||heroOf().el)?'gold':''}" data-el="${e}" style="padding:6px 8px">${ELEM[e].g}</button>`).join('')}</div><span class="sm muted" style="display:block;margin-top:8px">Element wechseln kostet 50 \ud83d\udc8e. Passt es zum Helden, wirkt die Symbiose.</span>`:''}
+  const detailHtml=()=>`${upgradeCard(k,it,receipt)}${k==='w'?`<div class="smithSockets">${synText()}</div><h2 class="sec" style="margin-top:10px">Element der Waffe</h2><div class="weaponElements">${Object.keys(ELEM).map(e=>`<button aria-label="${ELEM[e].n}" aria-pressed="${e===(W.el||heroOf().el)}" data-el="${e}">${weaponIcon(e)}</button>`).join('')}</div><span class="sm muted" style="display:block;margin-top:8px">Element wechseln kostet 50 ${GameIcon('diamond',20)}. Passt es zum Helden, wirkt die Symbiose.</span>`:''}
    <div class="smithSockets">Sockel · ${n} offen${next}</div><div class="sockets">${sk.join('')}</div>
    <div class="smithPanel" style="margin-top:12px;--metal:#88b9ff"><b>Zusatzbonus umschmieden</b>
    ${it.bon.length?`<div class="bonusChoice"><label for="reforgeSlot" class="sm muted">Bonus wählen</label><button type="button" class="bonusTrigger" id="reforgeSlot" aria-expanded="false" aria-controls="reforgeOptions">${percentLabel(it.bon[0])}</button><div id="reforgeOptions" class="bonusOptions" role="group" aria-label="Zusatzbonus auswählen" hidden>${it.bon.map((v,i)=>`<button type="button" data-reforge-option="${i}" aria-pressed="${i===0}">${percentLabel(v)}</button>`).join('')}</div></div>`:'<span class="sm muted">Neuen Zusatzbonus würfeln.</span>'}
@@ -1631,8 +1659,8 @@ function slotDetail(k,receipt=null){
    }
    bb.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const si=+x.dataset.s;const cur=it.gems[si];if(cur){S.gems[cur.n]++;it.gems[si]=null;toast(cur.n+' entfernt');slotDetail(k);return;}
      const av=GEMS.filter(g=>S.gems[g[0]]>0);
-     modal('Juwel einsetzen',`<ul class="list">${av.map(g=>`<li><button class="up" style="width:100%" data-n="${g[0]}"><span class="gem" style="background:none;padding:0"><i style="background:${g[2]}"></i></span><span><b>${g[0]}</b> Stufe ${S.gemLv[g[0]]} · ×${S.gems[g[0]]}<small>${g[1]}</small></span></button></li>`).join('')||'<li class="muted sm">Keine Juwelen im Inventar. Mine und Juwelen-Dungeon liefern welche.</li>'}</ul>`,b3=>b3.querySelectorAll('[data-n]').forEach(y=>y.onclick=()=>{const gn=y.dataset.n;S.gems[gn]--;it.gems[si]={n:gn,lv:S.gemLv[gn]};toast(gn+' eingesetzt');render();slotDetail(k);}));});
-   bb.querySelectorAll('[data-el]').forEach(x=>x.onclick=()=>{const e=x.dataset.el;if(e===W.el)return;if(S.dia<50){toast('Nicht genug Diamanten.');return;}S.dia-=50;W.el=e;W.n=({blitz:'Blitzstab',feuer:'Flammenstab',wasser:'Wasserstab',erde:'Erdstab',eis:'Froststab',wind:'Windstab',licht:'Lichtstab',schatten:'Schattenstab'})[e];W.bon[0]=ELEM[e].n+'schaden +10 %';render();slotDetail(k);});
+     modal('Juwel einsetzen',`<ul class="list">${av.map(g=>`<li><button class="up" style="width:100%" data-n="${g[0]}"><span class="gem" style="background:none;padding:0">${jewel(g[0])}</span><span><b>${g[0]}</b> Stufe ${S.gemLv[g[0]]} · ×${S.gems[g[0]]}<small>${g[1]}</small></span></button></li>`).join('')||'<li class="muted sm">Keine Juwelen im Inventar. Mine und Juwelen-Dungeon liefern welche.</li>'}</ul>`,b3=>b3.querySelectorAll('[data-n]').forEach(y=>y.onclick=()=>{const gn=y.dataset.n;S.gems[gn]--;it.gems[si]={n:gn,lv:S.gemLv[gn]};toast(gn+' eingesetzt');render();slotDetail(k);}));});
+   bb.querySelectorAll('[data-el]').forEach(x=>x.onclick=()=>{const e=x.dataset.el;if(e===(W.el||heroOf().el))return;if(S.dia<50){toast('Nicht genug Diamanten.');return;}S.dia-=50;W.el=e;W.n=({blitz:'Blitzstab',feuer:'Flammenstab',wasser:'Wasserstab',erde:'Erdstab',eis:'Froststab',wind:'Windstab',licht:'Lichtstab',schatten:'Schattenstab'})[e];W.bon[0]=ELEM[e].n+'schaden +10 %';render();slotDetail(k);});
    bb.querySelector('#slUp').onclick=e=>{
      if(!bb.isConnected||!canUp(it)||e.currentTarget.disabled)return;
      e.currentTarget.disabled=true;
@@ -1671,7 +1699,7 @@ function pickExtra(k){const base=EXTRA[k],E=k==='frame'?[base[0],base[1],[...bas
 function pickG2(k){if(k==='veh'&&S.extra.veh==='Gewitterwolke')S.glCloud=true;const E=k==='veh'?EXTRA[k].map((x,i)=>i===2?x.map(r=>r[0]==='Gewitterwolke'?[r[0],r[1],(S.glCloud||S.extra.veh===r[0])?1:0]:r):x):EXTRA[k],X=S.gear2[k],G=G2[k];
   const g=()=>{const c=g2Cost(X),need=(X.st+1)*3;return `<div class="card stack" style="text-align:center"><span class="xbig">${xImg(S.extra[k],E[1])}</span><b class="disp" style="font-size:20px">${S.extra[k]||'–'}</b><span class="stars">${'★'.repeat(X.st)}${'☆'.repeat(5-X.st)}</span>
     <div class="stat" style="text-align:left"><span>Stufe</span><b class="num">${X.lv}</b><span>${G[1]}</span><b class="num">+${X.lv*G[2]} %</b> ${X.st>0?`<span>Kampfbonus</span><b>${k==='wing'?'Ausweichen +'+pctDE(X.st*2):'Tempo +'+pctDE(X.st*3)}</b>`:''}</div>
-    <div class="row" style="gap:8px;justify-content:center"><button class="btn small" id="gU" ${S.essenz<c?'disabled':''}>Stufe +1 <span class="cost num">${c} \u2728 Essenz</span></button><button class="btn small blue" id="gS" ${X.st>=5?'disabled':''}>Stern +1 <span class="cost">${need} Duplikate</span></button></div>
+    <div class="row" style="gap:8px;justify-content:center"><button class="btn small" id="gU" ${S.essenz<c?'disabled':''}>Stufe +1 <span class="cost num">${c} ${GameIcon('essence',22)} Essenz</span></button><button class="btn small blue" id="gS" ${X.st>=5?'disabled':''}>Stern +1 <span class="cost">${need} Duplikate</span></button></div>
     <span class="sm muted num">Essenz: ${S.essenz} · Duplikate aus Events, Glücksmaschine, Event-Shop</span></div>
     <h2 class="sec" style="margin-top:10px">Aussehen wählen</h2>
     ${k==='veh'&&S.extra.veh?'<button class="btn small blue" data-e="" data-o="1">Reittier ablegen</button>':''}<ul class="list">${E[2].map(x=>`<li><button class="up" style="width:100%;${x[2]?'':'opacity:.45'}" data-e="${x[0]}" data-o="${x[2]}"><span class="g">${xImg(x[0],E[1])}</span><span><b>${x[0]}</b> ${S.extra[k]===x[0]?'<span class="tag">angelegt</span>':''}<small>${percentLabel(x[1])}${x[2]?'':' · \ud83d\udd12 noch nicht im Besitz'}</small></span></button></li>`).join('')}</ul><p class="sm muted">Im Kampf und auf dem Startbildschirm sichtbar. Jedes besessene Teil zählt als Besitzbonus.</p>`;};
@@ -1751,7 +1779,7 @@ function viewBuch(v){
         <button class="btn small ${t.ready?'gold':''}" data-bk="${t.id}" ${!t.ready?'disabled':''}>${t.claimed?'✓ Abgeholt':t.ready?'Abholen':(t.need-have)+(t.need-have===1?' fehlt':' fehlen')}</button></div>`).join('')}</div>
     </div>
     <div class="card stack bookGallery"><div class="row"><b class="grow">Entdeckte und fehlende ${g.name}</b><small class="num">${have}/${total}</small></div>
-      <div class="bk-grid">${g.keys.map(k=>`<div class="${g.owns(k)?'got':'no'}" aria-label="${g.label(k)} · ${g.owns(k)?'Im Besitz':'Fehlt'}"><span class="bookPortrait">${g.art(k)}${g.owns(k)?'<i aria-hidden="true">✓</i>':'<i aria-hidden="true">\ud83d\udd12</i>'}</span><b>${shy(g.label(k))}</b></div>`).join('')}</div>
+      <div class="bk-grid">${g.keys.map(k=>`<div class="${g.owns(k)?'got':'no'}" aria-label="${g.label(k)} · ${g.owns(k)?'Im Besitz':'Fehlt'}"><span class="bookPortrait">${g.art(k)}${g.owns(k)?'<i aria-hidden="true">✓</i>':'<i aria-hidden="true">\ud83d\udd12</i>'}</span><b>${g.label(k).replace(/\u00ad/g,'')}</b></div>`).join('')}</div>
     </div></section>`;
   v.querySelectorAll('[data-bh]').forEach(c=>portrait(c,c.dataset.bh));
   v.querySelectorAll('[data-bc]').forEach(c=>compPortrait(c,c.dataset.bc));
@@ -1796,7 +1824,7 @@ function viewBegl(v){
   cEnsure();
   v.innerHTML=`<h2 class="sec">Begleiter</h2><p class="sm muted" style="margin:0 2px 8px">Bis zu 3 Begleiter fliegen mit und geben Werte. Seltenheit: Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär, Mythisch. Höhere Seltenheit = stärkere und mehr Werte. Doppelte geben Fragmente für Sterne, Essenz gibt Level. Ab 3★ wird die Gabe frei, die oft an Element, Waffe oder Familie hängt. Antippen für Details.</p>
    <div class="comps" id="comps"></div>${(()=>{cEnsure();const fs=cFamSets();return `<div class="cd-set sm">${fs.length?fs.map(([f,n,m])=>`${CFAM[f][0]} <b>${CFAM[f][1]} ×${n}</b>: ${cTxt(CFAM[f][2],m)}`).join('<br>'):'Familien-Bonus: 2 Begleiter derselben Familie (\ud83e\udd8b Insekten · \ud83e\udeb6 Vögel · \u2728 Fabelwesen) geben einen Extra-Bonus.'}${cPerle()?`<br>\ud83d\udca0 <b>Perle</b>: alle Begleiter-Werte +${cPerle()} %`:'<br>\ud83d\udca1 Tipp: Perlen in der Rüstung verstärken alle Begleiter-Werte (+3 % je Stufe).'}</div>`;})()}
-   <div class="wishList"><b>Wunschliste</b><div class="wishSlots">${[2,3].map(r=>{const k=S.cwish[r],c=COMPS[k];return `<button class="wishSlot" data-wish="${r}" style="--rc:${RAR[r].c}">${c?'<img src="' +wishArt(k)+'" alt="">':'<span class="wishPlus">+</span>'}<span><small>${RAR[r].n}</small><b>${c?c.n:'Wunsch-Slot'}</b></span></button>`;}).join('')}</div></div><div class="row" style="margin:10px 0 4px"><span class="grow sm muted">Begleiter-Tickets: <b class="num" style="color:var(--ink)">${S.ticketsB}</b> · Essenz: <b class="num" style="color:var(--ink)">${S.essenz}</b></span><button class="btn small blue" id="cpull">\ud83c\udfab Zu den Ziehungen</button></div>
+   <div class="wishList"><b>Wunschliste</b><div class="wishSlots">${[2,3].map(r=>{const k=S.cwish[r],c=COMPS[k];return `<button class="wishSlot" data-wish="${r}" style="--rc:${RAR[r].c}">${c?'<img src="' +wishArt(k)+'" alt="">':'<span class="wishPlus">+</span>'}<span><small>${RAR[r].n}</small><b>${c?c.n:'Wunsch-Slot'}</b></span></button>`;}).join('')}</div></div><div class="row" style="margin:10px 0 4px"><span class="grow sm muted">Begleiter-Tickets: <b class="num" style="color:var(--ink)">${S.ticketsB}</b><br>${GameIcon('essence',20)} Essenz: <b class="num" style="color:var(--ink)">${S.essenz}</b></span><button class="btn small blue" id="cpull">\ud83c\udfab Zu den Ziehungen</button></div>
    <h2 class="sec" style="margin-top:10px">Sammlung</h2><div class="comps" id="call"></div>`;
   cEnsure();const cs=$('#comps');[0,1,2].forEach(i=>{const d=document.createElement('button');const k=S.comp[i];
     if(i===2){d.className='cslot locked';d.innerHTML='\ud83d\udd12<span>Kapitel 7</span>';cs.appendChild(d);return;}
@@ -1804,8 +1832,8 @@ function viewBegl(v){
     else d.innerHTML='<span class="add" style="font-size:24px;color:var(--muted)">+</span><span class="muted">Begleiter wählen</span>';
     d.onclick=()=>pickComp(i);cs.appendChild(d);if(k)compPortrait(d.querySelector('canvas'),k);});
   v.querySelectorAll('[data-wish]').forEach(x=>x.onclick=()=>wishPicker(+x.dataset.wish));
-  $('#cpull').onclick=()=>{closeModal&&document.querySelector('#modalRoot .scrim')&&closeModal();document.querySelector('[data-tab=zieh]').click();};
-  const ca=$('#call');Object.keys(COMPS).sort((a,b)=>(!!S.compOwn[b]-!!S.compOwn[a])||COMPS[b].rar-COMPS[a].rar).forEach(k=>{const d=document.createElement('button');d.className='cslot';const own=S.compOwn[k];d.style.setProperty('--rc',own?RAR[COMPS[k].rar].c:'#3c4479');if(!own)d.style.opacity=.45;const need=own&&own<HMAX?HSTAR[own]:0,fr=S.cfr[k]||0;d.innerHTML=`<canvas width="112" height="112"></canvas>${compCan(k)?'<span class="h-up">▲</span>':''}<b>${COMPS[k].n}</b><span style="color:${RAR[COMPS[k].rar].c};font-size:10px">${RAR[COMPS[k].rar].n}${COMPS[k].src?' · '+COMPS[k].src:''}</span>${own?starHtml(own)+`<span class="h-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i></span>`:''}<span class="muted">${own?'Lv '+(S.clv[k]||1):'\ud83d\udd12'}<br>${own?compLines(k):COMPS[k].b.replaceAll(' · ','<br>')}</span>`;if(compCan(k))d.classList.add('can');d.style.cursor='pointer';d.onclick=()=>compDetail(k);ca.appendChild(d);compPortrait(d.querySelector('canvas'),k);});
+  $('#cpull').onclick=()=>{summonHero='begl';closeModal&&document.querySelector('#modalRoot .scrim')&&closeModal();document.querySelector('[data-tab=zieh]').click();};
+  const ca=$('#call');Object.keys(COMPS).sort((a,b)=>(!!S.compOwn[b]-!!S.compOwn[a])||COMPS[b].rar-COMPS[a].rar).forEach(k=>{const d=document.createElement('button');d.className='cslot';const own=S.compOwn[k];d.style.setProperty('--rc',own?RAR[COMPS[k].rar].c:'#3c4479');if(!own)d.classList.add('notOwned');const need=own&&own<HMAX?HSTAR[own]:0,fr=S.cfr[k]||0;d.innerHTML=`<canvas width="112" height="112"></canvas>${compCan(k)?'<span class="h-up">▲</span>':''}<b>${COMPS[k].n}</b><span style="color:${RAR[COMPS[k].rar].c};font-size:10px">${RAR[COMPS[k].rar].n}${COMPS[k].src?' · '+COMPS[k].src:''}</span>${own?starHtml(own)+`<span class="h-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i></span>`:''}<span class="muted">${own?'Lv '+(S.clv[k]||1):'\ud83d\udd12'}<br>${own?compLines(k):COMPS[k].b.replaceAll(' · ','<br>')}</span>`;if(compCan(k))d.classList.add('can');d.style.cursor='pointer';d.onclick=()=>compDetail(k);ca.appendChild(d);compPortrait(d.querySelector('canvas'),k);});
 }
 function viewJuwel(v){
   const tot=Object.values(S.gemLv).reduce((a,b)=>a+b,0);
@@ -1813,14 +1841,21 @@ function viewJuwel(v){
    <div class="card stack"><div class="row sm"><span class="grow muted">Resonanz-Gesamtstufe</span><b class="num">${tot} / 50</b></div><div class="bar gold"><i style="width:${tot*2}%"></i></div><span class="sm muted">Bei 50: +10 % ATK. 3 gleiche Juwelen verschmelzen zur nächsten Stufe. Einsetzen: Rüstung → Slot antippen.</span></div>
    <div class="gems" id="gems" style="margin-top:8px"></div>
    <button class="btn blue" id="merge" style="width:100%;margin-top:10px">Alle verschmelzen</button>`;
-  const gm=$('#gems');GEMS.forEach(([n,stat,col])=>{const d=document.createElement('div');d.className='gem';d.innerHTML=`<i style="background:${col}"></i><b>${n}</b><span class="muted">${stat}</span><span class="num">Stufe ${S.gemLv[n]} · ×${S.gems[n]}</span>`;gm.appendChild(d);});
+  const gm=$('#gems');GEMS.forEach(([n,stat,col])=>{const d=document.createElement('div');d.className='gem';d.innerHTML=`${jewel(n)}<b>${n}</b><span class="muted">${stat}</span><span class="num">Stufe ${S.gemLv[n]} · ×${S.gems[n]}</span>`;gm.appendChild(d);});
   $('#merge').onclick=()=>{let m=0;GEMS.forEach(([n])=>{while(S.gems[n]>=3){S.gems[n]-=2;S.gemLv[n]++;m++;}});toast(m?m+' Verschmelzung'+(m>1?'en':'')+'! Resonanz steigt.':'Noch keine 3 gleichen Juwelen.');render();};
 }
 const PITY={held:[100,'Episch-Held garantiert','hP'],begl:[100,'Episch-Begleiter garantiert','bP'],waffe:[100,'Epische Waffe garantiert','wP'],bau:[50,'Legendär garantiert','bau'],baue:[50,'mythischer Wahl-Turm','bauEv']};
 const ODDS={held:'Basis-Held 94 % · Episch 6 % · alle 100 Züge Episch garantiert · Mythische Helden gibt es nur im Zurzeit nicht verfügbar',begl:'Gewöhnlich 40 % · Ungewöhnlich 30 % · Selten 25 % · Episch 5 % · alle 100 Züge Episch garantiert · Legendär und Mythisch nur aus Shops und Spezial-Event',waffe:'Ungewöhnlich 55 % · Selten 30 % · Episch 12 % · Legendär 3 % · alle 100 Züge Episch garantiert'};
 const ZART={held:['h_panda','h_gorilla','h_loewe'],begl:['c_lichtfee','c_drache','c_phoenix'],fa:['ab_kette','ab_meteor','ab_nova'],waffe:['i_staff2','i_staff1','i_staff3'],bau:['t_bambus','t_kanone','t_schuss'],baue:['t_eis','t_feuer','t_schatten']};
+let summonHero='held',summonGear='waffe';
 function viewZieh(v){
   bpEnsure();zlEnsure();const zi=(f,x='')=>`<img class="zico" src="${({ticket:'img/icons/item_hero_ticket.webp',scroll:'img/icons/item_skill_ticket.webp',gem:'img/icons/curr_diamond.webp'})[f]||'img/i_'+f+'.webp'}" alt="" style="${x}">`;const P=[['held','Helden-Ziehung','ticketsH',zi('ticket')],['begl','Begleiter-Ziehung','ticketsB',zi('ticket','filter:hue-rotate(80deg) saturate(1.2)')],['fa','Fähigkeiten-Ziehung','faT',zi('scroll')],['waffe','Waffen-Ziehung','dia',zi('gem')],['bau','Bauplan-Ziehung','ticketsBP',zi('blueprint')],['baue','Turm-Event · Mythische Türme','bpEvT',zi('cards')]].filter(([k])=>k!=='baue'&&available(k==='begl'?k:['waffe','bau'].includes(k)?'ausr':'zieh'));
+  const groups=[['held','begl'],['fa'],['waffe','bau']];
+  const banners=groups.map(ids=>{
+    const options=P.filter(p=>ids.includes(p[0]));
+    const active=options.find(p=>p[0]===summonHero||p[0]===summonGear)||options[0];
+    return {options,active};
+  }).filter(b=>b.active);
   const lvChip=p=>{if(p[0]==='fa'){const i=faLv(),o=FA_LV[i],nx=FA_LV[i+1];return `<button class="zl zl-btn" data-o="fa"><span class="zl-lv">Lv ${i+1}</span><div class="zl-bar"><i style="width:${nx?(S.pz.fa-o[0])/(nx[0]-o[0])*100:100}%"></i><span class="num">${nx?numDE(S.pz.fa)+'/'+numDE(nx[0]):'MAX'}</span></div><span class="zl-i">ⓘ</span></button>`;}
     if(ZPITY[p[0]]){const z=zlInfo(p[0]);return `<button class="zl zl-btn" data-o="${p[0]}"><span class="zl-lv">Lv ${z.lv}</span><div class="zl-bar"><i style="width:${z.cur/z.need*100}%"></i><span class="num">${numDE(z.cur)}/${numDE(z.need)}</span></div><span class="zl-i">ⓘ</span></button>`;}
     return `<button class="zl zl-btn" data-o="${p[0]}"><span class="zl-lv">Chancen</span><span class="zl-i">ⓘ</span></button>`;};
@@ -1833,11 +1868,17 @@ function viewZieh(v){
     return `<button class="zbtn ${n===10?'gold':'blue'}" data-p="${p[0]}" data-n="${n}" ${have(p)<tickets||S.dia<gems?'data-low="1"':''}
       aria-label="${n}× ziehen für ${tickets} Tickets und ${gems} Diamanten"><b>${n}× ziehen</b><small class="num">${parts.join(' + ')}</small></button>`;
   };
-  v.innerHTML=`${available('ausr')&&S.bpChoices?`<button class="btn gold" id="bpClaim">Mythischen Turm wählen · ${available('ausr')&&S.bpChoices}</button>`:''}<div class="stack" style="gap:16px">${P.map(p=>`<div class="pcard bn bn-${p[0]}"><div class="bn-art">${(ZART[p[0]]||[]).map((a,i)=>`<img src="img/${a}.webp" alt="" style="--i:${i}">`).join('')}</div>
-    <div class="bn-t">${p[1]}</div><div class="bn-info"><span class="bn-have">${p[3]} <b class="num">${fmt(have(p))}</b></span>${lvChip(p)}<small class="num">${pityTx(p)}</small></div>
+  v.innerHTML=`${available('ausr')&&S.bpChoices?`<button class="btn gold" id="bpClaim">Mythischen Turm wählen · ${available('ausr')&&S.bpChoices}</button>`:''}<div class="stack" style="gap:16px">${banners.map(({options,active:p})=>`<div class="pcard bn bn-${p[0]}"><div class="bn-art">${(ZART[p[0]]||[]).map((a,i)=>`<img src="img/${a}.webp" alt="" style="--i:${i}">`).join('')}</div>
+    <div class="bn-t">${options.length===1?p[1]:p[0]==='held'||p[0]==='begl'?'Helden & Begleiter':'Ausrüstung & Baupläne'}</div>
+    ${options.length>1?`<div class="poolSwitch">${options.map(([k])=>`<button data-pool="${k}" aria-pressed="${k===p[0]}">${({held:'Helden',begl:'Begleiter',waffe:'Waffen',bau:'Baupläne'})[k]}</button>`).join('')}</div>`:''}<div class="bn-info"><span class="bn-have">${p[3]} <b class="num">${fmt(have(p))}</b></span>${lvChip(p)}<small class="num">${pityTx(p)}</small></div>
     <div class="bn-btns">${[1,10].map(n=>price(p,n)).join('')}</div></div>`).join('')}</div>`;
   if(available('ausr')&&S.bpChoices)v.querySelector('#bpClaim').onclick=bpChoose;
 
+  v.querySelectorAll('[data-pool]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.pool;
+    if(['held','begl'].includes(k))summonHero=k;else summonGear=k;
+    const top=v.scrollTop;viewZieh(v);v.scrollTop=top;
+  });
   v.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>doPull(b.dataset.p,+b.dataset.n));
   v.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>zlChances(b.dataset.o));
 }
@@ -1850,7 +1891,7 @@ function zlChances(k,Lv){zlEnsure();const cur=k==='fa'?faLv()+1:ZPITY[k]?zlInfo(
   if(k==='fa'){const o=FA_LV[Lv-1],all=FAEH.map(f=>'img/ab_'+f[0]+'.webp');body=tier('Selten',QUAL[0][1],o[1],all)+tier('Episch',QUAL[1][1],o[2],all)+tier('Mythisch',QUAL[2][1],o[3],all);note=`Jedes Level gibt zusätzlich +1 % Fähigkeiten-Schaden. Level ${Lv} ab ${o[0]} Ziehungen. Doppelte werden zu Fragmenten (Selten 10 · Episch 30 · Mythisch 100).`;}
   else if(k==='held'){const o=zlOdds('held',Lv);body=tier('Basis-Held',RAR[1].c,(100-o.ep).toFixed(2),HERO_BASE.map(hImg))+tier('Episch',RAR[3].c,o.ep,HERO_EPIC.map(hImg));note=`Episch garantiert nach ${ZPITY.held[0]} Zügen ohne Episch. Doppelte Helden = ${HDUP} Fragmente.`;}
   else if(k==='begl'){const o=zlOdds('begl',Lv),im=r=>COMP_BY(r).map(cImg).filter(Boolean);body=tier('Gewöhnlich',RAR[0].c,o.ge,im(0))+tier('Ungewöhnlich',RAR[1].c,o.un,im(1))+tier('Selten',RAR[2].c,o.se,im(2))+tier('Episch',RAR[3].c,o.ep,im(3));note=`Episch garantiert nach ${ZPITY.begl[0]} Zügen ohne Episch. Wunschliste: Ist ein Seltener oder Epischer gezogen, ist es zu 50 % dein Wunsch. Doppelte = Fragmente + ${CDUPE} Essenz.`;}
-  else if(k==='waffe'){const o=zlOdds('waffe',Lv);body=tier('Gewöhnlich',RAR[0].c,o.ge)+tier('Ungewöhnlich',RAR[1].c,o.un)+tier('Selten',RAR[2].c,o.se)+tier('Episch',RAR[3].c,o.ep)+tier('Legendär',RAR[4].c,o.le);note=`Episch garantiert nach ${ZPITY.waffe[0]} Zügen ohne Episch. Ist die Waffe nicht besser als deine, gibt es Schmiedesteine.`;}
+  else if(k==='waffe'){const o=zlOdds('waffe',Lv);body=tier('Gewöhnlich',RAR[0].c,o.ge)+tier('Ungewöhnlich',RAR[1].c,o.un)+tier('Selten',RAR[2].c,o.se)+tier('Episch',RAR[3].c,o.ep)+tier('Legendär',RAR[4].c,o.le);note=`Episch garantiert nach ${ZPITY.waffe[0]} Zügen ohne Episch. Bei gleicher oder niedrigerer Qualität erhältst du einen Turmbauplan oder 6 Fragmente nach den Bauplan-Chancen und 3 Schmiedesteine extra.`;}
   else if(k==='bau'){const o=zlOdds('bau',Lv);body=tier('Ungewöhnlich · Bambus-Speerturm',RAR[1].c,(o.un*.55).toFixed(2),['img/t_bambus.webp'])+tier('Ungewöhnlich · Gebäude-Fragmente',RAR[1].c,(o.un*.45).toFixed(2),BPBLD.map(bpImg))+tier('Episch · Kanonenturm',RAR[3].c,o.ep,['img/t_kanone.webp'])+tier('Legendär · Jadeturm',RAR[4].c,o.le,['img/t_jade.webp']);note=`Legendär garantiert alle ${ZPITY.bau[0]} Züge. Ein Duplikat gibt 6 Fragmente für Sterne.`;}
   else {body=tier('Mythischer Element-Turm',RAR[5].c,'0.5',['blitz','feuer','wasser','erde','eis','wind','licht','schatten'].map(e=>'img/t_'+e+'.webp'))+tier('Legendär · Jadeturm',RAR[4].c,'13.5',['img/t_jade.webp'])+tier('Episch · Kanonenturm',RAR[3].c,30,['img/t_kanone.webp'])+tier('Ungewöhnlich · Bambus',RAR[1].c,56,['img/t_bambus.webp']);note='Alle 50 Züge ein mythischer Turm deiner Wahl. Event-Tickets bleiben fürs nächste Event erhalten.';}
   modal('Chancen-Übersicht',`<div class="zc-lv">${maxL>1?`<button class="zc-a" data-l="${Lv-1}" ${Lv<=1?'disabled':''}>‹</button>`:''}<b>${maxL>1?'Lv '+Lv:''}${Lv===cur&&maxL>1?' <small>(dein Level)</small>':''}</b>${maxL>1?`<button class="zc-a" data-l="${Lv+1}" ${Lv>=maxL?'disabled':''}>›</button>`:''}</div>${body}<p class="sm muted" style="margin:10px 2px 0">${note}</p>${maxL>1?'<p class="sm muted" style="margin:6px 2px 0">Mit jeder Ziehung steigt das Ziehungslevel, und die Chancen werden besser.</p>':''}`,b=>b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>zlChances(k,+x.dataset.l)));}
@@ -1953,7 +1994,11 @@ function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind=
       const hi=heroArt(k);if(heroGive(k)){out.push([g?'\u2b50':'\ud83d\udc3e',HEROES[k].n+' neu!',RAR[HEROES[k].rar||1].c,hi,k]);}else{out.push([g?'\u2b50':'\ud83e\udde9',HEROES[k].n+' +'+HDUP+' \ud83e\udde9',RAR[HEROES[k].rar||1].c,hi,k]);}}
     if(kind==='begl'){const [k,g,nw]=compRoll();out.push([g?'\u2b50':'\u2728',nw?COMPS[k].n+' neu!':COMPS[k].n+' +'+cDup(k)+' \ud83e\udde9 · +'+CDUPE+' Essenz',RAR[COMPS[k].rar].c,CIMG[k]?'img/c_'+(CIMG[k]===1?k:CIMG[k])+'.webp':null]);}
     if(kind==='fa'){S.pz.fa++;const q=faRollQ(),fd=pick(FAEH),k=fd[0],f=S.fa[k];let t;if(!f){S.fa[k]={q,st:0,fr:0};t='Neu!';}else if(q>f.q){f.q=q;t='Qualität ↑';}else{f.fr+=QUAL[q][3];t='Fragment ×'+QUAL[q][3];}out.push([fd[3],fd[1]+' · '+t,QUAL[q][1],'img/ab_'+k+'.webp']);}
-    if(kind==='waffe'){const g=zlStep('waffe'),o=zlOdds('waffe'),r=Math.random()*100;let rar=r<o.le?4:r<o.le+o.ep?3:r<o.le+o.ep+o.se?2:1;if(g)rar=Math.max(3,rar);if(rar>=3)zlHit('waffe');if(rar>S.weapon.rar){S.weapon.rar=rar;S.weapon.n=pick(['Donnerstab','Sturmzepter','Funkenstab']);out.push(['\ud83e\ude84',S.weapon.n+' · Neu!',RAR[rar].c,'img/i_staff'+rar+'.webp']);}else{S.stones+=3;out.push([g?'\u2b50':'\ud83d\udd29','+3 Schmiedesteine',RAR[rar].c,'img/icons/mat_forge_stone.webp']);}}
+    if(kind==='waffe'){const g=zlStep('waffe'),o=zlOdds('waffe'),r=Math.random()*100;let rar=r<o.le?4:r<o.le+o.ep?3:r<o.le+o.ep+o.se?2:1;if(g)rar=Math.max(3,rar);if(rar>=3)zlHit('waffe');if(rar>S.weapon.rar){S.weapon.rar=rar;S.weapon.n=pick(['Donnerstab','Sturmzepter','Funkenstab']);out.push(['\ud83e\ude84',S.weapon.n+' · Neu!',RAR[rar].c,'img/i_staff'+rar+'.webp']);}else{
+      const k=bpRoll(false),d=bpOf(k),fresh=bpGive(k);
+      S.stones+=3;
+      out.push([d[2],d[1]+(fresh?' neu!':' +6 Fragmente')+' · +3 Schmiedesteine',BPQ[d[3]][1],bpImg(k)]);
+    }}
   }
   if(kind==='fa'&&faLv()>lv0)toast('Ziehungslevel '+(faLv()+1)+'! Bessere Chancen auf Lila und Rot.');
   pullRefresh();showReveal(out,false,before);
@@ -2034,6 +2079,8 @@ function addBonus(c,txt,mul){mul=mul||1;String(txt).split('·').forEach(t=>{t=t.
   else if(/lebensraub/.test(L))c.ls+=v;else if(/angriffstempo|^tempo/.test(L))c.aspd+=v;else if(/betäub/.test(L))c.stun+=v;else if(/heilung/.test(L))c.heal+=v;else if(/gebäude|turm/.test(L))c.tower+=v;
   else{const e=Object.keys(ELW).find(k=>L.startsWith(k));if(e&&/schaden/.test(L))c.elem[e]+=v;}});}
 function combatStats(){const st=stats(),h=heroOf();const c={atk:st.atk,hp:st.hp,kk:st.kk,crit:0,critDmg:0,boss:0,combo:0,dodge:0,ls:0,aspd:0,stun:0,heal:0,tower:0,elem:{blitz:0,feuer:0,wasser:0,erde:0,eis:0,wind:0,licht:0,schatten:0}};
+  const tech=S.guild.tech;
+  c.tower+=(tech.tower||0)*.02;c.reaction=(tech.reaction||0)*.03;c.buildGold=(tech.buildGold||0)*5;
   c.crit+=S.tw.l[2]*.003;S.gear.forEach(g=>(g.bon||[]).forEach(b=>addBonus(c,b)));(S.weapon.bon||[]).forEach(b=>addBonus(c,b));
   {const ca=compAgg();Object.keys(ca).forEach(k=>{if(k==='atk'||k==='hp')return;if(c.elem[k]!=null)c.elem[k]+=ca[k]/100;else if(c[k]!=null)c[k]+=ca[k]/100;});}S.sup.forEach((k,i)=>{if(k)addBonus(c,HEROES[k].pas,.5);});addBonus(c,h.pas);
   [...S.gear.flatMap(g=>g.gems||[]),...(S.weapon.gems||[])].forEach(x=>{if(!x)return;const L=x.lv;({Smaragd:()=>c.crit+=.01*L,Topas:()=>c.critDmg+=.04*L,Onyx:()=>c.boss+=.03*L,Mondstein:()=>c.combo+=.02*L,Achat:()=>c.tower+=.04*L})[x.n]?.();});
@@ -2044,7 +2091,7 @@ function combatStats(){const st=stats(),h=heroOf();const c={atk:st.atk,hp:st.hp,
   ['crit','dodge','ls','stun'].forEach(k=>c[k]=Math.min(k==='crit'?.6:.35,c[k]));return c;}
 // Waffe \u2194 Held: gleiches Element +10 % auf alle Fähigkeiten dieses Elements; ab Episch wird die Signatur-Fähigkeit stärker
 const WSYN=['','','','Signatur +20 %','Signatur +35 %','Signatur +50 % · Superangriff lädt 30 % schneller'];
-function synText(){const c=combatStats(),E=ELEM[c.wEl];return c.wMatch?`${E.g} Waffe passt zum Helden: +10 % ${E.n}-Fähigkeiten${WSYN[c.wRar]?' · '+WSYN[c.wRar]:''}`:`${E.g} ${E.n}-Waffe passt nicht zum Helden (${ELEM[heroOf().el].n}) · keine Symbiose`;}
+function synText(){const c=combatStats(),E=ELEM[c.wEl];return c.wMatch?`${weaponIcon(c.wEl)} Waffe passt zum Helden: +10 % ${E.n}-Fähigkeiten${WSYN[c.wRar]?' · '+WSYN[c.wRar]:''}`:`${weaponIcon(c.wEl)} ${E.n}-Waffe passt nicht zum Helden (${ELEM[heroOf().el].n}) · keine Symbiose`;}
 function openStats(){const cs=combatStats();const st=stats();const has=k=>S.comp.includes(k);
   const crit=5+(compAgg().crit||0)+S.tw.l[2]*0.3+S.gear.reduce((a,g)=>a+g.bon.filter(b=>b.startsWith('Krit')).length*3,0);
   const gemsIn=[...S.gear.flatMap(g=>g.gems||[]),...(S.weapon.gems||[])].filter(Boolean);
@@ -2063,11 +2110,18 @@ function openStats(){const cs=combatStats();const st=stats();const has=k=>S.comp
    <span>Besitzboni</span><b>Kostüme, Rahmen, ${Object.keys(S.owned).length} Helden</b></div>`);}
 
 const GL=Array.from({length:50},(_,i)=>{const lv=i+1;return [i===0?0:Math.round(650*Math.pow(i,1.6)/100)*100,30+Math.floor(lv/2)+Math.floor(lv/10),lv>=30?3:lv>=10?2:1,2+Math.floor(lv/8)];});
-const GTECH=[['krallen','\ud83d\udc3e','Krallen','+1 % ATK für alle'],['fell','\ud83d\udee1\ufe0f','Dickes Fell','+1 % HP für alle']];
+const GTECH=[
+  ['krallen','swords','Krallen','Angriff',1],
+  ['fell','camp','Dickes Fell','Leben',1],
+  ['tower','tower','Wachtürme','Turmschaden',2],
+  ['reaction','lightning','Resonanz','Reaktionsschaden',3],
+  ['buildGold','build-gold','Vorräte','Baugold zum Start',5],
+  ['beute','gold-coins','Goldsuche','Patrouillengold',2]
+];
 const GSHOP=[
   ['orang','\ud83e\udde9',()=>HEROES.orang.n+'-Fragmente ×5',300,()=>{zlEnsure();S.hfr.orang=(S.hfr.orang||0)+5;}],
   ['rubin','jewel',()=> 'Juwel Rubin',180,()=>S.gems.Rubin++],
-  ['essenz','\u2728',()=> 'Essenz ×50',120,()=>S.essenz+=50],
+  ['essenz','essence',()=> 'Essenz ×50',120,()=>S.essenz+=50],
   ['steine','\ud83d\udd29',()=> 'Schmiedesteine ×10',150,()=>S.stones+=10],
   ['kerne','\ud83c\udf00',()=> 'Elementkerne ×10',200,()=>S.kerne+=10]
 ];
@@ -2136,7 +2190,7 @@ const MODALS={
       ['hammer','Schmiedehämmer',1,n=>S.hammers+=n],
       ['pickaxe','Spitzhacken',1,n=>S.mine.picks+=n],
       ['diamond','Diamanten',5,n=>S.dia+=n],
-      ['light','Essenz',5,n=>S.essenz+=n],
+      ['essence','Essenz',5,n=>S.essenz+=n],
       ['fragment',HEROES[S.main].n+'-Fragmente',1,n=>heroGive(S.main,n)],
       ['smith-stone','Schmiedesteine',2,n=>S.stones+=n]
     ];
@@ -2152,14 +2206,14 @@ const MODALS={
         const r=pick(prizes);r[3](r[2]);results.push(r[0]);add(r[0],r[1],r[2]);
         if(S.glPh>=125){S.glPh=0;
           if(compGive('phoenix'))add('chick','Phönixküken freigeschaltet',1);
-          else{add('fragment','Phönixküken-Fragmente',cDup('phoenix'));add('light','Essenz',CDUPE);}
+          else{add('fragment','Phönixküken-Fragmente',cDup('phoenix'));add('essence','Essenz',CDUPE);}
         }
         if(Math.random()<.004||S.pity>=250){
           S.pity=0;jackpot=true;
           if(!S.glCloud&&S.extra.veh!=='Gewitterwolke'){
             S.glCloud=true;add('thunderstorm','Gewitterwolke freigeschaltet',1);
             feedDrop('hat die Gewitterwolke in der Glücksmaschine gewonnen!');
-          }else{S.glCloud=true;S.essenz+=20;add('light','Essenz (Gewitterwolken-Duplikat)',20);}
+          }else{S.glCloud=true;S.essenz+=20;add('essence','Essenz (Gewitterwolken-Duplikat)',20);}
         }
       }
       return {n,jackpot,rewards:rewardDiff(before),reels:jackpot?['cloud','lightning','cloud']:n===1?[results[0],results[0],results[0]]:results.slice(-3),items:[...items.values()]};
@@ -2179,7 +2233,7 @@ const MODALS={
         <div class="s3-panel s3-slot-guarantee"><div><span>${icon('thunderstorm',24)} Gewitterwolke</span><b>${S.pity}/250</b></div><div class="s3-meter"><i style="width:${S.pity/2.5}%"></i></div>
           <div><span>${icon('chick',24)} Phönixküken</span><b>${S.glPh}/125</b></div><div class="s3-meter purple"><i style="width:${S.glPh/1.25}%"></i></div>
         </div>
-        <button class="btn small blue s3-wide" id="buyM" ${r||S.glDia>=10||S.dia<100?'disabled':''}>${icon('clover',21)} 1 Marke · 100 Diamanten <small>Noch ${10-S.glDia}/10</small></button>
+        <button class="btn small blue s3-wide" id="buyM" ${r||S.glDia>=10||S.dia<100?'disabled':''}>${icon('clover',21)} 1 Marke · 100 ${icon('diamond',19)} · <small>Noch ${10-S.glDia}/10</small></button>
         <div class="s3-note">Glücksmarken aus Tagesaufgaben verfallen nicht. Jede Drehung bringt einen kleinen Gewinn.</div>
 
       </section>`;
@@ -2243,7 +2297,7 @@ const MODALS={
    calendar();staTick();
    const om=offlineMin(),mx=offlineHours(),{gold,ham,tk}=patrolReward(om,S.patrolMinutes);
    const free=S.quickUsed===0;
-   const R=[['img/icons/curr_gold.webp',fmt(gold),'Gold'],['img/icons/item_skill_ticket.webp',tk,RewardModal.counted('Fähigkeiten-Tickets',tk)],[GameIcons.source('hammer'),ham,RewardModal.counted('Schmiedehämmer',ham)]];
+   const R=[['img/icons/curr_gold.webp',fmt(gold),'Gold'],['img/icons/item_skill_ticket.webp',tk,RewardModal.counted('Fähigkeiten-Tickets',tk)],[GameIcons.source('hammer'),ham,RewardModal.counted('Schmiedehammer',ham)]];
    popup('Offline-Belohnung',`<div class="off-top"><div class="off-chest"><img src="img/icons/chest_gold.webp" alt=""><i></i></div><div class="off-time"><small>Dein Trupp hat gesammelt</small><b class="num">${Math.floor(om/60)} Std ${om%60} Min</b><div class="bar gold"><i style="width:${Math.min(100,om/(mx*60)*100)}%"></i></div><small>Speicher voll nach ${mx} Std${S.priv?'':' · 24 Std mit Privilegienpass'}</small></div></div>
     <div class="off-rw">${R.map(r=>`<div><img src="${r[0]}" alt=""><b class="num">+${r[1]}</b><small>${r[2]}</small></div>`).join('')}</div>
     <div class="off-btns"><button class="btn ${om?'gold':'off-empty'}" id="claim" ${om?'':'disabled'}>${om?'Abholen':'Nichts abzuholen'}</button><button class="btn blue" id="quick">Schnell-Patrouille<small>2 Std · ${free?'Heute gratis':'10 Ausdauer'}</small></button></div>`,b=>{
@@ -2285,7 +2339,7 @@ const MODALS={
       mat:[
         ['hammer','Schmiedehämmer',S.hammers,'Gewöhnlich','Zum Schmieden neuer Ausrüstungsstücke.'],
         ['smith-stone','Schmiedesteine',S.stones,'Selten','Zur Verstärkung deiner Ausrüstung.'],
-        ['light','Essenz',S.essenz,'Selten','Zum Aufwerten von Begleitern und Kosmetik.'],
+        ['essence','Essenz',S.essenz,'Selten','Zum Aufwerten von Begleitern und Kosmetik.'],
         ['pickaxe','Spitzhacken',S.mine.picks,'Gewöhnlich','Zum Freilegen von Feldern in der Mine.'],
         ['crystal','Tiefenkristalle',S.crystals,'Episch','Für permanente Verbesserungen in der Mine.'],
         ['element-core','Elementkerne',S.kerne,'Selten','Zum Stärken der Elemente im Totem-Hain.'],
@@ -2824,6 +2878,7 @@ function dailyGo(t){const tab=k=>{closeModal();S.tab=k;render();};
   if(/Story|Level/i.test(t))tab('home');else if(/Schmied|Rüstung|aufwert/i.test(t)){S.asub='ruest';tab('ausr');}else if(/Mine|graben/i.test(t)){closeModal();S.tab='unter';render();}
   else if(/Patrouille/i.test(t))MODALS.offline();else if(/Weltboss/i.test(t))MODALS.weltboss();else if(/Dungeon/i.test(t))MODALS.dun();else if(/Zieh|Ticket/i.test(t))tab('zieh');else tab('home');}
 function icoOf(e,n){
+  if(/Essenz/.test(n))return GameIcon('essence');
   const key=/^(?:\d+ )?Helden-Ticket/.test(n||'')?'hero-ticket':/Bohrer/.test(n||'')?'drill':/Schmiedestein/.test(n||'')?'smith-stone':/Elementkern/.test(n||'')?'element-core':/Juwelen-Truhe/.test(n||'')?'diamond-chest':/Gold-Truhe/.test(n||'')?'treasure-chest':GameIcons.keyFor(e);
   return key?GameIcon(key):`<i>${GameIcons.plain(e)}</i>`;
 }
@@ -3850,7 +3905,7 @@ function loadGame(){try{knownSave=localStorage.getItem(SAVE_KEY);if(!knownSave)r
       if(k==='guild'){
         old.boss={lv:1,tries:2,...old.boss};
         old.coins??=0;old.xp??=0;
-        old.tech={krallen:0,fell:0,beute:0,dorf:0,...old.tech};
+        old.tech={tower:0,reaction:0,buildGold:0,krallen:0,fell:0,beute:0,dorf:0,...old.tech};
       }
       for(const field of Object.keys(defaults)){
         const d=defaults[field];

@@ -1575,7 +1575,7 @@ function triggerChain(e,[a,b,title,col,key]){
   chains++;SX(key);window.triggerHaptic?.(key);
   dmgNum(origin,title.toUpperCase()+'!','chain '+key);
   const label=nums[nums.length-1];label.chain=true;label.priority=20;label.T=label.t=1.1;
-  const bonus=(target,d)=>dmgEnemy(target,d,{noCrit:true,heavy:true,secondary:true});
+  const bonus=(target,d)=>dmgEnemy(target,d*(1+csv("reaction")),{noCrit:true,heavy:true,secondary:true});
   ring(p,3,col);
   emit(origin,{n:reduced.matches?4:14,col:[col,0xffffff],tex:key==='frost'?TEX.flake:TEX.star,spd:5,life:.46,size:.42,end:.05,lift:1});
   if(key==='arc'){
@@ -2501,7 +2501,7 @@ function towersFx(dt){for(const s of BP){if(s.obj){const base0=s.obj.userData.sc
   guardLights(campG?.userData.guard,base.hp/base.max,-2.08,Z_BASE+1,dt);
   wallBar.visible=phase==='kampf'&&wallUp();if(wallBar.visible){wallBar.lookAt(camera.position);const f=wallBar.userData.fg;f.scale.x=Math.max(.001,wallHp/wallMax);f.position.x=-(1-f.scale.x)*1.5;}
   if(campG){if(lagerPop>0){lagerPop=Math.max(0,lagerPop-dt);const k=1-lagerPop/.5;const b=1+Math.sin(k*Math.PI)*.15*(1-k);campG.scale.set(2-b,b,2-b);}else campG.scale.setScalar(1);}}
-function resetBuild(){gold=50;lagerLv=1;lagerLook();base.hp=base.max;phase='bau';wallHp=0;wallMax=0;wallDown=false;
+function resetBuild(){gold=50+csv("buildGold");lagerLv=1;lagerLook();base.hp=base.max;phase='bau';wallHp=0;wallMax=0;wallDown=false;
   BP.forEach(s=>{if(s.obj)s.pad.remove(s.obj);clearDecor(s);s.obj=null;s.type=null;s.lv=0;s.jt=null;if(s.beam)s.beam.visible=false;});syncMk();padLooks();closeBau();}
 
 // Antippen: Bauplatz oder Lager (kurzer Tipp, kein Ziehen)
