@@ -4,7 +4,7 @@ from schnelltest import server, browser, sync_playwright
 srv, url = server()
 with sync_playwright() as p:
     b = browser(p)
-    page = b.new_page(viewport={'width': 360, 'height': 740}, is_mobile=True, has_touch=True)
+    page = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
     errors = []
     page.on('pageerror', lambda e: errors.append(e.stack))
     page.on('response', lambda r: errors.append(r.url) if r.status >= 400 and r.url.startswith(url) else None)
@@ -17,6 +17,10 @@ with sync_playwright() as p:
       document.querySelector('#pickGo').click();
       document.querySelector('#tSkip')?.click();
       const S=BEMETA.S;
+      if(GameIcons.source('hammer')===GameIcons.source('thunder-hammer')||
+         !GameIcons.source('thunderstorm').endsWith('elem_lightning.webp')||
+         RewardModal.counted('Schmiedehämmer',1)!=='Schmiedehammer'||
+         RewardModal.counted('Schmiedehämmer',2)!=='Schmiedehämmer')throw Error('Gewinnanzeige');
       S.gold=12345;S.guild.coins=1200;S.guild.tech.fell=3;S.guild.boss.my=334;
       delete S.guild.campClaims;delete S.guild.boss.personal;delete S.mine.pickTime;
       S.tab='gilde';S.gtab='war';S.usub='kerker';S.crystals=120;
@@ -47,6 +51,7 @@ with sync_playwright() as p:
       const spot=k=>click('.spot[data-k="'+k+'"]');
       for(const [ch,lvl,count] of [[1,1,3],[1,4,3],[1,5,4],[2,1,4],[3,1,5],[4,1,6]]){
         Object.assign(S,{ch,lvl,tab:'home'});render();
+        check(all('#phone .dot').filter(d=>d.offsetWidth).length<=2,'Zu viele Hinweise');
         check(all('#nav .tab').filter(t=>t.offsetWidth).length===count,'Navigation '+ch+'-'+lvl);
         for(const [k,ok] of Object.entries({modi:ch>=2,begl:ch>=3,events:ch>=4,glueck:ch>=4,daily:ch>1||lvl>=5}))
           check(!!q('[data-m="'+k+'"]')===ok,k+' '+ch+'-'+lvl);
@@ -82,7 +87,9 @@ with sync_playwright() as p:
       spot('mine');click('#mineUp summary');click('[data-mine-up="0"]');click('[data-mine-up="1"]');
       check(S.tw.r[0]===1&&S.tw.r[1]===1&&S.crystals===114,'Upgrades');click('.mc.can');close();
       tab('gilde');check(all('.spot').length===4,'Lager');spot('boss');check(q('#campFight'),'Titan');close();
-      spot('shop');click('[data-gbuy="steine"]');check(S.guild.coins===1050,'Kauf');close();
+      spot('shop');
+      check(q('[data-gbuy="rubin"]').closest('li').querySelector('[data-icon="jewel"]'),'Rubin');
+      click('[data-gbuy="steine"]');check(S.guild.coins===1050,'Kauf');close();
       spot('tech');click('[data-tc="krallen"]');check(S.guild.tech.krallen===1&&S.guild.coins===950,'Forschung');close();
       S.dailies[0][1]=1;spot('aufg');click('[data-camp="0"]');check(S.guild.coins===1010,'Lager-Auftrag');
       return results.length;
@@ -141,7 +148,10 @@ with sync_playwright() as p:
         close();S.pev.draws=10;S.pev.tab='zieh';MODALS.events();click('[data-ev=pay]');
         click('[data-ms="10"]');await receipt({dia:200,sparks:50});
         const paid=S.dia;click('[data-ms="10"]');check(S.dia===paid,'Schmiede doppelt');
-        click('#evX');close();MODALS.glueck();S.marks=11;close();MODALS.glueck();click('#spin');
+        click('#evX');close();MODALS.glueck();S.marks=11;close();MODALS.glueck();
+        const rng=Math.random;
+        try{Math.random=()=>.08;click('#spin')}finally{Math.random=rng}
+        check(S.glReceipt.rewards.some(r=>r.icon==='hammer'&&r.count===1),'Schmiedehammer');
         check(S.marks===10&&S.glReceipt,'Glücksmaschine');
       }finally{window.BE3D=engine;}
     }""")

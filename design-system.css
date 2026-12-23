@@ -316,7 +316,7 @@
     border:1px solid #e5b85b99!important;box-shadow:var(--lift)!important
   }
   #meta #phone .hero-ev.thunderForge>.disp{color:var(--prize)!important}
-  #meta #phone .hero-ev.thunderForge .game-icon{width:53px!important;height:53px!important}
+  #meta #phone .hero-ev.thunderForge .game-icon{width:72px!important;height:72px!important}
   #meta #phone .s4-reward-quantity{color:var(--prize)!important}
   #meta #phone .s4-reward-label{color:var(--be-ink)!important}
   #meta #phone .s4-reward-card small{font-size:11px;color:var(--be-ink-soft)}
@@ -332,4 +332,39 @@
   #meta #phone :is(.sheet,.pop-b,.view,.screen) :is(input:not([type=range]),select,textarea){
     background:#0a201d!important;color:var(--be-ink)!important;border:1px solid var(--rim)!important
   }
+}
+
+@layer emerald {
+  #meta #phone .game-icon[data-icon=thunderstorm] {
+    filter:drop-shadow(0 0 4px #52efff) drop-shadow(0 0 10px #317aff99)!important;
+  }
+  #meta #phone .callPack{display:grid;place-items:center;width:50px;height:50px}
+  #meta #phone .callPack img{grid-area:1/1}
+  #meta #phone .callPack img:first-child:not(:only-child){transform:translate(-6px,-4px) rotate(-17deg)}
+  #meta #phone .callPack img:nth-child(2){transform:translate(5px,-2px) rotate(15deg)}
+  #meta #phone .callPack img:nth-child(3){transform:translateY(6px)}
+  #meta #phone #lookBody [data-style=cost]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #meta #phone #lookBody [data-style=cost] .coll-it{
+    --rc:#dfb663!important;background:linear-gradient(#1d3c35,#17322c)!important;
+    box-shadow:inset 0 0 0 1px #e5b85b59,0 3px 6px #0004!important;
+  }
+  #meta #phone #lookBody [data-style=cost] .coll-it.on{outline:2px solid #ffd466}
+  #meta #phone #lookBody [data-style=cost] .coll-ic,
+  #meta #phone #lookBody [data-style=cost] .coll-ic img{background:transparent!important;box-shadow:none!important}
+  #meta #phone #lookBody .coll-it b{overflow-wrap:normal!important;word-break:normal!important;font-size:13px!important}
+  #meta #phone :is(#call,#comps) .cslot .muted{
+    display:block!important;white-space:normal!important;overflow:visible!important;
+    line-height:1.28!important;font-size:11px!important;max-width:100%;
+  }
+  #meta #phone #buyK{
+    width:100%;max-width:100%;min-width:0;box-sizing:border-box;white-space:normal!important;
+    padding:9px 5px!important;height:auto!important;line-height:1.4!important;
+  }
+  #meta #phone :is(#go,#campFight,#tFight).btn{
+    color:#2a1805!important;text-shadow:none!important;font-size:18px!important;
+    min-height:46px;background:linear-gradient(#ffe797,#ffc443)!important;
+  }
+  #meta #phone #view:has(>.mainBar){scroll-padding-top:calc(68px + env(safe-area-inset-top))}
+  #meta #phone #view>.mainBar{top:0!important}
+  #meta #phone .dot[hidden]{display:none!important}
 }

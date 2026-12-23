@@ -220,7 +220,8 @@ I('upgrade','Aufwerten','\u2b06',arrow('up'));
 I('lock','Gesperrt','\ud83d\udd12',lock());
 I('success','Erledigt','\u2705',check());
 I('pause','Pause','\u23f8',badge(R(19,17,9,30,'paper',2)+R(36,17,9,30,'paper',2),'dark'));
-I('hammer','Schmieden','\ud83d\udd28',hammer());
+I('thunder-hammer','Donnerhammer','',hammer());
+I('hammer','Schmiedehammer','\ud83d\udd28',hammer());
 I('backpack','Beutel','\ud83c\udf92',bag());
 I('statistics','Statistik','\ud83d\udcca',chart());
 I('element-core','Elementkern','\u269b',C(32,32,28,'purple')+G(E(32,32,26,10,'none','#eee1ff',2.5),'rotate(60 32 32)')+G(E(32,32,26,10,'none','#eee1ff',2.5),'rotate(-60 32 32)')+E(32,32,26,10,'none','#eee1ff',2.5)+C(32,32,6,'gold'));
@@ -253,7 +254,7 @@ I('clover','Glück','\ud83c\udf40',clover());
 I('chat','Chat','\ud83d\udcac',chat());
 I('medal','Ruhm','\ud83c\udfc5',medal());
 I('video','Video','\ud83d\udcfa',tv());
-I('calendar','Kalender','\ud83d\udcc5',R(6,12,52,47,'paper',5)+R(6,12,52,13,'red',4)+R(17,5,6,13,'steel',2)+R(41,5,6,13,'steel',2)+[0,1,2,3,4,5].map(i=>R(14+13*(i%3),30+12*Math.floor(i/3),8,8,i===4?'gold':'wood',1)).join(''));
+I('calendar','Kalender','\ud83d\udcc5 \ud83d\uddd3',R(6,12,52,47,'paper',5)+R(6,12,52,13,'red',4)+R(17,5,6,13,'steel',2)+R(41,5,6,13,'steel',2)+[0,1,2,3,4,5].map(i=>R(14+13*(i%3),30+12*Math.floor(i/3),8,8,i===4?'gold':'wood',1)).join(''));
 I('craft-tools','Handwerk','\ud83d\udee0',G(pick(),'rotate(25 32 32)')+G(hammer(),'rotate(60 32 32)'));
 I('thumbs-up','Gefällt mir','\ud83d\udc4d',P('M8 28H20L30 7Q41 4 40 17L37 26H54Q61 30 57 42L50 57H20L8 51Z','paper')+R(3,27,14,30,'jade',3)+L('M23 32 47 32 M22 40 48 40','#ad7747',2,1));
 I('save','Speichern','\ud83d\udcbe',R(5,5,54,54,'steel',5)+R(14,7,33,20,'dark',1)+R(32,8,9,16,'paper',1)+R(13,35,39,22,'paper',2)+L('M19 41H45 M19 47H45','#8d6949',2,1));
@@ -367,7 +368,12 @@ const artwork = {
   "pickaxe": "tool_pickaxe",
   "bomb": "tool_bomb",
   "drill": "tool_drill",
-  "hammer": "tool_thunder_hammer",
+  "thunder-hammer": "tool_thunder_hammer",
+  "thunderstorm": "elem_lightning",
+  "cloud": "elem_lightning",
+  "home": "ui_camp_hp",
+  "hut": "ui_camp_hp",
+  "village": "mode_tower",
   "crate": "chest_wood",
   "treasure-chest": "chest_gold",
   "gift": "item_gift_pack",
@@ -401,6 +407,7 @@ for(const [key,name] of Object.entries(artwork)){
   ICON_REGISTRY[key].assetUrl='img/icons/'+name+'.webp';
 }
 
+ICON_REGISTRY.bee.assetUrl='img/c_biene.webp';
 const GLYPH_RE=/\p{Extended_Pictographic}[\uFE0E\uFE0F]?(?:\u200D\p{Extended_Pictographic}[\uFE0E\uFE0F]?)*/gu;
 const keyFor=name=>ICON_REGISTRY[name]?name:aliases.get(String(name).replace(/[\uFE0E\uFE0F]/g,''));
 function source(name){
