@@ -9,7 +9,7 @@ def test(pg,url):
     pg.tap('#tSkip')
     pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
     pg.evaluate("""()=>{const s=BEMETA.S;s.gold=10000;s.dia=1100;s.homeLayoutSet=true;s.fullHome=true;s.tab='home';BEMETA.render()}""")
-    pg.wait_for_function('document.querySelector("#rGold").textContent==="10.000"')
+    pg.wait_for_function('document.querySelector("#rGold").textContent==="10.000" && document.querySelector("#rDia").textContent==="1.100"')
     assert pg.inner_text('#rDia')=='1.100'
     assert not pg.locator('.trail .en-open').count() and pg.is_visible('.trail [data-m=ftue]')
     assert pg.evaluate("""()=>[...document.querySelectorAll('.trail button')].every(e=>{const s=getComputedStyle(e);return s.backgroundImage.includes('linear-gradient')&&s.color==='rgb(72, 43, 22)'&&e.getBoundingClientRect().height>=44})""")

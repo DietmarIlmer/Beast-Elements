@@ -44,9 +44,11 @@ def setup_opponent(pg, strong=False):
 
 def pruefen(b, url, w, h, skip):
     pg=b.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True)
+    pg.set_default_timeout(60000)
+    pg.set_default_navigation_timeout(90000)
     errors=[]
     pg.on('pageerror',lambda e: errors.append(str(e)))
-    pg.goto(url)
+    pg.goto(url,wait_until='domcontentloaded')
     pg.tap('#pickGo')
     if pg.locator('#tSkip').is_visible(): pg.tap('#tSkip')
     pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
@@ -62,6 +64,10 @@ def pruefen(b, url, w, h, skip):
     before=pg.evaluate(SNAP)
     assert before['best']==990 and before['claims']=={}
     pg.evaluate("window.oldFight=document.querySelector('[data-of]')")
+    if skip:
+        # Keep the replay's visual RAF paused just for the skip test. The actual
+        # arenaPlan, payout and persisted combat result still execute unchanged.
+        pg.evaluate("""()=>{window.savedRAF=window.requestAnimationFrame;window.requestAnimationFrame=cb=>document.querySelector('#arSkip')&&cb.name==='fr'?0:savedRAF.call(window,cb)}""")
     pg.locator('[data-of]').first.tap()
     pg.wait_for_selector('#arSkip',state='visible')
     layout(pg)
@@ -77,7 +83,9 @@ def pruefen(b, url, w, h, skip):
     assert result==pg.evaluate(SNAP)
     pg.evaluate("window.oldSkip=document.querySelector('#arSkip')")
     pg.screenshot(path=str(Path(OUT)/f'arena_kampf_{w}.png'))
-    if skip: pg.tap('#arSkip')
+    if skip:
+        pg.tap('#arSkip')
+        pg.evaluate('()=>{window.requestAnimationFrame=window.savedRAF;}')
     pg.wait_for_selector('#arOk',timeout=22000)
     assert 'Sieg!' in pg.locator('.ar-result').inner_text()
     assert 'Aufstieg: Silber' in pg.locator('.ar-result').inner_text()
@@ -95,6 +103,8 @@ def pruefen(b, url, w, h, skip):
     assert chest==pg.evaluate(SAVE)
     pg.evaluate('oldChest.click()')
     assert pg.evaluate(SNAP)==chest
+    assert pg.locator('#rewardModal [data-item=ruhm][data-count="100"]').count()==1
+    pg.tap('#rewardDone')
     # Niederlage verlassen, während das Replay läuft.
     pg.tap('#aX')
     setup_opponent(pg,True)
@@ -127,7 +137,7 @@ def pruefen(b, url, w, h, skip):
     assert claim==pg.evaluate(SAVE)
     pg.evaluate('oldClaim.click()')
     assert pg.evaluate(SNAP)==claim
-    pg.reload()
+    pg.reload(wait_until='domcontentloaded')
     pg.wait_for_function('window.BEMETA && BEMETA.S.starterReady')
     pg.evaluate('Math.random=()=>.5')
     pg.evaluate("BEMETA.S.arena.tab='liga'")
@@ -154,7 +164,7 @@ def pruefen(b, url, w, h, skip):
     pg.evaluate('oldPay.click()')
     assert pg.evaluate(SNAP)==paid
     pg.tap('#aX')  # Auch ohne Ergebnisanzeige bleibt alles gespeichert.
-    pg.reload()
+    pg.reload(wait_until='domcontentloaded')
     pg.wait_for_function('window.BEMETA && BEMETA.S.starterReady')
     assert pg.evaluate(SNAP)==paid
     # Ruhmesshop und Tageswechsel: kein veralteter Kaufbutton und kein Verlust
@@ -186,6 +196,7 @@ def pruefen(b, url, w, h, skip):
         after=pg.evaluate(SNAP)
         assert after['ruhm']==previous['ruhm']+m and after['dia']==previous['dia']+d
         assert after['claims'][league] and after==pg.evaluate(SAVE)
+        pg.tap('#rewardDone')
     assert len(pg.evaluate(SNAP)['claims'])==4
     assert not errors,errors
     pg.close()

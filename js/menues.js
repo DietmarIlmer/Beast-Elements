@@ -177,7 +177,7 @@ const S={
   gear:SLOTS.map((s,i)=>({rar:[1,2,1,1,2,0,1,1][i],lvl:[24,12,10,11,9,6,8,7][i],reforgeCount:0,bon:[pick(BONI)],gems:i===1?[{n:'Saphir',lv:1}]:[]})),
   weapon:{n:'Blitzstab',rar:2,lvl:12,reforgeCount:0,bon:['Blitzschaden +10 %','Krit +3 %'],gems:[{n:'Rubin',lv:2},null]},
   gems:{Rubin:5,Saphir:3,Smaragd:4,Topas:1,Onyx:2,Mondstein:3,Perle:1,Achat:2}, gemLv:{Rubin:2,Saphir:1,Smaragd:1,Topas:1,Onyx:1,Mondstein:1,Perle:1,Achat:1},
-  offline:Date.now()-(2*3600+14*60)*1000, dailies:[['Story-Level schaffen',1,1],['3× Schmieden',3,3],['Mine: 10 Felder graben',10,10],['Arena: 2 Kämpfe',0,2],['Gildenspende',0,1],['Schnell-Patrouille',1,1],['Weltboss angreifen',0,1],['Rüstung 3× aufwerten',0,3],['Dungeon: 2 Kämpfe',0,2]], pev:{day:3,tickets:6,draws:31,coins:210,pity:31,tab:'zieh',claimed:{},tasks:[['Login heute',1,1,1],['3× Schmieden',3,3,1],['Rüstung 5× aufwerten',2,5,1],['50 Ausdauer verbrauchen',50,50,1]],last:'',bought:{}}, weekly:[['5 Tage alle Tagesaufgaben abholen',3,5,'\ud83d\udc8e 100'],['30 Story-Level betreten',22,30,'\ud83d\udc8e 50 · Spitzhacken ×20'],['15× Weltboss angreifen',9,15,'\ud83d\udc8e 50 · Elementkerne ×10'],['20 Arena-Kämpfe',12,20,'\ud83d\udc8e 50 · Ruhmesmünzen ×100'],['100 Mine-Felder graben',100,100,'\ud83d\udc8e 50 · Schmiedesteine ×20'],['20 Züge im Heldenevent',23,20,'\ud83d\udc8e 50 · Helden-Ticket ×2']], wkClaimed:{}, ftue:{c:{},cl:{}}, dshop:{}, glDia:0, dcm:{}, lvChests:{}, spirit:{}, staBuys:0, sprintGoal:null, rangCat:'kk', rangTop:'list', serverFeed:[{id:'a1',who:'MaxPower',tx:'hat als 1. Spieler 200 m tief gegraben',v:20},{id:'a2',who:'Lina',tx:'hat als 2. Spieler 200 m tief gegraben',v:10},{id:'a5',who:'Lina',tx:'hat im Heldenevent den mythischen \ud83e\udd8d Gorilla gezogen! Geschenk für den Server',v:10,drop:1},{id:'a3',who:'MaxPower',tx:'hat als 1. Spieler Spielerlevel 30 erreicht',v:20},{id:'a6',who:'Tiki',tx:'hat in der Glücksmaschine die \u2601\ufe0f Gewitterwolke gewonnen! Geschenk für den Server',v:10,drop:1},{id:'a4',who:'Koko',tx:'hat als 1. Spieler Kapitel 10 geschafft',v:20}],
+  offline:Date.now()-(2*3600+14*60)*1000, dailies:[['Story-Level schaffen',1,1],['3× Schmieden',3,3],['Mine: 10 Felder graben',10,10],['Arena: 2 Kämpfe',0,2],['Gildenspende',0,1],['Schnell-Patrouille',1,1],['Weltboss angreifen',0,1],['Rüstung 3× aufwerten',0,3],['Dungeon: 2 Kämpfe',0,2]], pev:{day:3,tickets:6,draws:31,coins:210,pity:31,hammerShards:0,forgeFrame:false,tab:'zieh',claimed:{},tasks:[['Login heute',1,1,1],['3× Schmieden',3,3,1],['Rüstung 5× aufwerten',2,5,1],['50 Ausdauer verbrauchen',50,50,1]],last:'',bought:{}}, weekly:[['5 Tage alle Tagesaufgaben abholen',3,5,'\ud83d\udc8e 100'],['30 Story-Level betreten',22,30,'\ud83d\udc8e 50 · Spitzhacken ×20'],['15× Weltboss angreifen',9,15,'\ud83d\udc8e 50 · Elementkerne ×10'],['20 Arena-Kämpfe',12,20,'\ud83d\udc8e 50 · Ruhmesmünzen ×100'],['100 Mine-Felder graben',100,100,'\ud83d\udc8e 50 · Schmiedesteine ×20'],['20 Züge im Heldenevent',23,20,'\ud83d\udc8e 50 · Helden-Ticket ×2']], wkClaimed:{}, ftue:{c:{},cl:{}}, dshop:{}, glDia:0, glPh:0, glCloud:false, glReceipt:null, dcm:{}, lvChests:{}, spirit:{}, staBuys:0, sprintGoal:null, rangCat:'kk', rangTop:'list', serverFeed:[{id:'a1',who:'MaxPower',tx:'hat als 1. Spieler 200 m tief gegraben',v:20},{id:'a2',who:'Lina',tx:'hat als 2. Spieler 200 m tief gegraben',v:10},{id:'a5',who:'Lina',tx:'hat im Heldenevent den mythischen \ud83e\udd8d Gorilla gezogen! Geschenk für den Server',v:10,drop:1},{id:'a3',who:'MaxPower',tx:'hat als 1. Spieler Spielerlevel 30 erreicht',v:20},{id:'a6',who:'Tiki',tx:'hat in der Glücksmaschine die \u2601\ufe0f Gewitterwolke gewonnen! Geschenk für den Server',v:10,drop:1},{id:'a4',who:'Koko',tx:'hat als 1. Spieler Kapitel 10 geschafft',v:20}],
   dailyClaimed:{}, achClaimed:{}, tab:'home', freePack:false, donated:false, bossTries:2,
   fa:{klinge:{q:0,st:1,fr:120},meteor:{q:2,st:3,fr:900},kette:{q:1,st:2,fr:260},zapfen:{q:0,st:0,fr:40},ring:{q:1,st:0,fr:80}}, faT:35,
   stones:60, stash:[{slot:0,rar:2,bon:['Krit +3 %','Bossschaden +5 %']},{slot:6,rar:3,bon:['Blitzschaden +6 %','Kombo +2 %']}], rerolls:{}, adFree:false, priv:false, bag:{truheG:2,truheJ:1,bombs:0}, gear2:{wing:{lv:3,st:1},veh:{lv:2,st:0}}, sprintC:12, sprintTab:'rang', sprintBought:{},
@@ -202,7 +202,7 @@ const S={
 function newPlayer(){
   Object.assign(S,{
     name:'Abenteurer',lv:1,pxp:0,sta:70,gold:500,dia:0,sp:0,offline:Date.now(),
-    ticketsH:1,ticketsB:0,hammers:3,marks:0,pity:0,eventPity:0,faT:0,stones:0,
+    ticketsH:1,ticketsB:0,hammers:3,marks:0,pity:0,glDia:0,glPh:0,glCloud:false,glReceipt:null,eventPity:0,faT:0,stones:0,
     owned:{schimpanse:1},comp:[null,null,null],compOwn:{},essenz:0,stash:[],
     bag:{truheG:0,truheJ:0,bombs:0},train:{atk:0,hp:0,def:0,spd:0},
     gear:SLOTS.map(()=>({rar:1,lvl:6,reforgeCount:0,bon:[],gems:[]})),
@@ -216,7 +216,7 @@ function newPlayer(){
   S.gemLv.Rubin=1;
   S.guild.gt.c.forEach(t=>t[0]=0);S.guild.gt.cl={};S.guild.gt.d={};S.guild.don={};
   S.guild.coins=S.invite.n=S.mine.depth=S.mine.bombs=S.mine.drills=0;
-  S.kerker.cells=[null,null,null];S.kerker.coins=0;
+  S.kerker={cells:[null,null,null],coins:0,last:Date.now(),productionV:1,carry:0};
   S.arena.pts=S.arena.ruhm=0;
   S.vil.lv=1;S.vil.coins=0;
   S.vil.plots=S.vil.plots.map(p=>({b:p.b==='rathaus'?'rathaus':null,lv:1}));
@@ -403,7 +403,7 @@ function clearToast(){
   toastRoot.replaceChildren();toastRoot.classList.remove('toast-battle');
   if(toastRoot.parentNode!==toastPhone||toastRoot.nextElementSibling!==$('#nav'))toastPhone.insertBefore(toastRoot,$('#nav'));
 }
-function leaveToastScope(){closeInfo();menuVisit++;clearToast();}
+function leaveToastScope(){RewardModal.cancel();closeInfo();menuVisit++;clearToast();}
 function syncToast(){
   if(!toastRoot.firstElementChild){if(!toastRoot.isConnected)clearToast();return;}
   const dst=toastDestination();
@@ -415,6 +415,7 @@ function syncToast(){
 }
 function toast(t){
   t=String(t).replace(/Pay-Event/g,"Spezial-Event");
+  if(/Nicht genug|nicht verfügbar|ungültig|gesperrt|fehlt/i.test(t))window.SoundManager?.play('error');
   clearToast();
   const dst=toastDestination();if(!dst)return;
   const msg=document.createElement('div');msg.className='toast';msg.textContent=t;
@@ -457,7 +458,7 @@ function modal(title,html,mount){
   const r=$('#modalRoot');r.innerHTML='<div class="scrim" id="scrim" data-motion="'+motion+'"><div class="sheet" role="dialog" aria-label="'+title+'">'+menuBar(title,'mx')+'<div class="body" id="mbody">'+html+'</div></div></div>';
   if(window.SFX&&!same&&!NOPUSH)SFX.open();  $('#mx').onclick=modalBack; $('#scrim').onclick=e=>{if(e.target.id==='scrim')closeModal();};
   if(mount) mount($('#mbody'));
-  syncToast();
+  if(!same)RewardModal.transition($('#scrim .sheet'));syncToast();
 }
 let MST=[],DISPM=null,PENDM=null,CURT=null,NOPUSH=0;
 function popup(title,html,mount){leaveToastScope();closeModal();const r=$('#modalRoot');r.innerHTML=`<div class="scrim pop-scrim" id="scrim"><div class="popw" role="dialog" aria-label="${title}"><div class="pop-rings"><i></i><i></i><i></i><i></i></div><h3 class="pop-t">${title}</h3><div class="pop-b" id="mbody">${html}</div></div><div class="pop-hint">Zum Schließen auf eine freie Stelle tippen</div></div>`;if(window.SFX)SFX.open();$('#scrim').onclick=e=>{if(e.target.id==='scrim'||e.target.classList.contains('pop-hint'))closeModal();};if(mount)mount($('#mbody'));}
@@ -534,7 +535,7 @@ function bpPull(ev,n,approved=0){
     });
     return;
   }
-  S[tk]-=tickets;S.dia-=gems;
+  const before=rewardSnapshot();S[tk]-=tickets;S.dia-=gems;
   const out=[];let choose=false;
   zlEnsure();for(let i=0;i<n;i++){const pk=ev?'bauEv':'bau';S.pz[pk]++;let k;
     if(ev){if(S.pz[pk]%50===0){choose=true;continue;}k=bpRoll(ev);}else{const g=zlStep('bau');k=g?'jade':bpRoll(false);if(k==='jade')zlHit('bau');}
@@ -542,12 +543,12 @@ function bpPull(ev,n,approved=0){
   S.lastPull=out.map(o=>`<div style="--qc:${o[2]}"><span class="g">${o[0]}</span><span>${o[1]}</span></div>`).join('');
   if(choose)S.bpChoices++;
   pullRefresh();
-  if(out.length)showReveal(out,choose);
+  if(out.length)showReveal(out,choose,before);
   else if(choose)bpChoose();}
 function bpChoose(){if(!S.bpChoices)return;modal('\ud83c\udf1f Wahl-Bauplan',`<p class="sm muted" style="margin-top:0">Wähle einen mythischen Element-Turm. Offene Wahlen: ${S.bpChoices}</p><div class="fgrid">${BP_MYT.map(k=>{const d=bpOf(k);return `<button class="fcard" data-c="${k}"><div class="ficon" style="--qc:${BPQ.myt[1]};background:#1a2a3a"><img src="${bpImg(k)}" style="width:100%;height:100%;object-fit:contain"></div><b>${d[1]}</b><span>${S.bp[k]?'★'+S.bp[k].st+' · +6 \ud83e\udde9':'neu'}</span></button>`;}).join('')}</div>`,
   b=>b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{if(!x.isConnected||!S.bpChoices)return;
-    const k=x.dataset.c,nw=bpGive(k);S.bpChoices--;saveGame();closeModal();
-    toast(bpOf(k)[1]+(nw?' erhalten!':' · +6 Fragmente'));render();}));}
+    const before=rewardSnapshot(),k=x.dataset.c;bpGive(k);S.bpChoices--;saveGame();closeModal();
+    render();showRewards(before,'Bauplan erhalten');}));}
 // Erstes Schaffen eines Boss-Levels: Bauplan (Level 5 Ungewöhnlich, Level 10 = Welt-Truhe Episch)
 function bpLevelDrop(ch,lvl){
   if(lvl!==5&&lvl!==10)return '';
@@ -577,10 +578,43 @@ function addPxp(n,inline=false){S.pxp+=n;let up=0;while(S.pxp>=pxpNeed()){S.pxp-
   if(up){const visit=menuVisit,scope=toastDestination()?.key,level=S.lv;
     setTimeout(()=>{if(scope==null||visit!==menuVisit||toastDestination()?.key!==scope)return;
       modal('Spielerlevel '+level+'!',`<div class="card stack" style="text-align:center"><b class="disp" style="font-size:26px;color:var(--gold)">Level ${level}</b><span class="sm">+${50*up} \ud83d\udc8e · +${up} Helden-Ticket · +1 % ATK und HP · keine Obergrenze</span>${[10,15,20,25,35,40,50].includes(level)?'<span class="sm" style="color:var(--leaf)">Neuer Modus freigeschaltet!</span>':''}${level%10===0?'<span class="sm">Neuer Avatarrahmen „Level '+level+'“</span>':''}</div><p class="sm muted">Story und Schnell-Patrouille geben je ${epSta()} EP pro Ausdauer. Auch Tagesaufgaben bringen EP.</p>`);},300);}}
-function countTo(el,v,pre){if(!el)return;const o=el._v;el._v=v;if(o===undefined||o===v||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=(pre||'')+fmt(v);return;}
-  const t0=performance.now(),D=Math.min(900,350+Math.abs(v-o)/Math.max(1,Math.abs(o))*400);cancelAnimationFrame(el._r);
-  if(v>o){const c=el.closest('.chip')||el;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');}
-  const f=n=>{const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);el.textContent=(pre||'')+fmt(Math.round(o+(v-o)*e));if(k<1)el._r=requestAnimationFrame(f);else if(el.closest('.top'))try{fitTop();}catch(_){}};el._r=requestAnimationFrame(f);}
+// Reward accounting reads the authoritative state, never the translated display text.
+const rewardRarity=r=>['common','uncommon','rare','epic','legendary','mythic'][r]||'common';
+function rewardSnapshot(){
+  const items=new Map(),add=(id,count,label,icon,rarity='common',more={})=>items.set(id,{id,count:Number(count)||0,label,icon,rarity,...more});
+  const currency=(id,count,label,icon,rarity='common')=>add(id,count,label,icon,rarity,{currency:id});
+  currency('gold',S.gold,'Gold','gold-coins');currency('dia',S.dia,'Diamanten','diamond','rare');currency('guild',S.guild.coins,'Gildenmünzen','guild-coin','rare');
+  add('guildXP',S.guild.xp,'Gilden-EP','shield','rare');add('seasonXP',(S.season.lv||0)*100+(S.season.xp||0),'Saison-EP','trophy','rare');
+  for(const [id,value,label,icon,rarity] of [
+    ['sta',S.sta,'Ausdauer','lightning','common'],['hammers',S.hammers,'Schmiedehämmer','hammer','common'],['stones',S.stones,'Schmiedesteine','smith-stone','rare'],['ticketsH',S.ticketsH,'Helden-Tickets','hero-ticket','rare'],['ticketsB',S.ticketsB,'Begleiter-Tickets','bee','rare'],['faT',S.faT,'Fähigkeiten-Tickets','ability-scroll','rare'],['ticketsBP',S.ticketsBP,'Bauplan-Tickets','clipboard','rare'],['marks',S.marks,'Glücksmarken','clover','rare'],['essenz',S.essenz,'Essenz','light','rare'],['kerne',S.kerne,'Elementkerne','element-core','rare'],['crystals',S.crystals,'Tiefenkristalle','crystal','epic'],['picks',S.mine.picks,'Spitzhacken','pickaxe','common'],['bombs',S.mine.bombs,'Bomben (Mine)','bomb','epic'],['drills',S.mine.drills,'Bohrer (Mine)','drill','epic'],['ruhm',S.arena.ruhm,'Ruhmesmünzen','medal','rare'],['arenaFights',S.arena.fights,'Arena-Versuche','swords','rare'],['truheG',S.bag.truheG,'Gold-Truhe','treasure-chest','legendary'],['truheJ',S.bag.truheJ,'Juwelen-Truhe','diamond-chest','epic'],['sparks',S.pev.coins,'Funken','spark','rare'],['keys',S.pev.tickets,'Schatzschlüssel','treasure-key','rare'],['hammerShards',S.pev.hammerShards,'Donnerhammer-Splitter','fragment','epic'],['storm',S.ev.coins,'Sturmmünzen','thunderstorm','rare'],['calls',S.ev.tickets,'Heldenrufe','horn','rare'],['sprintC',S.sprintC,'Sprintmünzen','medal','rare'],['vcoins',S.vil.coins,'Dorfmünzen','gold-coins','rare']])add(id,value,label,icon,rarity);
+  for(const [k,h] of Object.entries(HEROES)){const rar=rewardRarity(h.rar);add('hero:'+k,S.owned[k]>0?1:0,h.n+' freigeschaltet','monkey',rar,{src:heroArt(k,0)});add('hfr:'+k,S.hfr?.[k],h.n+'-Fragmente','fragment',rar,{src:heroArt(k,0)});}
+  for(const [k,c] of Object.entries(COMPS)){const rar=rewardRarity(c.rar),src=CIMG[k]?'img/c_'+(CIMG[k]===1?k:CIMG[k])+'.webp':undefined;add('comp:'+k,S.compOwn?.[k]>0?1:0,c.n+' freigeschaltet','bee',rar,{src});add('cfr:'+k,S.cfr?.[k],c.n+'-Fragmente','fragment',rar,{src});}
+  for(const [n] of GEMS)add('gem:'+n,S.gems[n],n,'jewel','epic');
+  for(const fd of FAEH){const f=S.fa[fd[0]];add('fa:'+fd[0],f?1:0,fd[1]+' freigeschaltet','ability-scroll',f?['rare','epic','mythic'][f.q]:'rare',{src:'img/ab_'+fd[0]+'.webp'});add('faf:' +fd[0],f?.fr,fd[1]+'-Fragmente','fragment','rare',{src:'img/ab_'+fd[0]+'.webp'});add('faq:'+fd[0],f?f.q+1:0,fd[1]+' · neue Qualität','ability-scroll',f?['rare','epic','mythic'][f.q]:'rare',{src:'img/ab_'+fd[0]+'.webp'});}
+  for(const d of BPD){const b=S.bp?.[d[0]],rar=({gew:'common',ung:'uncommon',sel:'rare',epi:'epic',leg:'legendary',myt:'mythic'})[d[3]]||'rare';add('bp:'+d[0],b?1:0,d[1]+' freigeschaltet','blueprint',rar,{src:bpImg(d[0])});add('bpf:'+d[0],b?.fr,d[1]+'-Fragmente','fragment',rar,{src:bpImg(d[0])});}
+  add('cloud',S.glCloud?1:0,'Gewitterwolke freigeschaltet','thunderstorm','legendary');add('bookFrame',bookHas(50)?1:0,'Sammlerrahmen freigeschaltet','frame','epic');add('bookTitle',bookHas(100)?1:0,'Titel „Sammler“ erreicht','crown','legendary');add('forgeFrame',S.pev.forgeFrame?1:0,'Rahmen „Schmiedemeister“','frame','epic');
+  return {items,lv:S.lv,xp:S.pxp,weapon:{n:S.weapon.n,rar:S.weapon.rar}};
+}
+function rewardDiff(before){
+  const after=rewardSnapshot(),out=[];
+  for(const [id,it] of after.items){const n=it.count-(before.items.get(id)?.count||0);if(n<=0)continue;
+    if(id.startsWith('faq:')&&!before.items.get(id)?.count)continue; // fresh skill already has its own card
+    out.push({...it,count:id.startsWith('faq:')?1:n,...(it.currency?{total:it.count}:{})});}
+  let xp=after.xp-before.xp;for(let lv=before.lv;lv<after.lv;lv++)xp+=Math.round(18*Math.pow(lv,1.5)+50);
+  if(xp>0)out.push({id:'xp',label:'Spieler-EP',icon:'growth',rarity:'rare',count:xp,currency:'xp',total:after.xp,balanceLabel:'EP auf Stufe '+after.lv,...(after.lv!==before.lv?{total:xp,balanceLabel:'Spieler-EP erhalten'}:{})});
+  if(after.lv>before.lv)out.push({id:'level',label:'Spielerstufe '+after.lv+' erreicht',icon:'star-glow',rarity:'epic',count:after.lv-before.lv});
+  if(after.weapon.rar>before.weapon.rar||after.weapon.n!==before.weapon.n)out.push({id:'weapon',label:after.weapon.n,icon:after.weapon.n==='Donnerhammer'?'hammer':'magic-staff',rarity:rewardRarity(after.weapon.rar),count:1});
+  return out;
+}
+function showRewards(before,title,options={}){
+  const items=rewardDiff(before);saveGame();refreshTop();syncSceneCounters();clearToast();
+  return RewardModal.show({title,items,...options});
+}
+function countTo(el,v,pre){if(!el)return;const o=el._shown??el._v;const old=el._v;el._v=v;
+  if(old===v&&el._r)return;cancelAnimationFrame(el._r);el._r=0;
+  if(o===undefined||o===v||window.__noAnim||matchMedia('(prefers-reduced-motion: reduce)').matches){el._shown=v;el.textContent=(pre||'')+fmt(v);return;}
+  const t0=performance.now(),D=500;if(v>o){const c=el.closest('.chip')||el;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');}
+  const f=n=>{const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);el._shown=Math.round(o+(v-o)*e);el.textContent=(pre||'')+fmt(el._shown);if(k<1)el._r=requestAnimationFrame(f);else{el._r=0;if(el.closest('.top'))fitTop();}};el._r=requestAnimationFrame(f);}
 /* TESTMODUS: unendlich Ressourcen – vor Release entfernen */
 const INF_KEYS=[[S,'gold',9e8],[S,'dia',9e6],[S,'sta',9999],[S,'ticketsH',999],[S,'ticketsB',999],[S,'hammers',999],[S,'marks',99999],[S,'stones',99999],[S,'crystals',99999],[S,'essenz',99999],[S,'kerne',99999],[S,'faT',999],[S,'sprintC',99999],[S,'erz',99999]];
 function infPaths(){const L=INF_KEYS.slice(),M=S.mine,V=S.vil,G=S.guild,A=S.arena;
@@ -596,7 +630,7 @@ const pName=()=>S.name||'Spieler';
 function refreshTop(){{const n=document.getElementById('topNm');if(n&&n.textContent!==pName())n.textContent=pName();}
   const st=stats(); countTo($('#kk'),st.kk,'KK '); countTo($('#rGold'),S.gold); countTo($('#rDia'),S.dia);
   syncRewardDots();
-  $('#rSta').textContent=S.sta+'/'+S.staMax; $('#pLv').textContent='Lv '+S.lv;const ab=$('#pXpBar');if(ab)ab.style.width=(S.pxp/pxpNeed()*100)+'%'; portrait($('#avaCv'),S.main,'#36449e',1.45);fitTop();
+  $('#rSta').textContent=S.sta+'/'+S.staMax; $('#pLv').textContent='Lv '+S.lv;const ab=$('#pXpBar');if(ab){ab.style.width=(S.pxp/pxpNeed()*100)+'%';ab.parentElement.setAttribute('role','progressbar');ab.parentElement.setAttribute('aria-label','Spieler-EP');ab.parentElement.setAttribute('aria-valuemin','0');ab.parentElement.setAttribute('aria-valuemax',String(pxpNeed()));ab.parentElement.setAttribute('aria-valuenow',String(S.pxp));} portrait($('#avaCv'),S.main,'#36449e',1.45);fitTop();
 }
 /* passt die obere Leiste an, wenn Name, Kampfkraft und Zahlen zusammen zu breit werden */
 function fitTop(){const t=document.querySelector('.top');if(!t)return;const k=document.getElementById('kk');t.classList.remove('fit1','fit2');const over=()=>t.scrollWidth>t.clientWidth+1||(k&&k.scrollWidth>k.parentElement.clientWidth+1);if(over()){t.classList.add('fit1');if(over())t.classList.add('fit2');}}
@@ -606,7 +640,7 @@ window.addEventListener('resize',()=>{try{fitTop();}catch(e){}});
 let pvRAF=0;
 function render(){
   const view=$('#view'),page=S.tab+(S.tab==='ausr'?':'+S.asub:S.tab==='shop'?':'+shopSeg:'');
-  if(view.dataset.toastPage!==page&&toastRoot.parentNode===toastPhone)leaveToastScope();
+  const changed=view.dataset.toastPage!==page;if(changed&&toastRoot.parentNode===toastPhone)leaveToastScope();
   view.dataset.toastPage=page;
   cancelAnimationFrame(pvRAF);
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
@@ -623,7 +657,7 @@ function render(){
     else tab.removeAttribute('aria-current');
   }
   {const sv=document.getElementById('subv');if(SUB&&sv)SUB(sv);}
-  refreshTop();syncToast();
+  refreshTop();syncToast();if(changed)RewardModal.transition(view);
 }
 /* ---------- Szenen (Untergrund, Gilde): gerenderte Karte mit Gebäuden zum Antippen ---------- */
 const SCSPOTS={"untergrund": [{"k": "mine", "n": "Mine", "x": 30, "y": 28, "ty": 12}, {"k": "tief", "n": "Tiefenwerk", "x": 74, "y": 34, "ty": 10}, {"k": "staerke", "n": "Statuen", "x": 24, "y": 82, "ty": 60}, {"k": "kerker", "n": "Kerker", "x": 77, "y": 80, "ty": 62}], "gilde": [{"k": "boss", "n": "Gildenboss", "x": 55, "y": 24, "ty": 9}, {"k": "shop", "n": "Gildenshop", "x": 20, "y": 36, "ty": 24}, {"k": "spende", "n": "Schatzkammer", "x": 82, "y": 40, "ty": 27}, {"k": "aufg", "n": "Aufgaben", "x": 45, "y": 40, "ty": 32}, {"k": "mit", "n": "Mitglieder", "x": 17, "y": 56, "ty": 45}, {"k": "home", "n": "Gildenhalle", "x": 48, "y": 62, "ty": 52}, {"k": "tech", "n": "Technik", "x": 20, "y": 86, "ty": 72}, {"k": "war", "n": "Festung", "x": 80, "y": 88, "ty": 73}], "modi": [{"k": "turm", "n": "Turm der Pr\u00fcfungen", "x": 27.75, "y": 28.41, "ty": 13.43}, {"k": "dun", "n": "Dungeons", "x": 72.5, "y": 29.98, "ty": 21.88}, {"k": "weltboss", "n": "Weltboss", "x": 26.97, "y": 50, "ty": 39.83}, {"k": "arena", "n": "Arena", "x": 74.39, "y": 53.18, "ty": 46.41}, {"k": "fort", "n": "Gildenfestung", "x": 25.91, "y": 79.48, "ty": 72.31}, {"k": "dorf", "n": "Dschungeldorf", "x": 76.39, "y": 80.95, "ty": 75.62}], "dorf": [{"k": "p0", "n": "", "x": 23.56, "y": 34.59, "ty": 29.14}, {"k": "p1", "n": "", "x": 48.4, "y": 34.59, "ty": 29.14}, {"k": "p2", "n": "", "x": 73.24, "y": 34.59, "ty": 29.14}, {"k": "p3", "n": "", "x": 25.2, "y": 50, "ty": 44.86}, {"k": "p4", "n": "", "x": 52.66, "y": 50, "ty": 44.86}, {"k": "p5", "n": "", "x": 80.12, "y": 50, "ty": 44.86}, {"k": "p6", "n": "", "x": 17.32, "y": 69.04, "ty": 64.54}, {"k": "p7", "n": "", "x": 48.02, "y": 69.04, "ty": 64.54}, {"k": "p8", "n": "", "x": 78.72, "y": 69.04, "ty": 64.54}]};
@@ -711,7 +745,7 @@ function gbVictory(){const G=S.guild,GB=gbEnsure();if(!GB.dead)return;const rows
   modal('\ud83c\udf89 Gemeinsamer Sieg!',`<div class="gb-win"><div class="gb-crown"><img src="img/gb_titan.webp" alt="" style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--gold),0 6px 14px rgba(0,0,0,.5);filter:grayscale(.5) brightness(.8)"></div><b class="disp">Urzeit-Titan Stufe ${GB.lv} besiegt!</b><span class="sm muted">${rows.length} Mitglieder haben zusammen ${fmt(tot)} Schaden gemacht.</span></div>
     <div class="gb-pod">${rows.slice(0,3).map((r,i)=>`<div class="p${i}"><span class="g">${(GMEM.find(g=>g[0]===r[0])||[0,0,'\ud83d\udc12'])[2]}</span><b>${r[0]}</b><small class="num">${(r[1]/tot*100).toFixed(1).replace('.',',')} %</small><i>${i+1}</i></div>`).join('')}</div>
     <div class="card stack"><div class="row"><span class="grow">Dein Platz</span><b class="num">#${me+1} · ${(GB.my/tot*100).toFixed(1).replace('.',',')} %</b></div><div class="row"><span class="grow">Für alle</span><b class="num">500 \ud83e\ude99 · 2 Helden-Tickets</b></div><div class="row"><span class="grow">Platz-Bonus</span><b class="num">+${coins} \ud83e\ude99</b></div></div>
-    <button class="btn gold" id="gbNext" style="width:100%;margin-top:10px">Belohnung holen · nächster Boss</button>`,b=>b.querySelector('#gbNext').onclick=()=>{G.coins+=500+coins;S.ticketsH+=2;GB.lv++;GB.el=WB_ELS[(WB_ELS.indexOf(GB.el)+1)%8];GB.dealt=0;GB.claimed={};GB.my=0;GB.dead=0;GB.log=GMEM.slice(0,5).map(g=>[g[0],0]);GB.feed=[];gbChat('Lina','Neuer Boss: Stufe '+GB.lv+'! Auf geht’s \ud83d\udcaa');refreshTop();closeModal();S.gtab='boss';render();toast('+'+(500+coins)+' \ud83e\ude99 · +2 Helden-Tickets');});}
+    <button class="btn gold" id="gbNext" style="width:100%;margin-top:10px">Belohnung holen · nächster Boss</button>`,b=>b.querySelector('#gbNext').onclick=()=>{if(!b.isConnected||!GB.dead)return;const before=rewardSnapshot();G.coins+=500+coins;S.ticketsH+=2;GB.lv++;GB.el=WB_ELS[(WB_ELS.indexOf(GB.el)+1)%8];GB.dealt=0;GB.claimed={};GB.my=0;GB.dead=0;GB.log=GMEM.slice(0,5).map(g=>[g[0],0]);GB.feed=[];gbChat('Lina','Neuer Boss: Stufe '+GB.lv+'! Auf geht’s \ud83d\udcaa');refreshTop();closeModal();S.gtab='boss';render();showRewards(before,'Gildenboss besiegt!');});}
 function viewGilde(v){gbSim();if(S.guild.boss.dead)setTimeout(()=>{if(!document.querySelector('#modalRoot .scrim')&&!document.getElementById('resOver'))gbVictory();},300);const G=S.guild;G.lv=GL.filter(l=>G.xp>=l[0]).length;
   sceneView(v,'gilde','sc_gilde.webp',{home:G.gifts>0},k=>{
     if(k==='war'){if(typeof openFort==='function')openFort();}else openGuildSection(k);
@@ -725,8 +759,7 @@ function mineTexCss(){if(document.getElementById('mineTex'))return;const mk=(bas
   const rows=[0,1,2,3,4].map(r=>{const k=1-r*.07;const d=[Math.round(150*k),Math.round(98*k),Math.round(58*k)];return `#meta .mc.dirt.r${r}{background-image:url(${mk(`rgb(${d})`,d,false,11+r)})}`;}).join('');
   const st=`#meta .mc.stone{background-image:url(${mk('#8c8a94',[150,148,160],true,77)})}`;const css=document.createElement('style');css.id='mineTex';css.textContent=rows+st;document.head.appendChild(css);}
 let fxL=null;const fxLayer=()=>{if(!fxL||!fxL.isConnected){fxL=document.createElement('div');fxL.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden';document.body.appendChild(fxL);}return fxL;};
-function thud(big){if(!window.SFX||SFX.mute)return;try{const A=window._AC||(window._AC=new(window.AudioContext||window.webkitAudioContext)());const t=A.currentTime,o=A.createOscillator(),gn=A.createGain();o.type='triangle';o.frequency.setValueAtTime(big?120:190,t);o.frequency.exponentialRampToValueAtTime(big?40:70,t+(big?.35:.12));gn.gain.setValueAtTime(big?.35:.18,t);gn.gain.exponentialRampToValueAtTime(.001,t+(big?.4:.15));o.connect(gn);gn.connect(A.destination);o.start(t);o.stop(t+.45);
-  const n=A.createBufferSource(),bf=A.createBuffer(1,A.sampleRate*.12,A.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);n.buffer=bf;const ng=A.createGain();ng.gain.value=big?.25:.1;n.connect(ng);ng.connect(A.destination);n.start(t);}catch(e){}}
+function thud(big){window.SoundManager?.play(big?'mineHeavy':'mine');}
 function digFx(rects,kinds,mode,hitR){const L=fxLayer();const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let IMP=0;if(hitR&&mode==='pick'||mode==='hit'){const r=hitR||rects[0];if(r){
     /* Spitze der Hacke (82 % / 50 % im Bild) trifft beim Einschlag (+25°) genau die Blockmitte; Drehpunkt = Griffende (22 % / 88 %) */
@@ -735,7 +768,7 @@ function digFx(rects,kinds,mode,hitR){const L=fxLayer();const RM=matchMedia('(pr
     p.animate([{transform:'rotate(-55deg)',opacity:0},{transform:'rotate(-70deg)',opacity:1,offset:.3},{transform:'rotate(25deg)',offset:.5,easing:'ease-out'},{transform:'rotate(14deg)',offset:.62},{transform:'rotate(25deg)',offset:.72},{transform:'rotate(18deg)',opacity:1,offset:.85},{transform:'rotate(10deg)',opacity:0}],{duration:340,easing:'ease-in'}).onfinish=()=>p.remove();
     const tile=[...document.querySelectorAll('#meta .mc')].find(e=>{const q=e.getBoundingClientRect();return Math.abs(q.left-r.left)<2&&Math.abs(q.top-r.top)<2;});if(tile){const t=tile;t&&setTimeout(()=>t.animate([{transform:'translate(0,0)'},{transform:'translate(2px,2px) scale(.96)'},{transform:'translate(-1px,0)'},{transform:'none'}],{duration:180}),IMP);}}}
   const rest=()=>{
-  if(navigator.vibrate)try{navigator.vibrate(mode==='bomb'?[30,20,40]:18);}catch(_){}thud(mode==='bomb');
+  triggerHaptic(mode==='bomb'?'success':'medium');thud(mode==='bomb');
   const COL={erde:['#9a6234','#7a4a26','#b07a46','#5a3a20'],stein:['#9a98a4','#74727e','#c0bec8','#5a5864'],erz:['#9a98a4','#5ac8ff','#74727e'],kristall:['#b47dff','#d8a0ff','#7a5ad8'],juwel:['#4cc8ff','#bff0ff','#9a98a4'],truhe:['#9a6234','#ffc93a','#7a4a26']};
   if(mode==='bomb'&&rects.length){const xs=rects.map(r=>r.left+r.width/2),ys=rects.map(r=>r.top+r.height/2),cx=xs.reduce((a,b)=>a+b)/xs.length,cy=ys.reduce((a,b)=>a+b)/ys.length;const f=document.createElement('i');f.style.cssText=`position:absolute;left:${cx-90}px;top:${cy-90}px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe27a 25%,#ff8a2a 50%,rgba(255,80,0,0) 70%)`;L.appendChild(f);f.animate([{transform:'scale(.2)',opacity:1},{transform:'scale(1.4)',opacity:0}],{duration:520,easing:'ease-out'}).onfinish=()=>f.remove();
     const root=document.querySelector('#meta .sheet');root&&root.animate([{transform:'translate(0,0)'},{transform:'translate(-6px,4px)'},{transform:'translate(6px,-3px)'},{transform:'translate(-4px,2px)'},{transform:'translate(0,0)'}],{duration:320});}
@@ -781,7 +814,7 @@ function mqClaim(){const m=mq();if(!m.done){const go={kk:'ausr',up:'ausr',fa:'zi
       if(go==='zieh')$('#view .bn-'+m.k[0])?.scrollIntoView({block:'center'});
       toast(m.tx);
     }else toast(m.k[0]==='plv'?'Jedes Level bringt Spieler-EP':'Starte das nächste Level!');return;}
-  m.rw[2](m.rw[1]);S.mq={i:m.i+1};mq();saveGame();if(window.SFX)SFX.reward();toast(m.g+' Mission '+(m.i+1)+' geschafft! +'+fmt(m.rw[1])+' '+m.rw[0]);refreshTop();render();}
+  const before=rewardSnapshot();m.rw[2](m.rw[1]);S.mq={i:m.i+1};mq();saveGame();render();showRewards(before,'Mission '+(m.i+1)+' geschafft!');}
 function mqTag(){const m=mq(),p=Math.max(0,Math.min(1,m.cur/m.goal));
   return `<button class="mqtag ${m.done?'ok':''}" id="mqT"><span class="mq-g">${m.g}</span><span class="mq-b"><b>Mission ${m.i+1}: ${m.tx}</b><span class="mq-bar"><i style="width:${p*100}%"></i></span></span><span class="mq-r">${m.done?'Abholen!':m.rw[0]+' '+fmt(m.rw[1])}</span></button>`;}
 function syncRewardDots(){
@@ -950,13 +983,12 @@ function sagaClaim(selected){
   if(calendar()){render();chronicle(selected);return;}
   const {count,daily,total,k}=sagaProgress();
   if(!total)return;
-  S.sagaCount=Math.max(S.sagaCount,count);
+  const before=rewardSnapshot();S.sagaCount=Math.max(S.sagaCount,count);
   if(daily)S.sagaDay=S.calendarDay;
   const max=S.owned[k]>=HMAX;
   if(max)S.dia+=total;
   else S.hfr[k]=(S.hfr[k]||0)+total;
-  saveGame();render();chronicle(selected);window.SFX?.reward();
-  toast(max?'+'+total+' Diamanten':HEROES[k].n+' · +'+total+' Fragmente');
+  saveGame();render();chronicle(selected);showRewards(before,'Chronik-Belohnung');
 }
 function chronicle(selected=Math.min(S.ch-1,7)){
   zlEnsure();
@@ -1465,10 +1497,10 @@ const g2Cost=x=>20+x.lv*8;
 function drawExtras(c,x,y,s,t){const k=s/30;
   if(S.extra.wing){c.save();c.translate(x,y-4*k);const f=Math.sin(t*6)*0.12;[-1,1].forEach(d=>{c.save();c.scale(d,1);c.rotate(-0.35+f);const g=c.createLinearGradient(0,0,34*k,-10*k);g.addColorStop(0,'rgba(140,240,160,.95)');g.addColorStop(1,'rgba(200,255,210,.35)');c.fillStyle=g;c.beginPath();c.moveTo(4*k,0);c.quadraticCurveTo(30*k,-26*k,40*k,-6*k);c.quadraticCurveTo(28*k,2*k,34*k,10*k);c.quadraticCurveTo(18*k,6*k,4*k,6*k);c.fill();c.restore();});c.restore();}
   if(S.extra.veh){c.save();c.translate(x,y+29*k+Math.sin(t*3)*1.5*k);c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(0,10*k,26*k,4*k,0,0,7);c.fill();c.fillStyle='#b8323a';c.beginPath();c.moveTo(-26*k,0);for(let i=0;i<=8;i++){const xx=-26*k+i*6.5*k;c.lineTo(xx,Math.sin(t*5+i)*1.5*k);}c.lineTo(26*k,5*k);c.lineTo(-26*k,5*k);c.fill();c.strokeStyle='#ffc93a';c.lineWidth=1.5*k;c.stroke();c.restore();}}
-function pickExtra(k){const base=EXTRA[k],E=k==='frame'?[base[0],base[1],[...base[2],['Sammlerrahmen','50 % einer Sammlung · kosmetisch',bookHas(50)?1:0]]]:base;if(G2[k])return pickG2(k);
-  modal(E[0],`<div class="coll">${E[2].map((x,i)=>`<button class="coll-it ${x[2]?'':'lock'} ${S.extra[k]===x[0]?'on':''}" data-e="${x[0]}" data-o="${x[2]}" style="--rc:${['#5fb0ff','#b47dff','#ff9d3a','#ff5a5a'][Math.min(3,i)]}"><div class="coll-ic">${xImg(x[0],E[1])}${x[2]?'':'<i class="coll-lk">\ud83d\udd12</i>'}${S.extra[k]===x[0]?'<i class="coll-eq">angelegt</i>':''}</div><b>${x[0]}</b><small>${percentLabel(x[1])}</small></button>`).join('')}</div><p class="sm muted" style="text-align:center;margin-top:10px">${k==='frame'?'Den Sammlerrahmen schaltest du im Sammelbuch frei. Er schmückt dein Profil.':'Jedes besessene Teil zählt dauerhaft als Besitzbonus.'}</p>`,
+function pickExtra(k){const base=EXTRA[k],E=k==='frame'?[base[0],base[1],[...base[2],['Sammlerrahmen','50 % einer Sammlung · kosmetisch',bookHas(50)?1:0],['Schmiedemeister','Donnerschmiede · kosmetisch',S.pev.forgeFrame?1:0]]]:base;if(G2[k])return pickG2(k);
+  modal(E[0],`<div class="coll">${E[2].map((x,i)=>`<button class="coll-it ${x[2]?'':'lock'} ${S.extra[k]===x[0]?'on':''}" data-e="${x[0]}" data-o="${x[2]}" style="--rc:${['#5fb0ff','#b47dff','#ff9d3a','#ff5a5a'][Math.min(3,i)]}"><div class="coll-ic">${xImg(x[0],E[1])}${x[2]?'':'<i class="coll-lk">\ud83d\udd12</i>'}${S.extra[k]===x[0]?'<i class="coll-eq">angelegt</i>':''}</div><b>${x[0]}</b><small>${percentLabel(x[1])}</small></button>`).join('')}</div><p class="sm muted" style="text-align:center;margin-top:10px">${k==='frame'?'Rahmen aus Sammelbuch und Donnerschmiede schmücken dein Profil.':'Jedes besessene Teil zählt dauerhaft als Besitzbonus.'}</p>`,
    b=>b.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{if(x.dataset.o!=='1'&&!S.inf){toast('Noch nicht im Besitz · Sammelbuch oder Events');return;}S.extra[k]=x.dataset.e;saveGame();closeModal();render();}));}
-function pickG2(k){const E=EXTRA[k],X=S.gear2[k],G=G2[k];
+function pickG2(k){if(k==='veh'&&S.extra.veh==='Gewitterwolke')S.glCloud=true;const E=k==='veh'?EXTRA[k].map((x,i)=>i===2?x.map(r=>r[0]==='Gewitterwolke'?[r[0],r[1],(S.glCloud||S.extra.veh===r[0])?1:0]:r):x):EXTRA[k],X=S.gear2[k],G=G2[k];
   const g=()=>{const c=g2Cost(X),need=(X.st+1)*3;return `<div class="card stack" style="text-align:center"><span class="xbig">${xImg(S.extra[k],E[1])}</span><b class="disp" style="font-size:20px">${S.extra[k]||'–'}</b><span class="stars">${'★'.repeat(X.st)}${'☆'.repeat(5-X.st)}</span>
     <div class="stat" style="text-align:left"><span>Stufe</span><b class="num">${X.lv}</b><span>${G[1]}</span><b class="num">+${X.lv*G[2]} %</b> ${X.st>0?`<span>Kampfbonus</span><b>${k==='wing'?'Ausweichen +'+pctDE(X.st*2):'Tempo +'+pctDE(X.st*3)}</b>`:''}</div>
     <div class="row" style="gap:8px;justify-content:center"><button class="btn small" id="gU" ${S.essenz<c?'disabled':''}>Stufe +1 <span class="cost num">${c} \u2728 Essenz</span></button><button class="btn small blue" id="gS" ${X.st>=5?'disabled':''}>Stern +1 <span class="cost">${need} Duplikate</span></button></div>
@@ -1498,7 +1530,8 @@ function bookClaimed(){
 }
 function bookHas(pct){const claims=bookClaimed();return BOOK_GROUPS.some((_,i)=>!!claims[i+'-'+pct]);}
 function bookProfile(b){
-  b.querySelector('#pfCv').classList.toggle('bookFrame',S.extra.frame==='Sammlerrahmen'&&bookHas(50));
+  const avatar=b.querySelector('#pfCv');avatar.classList.toggle('bookFrame',S.extra.frame==='Sammlerrahmen'&&bookHas(50));
+  avatar.classList.toggle('forgeFrame',S.extra.frame==='Schmiedemeister'&&S.pev.forgeFrame);
   if(bookHas(100)&&!b.querySelector('.bookTitle')){
     const title=document.createElement('span');title.className='bookTitle';title.textContent='★ Sammler';
     b.querySelector('.pf-id .tag').after(title);
@@ -1521,26 +1554,15 @@ function claimBook(ids){
   // Immer am aktuellen Besitz prüfen, nicht an veralteten DOM-Buttons.
   const ready=bookReady().filter(t=>ids.includes(t.id));
   if(!ready.length)return;
-  const claims=bookClaimed(),hadFrame=bookHas(50),hadTitle=bookHas(100);
+  const before=rewardSnapshot(),claims=bookClaimed();
   const added={dia:0,ticketsH:0,ticketsB:0,faT:0};
   for(const t of ready){
     claims[t.id]=1;
     added.dia+=t.dia;added[t.g.ticket]+=t.tickets;
   }
   for(const k of Object.keys(added))S[k]=(Number(S[k])||0)+added[k];
-  const loot=[bookLoot('i_gem',added.dia+' Diamanten'),
-    ...BOOK_GROUPS.filter(g=>added[g.ticket]).map(g=>bookLoot('i_ticket',bookTickets(g,added[g.ticket])))];
-  if(!hadFrame&&bookHas(50))loot.push(bookLoot('i_frame','Sammlerrahmen freigeschaltet'));
-  if(!hadTitle&&bookHas(100))loot.push('<span class="bookLoot"><i>★</i><b>Titel „Sammler“ erreicht</b></span>');
-  saveGame();
-  const y=$('#view').scrollTop;
-  render();$('#view').scrollTop=y;
-  window.SFX?.reward();
-  modal('Sammelbelohnung',`<div class="bookWin card stack"><img class="bookChest" src="img/i_chest.webp" alt="">
-    <b>${ready.length===1?'Etappe geschafft!':ready.length+' Etappen geschafft!'}</b>
-    <div class="bookWinLoot">${loot.join('')}</div>
-    ${!hadFrame&&bookHas(50)?'<small>Wähle den Sammlerrahmen unter Rüstung → Rahmen.</small>':''}
-    <button class="btn gold" id="bookContinue">Weiter</button></div>`,b=>b.querySelector('#bookContinue').onclick=closeModal);
+  const y=$('#view').scrollTop;saveGame();render();$('#view').scrollTop=y;
+  showRewards(before,ready.length===1?'Etappe geschafft!':ready.length+' Etappen geschafft!',{doneId:'bookContinue',emblem:'book',subtitle:'Sammelbelohnung'});
 }
 function viewBuch(v){
   const progress=bookProgress(),{g,total,have,tiers}=progress[bookTab];
@@ -1670,7 +1692,7 @@ function pullRefresh(){
   saveGame();render();
   if(!S.bpChoices)$('#view').scrollTop=y;
 }
-function showReveal(out,choice=false){
+function showReveal(out,choice=false,before=null){
   if(!out.length)return;
   const rank=o=>Math.max(0,RAR.findIndex(r=>r.c===o[2]));
   const score=o=>rank(o)*2+Number(/neu!/i.test(o[1]));
@@ -1723,7 +1745,8 @@ function showReveal(out,choice=false){
   }
   function finish(){
     d.remove();
-    if(S.bpChoices&&choice)bpChoose();
+    const next=()=>{if(S.bpChoices&&choice)bpChoose();};
+    if(!before||!showRewards(before,'Deine Ziehung',{emblem:'star-glow',onClose:next}))next();
   }
   function highlight(){
     clearTimeout(timer);
@@ -1743,32 +1766,14 @@ function showReveal(out,choice=false){
   }
 }
 function openBagChest(kind){
-  const key='truhe'+kind,gold=kind==='G';
-  if(!(S.bag[key]>0))return;
-  S.bag[key]--;
-  const [name,stat,color]=gold?['Gold','','#ffc44c']:pick(GEMS);
+  const key='truhe'+kind,gold=kind==='G';if(!(S.bag[key]>0))return;
+  const before=rewardSnapshot();S.bag[key]--;
+  const [name]=gold?['Gold']:pick(GEMS);
   if(gold)S.gold+=25000;else S.gems[name]+=2;
-  saveGame();refreshTop();
-  const left=S.bag[key],total=gold?S.gold:S.gems[name];
-  modal(gold?'Gold-Truhe':'Juwelen-Truhe',`
-    <div class="chestWin" style="--shine:${color}">
-      <img src="img/i_chest.webp" alt="">
-      ${gold?'<img class="lootCoin" src="img/i_coin.webp" alt="">':'<div class="lootGem"></div>'}
-      <div class="lootBurst ${gold?'coins':'gems'}" aria-hidden="true">${Array.from({length:12},(_,i)=>
-        `<i style="--dx:${(i%2?1:-1)*(26+Math.floor(i/2)*10)}%;--rise:${40+i*29%48}%;--wait:${i*23}ms"></i>`).join('')}</div>
-      <strong>+${gold?'25.000':'2 ×'} ${name}</strong>
-      ${stat?`<span>${stat} · Stufe ${S.gemLv[name]}</span>`:''}
-      <b>Jetzt im Besitz · ${total.toLocaleString('de-AT')}</b>
-    </div>
-    <div class="stack">${left?`<button class="btn gold" id="nextChest">Nächste öffnen (${left})</button>`:''}
-      <button class="btn blue" id="chestDone">Zum Beutel</button></div>`,b=>{
-    const next=b.querySelector('#nextChest');
-    if(next)next.onclick=()=>{if(next.isConnected)openBagChest(kind);};
-    b.querySelector('#chestDone').onclick=modalBack;
-  });
-  window.SFX?.chest(gold);
+  const left=S.bag[key];saveGame();
+  showRewards(before,gold?'Gold-Truhe geöffnet':'Juwelen-Truhe geöffnet',{doneId:'chestDone',doneLabel:'Zum Beutel',sound:'chest',onClose:()=>MODALS.beutel(),actions:left?[{id:'nextChest',label:'Nächste öffnen ('+left+')',run:()=>openBagChest(kind)}]:[]});
 }
-function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind==='baue')return bpPull(kind==='baue',n);const out=[];
+function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind==='baue')return bpPull(kind==='baue',n);const out=[],before=rewardSnapshot();
   const cost={held:'ticketsH',begl:'ticketsB',fa:'faT'}[kind];
   if(kind==='waffe'){if(S.dia<150*n){toast('Nicht genug Diamanten.');return;}S.dia-=150*n;}
   else{if(S[cost]<n){toast('Nicht genug Tickets.');return;}S[cost]-=n;}
@@ -1783,7 +1788,7 @@ function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind=
     if(kind==='waffe'){const g=zlStep('waffe'),o=zlOdds('waffe'),r=Math.random()*100;let rar=r<o.le?4:r<o.le+o.ep?3:r<o.le+o.ep+o.se?2:1;if(g)rar=Math.max(3,rar);if(rar>=3)zlHit('waffe');if(rar>S.weapon.rar){S.weapon.rar=rar;S.weapon.n=pick(['Donnerstab','Sturmzepter','Funkenstab']);out.push(['\ud83e\ude84',S.weapon.n+' · Neu!',RAR[rar].c,'img/i_staff'+rar+'.webp']);}else{S.stones+=3;out.push([g?'\u2b50':'\ud83d\udd29','+3 Schmiedesteine',RAR[rar].c,'img/i_ore.webp']);}}
   }
   if(kind==='fa'&&faLv()>lv0)toast('Ziehungslevel '+(faLv()+1)+'! Bessere Chancen auf Lila und Rot.');
-  pullRefresh();showReveal(out);
+  pullRefresh();showReveal(out,false,before);
 }
 function viewFa(v){
   v.innerHTML='<div id="skillList"></div>';
@@ -1872,6 +1877,8 @@ function combatStats(){const st=stats(),h=heroOf();const c={atk:st.atk,hp:st.hp,
   {const ca=compAgg();Object.keys(ca).forEach(k=>{if(k==='atk'||k==='hp')return;if(c.elem[k]!=null)c.elem[k]+=ca[k]/100;else if(c[k]!=null)c[k]+=ca[k]/100;});}S.sup.forEach((k,i)=>{if(k)addBonus(c,HEROES[k].pas,.5);});addBonus(c,h.pas);
   [...S.gear.flatMap(g=>g.gems||[]),...(S.weapon.gems||[])].forEach(x=>{if(!x)return;const L=x.lv;({Smaragd:()=>c.crit+=.01*L,Topas:()=>c.critDmg+=.04*L,Onyx:()=>c.boss+=.03*L,Mondstein:()=>c.combo+=.02*L,Achat:()=>c.tower+=.04*L})[x.n]?.();});
   {const t=trainEq();c.aspd+=Math.min(t.spd,30)*.012;c.dodge+=t.def*.002;}
+  // Der erspielte Hauptpreis gewährt den bereits beschriebenen Reittierbonus.
+  if(S.glCloud&&S.extra.veh==='Gewitterwolke')c.elem.blitz+=.20;
   if(!S.weapon.el)S.weapon.el=h.el;c.wEl=S.weapon.el;c.wRar=S.weapon.rar;c.wMatch=S.weapon.el===h.el;
   ['crit','dodge','ls','stun'].forEach(k=>c[k]=Math.min(k==='crit'?.6:.35,c[k]));return c;}
 // Waffe \u2194 Held: gleiches Element +10 % auf alle Fähigkeiten dieses Elements; ab Episch wird die Signatur-Fähigkeit stärker
@@ -1961,10 +1968,10 @@ function viewGildeOld(v){const G=S.guild;G.lv=GL.filter(l=>G.xp>=l[0]).length;co
   if(q('#gbRally'))q('#gbRally').onclick=()=>gbRally(()=>{if(S.gtab==='boss'&&S.tab==='gilde'&&document.querySelector('#gbRally'))render();});
   v.querySelectorAll('[data-thx]').forEach(b=>b.onclick=()=>{const f=G.boss.feed[+b.dataset.thx];if(!f||f[3])return;f[3]=1;G.coins+=3;gbChat(f[1],pick(['Danke dir! \ud83d\ude0a','Gerne! \ud83d\udcaa','Immer für die Gilde!','\u2764\ufe0f']));toast(f[1]+' freut sich · +3 \ud83e\ude99');render();});
   if(q('#gbAtk'))q('#gbAtk').onclick=()=>gbAttack();
-  v.querySelectorAll('[data-gbm]').forEach(b=>b.onclick=()=>{const GB=G.boss,k=+b.dataset.gbm;if(GB.dealt<k||GB.claimed[k])return;GB.claimed[k]=1;G.coins+=k*400;S.stones+=5;toast('Gildenboss-Truhe: +'+k*400+' \ud83e\ude99');render();});
-  v.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.gd;if(G.gt.d[i])return;G.gt.d[i]=1;G.coins+=30;G.xp+=50;toast('+30 \ud83e\ude99 · +50 Gilden-EP');render();});
-  v.querySelectorAll('[data-gw]').forEach(b=>b.onclick=()=>{const i=+b.dataset.gw;if(G.gt.cl[i]||G.gt.c[i][0]<G.gt.c[i][1])return;G.gt.cl[i]=1;G.coins+=[500,400,300,400,600][i];[()=>S.bag.truheJ++,()=>G.xp+=2000,()=>S.mine.picks+=20,()=>S.ticketsH+=2,()=>G.xp+=3000][i]();
-    saveGame();toast('Gildenbelohnung erhalten!');render();});
+  v.querySelectorAll('[data-gbm]').forEach(b=>b.onclick=()=>{const GB=G.boss,k=+b.dataset.gbm;if(!b.isConnected||GB.dealt<k||GB.claimed[k])return;const before=rewardSnapshot();GB.claimed[k]=1;G.coins+=k*400;S.stones+=5;saveGame();render();showRewards(before,'Gildenboss-Truhe');});
+  v.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.gd;if(!b.isConnected||G.gt.d[i])return;const before=rewardSnapshot();G.gt.d[i]=1;G.coins+=30;G.xp+=50;saveGame();render();showRewards(before,'Gilden-Aufgabe');});
+  v.querySelectorAll('[data-gw]').forEach(b=>b.onclick=()=>{const i=+b.dataset.gw;if(!b.isConnected||G.gt.cl[i]||G.gt.c[i][0]<G.gt.c[i][1])return;const before=rewardSnapshot();G.gt.cl[i]=1;G.coins+=[500,400,300,400,600][i];[()=>S.bag.truheJ++,()=>G.xp+=2000,()=>S.mine.picks+=20,()=>S.ticketsH+=2,()=>G.xp+=3000][i]();
+    saveGame();render();showRewards(before,'Gildenbelohnung');});
   if(q('#gLevels'))q('#gLevels').onclick=()=>openGuildSection('stufen');
   v.querySelectorAll('[data-gbuy]').forEach(b=>b.onclick=()=>{
     if(!b.isConnected||b.disabled)return;
@@ -1974,7 +1981,7 @@ function viewGildeOld(v){const G=S.guild;G.lv=GL.filter(l=>G.xp>=l[0]).length;co
     G.shopLog.unshift({id:item[0],price:item[3]});G.shopLog.length=Math.min(10,G.shopLog.length);
     saveGame();syncSceneCounters();viewGildeOld(v);refreshTop();toast('Gekauft: '+item[2]());
   });
-  if(q('#gGift'))q('#gGift').onclick=()=>{if(G.gifts<1)return;G.gifts--;const r=pick([['\ud83d\udc8e 30 Diamanten',()=>S.dia+=30],['\ud83c\udf9f\ufe0f Helden-Ticket',()=>S.ticketsH++],['\ud83d\udd29 5 Schmiedesteine',()=>S.stones+=5],['\ud83d\udcdc 3 Fähigkeiten-Tickets',()=>S.faT+=3]]);r[1]();toast('Gildengeschenk: '+r[0]);refreshTop();render();};
+  if(q('#gGift'))q('#gGift').onclick=()=>{if(G.gifts<1)return;const before=rewardSnapshot();G.gifts--;const r=pick([['\ud83d\udc8e 30 Diamanten',()=>S.dia+=30],['\ud83c\udf9f\ufe0f Helden-Ticket',()=>S.ticketsH++],['\ud83d\udd29 5 Schmiedesteine',()=>S.stones+=5],['\ud83d\udcdc 3 Fähigkeiten-Tickets',()=>S.faT+=3]]);r[1]();saveGame();refreshTop();render();showRewards(before,'Gildengeschenk');};
   v.querySelectorAll('[data-gh]').forEach(b=>b.onclick=()=>{const h=S.gHelp[+b.dataset.gh];h[2]++;h[4]=1;G.coins+=10;toast('Geholfen · +10 \ud83e\ude99');render();});
   if(q('#gAsk'))q('#gAsk').onclick=()=>toast('Hilfe-Anfrage im Gilden-Chat gepostet');
   v.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;if(G.coins<c)return;G.coins-=c;G.tech[b.dataset.tc]++;toast('Technologie verbessert · wirkt für alle');render();});
@@ -1991,7 +1998,7 @@ function viewShop(v){
     <h2 class="sec">Echtgeld <span class="sm muted" style="font-family:var(--font-b)">· wechselt täglich</span></h2>${shopList([['\ud83c\udf9f\ufe0f','5 Helden-Tickets + Schmiedesteine ×10','1,99 €'],['\ud83d\udc1d','3 Begleiter-Tickets + Essenz ×20','0,99 €'],['\ud83d\udc8e','600 Diamanten + 5 Fähigkeiten-Tickets','4,99 €']],'')}
     <h2 class="sec" style="margin-top:12px">Gegen Diamanten <span class="sm muted" style="font-family:var(--font-b)">· Tageslimit, jeden Tag neu</span></h2><ul class="list">${DSHOP.map((x,i)=>{const left=x[3]-(S.dshop[i]||0);return `<li class="rank" style="grid-template-columns:34px 1fr auto"><span class="sh-ic">${icoOf(x[0],x[1])}</span><span>${shopAmount(x[1])}<br><span class="sm muted num">heute noch ${left}×</span></span><button class="btn small gold" data-ds="${i}" ${left<1||S.dia<x[2]?'disabled':''}>${numDE(x[2])} \ud83d\udc8e</button></li>`;}).join('')}</ul><p class="sm muted">Ausdauer kaufst du, sobald sie leer ist (beim Betreten eines Levels).</p>`;
     c.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ds,x=DSHOP[i];if(S.dia<x[2]||(S.dshop[i]||0)>=x[3])return;S.dia-=x[2];S.dshop[i]=(S.dshop[i]||0)+1;x[4]();toast('Gekauft: '+x[1]);render();});
-    const f=$('#free');if(f)f.onclick=()=>{if(S.freePack||!f.isConnected)return;S.freePack=true;S.hammers+=3;S.dia+=20;saveGame();toast('+3 Hämmer, +20 Diamanten');render();};}
+    const f=$('#free');if(f)f.onclick=()=>{if(S.freePack||!f.isConnected)return;const before=rewardSnapshot();S.freePack=true;S.hammers+=3;S.dia+=20;saveGame();render();showRewards(before,'Gratis-Paket');};}
   if(shopSeg==='dia'){c.innerHTML=`
     <h2 class="sec">Diamanten kaufen <span class="sm muted" style="font-family:var(--font-b)">· erster Kauf je Paket doppelt</span></h2>${shopList([['\ud83d\udc8e','80 Diamanten','0,99 €','diamond-small'],['\ud83d\udc8e','500 Diamanten','4,99 €','diamond-pouch'],['\ud83d\udc8e','1.100 Diamanten','9,99 €','diamond-chest'],['\ud83d\udc8e','2.400 Diamanten','19,99 €','diamond-chest'],['\ud83d\udc8e','6.500 Diamanten','49,99 €','diamond-vault'],['\ud83d\udc8e','14.000 Diamanten','99,99 €','diamond-vault']],'','diamond-shop')}`;}
 }
@@ -2012,21 +2019,27 @@ function updateMailDot(){
   $('#topPost .dot').hidden=!openMail().length;
 }
 const MODALS={
-  kalender(sel){const DAYS=14,WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],now=new Date();
-   const g=Math.max(1,6-S.ev.day),pv=Math.max(1,6-S.pev.day);
-   const E=[['hev','\ud83e\udd8d','Heldenevent: Gorilla',0,g,'t','Mythische Helden, Garantie nach 60 Ziehungen.',()=>{closeModal();openEvent();}],['hev2','\ud83e\udd81','Heldenevent: Löwe',14,7,'t','Der Löwe kommt mit eigenem Event-Shop.'],
-     ['pev','\ud83d\udd28','Schmiede-Event: Donnerschmiede',0,pv,'p','Mythische Waffen, Reittiere und Flügel.',()=>{closeModal();openPay();}],['pev2','\ud83d\udc26','Spezial-Event: Gewittervogel',14,7,'p','Reittier „Gewittervogel“ und Sturmflügel.'],
-     ['gm','\ud83c\udfb0','Glücksmaschine',0,9,'t','Hauptpreis: Gewitterwolke.'],
-     ['sp1','\ud83c\udfc1','Start-Sprint',0,3,'o','Rangliste: Sprintmünzen sammeln, Platz 1 bekommt 15 Wissensrollen.',()=>MODALS.sprint()],['sp2','\ud83d\udd28','Schmiede-Sprint',3,3,'o','Punkte fürs Schmieden und Verstärken.'],['sp3','\ud83c\udff0','Gebäude-Sprint',7,3,'o','Punkte für Baupläne und Turmstufen.'],['sp4','\ud83c\udfdf\ufe0f','Arena-Sprint',11,3,'o','Punkte für Arena-Siege.']];
-   for(let d=0;d<DAYS;d++){const dt=new Date(now.getTime()+d*864e5);const el=WB_ELS[Math.floor((dt.getTime()-dt.getTimezoneOffset()*6e4)/864e5)%8];E.push(['wb'+d,'\ud83d\udc32','Weltboss: '+WB_NAMES[el].replace('Ur-',''),d,1,'w','Täglich wechselnder Weltboss. Drei Versuche, Rangliste mit Belohnung.',()=>MODALS.weltboss()]);
-     if(dt.getDay()===6&&d<DAYS-1)E.push(['ga'+d,'\ud83d\udee1\ufe0f','Gilden-Arena',d,2,'g','Wochenende: Gilden kämpfen gegeneinander. Jeder Sieg zählt für die Gilde.']);}
-   const lanes=[];E.forEach(e=>{let l=0;for(;;l++){if(!lanes[l])lanes[l]=[];if(lanes[l].every(o=>e[3]>=o[3]+o[4]||e[3]+e[4]<=o[3]))break;}lanes[l].push(e);e.l=l;});
-   const cur=E.find(e=>e[0]===sel)||E[0],CW=94;
-   modal('Event-Kalender',`<div class="cal"><div class="cal-sc"><div class="cal-in" style="width:${DAYS*CW}px">
-     <div class="cal-hd">${Array.from({length:DAYS},(_,d)=>{const dt=new Date(now.getTime()+d*864e5);return `<div class="${d?'':'today'}"><b>${WD[dt.getDay()]}</b><small>${d?dt.getDate()+'.'+(dt.getMonth()+1)+'.':'(Heute)'}</small></div>`;}).join('')}</div>
-     <div class="cal-bd" style="height:${lanes.length*54+12}px">${Array.from({length:DAYS},(_,d)=>`<i style="left:${d*CW}px;width:${CW}px" class="${d?'':'today'}"></i>`).join('')}
-     ${E.map(e=>`<button class="cal-ev k-${e[5]} ${e[4]<2?'one':''} ${e===cur?'on':''}" data-ce="${e[0]}" style="left:${e[3]*CW+4}px;width:${e[4]*CW-8}px;top:${e.l*54+8}px">${e[4]<2?`<span class="cal-t">${e[2].replace('Weltboss: ','')}</span>`:`<span>${e[1]}</span><span class="cal-t">${e[2]}</span>`}</button>`).join('')}</div></div></div>
-     <div class="cal-ft k-${cur[5]}"><span class="cal-ic">${cur[1]}</span><div><b>${cur[2]}</b><small>${cur[3]?'Startet in '+cur[3]+(cur[3]===1?' Tag':' Tagen'):'Läuft · noch '+cur[4]+(cur[4]===1?' Tag':' Tage')}</small><p>${cur[6]}</p></div>${cur[7]?'<button class="btn gold small" id="calGo">Zum Event</button>':''}<span class="cal-badge">${cur[3]?'Bald':'Heute'}</span></div></div>`,b=>{b.querySelectorAll('[data-ce]').forEach(x=>x.onclick=()=>{const sc=b.querySelector('.cal-sc').scrollLeft;MODALS.kalender(x.dataset.ce);const n=document.querySelector('.cal-sc');if(n)n.scrollLeft=sc;});const go=b.querySelector('#calGo');if(go)go.onclick=cur[7];});},
+  kalender(sel){
+    const DAYS=14,now=new Date(),date=d=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+d),dateText=d=>date(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'});
+    if(calendar())saveGame();const g=Math.max(1,7-S.ev.day),pv=Math.max(1,7-S.pev.day);
+    const E=[
+      ['hev','Heldenevent: '+(HEROES[S.ev.feat]?.n||'Gorilla'),0,g,'bn_ev_held','Mythische Helden · Garantie nach '+EV_PITY+' Ziehungen',()=>{closeModal();openEvent();}],
+      ['hev2','Heldenevent: Löwe',14,7,'bn_ev_held','Heldenevent mit eigenem Event-Shop'],
+      ['pev','Schmiede-Event: Donnerschmiede',0,pv,'bn_ev_schmiede','Mythische Waffen, Reittiere und Flügel',()=>{closeModal();openPay();}],
+      ['pev2','Spezial-Event: Gewittervogel',14,7,'bn_ev_schmiede','Gewittervogel und Sturmflügel'],
+      ['gm','Glücksmaschine',0,9,'bn_ev_glueck','Hauptpreis: Gewitterwolke',()=>MODALS.glueck()],
+      ['sp1','Start-Sprint',0,3,'bn_ev_arena','Sprintmünzen sammeln und in der Rangliste aufsteigen',()=>MODALS.sprint()],
+      ['sp2','Schmiede-Sprint',3,3,'bn_ev_schmiede','Punkte fürs Schmieden und Verstärken'],
+      ['sp3','Gebäude-Sprint',7,3,'bn_bau','Punkte für Baupläne und Turmstufen'],
+      ['sp4','Arena-Sprint',11,3,'bn_ev_arena','Punkte für Arena-Siege']
+    ];
+    for(let d=0;d<DAYS;d++){const dt=date(d),el=WB_ELS[Math.floor((dt.getTime()-dt.getTimezoneOffset()*6e4)/864e5)%8];E.push(['wb'+d,'Weltboss: '+WB_NAMES[el].replace('Ur-',''),d,1,'bn_dn_kern','Drei tägliche Versuche · Ranglistenbelohnungen',d===0?()=>MODALS.weltboss():null]);if(dt.getDay()===6&&d<DAYS-1)E.push(['ga'+d,'Gilden-Arena',d,2,'bn_ev_arena','Am Wochenende: Jeder Sieg zählt für die Gilde']);}
+    const future=sel==='future',events=E.filter(e=>future?e[2]>0:e[2]===0).sort((a,b)=>a[2]-b[2]);
+    modal('Event-Kalender',`<div class="seg s3-calendar-tabs"><button data-calfilter="now" class="${!future?'on':''}">Heute</button><button data-calfilter="future" class="${future?'on':''}">Ausblick</button></div><section class="s3-scene s3-calendar"><div class="s3-board-head"><span class="s3-kicker">${future?'Nächste 14 Tage':'Heute · '+dateText(0)}</span><h2>${future?'Was kommt als Nächstes?':'Aktive Events'}</h2></div>
+      ${events.map(e=>{const [id,name,start,days,art,desc,go]=e;return `<article class="s3-event-card"><img src="img/${art}.webp" alt="" loading="lazy" decoding="async"><div class="s3-event-content"><span class="s3-time ${start?'future':'live'}">${start?'In '+start+(start===1?' Tag':' Tagen')+' · '+dateText(start):id==='wb0'?'Heute':(id==='gm'||id==='sp1')?'Läuft':'Läuft · noch '+days+(days===1?' Tag':' Tage')}</span><h3>${name}</h3><span>${desc}</span>${go&&!start?`<button class="btn small gold" data-ce="${id}">Zum Event</button>`:'<small>'+ (start?'Vorschau':'Kein direkter Zugang')+'</small>'}</div></article>`;}).join('')}<div class="s3-note">Die Vorschau zeigt geplante Events des aktuellen Spielstands.</div></section>`,b=>{
+      b.querySelectorAll('[data-calfilter]').forEach(x=>x.onclick=()=>MODALS.kalender(x.dataset.calfilter));
+      b.querySelectorAll('[data-ce]').forEach(x=>x.onclick=()=>{const ev=E.find(e=>e[0]===x.dataset.ce);if(b.isConnected&&ev&&ev[2]===0)ev[6]?.();});
+    });},
   gegner(w){const cw=(S.ch-1)%8;if(w==null)w=cw;const open=i=>S.ch>8||i<=cw;
     const seg=`<div class="bookCount">Wächter ${Math.min(8,S.ch-1)}/8 · Begegnungen ${visitCount()}/8</div><div class="en-w">${WINFO.map((x,i)=>`<button aria-label="${open(i)?x[1]:'Welt '+(i+1)+' gesperrt'}" aria-pressed="${i===w}" data-gw="${i}" class="${i===w?'on':''} ${open(i)?'':'lock'}" style="--ec:${ELEM[x[2]].c}">${open(i)?`<img alt="" src="img/e_${WMOD3[i][4]}.webp">${i<S.ch-1?'<i>✓</i>':''}`:'\ud83d\udd12'}</button>`).join('')}</div>`;
     const W=WINFO[w],m=WMOD3[w],nm=ENN[w],B=BOSSES[W[2]];let body;
@@ -2047,22 +2060,116 @@ const MODALS={
      body=`<div class="card stack" style="margin-bottom:8px"><div class="row"><span style="font-size:26px">\ud83c\udfc1</span><b class="grow">Sprintmünzen</b><b class="num" style="color:var(--gold)">${S.sprintC}</b></div><span class="sm muted">Münzen verfallen nie. Wer spart und oft vorne landet, holt sich die Spitzenklasse.</span>${G?`<div class="row sm"><span class="grow">Sparziel: ${G[0]} ${G[1].split(' (')[0]}</span><b class="num">${Math.min(S.sprintC,G[2])}/${G[2]}</b></div><div class="bar gold"><i style="width:${Math.min(100,S.sprintC/G[2]*100)}%"></i></div><span class="sm muted num">Noch ca. ${Math.max(0,Math.ceil((G[2]-S.sprintC)/15))} Sprints als Platz 1 · ${Math.max(0,Math.ceil((G[2]-S.sprintC)/6))} als Top 10</span>`:'<span class="sm muted">Tippe bei einem Spitzen-Item auf „als Sparziel“.</span>'}</div>
      <h2 class="sec">Spitzenklasse <span class="sm muted" style="font-family:var(--font-b)">· wechselt alle 8 Wochen</span></h2><ul class="list">${SH.map((x,i)=>x[5]?row(x,i):'').join('')}</ul><h2 class="sec">Standard</h2><ul class="list">${SH.map((x,i)=>x[5]?'':row(x,i)).join('')}</ul>`;}
    modal('Sprint',seg+body,b=>{b.querySelectorAll('[data-sw]').forEach(x=>x.onclick=()=>{S.sprintTab=x.dataset.sw;MODALS.sprint();});b.querySelectorAll('[data-goal]').forEach(x=>x.onclick=()=>{S.sprintGoal=+x.dataset.goal;MODALS.sprint();});b.querySelectorAll('[data-sb]').forEach(x=>x.onclick=()=>{const i=+x.dataset.sb;if(S.sprintC<SH[i][2])return;S.sprintC-=SH[i][2];S.sprintBought[i]=(S.sprintBought[i]||0)+1;if(SH[i][0]==='\ud83d\udcd6')addPxp(2000);toast('Gekauft: '+SH[i][1]);MODALS.sprint();});});},
-  glueck(){const g=()=>`<p class="sm muted" style="margin-top:0">Alle 2 Wochen neu. Nicht verbrauchte Marken werden mitgenommen.</p><div class="card stack"><div class="row"><span class="grow">Hauptpreis: <b>Fahrzeug „Gewitterwolke"</b></span></div><div class="row sm"><span class="grow muted">Garantie-Zähler</span><b class="num">${S.pity} / 250</b></div><div class="bar gold"><i style="width:${S.pity/2.5}%"></i></div><div class="row sm"><span class="grow muted">\ud83d\udc23 Phönixküken (Legendär-Begleiter) alle 125 Drehungen</span><b class="num">${S.glPh||0} / 125</b></div></div><div class="reel" id="reel"><div>\u2754</div><div>\u2754</div><div>\u2754</div></div><div class="row" style="justify-content:center;gap:8px"><button class="btn gold" id="spin">Drehen <span class="cost num">· 1 Marke</span></button><button class="btn small blue" id="spin10">×10</button></div><p class="sm muted num" style="text-align:center">Glücksmarken: ${S.marks} · aus Dailies ca. 5 pro Tag</p><button class="btn small blue" id="buyM" style="display:block;margin:0 auto" ${S.glDia>=10?'disabled':''}>\ud83c\udf40 1 Marke für 100 \ud83d\udc8e · noch ${10-S.glDia}/10 pro Maschine</button>`;
-   modal('Glücksmaschine',g(),function mnt(b){const bm=b.querySelector('#buyM');if(bm)bm.onclick=()=>{if(S.glDia>=10)return;if(S.dia<100){toast('Nicht genug Diamanten.');return;}S.dia-=100;S.glDia++;S.marks++;refreshTop();b.innerHTML=g();mnt(b);};const go=n=>{if(S.marks<n){toast('Nicht genug Glücksmarken.');return;}S.marks-=n;let win=false;const prizes=['\ud83d\udd28','\u26cf\ufe0f','\ud83d\udc8e','\u2728','\ud83e\udde9','\ud83d\udd29'];let res=[];let ph=0;for(let i=0;i<n;i++){S.pity++;S.glPh=(S.glPh||0)+1;if(S.glPh>=125){S.glPh=0;ph++;}if(Math.random()<0.004||S.pity>=250){win=true;S.pity=0;}res.push(pick(prizes));}
-      for(let i=0;i<ph;i++){const nw=compGive('phoenix');setTimeout(()=>toast(nw?'\ud83d\udc23 Phönixküken freigeschaltet! (Begleiter)':'\ud83d\udc23 Phönixküken: +'+cDup('phoenix')+' Fragmente'),1300+i*900);}
-      const r=b.querySelector('#reel');let k=0;const iv=setInterval(()=>{r.innerHTML=[0,1,2].map(()=>'<div>'+pick(prizes)+'</div>').join('');if(++k>8){clearInterval(iv);r.innerHTML=win?'<div>\u2601\ufe0f</div><div>\u26a1</div><div>\u2601\ufe0f</div>':res.slice(0,3).map(x=>'<div>'+x+'</div>').join('');if(win){toast('HAUPTPREIS! Gewitterwolke gewonnen! Server-Geschenk im Erfolge-Chat');feedDrop('hat in der Glücksmaschine die \u2601\ufe0f Gewitterwolke gewonnen! Geschenk für den Server');}else toast(n+'× gedreht · kleine Preise erhalten');setTimeout(()=>{b.innerHTML=g();mnt(b);},900);}},70);};
-     b.querySelector('#spin').onclick=()=>go(1);b.querySelector('#spin10').onclick=()=>go(10);});},
+  glueck(){
+    // Das Ergebnis wird vor der Animation genau einmal gewährt. Ein abgebrochener
+    // Bildschirmwechsel oder Reload lässt die gespeicherte Gewinnquittung offen.
+    const prizes=[
+      ['hammer','Schmiedehämmer',1,n=>S.hammers+=n],
+      ['pickaxe','Spitzhacken',1,n=>S.mine.picks+=n],
+      ['diamond','Diamanten',5,n=>S.dia+=n],
+      ['light','Essenz',5,n=>S.essenz+=n],
+      ['fragment',HEROES[S.main].n+'-Fragmente',1,n=>heroGive(S.main,n)],
+      ['smith-stone','Schmiedesteine',2,n=>S.stones+=n]
+    ];
+    const counter=(v,max)=>Math.min(max-1,Math.max(0,Number.isFinite(v)?Math.floor(v):0));
+    S.pity=counter(S.pity,250);S.glPh=counter(S.glPh,125);
+    S.glDia=Math.min(10,Math.max(0,Number.isFinite(S.glDia)?Math.floor(S.glDia):0));
+    const makeReceipt=n=>{
+      const before=rewardSnapshot(),results=[],items=new Map();let jackpot=false;
+      const add=(icon,label,count)=>{const k=icon+'|'+label;items.set(k,{icon,label,count:(items.get(k)?.count||0)+count});};
+      S.marks-=n;
+      for(let i=0;i<n;i++){
+        S.pity++;S.glPh++;
+        const r=pick(prizes);r[3](r[2]);results.push(r[0]);add(r[0],r[1],r[2]);
+        if(S.glPh>=125){S.glPh=0;
+          if(compGive('phoenix'))add('chick','Phönixküken freigeschaltet',1);
+          else{add('fragment','Phönixküken-Fragmente',cDup('phoenix'));add('light','Essenz',CDUPE);}
+        }
+        if(Math.random()<.004||S.pity>=250){
+          S.pity=0;jackpot=true;
+          if(!S.glCloud&&S.extra.veh!=='Gewitterwolke'){
+            S.glCloud=true;add('thunderstorm','Gewitterwolke freigeschaltet',1);
+            feedDrop('hat die Gewitterwolke in der Glücksmaschine gewonnen!');
+          }else{S.glCloud=true;S.essenz+=20;add('light','Essenz (Gewitterwolken-Duplikat)',20);}
+        }
+      }
+      return {n,jackpot,rewards:rewardDiff(before),reels:jackpot?['cloud','lightning','cloud']:n===1?[results[0],results[0],results[0]]:results.slice(-3),items:[...items.values()]};
+    };
+    const icon=(k,size=48)=>GameIcon(k,size);
+    const g=()=>{
+      const r=S.glReceipt,shown=!!r;
+      const reels=r?.reels||['hammer','diamond','thunderstorm'];
+      return `<section class="s3-scene s3-slot">
+        <div class="s3-slot-hero"><span class="s3-kicker">Hauptpreis</span><h2>Gewitterwolke</h2>${icon('thunderstorm',82)}<small>0,4 % pro Drehung · Garantie bei 250</small></div>
+        <div class="s3-machine ${shown?'s3-hit':''}" aria-label="Drei Gewinnwalzen">
+          <div class="s3-lamps" aria-hidden="true">${'<i></i>'.repeat(9)}</div><div class="s3-reels" id="reel">${reels.map((k,i)=>`<div class="s3-reel"><div class="s3-reel-track" data-reel="${i}"><span>${icon(k,46)}</span></div></div>`).join('')}</div>
+          <div class="s3-lamps" aria-hidden="true">${'<i></i>'.repeat(9)}</div>
+          <div class="s3-mark">${icon('clover',24)} <b>${numDE(S.marks)}</b> Glücksmarken</div>
+          <div class="s3-spin-actions"><button class="btn gold" id="spin" ${r||S.marks<1?'disabled':''}>Drehen · 1 Marke</button><button class="btn blue" id="spin10" ${r||S.marks<10?'disabled':''}>10×</button></div>
+        </div>
+        <div class="s3-panel s3-slot-guarantee"><div><span>${icon('thunderstorm',24)} Gewitterwolke</span><b>${S.pity}/250</b></div><div class="s3-meter"><i style="width:${S.pity/2.5}%"></i></div>
+          <div><span>${icon('chick',24)} Phönixküken</span><b>${S.glPh}/125</b></div><div class="s3-meter purple"><i style="width:${S.glPh/1.25}%"></i></div>
+        </div>
+        <button class="btn small blue s3-wide" id="buyM" ${r||S.glDia>=10||S.dia<100?'disabled':''}>${icon('clover',21)} 1 Marke · 100 Diamanten <small>Noch ${10-S.glDia}/10</small></button>
+        <div class="s3-note">Glücksmarken aus Tagesaufgaben verfallen nicht. Jede Drehung bringt einen kleinen Gewinn.</div>
+
+      </section>`;
+    };
+    modal('Glücksmaschine',g(),function mnt(b){
+      let busy=false;
+      const receipt=S.glReceipt;if(receipt){
+        const legacyRarity={diamond:'rare',light:'rare',fragment:'rare','smith-stone':'rare',thunderstorm:'legendary',chick:'legendary'};
+        const items=receipt.rewards||receipt.items.map(it=>({...it,id:it.icon,rarity:legacyRarity[it.icon]||'common'}));
+        RewardModal.show({title:receipt.jackpot?'Hauptpreis!':'Dein Gewinn',items,emblem:receipt.jackpot?'thunderstorm':'slot-machine',subtitle:receipt.n+'× gedreht · bereits gutgeschrieben',doneId:'glReceiptDone',onClose:()=>{if(!b.isConnected||S.glReceipt!==receipt)return;S.glReceipt=null;saveGame();b.innerHTML=g();mnt(b);}});
+      }
+      b.querySelector('#buyM').onclick=()=>{if(!b.isConnected||busy||S.glReceipt||S.glDia>=10||S.dia<100)return;S.dia-=100;S.glDia++;S.marks++;saveGame();refreshTop();b.innerHTML=g();mnt(b);};
+      const go=async n=>{
+        if(!b.isConnected||busy||S.glReceipt||S.marks<n)return;
+        busy=true;const receipt=makeReceipt(n);S.glReceipt=receipt;saveGame();refreshTop();
+        const machine=b.querySelector('.s3-machine');machine.classList.add('spinning');b.querySelectorAll('button').forEach(x=>x.disabled=true);
+        const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const tracks=[...b.querySelectorAll('[data-reel]')];
+        if(!reduce&&tracks[0]?.animate){
+          // Prepare all tracks before synchronizing the clocks. Even if a slow
+          // device delivers several animation promises in one frame, locks and
+          // sound cues are consumed in reel order, never in callback order.
+          const animations=tracks.map((track,i)=>{
+            const cell=track.firstElementChild.getBoundingClientRect().height||70,steps=10+i*5,keys=Array.from({length:steps},()=>pick(prizes)[0]).concat(receipt.reels[i]);
+            track.innerHTML=keys.map(k=>'<span>'+icon(k,46)+'</span>').join('');
+            const end=-cell*steps;
+            return track.animate([{transform:'translateY(0)',easing:'cubic-bezier(.45,0,.8,.45)'},{transform:'translateY('+end*.22+'px)',offset:.24,easing:'cubic-bezier(.15,.55,.3,1)'},{transform:'translateY('+(end-7)+'px)',offset:.87},{transform:'translateY('+(end+3)+'px)',offset:.95},{transform:'translateY('+end+'px)'}],{duration:950+i*330,easing:'linear',fill:'forwards'});
+          });
+          const start=document.timeline.currentTime;if(start!=null)animations.forEach(anim=>{anim.startTime=start;});
+          const finished=animations.map(anim=>anim.finished.catch(()=>{}));let last=0;
+          for(let i=0;i<finished.length;i++){
+            await finished[i];
+            if(!machine.isConnected){animations.forEach(a=>a.cancel());return;}
+            const gap=120-(performance.now()-last);if(last&&gap>0)await new Promise(r=>setTimeout(r,gap));
+            if(!machine.isConnected){animations.forEach(a=>a.cancel());return;}
+            tracks[i].closest('.s3-reel')?.classList.add('landed');window.SoundManager?.play('reel');triggerHaptic('light');last=performance.now();
+          }
+        }
+        if(!b.isConnected||!machine.isConnected)return;
+        b.innerHTML=g();b.scrollTop=0;mnt(b);
+      };
+      b.querySelector('#spin').onclick=()=>go(1);b.querySelector('#spin10').onclick=()=>go(10);
+    });},
   event(){openEvent();},
   dorf(){openVillage();},
   tagesshop(){S.tab='shop';shopSeg='tag';render();},
   pass(){MODALS.ptab=MODALS.ptab||'p';const seg=`<div class="seg">${[['p','Pässe'],['s','Saisonpass'],['f','Wachstumsfonds']].map(x=>`<button data-pt="${x[0]}" class="${MODALS.ptab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;const bind=b=>b.querySelectorAll('[data-pt]').forEach(x=>x.onclick=()=>{MODALS.ptab=x.dataset.pt;MODALS.pass();});if(MODALS.ptab==='s')return MODALS.season(seg,bind);if(MODALS.ptab==='f')return MODALS.fund(seg,bind);MODALS.passOld(seg,bind);},
-  passOld(seg,bind){const P=S.passes;const rows=[['M','Monatspass','4,99 €','var(--sky)','Sofort 300 \ud83d\udc8e · täglich 1 Helden-Ticket · Bonus-Glücksmarken',100,()=>P.monat,()=>{P.monat=true;S.dia+=300;},'claimedM'],
-     ['P','Privilegienpass','9,99 €','var(--gold)','Ausdauer max. 100 · Modi 4× · Tempo ×2 · Offline 24 h · Lager 40',60,()=>S.priv,()=>{S.priv=true;S.staMax=100;},'claimedP'],
-     ['W','Werbefrei-Karte','7,99 €','#9aa5a1','Alle Werbe-Belohnungen ohne Werbung, für immer · +10 % Patrouille',20,()=>S.adFree,()=>{S.adFree=true;},'claimedW']];
-   const g=()=>`<p class="sm muted" style="margin-top:0">Jeder Pass gibt zusätzlich jeden Tag Diamanten zum Abholen.</p><div class="stack">${rows.map(r=>{const own=r[6]();const cl=P[r[8]];return `<div class="card stack" style="box-shadow:inset 0 0 0 2px ${r[3]}"><div class="row"><b class="grow disp" style="font-size:18px">${r[1]}</b>${own?'<span class="tag">aktiv</span>':`<button class="btn small gold" data-buy="${r[0]}">${r[2]}</button>`}</div><span class="sm">${r[4]}</span>
-     <div class="row"><span class="grow sm">Täglich: <b class="num">+${r[5]} \ud83d\udc8e</b></span>${own?`<button class="btn small" data-cl="${r[0]}" ${cl?'disabled':''}>${cl?'✓ Heute abgeholt':'Täglich abholen'}</button>`:''}</div></div>`;}).join('')}</div><p class="sm muted">Testversion: Es wird kein Geld abgebucht.</p>`;
-   modal('Pässe',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-buy]').forEach(x=>x.onclick=()=>{rows.find(r=>r[0]===x.dataset.buy)[7]();toast('Testpass freigeschaltet');refreshTop();b.innerHTML=seg+g();m(b);});
-     b.querySelectorAll('[data-cl]').forEach(x=>x.onclick=()=>{const r=rows.find(r=>r[0]===x.dataset.cl);if(!r[6]()||P[r[8]])return;P[r[8]]=true;S.dia+=r[5];toast('+'+r[5]+' Diamanten');refreshTop();b.innerHTML=seg+g();m(b);});});},
+  passOld(seg,bind){
+    if(calendar())saveGame();const P=S.passes;
+    const rows=[
+      ['M','Monatspass','4,99 €','diamond-vault','Höchste Tagesbelohnung',100,()=>P.monat,()=>{P.monat=true;S.dia+=300;},'claimedM','Sofort 300 Diamanten','blue'],
+      ['P','Privilegienpass','9,99 €','crown','Mehr Komfort',60,()=>S.priv,()=>{S.priv=true;S.staMax=100;},'claimedP','100 Ausdauer-Maximum · Modi 4× · Tempo ×2 · 24 Std Offline · Lager 40','gold'],
+      ['W','Werbefrei-Karte','7,99 €','shield','Dauerhaft',20,()=>S.adFree,()=>{S.adFree=true;},'claimedW','Werbe-Belohnungen ohne Werbung · +10 % Patrouille','jade']
+    ];
+    const g=()=>`<section class="s3-scene s3-passes">${rows.map(r=>{const own=r[6](),cl=P[r[8]];return `<article class="s3-pass-card"><div class="s3-pass-banner ${r[10]}"><div><span class="s3-kicker">${r[4]}</span><h2>${r[1]}</h2>${own?'<span class="s3-active">Aktiv</span>':''}</div>${GameIcon(r[3],78)}</div><div class="s3-pass-benefits"><div>${GameIcon(r[0]==='M'?'gift':'shield',32)}<div><small>${r[0]==='M'?'Sofort-Belohnung':'Extras'}</small><b>${r[9]}</b></div></div><div>${GameIcon('diamond',32)}<div><small>Täglich</small><b>+${r[5]} Diamanten</b></div></div></div><div class="s3-pass-action">${own?`<button class="btn gold" data-cl="${r[0]}" ${cl?'disabled':''}>${cl?'✓ Heute abgeholt':'Täglich abholen'}</button>`:`<button class="btn gold" data-buy="${r[0]}">${r[2]}</button>`}</div></article>`;}).join('')}<div class="s3-note">Testversion: Es wird kein Geld abgebucht.</div></section>`;
+    modal('Pässe',seg+g(),function m(b){bind(b);const redraw=()=>{saveGame();refreshTop();b.innerHTML=seg+g();m(b);};
+      b.querySelectorAll('[data-buy]').forEach(x=>x.onclick=()=>{const r=rows.find(y=>y[0]===x.dataset.buy);if(!b.isConnected||!r||r[6]())return;r[7]();redraw();toast('Testpass freigeschaltet');});
+      b.querySelectorAll('[data-cl]').forEach(x=>x.onclick=()=>{const r=rows.find(y=>y[0]===x.dataset.cl);if(!b.isConnected||!r||!r[6]())return;if(calendar()){redraw();return;}if(P[r[8]])return;const before=rewardSnapshot();P[r[8]]=true;S.dia+=r[5];redraw();showRewards(before,r[1]);});
+    });},
   offline(){
    calendar();staTick();
    const om=offlineMin(),mx=offlineHours(),{gold,ham,tk}=patrolReward(om,S.patrolMinutes);
@@ -2073,23 +2180,22 @@ const MODALS={
     <div class="off-btns"><button class="btn ${om?'gold':'off-empty'}" id="claim" ${om?'':'disabled'}>${om?'Abholen':'Nichts abzuholen'}</button><button class="btn blue" id="quick">Schnell-Patrouille<small>2 Std · ${free?'Heute gratis':'10 Ausdauer'}</small></button></div>`,b=>{
     b.querySelector('#claim').onclick=()=>{
       if(!b.isConnected||!om)return;
-      grantPatrol({gold,ham,tk});
+      const before=rewardSnapshot();grantPatrol({gold,ham,tk});
       S.patrolMinutes=(S.patrolMinutes+om)%60;
       S.offline=om===mx*60?Date.now():S.offline+om*60000;
-      saveGame();closeModal();window.SFX?.reward();toast('Abgeholt: +'+fmt(gold)+' Gold');render();
+      saveGame();closeModal();render();showRewards(before,'Offline-Belohnung',{emblem:'treasure-chest'});
     };
     b.querySelector('#quick').onclick=()=>{
       if(!b.isConnected)return;
-      calendar();staTick();
+      calendar();staTick();const before=rewardSnapshot();
       if(S.quickUsed){
         if(free)return;
         if(S.sta<10){toast('Nicht genug Ausdauer.');return;}
-        spendEnergy(10);addPxp(10*epSta());
+        spendEnergy(10);addPxp(10*epSta(),true);
       }
       S.quickUsed=1;dq(5);
       const goods=patrolReward(120);
-      grantPatrol(goods);saveGame();closeModal();window.SFX?.reward();
-      toast('+'+fmt(goods.gold)+' Gold · +6 Hämmer · +2 Tickets');render();
+      grantPatrol(goods);saveGame();closeModal();render();showRewards(before,'Schnell-Patrouille');
     };
    });},
   skills(){
@@ -2106,16 +2212,36 @@ const MODALS={
   arena(){openArena();},
   discord(){if(!S.discord){S.discord=true;S.dia+=100;refreshTop();}modal('Discord',`<div class="card stack" style="text-align:center;box-shadow:inset 0 0 0 3px #7289da"><span style="font-size:40px">\ud83d\udcac</span><b class="disp" style="font-size:20px">Beast Elements Community</b><span class="sm">Im echten Spiel öffnet sich hier die Einladung zu eurem Discord-Server. Beim ersten Tipp gibt es einmalig 100 \ud83d\udc8e.</span><span class="sm" style="color:var(--leaf)">+100 \ud83d\udc8e erhalten</span><span class="sm muted">Der Server und sein Einladungslink müssen noch angelegt werden.</span></div>`);},
   beutel(){let t=MODALS.btab||'mat';const B=S.bag;
-   const cats={wae:[['\ud83d\udcb0','Gold',fmt(S.gold)],['\ud83d\udc8e','Diamanten',fmt(S.dia)],['\u26a1','Ausdauer',S.sta+'/'+S.staMax],['\ud83e\ude99','Gildenmünzen',S.guild.coins],['\ud83c\udfc5','Ruhmesmünzen',S.arena.ruhm],['\ud83c\udf40','Glücksmarken',S.marks],['\ud83c\udfe1','Dorfmünzen',Math.floor(S.vil.coins)]],
-     tick:[['\ud83c\udf9f\ufe0f','Helden-Tickets',S.ticketsH],['\ud83d\udc1d','Begleiter-Tickets',S.ticketsB],['\ud83d\udcdc','Fähigkeiten-Tickets',S.faT],['\ud83c\udfab','Event-Tickets',S.ev.tickets]],
-     mat:[['\ud83d\udd28','Schmiedehämmer',S.hammers],['\ud83d\udd29','Schmiedesteine',S.stones],['\u2728','Essenz',S.essenz],['\u26cf\ufe0f','Spitzhacken',S.mine.picks],['\ud83d\udd2e','Tiefenkristalle',S.crystals],['\ud83c\udf00','Elementkerne',S.kerne],['\ud83d\udca3','Bomben (Mine)',S.mine.bombs],['\ud83d\udd29','Bohrer (Mine)',S.mine.drills]],
-     jw:GEMS.map(g=>['\ud83d\udca0',g[0]+' Stufe '+S.gemLv[g[0]],S.gems[g[0]]]),
-     tru:[['\ud83c\udf81','Gold-Truhe',B.truheG,'G'],['\ud83d\udca0','Juwelen-Truhe',B.truheJ,'J']]};
-   if(!['mat','tru'].includes(t))t='mat';const g=()=>`<div class="seg">${[['mat','Material'],['tru','Truhen']].map(x=>`<button data-bt="${x[0]}" class="${t===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
-     <div class="bag ${t==='tru'?'chestBag':''}">${cats[t].filter(x=>t!=='tru'||x[2]>0).map(x=>`<div class="bag-it ${x[3]?'chest':''} ${+x[2]>0?'':'empty'}" data-bi="${x[1]}"><div class="bag-ic">${icoOf(x[0],x[1])}<span class="num">${numDE(x[2])}</span></div><b>${shy(x[1])}</b>${x[3]&&x[2]>0?`<button class="btn small gold" data-op="${x[3]}">Öffnen</button>`:''}</div>`).join('')}</div>${t==='tru'&&!B.truheG&&!B.truheJ?'<p class="empty">Keine Truhe im Beutel.</p>':''}
-     <p class="sm muted">Material und Truhen. Währungen siehst du in den Shops, wo du sie ausgibst, Tickets bei den Ziehungen, Juwelen unter Ausrüstung.</p>`;
-   modal('Beutel',g(),function m(b){b.querySelectorAll('[data-bt]').forEach(x=>x.onclick=()=>{t=MODALS.btab=x.dataset.bt;MODALS.beutel();});
-     b.querySelectorAll('[data-op]').forEach(x=>x.onclick=()=>{if(x.isConnected)openBagChest(x.dataset.op);});});},
+    const cats={
+      mat:[
+        ['hammer','Schmiedehämmer',S.hammers,'Gewöhnlich','Zum Schmieden neuer Ausrüstungsstücke.'],
+        ['smith-stone','Schmiedesteine',S.stones,'Selten','Zur Verstärkung deiner Ausrüstung.'],
+        ['light','Essenz',S.essenz,'Selten','Zum Aufwerten von Begleitern und Kosmetik.'],
+        ['pickaxe','Spitzhacken',S.mine.picks,'Gewöhnlich','Zum Freilegen von Feldern in der Mine.'],
+        ['crystal','Tiefenkristalle',S.crystals,'Episch','Für permanente Verbesserungen im Tiefenwerk.'],
+        ['element-core','Elementkerne',S.kerne,'Selten','Zum Stärken der Elemente im Totem-Hain.'],
+        ['bomb','Bomben (Mine)',S.mine.bombs,'Episch','Räumen mehrere Felder in der Mine.'],
+        ['drill','Bohrer (Mine)',S.mine.drills,'Episch','Zum Bohren in der Mine.'],...(S.pev.hammerShards?[['fragment','Donnerhammer-Splitter',S.pev.hammerShards,'Episch','Gesammelte Splitter aus der Donnerschmiede.']]:[])
+      ],
+      tru:[
+        ['treasure-chest','Gold-Truhe',B.truheG,'Legendär','Enthält Gold. Öffne sie, um den Inhalt zu erhalten.','G'],
+        ['diamond-chest','Juwelen-Truhe',B.truheJ,'Episch','Enthält Juwelen. Öffne sie, um den Inhalt zu erhalten.','J']
+      ]};
+    if(!['mat','tru'].includes(t))t='mat';
+    const items=cats[t].filter(x=>t!=='tru'||x[2]>0),rar=r=>({'Gewöhnlich':'common','Selten':'rare','Episch':'epic','Legendär':'legendary'}[r]);
+    const g=()=>`<div class="seg">${[['mat','Material'],['tru','Truhen']].map(x=>`<button data-bt="${x[0]}" class="${t===x[0]?'on':''}">${x[1]}</button>`).join('')}</div><section class="s3-scene s3-inventory"><div class="s3-inv-head"><span>${t==='mat'?'Materiallager':'Schatztruhen'}</span><b>${items.filter(x=>x[2]>0).length} im Bestand</b></div><div class="bag s3-bag ${t==='tru'?'chestBag':''}">${items.map((x,i)=>`<div class="bag-it ${x[5]?'chest':''} ${x[2]>0?'':'empty'} s3-item ${rar(x[3])}" data-bi="${x[1]}"><button class="s3-item-detail" data-bdetail="${i}" aria-label="${x[1]} · ${numDE(x[2])} · Details"><span class="s3-item-amount">${numDE(x[2])}</span><span class="s3-item-art">${GameIcon(x[0],56)}</span><b>${shy(x[1])}</b><small>${x[3]}</small></button>${x[5]?'<button class="btn small gold" data-op="'+x[5]+'">Öffnen</button>':''}</div>`).join('')}</div>${!items.length?'<div class="s3-note">Keine Truhe im Beutel.</div>':''}<div class="s3-note">Tippe auf ein Item für Details. Währungen findest du in den Shops, Tickets bei den Ziehungen und Juwelen unter Ausrüstung. Materialfarben dienen der Orientierung.</div></section>`;
+    modal('Beutel',g(),function m(b){
+      b.querySelectorAll('[data-bt]').forEach(x=>x.onclick=()=>{MODALS.btab=x.dataset.bt;MODALS.beutel();});
+      b.querySelectorAll('[data-op]').forEach(x=>x.onclick=()=>{if(x.isConnected)openBagChest(x.dataset.op);});
+      b.querySelectorAll('[data-bdetail]').forEach(x=>x.onclick=()=>{
+        if(!b.isConnected)return;const item=items[+x.dataset.bdetail],sheet=b.closest('.sheet');if(!item||!sheet)return;
+        sheet.querySelector('.s3-drawer-back')?.remove();const el=document.createElement('div');el.className='s3-drawer-back';el.innerHTML=`<section class="s3-drawer ${rar(item[3])}" role="dialog" aria-modal="true" aria-labelledby="s3ItemTitle"><div class="s3-drawer-grip"></div><div class="s3-item-heading">${GameIcon(item[0],76)}<div><small>${item[3]} · Materialklasse</small><h2 id="s3ItemTitle">${item[1]}</h2><b>Bestand: ${numDE(item[2])}</b></div></div><p>${item[4]}</p>${item[5]?'<button class="btn gold s3-wide" id="bagOpenDetail">Öffnen</button>':''}<button class="btn s3-wide" data-ui="neutral" id="bagCloseDetail">Schließen</button></section>`;
+        sheet.appendChild(el);const close=()=>{el.remove();if(x.isConnected)x.focus({preventScroll:true});};
+        el.onclick=e=>{if(e.target===el)close();};el.querySelector('#bagCloseDetail').onclick=close;
+        el.querySelector('#bagOpenDetail')?.addEventListener('click',()=>{close();openBagChest(item[5]);});
+        el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close();}else if(e.key==='Tab'){const buttons=[...el.querySelectorAll('button')],first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});el.querySelector('#bagCloseDetail').focus({preventScroll:true});
+      });
+    });},
   rad(){const W=S.wheel;if(W.skip==null)W.skip=false;
    const P=[['img/i_gem.webp','50 Diamanten',()=>S.dia+=50,'#ff5a8a','#c02a5a','50×'],['img/i_ticket.webp','1 Helden-Ticket',()=>S.ticketsH++,'#ffb02e','#d0700a','1×'],['img/i_hammer.webp','10 Schmiedehämmer',()=>S.hammers+=10,'#ffe14a','#c8a00a','10×'],['img/i_scroll.webp','3 Fähigkeiten-Tickets',()=>S.faT+=3,'#7ae05a','#2f9a2a','3×'],
      ['img/i_coin.webp','10.000 Gold',()=>S.gold+=1e4,'#3fd8c8','#1a8a8a','10.000'],['img/i_pick.webp','10 Spitzhacken',()=>S.mine.picks+=10,'#4aa8ff','#1a5ad0','10×'],['\ud83c\udf40','5 Glücksmarken',()=>S.marks+=5,'#9a7aff','#5a3ad0','5×'],['img/i_crystal.webp','1 Juwel',()=>S.gems[pick(GEMS)[0]]++,'#ff7ad8','#b03aa0','1×']];
@@ -2127,11 +2253,11 @@ const MODALS={
      <div class="whl-btns"><button class="zbtn gold" id="spinF" ${W.free?'':'disabled'}><b>${W.free?'Gratis drehen':'Morgen wieder'}</b><small>1× täglich</small></button><button class="zbtn blue" id="spinA" ${W.ads<1?'disabled':''}><b>${S.adFree?'Extra-Dreh':'\ud83d\udcfa Extra-Dreh'}</b><small>${S.adFree?'werbefrei':'Werbung ansehen'} · ${W.ads}/3</small></button></div>
      <button type="button" class="fantasySwitch whl-skip" id="wSkip" role="switch" aria-checked="${!!W.skip}" aria-label="Animation überspringen"><span>Animation überspringen</span><span class="switchState" aria-hidden="true">${W.skip?'An':'Aus'}</span><span class="switchTrack" aria-hidden="true"></span></button>`;
    let rot=0;modal('Glücksrad',g(),function m(b){
-     const spin=()=>{const win=Math.floor(Math.random()*8);rot+=360*6+(360-win*45-22.5)-(rot%360);const done=()=>{P[win][2]();refreshTop();if(window.SFX)SFX.reward();b.innerHTML=g(rot,win);m(b);};
-       if(W.skip||window.__noAnim){done();return;}const wh=b.querySelector('#wh');wh.classList.add('go');wh.style.transform=`rotate(${rot}deg)`;wh.style.setProperty('--counter',-rot+'deg');b.querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(done,3300);};
+     const spin=()=>{const before=rewardSnapshot(),win=Math.floor(Math.random()*8);rot+=360*6+(360-win*45-22.5)-(rot%360);P[win][2]();saveGame();refreshTop();const done=()=>{if(!b.isConnected)return;b.innerHTML=g(rot,win);m(b);showRewards(before,'Glücksrad · gewonnen!');};
+       if(W.skip||window.__noAnim||matchMedia('(prefers-reduced-motion: reduce)').matches){done();return;}const wh=b.querySelector('#wh');wh.classList.add('go');wh.style.transform=`rotate(${rot}deg)`;wh.style.setProperty('--counter',-rot+'deg');b.querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(done,3300);};
      b.querySelector('#wSkip').onclick=e=>{W.skip=!W.skip;e.currentTarget.setAttribute('aria-checked',String(W.skip));e.currentTarget.querySelector('.switchState').textContent=W.skip?'An':'Aus';saveGame();};
      b.querySelector('#spinF').onclick=()=>{if(!W.free)return;W.free=false;spin();};
-     b.querySelector('#spinA').onclick=()=>{if(W.ads<1)return;W.ads--;if(S.adFree||W.skip||window.__noAnim){spin();return;}
+     b.querySelector('#spinA').onclick=()=>{if(!b.isConnected||W.ads<1)return;W.ads--;if(S.adFree||W.skip||window.__noAnim){spin();return;}b.querySelectorAll('button').forEach(x=>x.disabled=true);
        const ad=document.createElement('div');ad.className='whl-ad';ad.innerHTML='<b>\ud83d\udcfa Werbung</b><span>Im echten Spiel läuft hier ein kurzes Video.</span><i id="adT">3</i>';b.appendChild(ad);let t=3;const iv=setInterval(()=>{t--;const e=ad.querySelector('#adT');if(e)e.textContent=t;if(t<=0){clearInterval(iv);ad.remove();spin();}},1000);};});},
   news(){S.newsSeen=true;modal('News',`<div class="stack"><button class="card stack news-cal" id="nCal"><b>\ud83d\udcc5 Event-Kalender</b><span class="sm">Sieh auf einen Blick, wann welches Event startet: Heldenevents, Sprints, Weltbosse und Gilden-Arena.</span><span class="btn small gold" style="align-self:flex-start">Kalender öffnen</span></button>
     <div class="card stack"><b>\ud83d\udee0\ufe0f Wartung</b><span class="sm">Do 06:00–07:00 Uhr. Als Entschuldigung: 200 \ud83d\udc8e per Post.</span></div>
@@ -2149,35 +2275,45 @@ const MODALS={
   rename(){const cost=S.renames?200:0;modal('Umbenennen',`<div class="card stack" style="text-align:center"><span class="sm">${cost?'Jede weitere Namensänderung kostet <b>\ud83d\udc8e 200</b>.':'Die erste Namensänderung ist <b>gratis</b>. Danach kostet sie \ud83d\udc8e 200.'}</span><input id="rnIn" maxlength="14" value="${pName()}" style="font:800 18px var(--font-b);text-align:center;padding:10px;border-radius:12px;border:2px solid #c9a674;background:#fffaf0;color:#3e2610"><button class="btn gold" id="rnGo">${cost?'\ud83d\udc8e 200 · ':''}Name übernehmen</button></div>`,b=>{const i=b.querySelector('#rnIn');i.focus();i.select();b.querySelector('#rnGo').onclick=()=>{const v=i.value.trim().replace(/[<>&"']/g,'');if(v.length<3){toast('Mindestens 3 Zeichen');return;}if(v===pName()){modalBack();return;}if(cost&&S.dia<cost){toast('Nicht genug Diamanten');return;}if(cost)S.dia-=cost;S.name=v;S.renames++;saveGame();refreshTop();toast('Du heißt jetzt '+v);modalBack();};});},
   epinfo(){modal('EP-Quellen',`<div class="stack">${[['\u26a1','Ausdauer (Story & Schnell-Patrouille)',epSta()+' EP pro Ausdauer'],['\ud83d\uddfa\ufe0f','Kapitel zum ersten Mal geschafft','100 EP × Kapitel'],['\ud83d\udccb','Dailies','20 EP je Aufgabe'],['\ud83d\udc32','Weltboss-Versuch','30 EP'],['\ud83d\uddfc','Neue Turm-Etage','25 EP'],['\u26cf\ufe0f','Alle 10 m Minentiefe','50 EP'],['\ud83c\udfdf\ufe0f','Arena-Kampf · Dungeon-Lauf','10 EP'],['\ud83d\udee1\ufe0f','Gildenspende','30 EP'],['\ud83d\udcd6','Wissensrolle','+2.000 EP']].map(x=>`<div class="card row"><span style="font-size:22px">${x[0]}</span><span class="grow">${x[1]}</span><b class="num sm">${x[2]}</b></div>`).join('')}</div>`);},
   code(){modal('Geschenk-Code',`<p class="sm muted" style="margin-top:0">Codes gibt es auf Social Media, bei Influencern und nach Wartungen.</p><div class="row" style="gap:8px"><input id="cIn" aria-label="Code" placeholder="Code eingeben" style="flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid #3c4479;border-radius:12px;padding:10px;color:var(--ink);font:inherit;text-transform:uppercase"><button class="btn small gold" id="cGo">Einlösen</button></div><p class="sm muted">Zum Testen: BEAST2026 oder DSCHUNGEL</p>`,b=>{b.querySelector('#cGo').onclick=()=>{const c=b.querySelector('#cIn').value.trim().toUpperCase();const C={BEAST2026:[300,'300 Diamanten',()=>S.dia+=300],DSCHUNGEL:[0,'5 Helden-Tickets',()=>S.ticketsH+=5]};
-     if(!C[c]){toast('Code ungültig oder abgelaufen.');return;}if(S.code.used[c]){toast('Diesen Code hast du schon eingelöst.');return;}S.code.used[c]=1;C[c][2]();refreshTop();closeModal();toast('Eingelöst: '+C[c][1]);};});},
+     if(!C[c]){toast('Code ungültig oder abgelaufen.');return;}if(S.code.used[c]){toast('Diesen Code hast du schon eingelöst.');return;}const before=rewardSnapshot();S.code.used[c]=1;C[c][2]();closeModal();showRewards(before,'Geschenk-Code eingelöst');};});},
   konto(){modal('Spielstand',`<div class="card stack"><b>Nur in diesem Browser</b>
     <span>Dein Spielstand wird aktuell lokal in diesem Browser gespeichert. Beim Löschen der Browserdaten oder im privaten Modus kann er verloren gehen. Eine Cloud-Sicherung ist in Vorbereitung.</span></div>`);},
   recht(){modal('Rechtliches & Hilfe',`<ul class="list">${[['\ud83d\udd1e','Altersfreigabe','USK 12 · PEGI 12 (Vorschlag)'],['\ud83d\udd12','Datenschutz','Datenschutzerklärung, Daten exportieren oder löschen (DSGVO)'],['\ud83d\udcca','Wahrscheinlichkeiten','Alle Ziehungs-Chancen offen einsehbar'],['\ud83d\udcb3','Kauflimits','Monatliches Ausgabelimit selbst festlegen'],['\ud83e\uddd1\u200d\ud83d\udcbc','Kundendienst','Ticket schreiben, Antwort per Post im Spiel'],['\ud83d\udcdc','Nutzungsbedingungen','AGB und Fair-Play-Regeln']].map(x=>`<li class="rank" style="grid-template-columns:30px 1fr"><span style="font-size:20px">${x[0]}</span><span><b>${x[1]}</b><br><span class="sm muted">${x[2]}</span></span></li>`).join('')}</ul>`);},
 
-  login(seg,bind){const L=S.login,R7=LOGIN_REWARDS;
-   const g=()=>`<p class="sm muted" style="margin:0 2px 8px">Jeden Tag einloggen und abholen. Tag 7: ein epischer Held!</p><div class="days">${goalOrder(R7,(_,i)=>i<L.day,(_,i)=>L.claimed[i+1]).map(({row:r,i})=>{const d=i+1,done=L.claimed[d],ready=!done&&d<=L.day;return `<button class="day ${i===6?'big':''} ${done?'done':ready?'ready':''}" data-ld="${d}"><b>Tag ${d}</b><span class="g">${r[0]}</span>${r[1]}${done?'<span>✓ Abgeholt</span>':''}</button>`;}).join('')}</div>`;
-   modal('Ziele',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-ld]').forEach(x=>x.onclick=()=>{const d=+x.dataset.ld;if(L.claimed[d]||d>L.day)return;L.claimed[d]=1;if(d===1)S.dia+=100;if(d===2)S.ticketsH+=3;if(d===3)S.hammers+=20;if(d===4)S.ticketsB+=3;if(d===5)S.bag.truheJ++;if(d===6)S.faT+=10;if(d===7)heroGive('orang');saveGame();toast('Tag '+d+': '+R7[d-1][1]);refreshTop();b.innerHTML=seg+g();m(b);});
-     });},
+  login(seg,bind){const L=S.login,R7=LOGIN_REWARDS,icons=['diamond','hero-ticket','hammer','bee','diamond-chest','ability-scroll'];
+    const state=d=>L.claimed[d]?'done':d<=L.day?'ready':'future';
+    const label=d=>L.claimed[d]?'Abgeholt':d<=L.day?'Abholen':'Tag '+d+' abwarten';
+    const status=d=>L.claimed[d]?GameIcon('success',18):d===L.day?'<span class="s3-now">Heute</span>':d>L.day?GameIcon('lock',17):'';
+    const g=()=>`<section class="s3-scene s3-login"><div class="s3-board-head"><div class="s3-kicker">7-Tage-Login</div><h2>Deine Reise beginnt</h2><div class="s3-meter gold"><i style="width:${Math.min(7,L.day)/7*100}%"></i></div><small>Tag ${L.day}/7 · ${R7.filter((_,i)=>L.claimed[i+1]).length} abgeholt</small></div>
+      <div class="s3-login-grid">${R7.slice(0,6).map((r,i)=>{const d=i+1;return `<button class="day s3-day ${state(d)} ${d===L.day?'today':''}" data-ld="${d}" ${state(d)!=='ready'?'disabled':''}><span class="s3-day-top"><b>Tag ${d}</b>${status(d)}</span>${GameIcon(icons[i],48)}<strong>${d===3?'20 Hämmer':r[1]}</strong><span class="s3-day-action">${label(d)}</span></button>`;}).join('')}</div>
+      <button class="day s3-hero-day ${state(7)} ${L.day===7?'today':''}" data-ld="7" ${state(7)!=='ready'?'disabled':''}><img src="img/h_mandrill.webp" alt=""><span class="s3-hero-day-copy"><span class="s3-day-top"><b>Tag 7</b>${status(7)}</span><span class="s3-rarity-pill">Epischer Held</span><strong>Mandrill</strong><small>Dein großes Reisegeschenk</small><span class="s3-day-action">${label(7)}</span></span></button></section>`;
+    modal('Ziele',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-ld]').forEach(x=>x.onclick=()=>{const d=+x.dataset.ld;if(!b.isConnected||d<1||d>7||L.claimed[d]||d>L.day)return;const before=rewardSnapshot();L.claimed[d]=1;
+      if(d===1)S.dia+=100;if(d===2)S.ticketsH+=3;if(d===3)S.hammers+=20;if(d===4)S.ticketsB+=3;if(d===5)S.bag.truheJ++;if(d===6)S.faT+=10;if(d===7)heroGive('orang');
+      saveGame();refreshTop();b.innerHTML=seg+g();m(b);showRewards(before,'Login-Geschenk · Tag '+d,{emblem:d===7?'crown':'gift'});});});},
   erfolge(seg,bind){const A=achievementRows();
    const g=()=>`<p class="sm muted" style="margin:0 2px 8px">Persönliche Erfolge geben Diamanten. Die ersten 3 Spieler des Servers erscheinen zusätzlich im Erfolgs-Chat.</p><ul class="list">${goalOrder(A,a=>a[2]>=a[3],a=>S.achClaimed2[a[0]]).map(({row:a})=>{const done=a[2]>=a[3],cl=S.achClaimed2[a[0]];return `<li class="rank milestone" style="grid-template-columns:1fr auto"><span>${a[1]} <span class="tag sm">${a[4]}</span><br><span class="sm muted num">${fmt(Math.min(a[2],a[3]))}/${fmt(a[3])} · +80 \ud83d\udc8e</span>${goalBar(a[2],a[3])}</span><button class="btn small ${cl?'':'gold'}" data-ac="${a[0]}" ${!done||cl?'disabled':''}>${cl?'✓ Abgeholt':done?'Abholen':'Offen'}</button></li>`;}).join('')}</ul>`;
    modal('Ziele',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-ac]').forEach(x=>x.onclick=()=>{const a=A.find(row=>row[0]===x.dataset.ac);
        if(!a||a[2]<a[3]||S.achClaimed2[a[0]])return;
-       S.achClaimed2[a[0]]=1;S.dia+=80;saveGame();toast('+80 Diamanten');refreshTop();b.innerHTML=seg+g();m(b);});});},
-  season(seg,bind){const Z=S.season;const fr=l=>l%5===0?['\ud83c\udf9f\ufe0f','2 Helden-Tickets']:['\ud83d\udcb0','5 000 Gold'],pr=l=>l===30?['\ud83e\udebd','Flügel „Saisonschwingen“']:l%5===0?['\ud83d\udc8e','150 Diamanten']:['\ud83d\udcdc','2 Fähigkeiten-Tickets'];
-   const g=()=>`<div class="card stack" style="margin-bottom:8px"><div class="row"><b class="grow">Saison 1 · noch 18 Tage</b><b class="num">Stufe ${Z.lv}/30</b></div><div class="bar gold"><i style="width:${Z.lv===30?100:Z.xp}%"></i></div><span class="sm muted num">${Z.lv===30?'Höchste Stufe erreicht':Z.xp+'/100 Saison-EP · +10 je Tagesaufgabe'}</span>
-     ${Z.prem?'<span class="tag">Premium aktiv</span>':'<button class="btn small gold" id="sPrem">Premium freischalten · 9,99 €</button>'}</div>
-     <div class="sprow" style="margin-bottom:4px"><span></span><b class="sm" style="text-align:center">Gratis</b><b class="sm" style="text-align:center;color:var(--gold)">Premium</b></div>
-     <div class="stack" style="gap:6px">${Array.from({length:30},(_,i)=>i+1).map(l=>{const ok=l<=Z.lv,f=fr(l),p=pr(l),cf=Z.claimed['f'+l],cp=Z.claimed['p'+l];return `<div class="sprow"><span class="n">${l}</span><button class="spc ${cf?'done':ok?'ok':'lock'}" data-sf="${l}">${f[0]} ${fmtLabel(f[1])}${cf?' ✓':''}</button><button class="spc ${cp?'done':ok&&Z.prem?'ok':'lock'}" data-sp="${l}">${Z.prem?'':'\ud83d\udd12 '}${p[0]} ${p[1]}${cp?' ✓':''}</button></div>`;}).join('')}</div>
-     ${devMode?'<button class="btn small" id="sXp" style="margin-top:8px">Test: +1 Stufe</button>':''}`;
-   modal('Pässe',seg+g(),function m(b){bind(b);const rr=()=>{b.innerHTML=seg+g();m(b);refreshTop();};const p2=b.querySelector('#sPrem');if(p2)p2.onclick=()=>{Z.prem=true;toast('Premium-Testpass freigeschaltet');rr();};
-     const test=b.querySelector('#sXp');if(test)test.onclick=()=>{Z.lv=Math.min(30,Z.lv+1);rr();};
-     b.querySelectorAll('[data-sf]').forEach(x=>x.onclick=()=>{const l=+x.dataset.sf;if(l>Z.lv||Z.claimed['f'+l])return;Z.claimed['f'+l]=1;if(l%5===0)S.ticketsH+=2;else S.gold+=5000;rr();});
-     b.querySelectorAll('[data-sp]').forEach(x=>x.onclick=()=>{const l=+x.dataset.sp;if(!Z.prem||l>Z.lv||Z.claimed['p'+l])return;Z.claimed['p'+l]=1;if(l%5===0)S.dia+=150;else S.faT+=2;rr();});});},
-  fund(seg,bind){const F=S.fund,steps=[[3,500],[5,800],[8,1200],[10,1600],[15,2500],[20,3500]];
-   const g=()=>`<div class="card stack" style="margin-bottom:8px"><b>Wachstumsfonds</b><span class="sm">Einmal kaufen, dann gibt es Diamanten für jedes geschaffte Kapitel – insgesamt ${fmt(steps.reduce((a,s2)=>a+s2[1],0))} \ud83d\udc8e.</span>${F.bought?'<span class="tag">gekauft</span>':'<button class="btn small gold" id="fBuy">Kaufen · 9,99 €</button>'}</div>
-     <ul class="list">${goalOrder(steps,s2=>F.bought&&S.ch>s2[0],s2=>F.claimed[s2[0]]).map(({row:s2})=>{const ok=S.ch>s2[0],cl=F.claimed[s2[0]];return `<li class="rank" style="grid-template-columns:1fr auto"><span>Kapitel ${s2[0]} geschafft<br><span class="sm muted num">${fmt(s2[1])} \ud83d\udc8e</span></span><button class="btn small ${cl?'':'gold'}" data-fc="${s2[0]}" data-v="${s2[1]}" ${!F.bought||!ok||cl?'disabled':''}>${cl?'✓ Abgeholt':!F.bought?'\ud83d\udd12':ok?'Abholen':'Offen'}</button></li>`;}).join('')}</ul>`;
-   modal('Pässe',seg+g(),function m(b){bind(b);const fb=b.querySelector('#fBuy');if(fb)fb.onclick=()=>{F.bought=true;toast('Testpass freigeschaltet');b.innerHTML=seg+g();m(b);};
-     b.querySelectorAll('[data-fc]').forEach(x=>x.onclick=()=>{F.claimed[x.dataset.fc]=1;S.dia+=+x.dataset.v;refreshTop();toast('+'+fmt(+x.dataset.v)+' Diamanten');b.innerHTML=seg+g();m(b);});});},
+       const before=rewardSnapshot();S.achClaimed2[a[0]]=1;S.dia+=80;saveGame();refreshTop();b.innerHTML=seg+g();m(b);showRewards(before,'Erfolg geschafft');});});},
+  season(seg,bind){
+    const Z=S.season,fr=l=>l%5===0?['hero-ticket','2 Helden-Tickets']:['gold-coins','5.000 Gold'],pr=l=>l%5===0?['diamond','150 Diamanten']:['ability-scroll','2 Fähigkeiten-Tickets'];
+    const g=()=>`<section class="s3-scene s3-passes"><article class="s3-pass-card"><div class="s3-pass-banner gold"><div><span class="s3-kicker">Saison 1</span><h2>Stufe ${Z.lv}/30</h2><small>${Z.lv===30?'Höchste Stufe erreicht':Z.xp+'/100 Saison-EP'}</small></div>${GameIcon('trophy',78)}</div><div class="s3-pass-progress"><div class="s3-meter"><i style="width:${Z.lv===30?100:Z.xp}%"></i></div><small>+10 Saison-EP je Tagesaufgabe</small></div>
+      <div class="s3-pass-action">${Z.prem?'<span class="s3-active">Premium aktiv</span>':'<button class="btn gold" id="sPrem">Premium · 9,99 €</button>'}</div></article>
+      <div class="sprow s3-season-label"><span></span><b>Gratis</b><b>Premium</b></div><div class="s3-season-track">${Array.from({length:30},(_,i)=>i+1).map(l=>{const ok=l<=Z.lv,f=fr(l),p=pr(l),cf=Z.claimed['f'+l],cp=Z.claimed['p'+l];const cell=(r,done,ready,key)=>`<button class="spc ${done?'done':ready?'ok':'lock'}" data-s${key}="${l}" ${!ready||done?'disabled':''}>${GameIcon(r[0],26)}<span>${r[1]}</span><small>${done?'✓ Abgeholt':ready?'Abholen':'Gesperrt'}</small></button>`;return `<div class="sprow s3-season-row ${l%5===0?'milestone':''}"><span class="n">${l}</span>${cell(f,cf,ok,'f')}${cell(p,cp,ok&&Z.prem,'p')}</div>`;}).join('')}</div>
+      ${devMode?'<button class="btn small" id="sXp">Test: +1 Stufe</button>':''}<div class="s3-note">Testversion: Es wird kein Geld abgebucht.</div></section>`;
+    modal('Pässe',seg+g(),function m(b){bind(b);const rr=()=>{saveGame();refreshTop();b.innerHTML=seg+g();m(b);};const p2=b.querySelector('#sPrem');if(p2)p2.onclick=()=>{if(!b.isConnected||Z.prem)return;Z.prem=true;rr();toast('Premium-Testpass freigeschaltet');};
+      const test=b.querySelector('#sXp');if(test)test.onclick=()=>{Z.lv=Math.min(30,Z.lv+1);rr();};
+      b.querySelectorAll('[data-sf]').forEach(x=>x.onclick=()=>{const l=+x.dataset.sf;if(!b.isConnected||l<1||l>30||l>Z.lv||Z.claimed['f'+l])return;const before=rewardSnapshot();Z.claimed['f'+l]=1;if(l%5===0)S.ticketsH+=2;else S.gold+=5000;rr();showRewards(before,'Saisonbelohnung');});
+      b.querySelectorAll('[data-sp]').forEach(x=>x.onclick=()=>{const l=+x.dataset.sp;if(!b.isConnected||!Z.prem||l<1||l>30||l>Z.lv||Z.claimed['p'+l])return;const before=rewardSnapshot();Z.claimed['p'+l]=1;if(l%5===0)S.dia+=150;else S.faT+=2;rr();showRewards(before,'Premium-Saisonbelohnung');});
+    });},
+  fund(seg,bind){
+    const F=S.fund,steps=[[3,500],[5,800],[8,1200],[10,1600],[15,2500],[20,3500]],total=steps.reduce((a,x)=>a+x[1],0);
+    const g=()=>{const reached=steps.filter(x=>S.ch>x[0]).length;
+      return `<section class="s3-scene s3-passes"><article class="s3-pass-card"><div class="s3-pass-banner blue"><div><span class="s3-kicker">Kapitel-Meilensteine</span><h2>Wachstumsfonds</h2><b>${numDE(total)} Diamanten insgesamt</b></div>${GameIcon('diamond-vault',78)}</div><div class="s3-pass-progress"><div class="s3-meter"><i style="width:${reached/steps.length*100}%"></i></div><div class="s3-fund-marks">${steps.map(x=>`<span class="${S.ch>x[0]?'reached':''}">${GameIcon(S.ch>x[0]?'success':'diamond',22)}<small>${x[0]}</small></span>`).join('')}</div><small>${reached}/${steps.length} Kapitel-Meilensteine erreicht</small></div><div class="s3-pass-action">${F.bought?'<span class="s3-active">Aktiv</span>':'<button class="btn gold" id="fBuy">9,99 €</button>'}</div></article>
+      <div class="s3-fund-list">${steps.map(([chapter,value])=>{const ok=S.ch>chapter,cl=F.claimed[chapter];return `<div class="s3-fund-step ${cl?'claimed':ok?'reached':''}">${GameIcon(cl?'success':'diamond',36)}<div><b>Kapitel ${chapter} geschafft</b><small>${numDE(value)} Diamanten</small></div><button class="btn small gold" data-fc="${chapter}" ${!F.bought||!ok||cl?'disabled':''}>${cl?'✓ Abgeholt':!ok?'Offen':!F.bought?'Pass nötig':'Abholen'}</button></div>`;}).join('')}</div><div class="s3-note">Testversion: Es wird kein Geld abgebucht.</div></section>`;};
+    modal('Pässe',seg+g(),function m(b){bind(b);const rr=()=>{saveGame();refreshTop();b.innerHTML=seg+g();m(b);};const fb=b.querySelector('#fBuy');if(fb)fb.onclick=()=>{if(!b.isConnected||F.bought)return;F.bought=true;rr();toast('Testpass freigeschaltet');};
+      b.querySelectorAll('[data-fc]').forEach(x=>x.onclick=()=>{const step=steps.find(y=>y[0]===+x.dataset.fc);if(!b.isConnected||!step||!F.bought||S.ch<=step[0]||F.claimed[step[0]])return;const before=rewardSnapshot();F.claimed[step[0]]=1;S.dia+=step[1];rr();showRewards(before,'Wachstumsfonds');});
+    });},
   ftue(){
     const labels={win:'Zum Start',pull:'Ziehen',up:'Rüstung',begl:'Ansehen',daily:'Zu den Zielen'};
     const g=()=>`<div class="firstGoals">
@@ -2200,8 +2336,8 @@ const MODALS={
           if(k==='win')$('#enter')?.focus();
           return;
         }
-        S.ftue.cl[k]=1;give();saveGame();render();toast(prize+' erhalten!');
-        body.innerHTML=g();bind(body);
+        const before=rewardSnapshot();S.ftue.cl[k]=1;give();saveGame();render();
+        body.innerHTML=g();bind(body);showRewards(before,'Startziel geschafft!');
       });
     });
   },
@@ -2267,18 +2403,24 @@ const MODALS={
        {const d=L.find(q=>q[0]===k),WM={gold:0,dia:4,stein:3,kern:7,juwel:6},need=Math.round(9000*Math.pow(1.22,lv));
         if(startTrial({title:d[2]+' · Level '+(lv+1),short:d[1]+' Level '+(lv+1),icon:d[1],req:need,w:WM[k],lv:Math.min(9,lv),waves:trialWaves(3,4+Math.floor(lv/3),[['brecher',lv>=2?1:0],['werfer',lv>=4?1:0]],'elite'),back:()=>MODALS.dun(),
           done:r=>{D[k][1]--;dq(8);addPxp(10);if(!r.win)return [];D[k][0]++;const before={g:S.gold,d:S.dia,s:S.stones,k:S.kerne};give(k,lv+1);return [['Belohnung',d[3](lv+1)],['Spieler-EP','+10']];}}))return;}D[k][1]--;dq(8);addPxp(10);const need=9000*Math.pow(1.22,lv);if(Math.random()<clamp(stats().kk/need*0.75,.05,.95)){D[k][0]++;give(k,lv+1);toast('Level '+(lv+1)+' geschafft!');}else toast('Nicht geschafft. Versuch verbraucht.');refreshTop();b.innerHTML=g();m(b);});
-     b.querySelectorAll('[data-ds]').forEach(x=>x.onclick=()=>{const k=x.dataset.ds;if(D[k][1]<1)return;D[k][1]--;dq(8);addPxp(10);give(k,D[k][0]);toast('Übersprungen · Belohnung erhalten');refreshTop();b.innerHTML=g();m(b);});});},
-  turm(){const T=S.tower;const rew=f=>f%50===0?['\ud83d\udc51','Großer Meilenstein: 500 \ud83d\udc8e + Rahmen „Turmbezwinger“ + 2 Truhen']:f%10===0?['\ud83c\udf81','Meilenstein: 200 \ud83d\udc8e + 10 Elementkerne + Gold-Truhe']:f%5===0?['\ud83d\udcdc','5 Fähigkeiten-Tickets']:['\ud83d\udcb0',fmt(1500*f)+' Gold'];
-   const g=()=>{const need=Math.round(8000*Math.pow(1.12,T.floor));const ch=Math.round(clamp(stats().kk/need*0.8,.05,.95)*100);return `<p class="sm muted" style="margin-top:0">Jede Etage ist ein 3D-Kampf in der Arena: 3 Wellen (alle 5 Etagen 4 mit Boss), ein Leben. Belohnungen gibt es nur einmal. Keine Versuchsgrenze, aber ohne neue Stärke kommt man nicht weiter.</p>
-    <div class="stack">${[4,3,2,1,0].map(o=>{const f=T.floor+o+1;const r=rew(f);return `<div class="chap ${o===0?'cur':''} ${o>0?'lock':''}" style="--cc:${f%10===0?'var(--gold)':'#3c4479'}"><span class="g">${r[0]}</span><span><b>Etage ${f}</b><br><span class="sm muted">${r[1]}</span></span><span class="num sm" style="color:${stats().kk>=need?'var(--leaf)':'var(--gold)'}">${o===0?fmt(need)+' KK':''}</span></div>`;}).join('')}
-    <div class="chap" style="opacity:.6"><span class="g">\u2705</span><span><b>Etage ${T.floor}</b><br><span class="sm muted">geschafft</span></span><span></span></div></div>
-    <button class="btn gold" id="tFight" style="width:100%;margin-top:10px">\u2694\ufe0f Etage ${T.floor+1} angreifen</button><p class="sm muted" style="text-align:center">Rangliste: höchste Etage auf dem Server</p>`;};
-   modal('Turm der Prüfungen',g(),function m(b){b.querySelector('#tFight').onclick=()=>{
+     b.querySelectorAll('[data-ds]').forEach(x=>x.onclick=()=>{const k=x.dataset.ds;if(!x.isConnected||D[k][1]<1||D[k][0]<1)return;const before=rewardSnapshot();D[k][1]--;dq(8);addPxp(10,true);give(k,D[k][0]);b.innerHTML=g();m(b);showRewards(before,'Dungeon-Beute');});});},
+  turm(){const T=S.tower;
+    const rew=f=>f%50===0?['crown','500 Diamanten + 10 Elementkerne + 2 Gold-Truhen']:f%10===0?['treasure-chest','200 Diamanten + 10 Elementkerne + Gold-Truhe']:f%5===0?['ability-scroll','5 Fähigkeiten-Tickets']:['gold-coins',numDE(1500*f)+' Gold'];
+    const g=()=>{const f=T.floor+1,need=Math.round(8000*Math.pow(1.12,T.floor)),w=(f-1)%8,big=f%5===0,k=big?4:1,kk=stats().kk;
+      const path=Array.from({length:5},(_,i)=>f+4-i).map(n=>{const r=rew(n),boss=n%5===0,milestone=n%10===0,now=n===f;
+        return `<article class="s3-platform ${now?'current':'future'} ${boss?'boss-floor':''} ${milestone?'treasure-floor':''}" ${now?'id="s3CurrentFloor"':''}><div class="s3-floor-pin">${GameIcon(milestone?'treasure-chest':boss?'boss':now?'swords':'tower',35)}</div>
+          <div class="s3-floor-body"><div class="s3-floor-title"><h3>Etage ${n}</h3><span>${now?'Aktuell':milestone?'Schatz-Meilenstein':boss?'Boss':'Gesperrt'}</span></div>
+          <div class="s3-floor-reward">${GameIcon(r[0],23)}<span>${r[1]}</span></div>
+          ${now?`<div class="s3-enemy-preview"><img src="img/e_${WMOD3[w][k]}.webp" alt=""><div><small>${big?'Boss':'Gegner-Vorschau'} · ${big?4:3} Wellen</small><b>${ENN[w][k]}</b><span>Empfohlen: <strong>${numDE(need)} KK</strong></span><span class="${kk>=need?'good':'warn'}">Deine KK: ${numDE(kk)}</span></div></div><button class="btn gold s3-wide" id="tFight">${GameIcon('swords',23)} Herausfordern</button>`:''}</div></article>`;
+      }).join('');
+      return `<section class="s3-scene s3-tower"><div class="s3-board-head"><span class="s3-kicker">Dein Aufstieg</span><h2>${numDE(Math.max(T.best||0,T.floor))} Etagen bezwungen</h2><small>Jede 5. Etage ein Boss · jede 10. ein Schatz</small></div><div class="s3-tower-track">${path}${T.floor>0?`<div class="s3-platform passed"><div class="s3-floor-pin">${GameIcon('success',28)}</div><div class="s3-floor-body"><b>Etage ${T.floor}</b><small>Geschafft</small></div></div>`:''}</div><div class="s3-note">Belohnungen sind einmalig. Du kannst jede Etage ohne Versuchslimit erneut angehen.</div></section>`;
+    };
+    modal('Turm der Prüfungen',g(),function m(b){const cur=b.querySelector('#s3CurrentFloor');if(cur) b.scrollTop=Math.max(0,cur.offsetTop-b.offsetTop-18);b.querySelector('#tFight').onclick=()=>{
      {const f=T.floor+1,need=Math.round(8000*Math.pow(1.12,T.floor)),big=f%5===0;
       if(startTrial({title:'Turm · Etage '+f,short:'\ud83d\uddfc Etage '+f,icon:'\ud83d\uddfc',req:need,w:(f-1)%8,lv:Math.min(9,Math.floor(f/3)),waves:trialWaves(big?4:3,3+Math.floor(f/8),[['brecher',f>=3?1:0],['werfer',f>=6?1:0],['flieger',f>=10?1:0]],big?'boss':'elite'),
         back:()=>MODALS.turm(),done:r=>{if(!r.win)return [];T.floor++;T.best=Math.max(T.best||0,T.floor);addPxp(25);const out=[['Etage',f+' geschafft']];
           if(f%10===0){const d=f%50===0?500:200;S.dia+=d;S.kerne+=10;S.bag.truheG+=f%50===0?2:1;out.push(['Diamanten','+'+d],['Elementkerne','+10'],['Gold-Truhe','+'+(f%50===0?2:1)]);}
-          else if(f%5===0){S.faT+=5;out.push(['Fähigkeiten-Tickets','+5']);}else{S.gold+=1500*f;out.push(['Gold','+'+fmt(1500*f)]);}out.push(['Spieler-EP','+25']);return out;}}))return;}const need=8000*Math.pow(1.12,T.floor);if(Math.random()<clamp(stats().kk/need*0.8,.05,.95)){T.floor++;const f=T.floor;addPxp(25);if(f%10===0){S.dia+=f%50===0?500:200;S.kerne+=10;S.bag.truheG+=f%50===0?2:1;}else if(f%5===0)S.faT+=5;else S.gold+=1500*f;toast('Etage '+f+' geschafft! '+rew(f)[1]);}else toast('Niederlage. Werde stärker und versuch es nochmal.');refreshTop();b.innerHTML=g();m(b);};});},
+          else if(f%5===0){S.faT+=5;out.push(['Fähigkeiten-Tickets','+5']);}else{S.gold+=1500*f;out.push(['Gold','+'+fmt(1500*f)]);}out.push(['Spieler-EP','+25']);return out;}}))return;}const need=8000*Math.pow(1.12,T.floor);if(Math.random()<clamp(stats().kk/need*0.8,.05,.95)){T.floor++;T.best=Math.max(T.best||0,T.floor);const f=T.floor;addPxp(25);if(f%10===0){S.dia+=f%50===0?500:200;S.kerne+=10;S.bag.truheG+=f%50===0?2:1;}else if(f%5===0)S.faT+=5;else S.gold+=1500*f;toast('Etage '+f+' geschafft! '+rew(f)[1]);}else toast('Niederlage. Werde stärker und versuch es nochmal.');saveGame();refreshTop();b.innerHTML=g();m(b);};});},
   karte(){
     const round=Math.floor((S.ch-1)/8),base=round*8;
     const points=[27,67,31,72,29,69,32,70].map((x,i)=>[x,56+i*124]);
@@ -2347,16 +2489,16 @@ const MODALS={
     :ch==='gilde'?`<div class="stack">${(gbEnsure(),S.guild.chat).slice(-12).map(c=>`<div class="msg"><b>${c[0]}:</b> ${c[1]}</div>`).join('')}</div>`:`<div class="stack"><div class="msg"><b>Koko → du:</b> Danke für die Ausdauer! \ud83d\ude4c</div></div>`)+
     (ch==='erfolge'?'<p class="sm muted" style="margin:8px 2px 0">In diesem Kanal kann man nicht schreiben.</p>':`<div class="row" style="margin-top:10px"><input id="chatIn" aria-label="Nachricht" placeholder="Nachricht schreiben…" style="flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid #3c4479;border-radius:12px;padding:9px 10px;color:var(--ink);font:inherit"><button class="btn small" id="send">Senden</button></div>`);
    modal('Chat',g(),function m(b){b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{ch=x.dataset.c;b.innerHTML=g();m(b);});
-     b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const id=x.dataset.a;if(S.achClaimed[id])return;S.achClaimed[id]=1;S.dia+=+x.dataset.v;toast('+'+fmt(+x.dataset.v)+' Diamanten');refreshTop();b.innerHTML=g();m(b);});
+     b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const id=x.dataset.a;if(!x.isConnected||S.achClaimed[id])return;const before=rewardSnapshot();S.achClaimed[id]=1;S.dia+=+x.dataset.v;b.innerHTML=g();m(b);showRewards(before,'Server-Geschenk');});
      const sb=b.querySelector('#send');if(sb)sb.onclick=()=>{const i=b.querySelector('#chatIn');if(!i.value.trim())return;const d=document.createElement('div');d.className='msg';d.innerHTML='<b>Du:</b> '+i.value.replace(/</g,'&lt;');b.querySelector('.stack').appendChild(d);i.value='';};});},
   daily(){MODALS.dtab='daily';MODALS.dailyHub();},
   dailyHub(){const t=MODALS.dtab||'daily';const seg=`<div class="seg">${[['daily','Täglich'],['woche','Woche'],['login','7-Tage-Login'],['erf','Erfolge']].map(x=>`<button data-dt="${x[0]}" class="${t===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
    const bind=b=>b.querySelectorAll('[data-dt]').forEach(x=>x.onclick=()=>{MODALS.dtab=x.dataset.dt;MODALS.dailyHub();});
    if(t==='woche')return MODALS.woche(seg,bind);if(t==='login')return MODALS.login(seg,bind);if(t==='erf')return MODALS.erfolge(seg,bind);MODALS.dailyOld(seg,bind);},
   woche(seg,bind){const g=()=>`<p class="sm muted" style="margin:0 2px 8px">Neu jeden Montag. Zusammen ca. 350 \ud83d\udc8e pro Woche plus Ressourcen.</p><ul class="list">${goalOrder(S.weekly,w=>w[1]>=w[2],(_,i)=>S.wkClaimed[i]).map(({row:w,i})=>{const done=w[1]>=w[2],cl=S.wkClaimed[i];return `<li class="rank" style="grid-template-columns:1fr auto"><span>${w[0]}<br><span class="sm muted num">${Math.min(w[1],w[2])}/${w[2]} · ${w[3]}</span>${goalBar(w[1],w[2])}</span><button class="btn small ${cl?'':'gold'}" data-w="${i}" ${!done||cl?'disabled':''}>${cl?'✓ Abgeholt':done?'Abholen':'Offen'}</button></li>`;}).join('')}</ul>`;
-   modal('Ziele',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{const i=+x.dataset.w;if(S.wkClaimed[i])return;if(S.weekly[i][1]<S.weekly[i][2])return;
+   modal('Ziele',seg+g(),function m(b){bind(b);b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{const i=+x.dataset.w;if(S.wkClaimed[i])return;if(S.weekly[i][1]<S.weekly[i][2])return;const before=rewardSnapshot();
      [()=>{},()=>S.mine.picks+=20,()=>S.kerne+=10,()=>S.arena.ruhm+=100,()=>S.stones+=20,()=>S.ticketsH+=2][i]();
-     S.wkClaimed[i]=1;S.dia+=+S.weekly[i][3].match(/\ud83d\udc8e (\d+)/)[1];addPxp(100);saveGame();refreshTop();toast(S.weekly[i][3]+' · +100 Spieler-EP');b.innerHTML=seg+g();m(b);});});},
+     S.wkClaimed[i]=1;S.dia+=+S.weekly[i][3].match(/\ud83d\udc8e (\d+)/)[1];addPxp(100,true);saveGame();refreshTop();b.innerHTML=seg+g();m(b);showRewards(before,'Wochenziel geschafft');});});},
   dailyOld(seg,bind){const tot=S.dailies.length;
    if(calendar())saveGame();
    const DR=[['\ud83d\udcb0','3.000 Gold',()=>S.gold+=3000],['\ud83d\udd29','5 Schmiedesteine',()=>S.stones+=5],['\u26cf\ufe0f','5 Spitzhacken',()=>S.mine.picks+=5],['\ud83c\udf00','3 Elementkerne',()=>S.kerne+=3],['\ud83e\ude99','20 Gildenmünzen',()=>S.guild.coins+=20],['\ud83d\udcdc','2 Fähigkeiten-Tickets',()=>S.faT+=2],['\ud83c\udf00','5 Elementkerne',()=>S.kerne+=5],['\ud83d\udd29','8 Schmiedesteine',()=>S.stones+=8],['\ud83d\udcb0','5.000 Gold',()=>S.gold+=5000]];
@@ -2383,7 +2525,7 @@ const MODALS={
          saveGame();refreshTop();receipt='';b.innerHTML=seg+g();m(b);
          toast('Ein neuer Tag hat begonnen.');return;
        }
-       const all=button.id==='dayAll',items=[];
+       const before=rewardSnapshot(),all=button.id==='dayAll',items=[];
        let xp=0,tasks=0;
        S.dailies.forEach((_,i)=>{
          if((!all&&task!==i)||!ready(i))return;
@@ -2401,16 +2543,15 @@ const MODALS={
        }
        if(!xp)return;
        const seasonXP=advanceSeason(tasks*10);
-       addPxp(xp);
+       addPxp(xp,true);
        if(all)$('#toastRoot').replaceChildren();
        saveGame();refreshTop();
        if(!dailyDot())$('#view [data-m="daily"] .dot')?.remove();
-       window.SFX?.reward?.();
        receipt=`<details class="dayReceipt"><summary>Erhalten · +${xp} EP${seasonXP?' · +'+seasonXP+' Saison-EP':''}</summary>
          <ul>${items.map(label=>`<li>${label}</li>`).join('')}</ul></details>`;
        b.innerHTML=seg+g();m(b);
        if(all)b.scrollTop=0;
-       else toast('+'+items[0]+' · +'+xp+' Spieler-EP');
+       showRewards(before,all?'Ziele abgeschlossen':'Zielbelohnung',{emblem:'treasure-chest'});
      }
      const all=b.querySelector('#dayAll');
      if(all)all.onclick=()=>collect(all);
@@ -2458,12 +2599,12 @@ const MODALS={
         const gifts=openMail().filter(m=>button.id==='mlAll'||m.id===button.dataset.ml);
         if(!gifts.length)return;
         S.mailCl??={};
-        const {dia,tickets}=total(gifts);
+        const before=rewardSnapshot(),{dia,tickets}=total(gifts);
         for(const m of gifts)S.mailCl[m.id]=1;
         S.dia+=dia;S.ticketsH+=tickets;
         saveGame();refreshTop();updateMailDot();
         b.innerHTML=view('Erhalten · '+prize(dia,tickets));bind(b);
-        if(window.SFX)SFX.reward();
+        showRewards(before,'Postfach-Belohnung');
       };
       b.querySelectorAll('[data-ml],#mlAll').forEach(x=>x.onclick=()=>claim(x));
       b.querySelector('#mailLogin').onclick=()=>{MODALS.dtab='login';MODALS.dailyHub();};
@@ -2497,7 +2638,7 @@ const MODALS={
   unterOld(){modal('Untergrund',`<div class="tiles">
     <button class="tile" data-u="mine"><span class="g">\u26cf\ufe0f</span><span class="grow"><b class="disp" style="font-size:18px">Mine</b><small class="num">Tiefe ${S.mine.depth} m · ${S.mine.picks}/50 Spitzhacken</small></span></button>
     <button class="tile" data-u="tiefenwerk"><span class="g">\ud83d\udd2e</span><span class="grow"><b class="disp" style="font-size:18px">Tiefenwerk</b><small class="num">${fmt(S.crystals)} Tiefenkristalle · zwei Bahnen</small></span></button>
-    <button class="tile" data-u="kerker"><span class="g">\u26d3\ufe0f</span><span class="grow"><b class="disp" style="font-size:18px">Kerker</b><small class="num">${S.kerker.cells.filter(Boolean).length}/5 Gefangene · Ruhmesmünzen</small></span></button></div>`,b=>b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>MODALS[x.dataset.u]()));},
+    <button class="tile" data-u="kerker"><span class="g">\u26d3\ufe0f</span><span class="grow"><b class="disp" style="font-size:18px">Kerker</b><small class="num">${S.kerker.cells.filter(Boolean).length}/${S.kerker.cells.length} Gefangene · Ruhmesmünzen</small></span></button></div>`,b=>b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>MODALS[x.dataset.u]()));},
   mine(){const M=S.mine;let digging=false;
    const kc=.06;const kAmt=()=>3+Math.floor(Math.min(M.depth,5000)/200);const gen=()=>{const v=Math.random();return {t:v<.05?'juwel':v<.05+kc?'kristall':v<.2?'erz':v<.24?'truhe':v<.45?'stein':'erde',hp:v>=.24&&v<.45?2:1,open:false};};
    if(!M.grid){M.grid=[];for(let i=0;i<25;i++){const c=gen();if(i<5){c.open=true;}M.grid.push(c);}}
@@ -2530,42 +2671,71 @@ const MODALS={
     <div class="tw" style="margin-top:8px;opacity:${T.j?1:.35}"><div class="node"><b>Neue Bahn Stärke</b><span class="muted">${T.j?'Bossschaden +':'gesperrt'}</span></div><div class="node"><b>Neue Bahn Minenbetrieb</b><span class="muted">${T.j?'Doppelte Funde':'gesperrt'}</span></div></div>`;
    modal('Tiefenwerk',g(),function m(b){b.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{const side=x.dataset.n[0],i=+x.dataset.n[1],max=side==='l'?10:5;const lv=T[side][i];if(lv>=max)return;if(i>0&&T[side][i-1]<1){toast('Erst das Feld darüber auf Stufe 1 bringen.');return;}if(S.crystals<cost(lv)){toast('Nicht genug Tiefenkristalle.');return;}S.crystals-=cost(lv);T[side][i]++;saveGame();syncSceneCounters();b.innerHTML=g();m(b);refreshTop();});
      b.querySelector('#junc').onclick=()=>{if(T.j)return;if(!allMax()){toast('Der Treffpunkt braucht alle Felder darüber auf Maximalstufe.');return;}if(S.crystals<50){toast('Nicht genug Tiefenkristalle.');return;}S.crystals-=50;T.j=1;saveGame();syncSceneCounters();toast('Treffpunkt frei! Neue Bahnen offen.');b.innerHTML=g();m(b);};});},
-  kerker(){const K=S.kerker;const rate=p=>Math.round(p.kk/1000);
-   const tick=()=>{const now=Date.now();const min=(now-K.last)/60000;K.acc=(K.acc||0)+K.cells.reduce((a,p)=>a+(p?rate(p):0),0)*min/10;const w=Math.floor(K.acc);K.acc-=w;S.arena.ruhm+=w;K.last=now;};tick();
-   const g=()=>`<div class="card row" style="margin-bottom:8px"><span style="font-size:26px">\ud83c\udfc5</span><div class="grow"><b>Ruhmesmünzen</b><div class="sm muted num">+${(K.cells.reduce((a,p)=>a+(p?rate(p):0),0)/10).toFixed(1).replace('.',',')} pro Minute aus dem Kerker</div></div><b class="num" id="kkC" style="color:var(--gold);font-size:18px">${fmt(S.arena.ruhm)}</b></div>
-    <div class="sm" style="margin:0 2px 8px">Gefangene erzeugen automatisch Ruhmesmünzen.</div><p class="sm muted" style="margin:0 2px 8px">Gefangenen passiert nichts. Sie bleiben, bis sie sich freikämpfen oder jemand sie rettet. Je höher ihre KK, desto mehr Ruhmesmünzen pro Minute. Kerker und Arena teilen sich eine PvP-Währung und den Ruhmesshop.</p>
-    <div class="stack">${K.cells.map((p,i)=>`<div class="cell"><div class="bars">${p?'\ud83d\udc3e':''}</div><span>${p?`<b>${p.n}</b><br><span class="muted num">KK ${fmt(p.kk)} · ${(rate(p)/10).toFixed(1).replace('.',',')} Ruhm/min</span>`:'<span class="muted">Leere Zelle</span>'}</span><button class="btn small ${p?'':'gold'}" data-c="${i}">${p?'Freilassen':'Fangen'}</button></div>`).join('')}</div>
-    <button class="btn blue" id="kshop" style="width:100%;margin-top:10px">\ud83c\udfc5 Ruhmesshop</button>`;
-   modal('Kerker',g(),function m(b){
-     b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{const i=+x.dataset.c;if(K.cells[i]){tick();K.cells[i]=null;b.innerHTML=g();m(b);return;}
-       const cand=[['Rumo',9800],['Pip',13200],['Zara',21500],['Bo',17600]].filter(c=>!K.cells.some(p=>p&&p.n===c[0]));const my=stats().kk;
-       modal('Wen fangen?',`<p class="sm muted" style="margin-top:0">Besiege den Spieler im PvP-Kampf, um ihn gefangen zu nehmen. Deine KK: ${fmt(my)}</p><ul class="list">${cand.map(c=>`<li class="rank" style="grid-template-columns:1fr auto"><span><b>${c[0]}</b><br><span class="sm muted num">KK ${fmt(c[1])} · ${(c[1]/10000).toFixed(1).replace('.',',')} Ruhm/min · Chance ${Math.round(clamp(my/c[1]*0.7,0.1,0.95)*100)} %</span></span><button class="btn small gold" data-p="${c[0]}" data-k="${c[1]}">PvP-Kampf</button></li>`).join('')}</ul>`,bb=>bb.querySelectorAll('[data-p]').forEach(y=>y.onclick=()=>{const kk=+y.dataset.k;if(Math.random()<clamp(my/kk*0.7,0.1,0.95)){tick();K.cells[i]={n:y.dataset.p,kk};toast('Sieg! '+y.dataset.p+' sitzt jetzt im Kerker.');}else toast('Niederlage. Werde stärker und versuch es nochmal.');MODALS.kerker();}));});
-     b.querySelector('#kshop').onclick=()=>{closeModal();S.arena.tab='shop';openArena();};
-     clearInterval(MODALS.kt);MODALS.kt=setInterval(()=>{const el=document.getElementById('kkC');if(!el){clearInterval(MODALS.kt);return;}tick();el.textContent=Math.floor(K.coins);},1000);});},
+  kerker(){
+    const K=S.kerker,rate=p=>Math.max(0,Math.round(p.kk/1000))/10;
+    const safe=v=>Number.isFinite(v)?Math.max(0,v):0;
+    const portrait={Koko:'schimpanse',Tiki:'erdmann',Rumo:'wolf',Pip:'pinguin',Zara:'luchs',Bo:'gorilla'};
+    // Ältere Saves hatten automatisch ausgezahlte ganze Münzen + einen Bruchteil.
+    // Bis zur Migration bleibt diese alte Buchung gültig; danach werden neu
+    // erzeugte Münzen in den Zellen gesammelt. Keine Übernahme des alten Demo-K.coins.
+    const tick=()=>{
+      const now=Date.now(),last=Number.isFinite(K.last)&&K.last>0?K.last:now,min=Math.max(0,now-last)/60000;
+      if(K.productionV!==1){
+        const legacy=safe(K.acc)+K.cells.reduce((a,p)=>a+(p?rate(p):0),0)*min;
+        const whole=Math.floor(legacy);S.arena.ruhm+=whole;K.carry=legacy-whole;K.acc=0;
+        K.productionV=1;K.cells.forEach(p=>{if(p)p.pending=0;});
+      }else K.cells.forEach(p=>{if(p)p.pending=safe(p.pending)+rate(p)*min;});
+      const first=K.cells.find(Boolean);if(first&&safe(K.carry)>0){first.pending=safe(first.pending)+K.carry;K.carry=0;}
+      K.last=Math.max(now,last);
+    };
+    tick();saveGame();
+    const collect=p=>{const n=Math.floor(safe(p.pending));if(n){p.pending-=n;S.arena.ruhm+=n;}return n;};
+    const g=()=>`<section class="s3-scene s3-dungeon"><div class="s3-dungeon-head"><span>${GameIcon('medal',43)}<div><small>Ruhmesmünzen</small><h2 id="kkC">${numDE(S.arena.ruhm)}</h2></div></span><strong>+${numDE(K.cells.reduce((a,p)=>a+(p?rate(p):0),0),1)} / Min.</strong></div>
+      <div class="s3-note">Gefangene erzeugen automatisch Ruhmesmünzen. Mit Einsammeln wandern sie in deinen Ruhmesshop.</div>
+      <div class="s3-cell-list">${K.cells.map((p,i)=>`<article class="s3-cell ${p?'occupied':'vacant'}"><div class="s3-cell-portrait">${p?`<img alt="" src="img/h_${portrait[p.n]||'wolf'}.webp">`:GameIcon('chains',54)}<div class="s3-bars" aria-hidden="true"></div><span class="s3-cell-index">Zelle ${i+1}</span></div><div class="s3-cell-info">${p?`<h3>${p.n}</h3><small>${numDE(p.kk)} KK · ${numDE(rate(p),1)} / Min.</small><div class="s3-meter" data-kbar="${i}" role="progressbar" aria-label="Fortschritt zur nächsten Ruhmesmünze" aria-valuenow="${Math.floor(safe(p.pending)%1*100)}"><i style="width:${safe(p.pending)%1*100}%"></i></div><button class="btn gold small" data-kcollect="${i}" ${p.pending<1?'disabled':''}>${GameIcon('medal',19)} <span>Einsammeln · ${numDE(Math.floor(safe(p.pending)))}</span></button><button class="btn small" data-ui="neutral" data-c="${i}">Freilassen</button>`:`<h3>Leere Zelle</h3><small>Fange einen Rivalen im Duell.</small><button class="btn gold small" data-c="${i}">Fangen</button>`}</div></article>`).join('')}</div>
+      <button class="btn blue s3-wide" id="kshop">${GameIcon('medal',24)} Ruhmesshop</button></section>`;
+    modal('Kerker',g(),function m(b){
+      const repaint=()=>{b.innerHTML=g();m(b);};
+      b.querySelectorAll('[data-kcollect]').forEach(x=>x.onclick=()=>{const p=K.cells[+x.dataset.kcollect];if(!b.isConnected||!p)return;tick();const before=rewardSnapshot(),n=collect(p);if(!n)return;saveGame();repaint();showRewards(before,'Kerker-Beute');});
+      b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{if(!b.isConnected)return;const i=+x.dataset.c;
+        if(K.cells[i]){tick();collect(K.cells[i]);K.carry=safe(K.carry)+safe(K.cells[i].pending);K.cells[i]=null;tick();saveGame();refreshTop();repaint();return;}
+        const cand=[['Rumo',9800],['Pip',13200],['Zara',21500],['Bo',17600]].filter(c=>!K.cells.some(p=>p&&p.n===c[0])),my=stats().kk;
+        modal('Wen fangen?',`<div class="s3-note">Besiege den Rivalen im PvP-Kampf. Deine KK: ${numDE(my)}</div><ul class="list">${cand.map(c=>`<li class="rank" style="grid-template-columns:1fr auto"><span><b>${c[0]}</b><br><span class="sm muted num">KK ${numDE(c[1])} · ${numDE(rate({kk:c[1]}),1)} Ruhm/min · Chance ${Math.round(clamp(my/c[1]*.7,.1,.95)*100)} %</span></span><button class="btn small gold" data-p="${c[0]}" data-k="${c[1]}">PvP-Kampf</button></li>`).join('')}</ul>`,bb=>bb.querySelectorAll('[data-p]').forEach(y=>y.onclick=()=>{if(!bb.isConnected||K.cells[i])return;const kk=+y.dataset.k;if(Math.random()<clamp(my/kk*.7,.1,.95)){tick();K.cells[i]={n:y.dataset.p,kk,pending:0};saveGame();toast('Sieg! '+y.dataset.p+' sitzt jetzt im Kerker.');}else toast('Niederlage. Werde stärker und versuch es nochmal.');MODALS.kerker();}));
+      });
+      b.querySelector('#kshop').onclick=()=>{tick();saveGame();closeModal();S.arena.tab='shop';openArena();};
+      clearInterval(MODALS.kt);const iv=setInterval(()=>{
+        const el=b.querySelector('#kkC');if(!b.isConnected||!el){clearInterval(iv);return;}
+        tick();el.textContent=numDE(S.arena.ruhm);
+        b.querySelectorAll('[data-kcollect]').forEach(x=>{const p=K.cells[+x.dataset.kcollect];if(!p)return;const n=Math.floor(safe(p.pending)),pct=safe(p.pending)%1*100,bar=b.querySelector('[data-kbar="'+x.dataset.kcollect+'"]');
+          x.disabled=n<1;x.querySelector('span').textContent='Einsammeln · '+numDE(n);bar.setAttribute('aria-valuenow',Math.floor(pct));bar.firstElementChild.style.width=pct+'%';});
+      },1000);MODALS.kt=iv;
+    });},
   freunde(){const F=S.friends;
    const g=()=>`<div class="card stack" style="margin-bottom:8px"><div class="row sm"><span class="grow">Geschenkt heute</span><b class="num">${S.giftsSent}/20</b></div><div class="row sm"><span class="grow">Erhalten</span><b class="num">${S.giftsRecv}/20 · abgeholt ${S.giftsClaimed}</b></div>
      <div class="giftActions"><button class="btn small gold" id="quick">Schnell schenken</button><button class="btn small" id="recv" ${S.giftsClaimed>=S.giftsRecv?'disabled':''}>Alle abholen (+${S.giftsRecv-S.giftsClaimed} \u26a1)</button></div></div>
     <div class="card stack" style="margin-bottom:8px"><b>Freunde einladen</b><span class="sm">Dein Einladungscode: <b class="num" style="color:var(--gold)">BE-482913</b> <button class="btn small" id="cpy" style="padding:4px 8px">Kopieren</button></span><span class="sm muted">Wer mit deinem Code startet, bekommt ein Startgeschenk. Du bekommst Belohnungen, wenn er Meilensteine erreicht.</span>
-     <div class="invitePrizes">${[[1,'1 Freund: 200 \ud83d\udc8e'],[3,'3 Freunde: Begleiter Libelle'],[5,'5 Freunde: Kostüm']].map(t=>`<button class="btn small ${S.invite.n>=t[0]&&!S.invite.claimed[t[0]]?'gold':''}" data-iv="${t[0]}" ${S.invite.n<t[0]||S.invite.claimed[t[0]]?'disabled':''}>${t[1]}${S.invite.claimed[t[0]]?' ✓':''}</button>`).join('')}</div><span class="sm muted num">Eingeladen: ${S.invite.n}</span></div>
+     <div class="invitePrizes">${[[1,'1 Freund: 200 \ud83d\udc8e'],[3,'3 Freunde: Begleiter Libelle'],[5,'5 Freunde: Kostüm']].map(t=>`<button class="btn small ${S.invite.n>=t[0]&&!S.invite.claimed[t[0]]?'gold':''}" data-iv="${t[0]}" ${t[0]===5||S.invite.n<t[0]||S.invite.claimed[t[0]]?'disabled':''}>${t[1]}${S.invite.claimed[t[0]]?' ✓':''}</button>`).join('')}</div><span class="sm muted num">Eingeladen: ${S.invite.n}</span></div>
     <p class="sm muted" style="margin:0 2px 8px">★ = Favorit, wird beim Schnell schenken zuerst beschenkt. Je Freund 1 Ausdauer pro Tag.</p>
     <ul class="list">${F.map((f,i)=>`<li class="fr"><button aria-pressed="${!!f[1]}" class="star ${f[1]?'on':''}" data-f="${i}" aria-label="${f[0]} als Favorit">★</button><div class="frame" style="--fc:${['#ff5a5a','#ff9d3a','#b47dff','#4aa8ff'][i%4]}"></div><span>${f[0]}</span><button class="btn small ${f[2]?'':'blue'}" data-g="${i}" ${f[2]||S.giftsSent>=20?'disabled':''}>${f[2]?'✓':'+1 \u26a1'}</button></li>`).join('')}</ul>`;
    modal('Freunde',g(),function m(b){
      b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{F[+x.dataset.f][1]^=1;b.innerHTML=g();m(b);});
      b.querySelector('#cpy').onclick=()=>{try{navigator.clipboard.writeText('BE-482913').then(()=>toast('Code kopiert'),()=>toast('Code: BE-482913'));}catch(e){toast('Code: BE-482913');}};
-     b.querySelectorAll('[data-iv]').forEach(x=>x.onclick=()=>{const t=+x.dataset.iv;S.invite.claimed[t]=1;if(t===1)S.dia+=200;if(t===3)compGive('libelle');toast('Einladungs-Belohnung erhalten');refreshTop();b.innerHTML=g();m(b);});
+     b.querySelectorAll('[data-iv]').forEach(x=>x.onclick=()=>{const t=+x.dataset.iv;if(!x.isConnected||S.invite.n<t||S.invite.claimed[t])return;if(t===5){toast('Dieses Kostüm ist noch nicht verfügbar.');return;}const before=rewardSnapshot();S.invite.claimed[t]=1;if(t===1)S.dia+=200;if(t===3)compGive('libelle');b.innerHTML=g();m(b);showRewards(before,'Einladungs-Belohnung');});
      b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{const f=F[+x.dataset.g];if(f[2]||S.giftsSent>=20)return;f[2]=1;S.giftsSent++;b.innerHTML=g();m(b);});
      b.querySelector('#quick').onclick=()=>{let n=0;[...F].sort((a,c)=>c[1]-a[1]).forEach(f=>{if(!f[2]&&S.giftsSent<20){f[2]=1;S.giftsSent++;n++;}});toast(n?n+' Freunde beschenkt (Favoriten zuerst)':'Heute schon allen geschenkt');b.innerHTML=g();m(b);};
-     b.querySelector('#recv').onclick=()=>{const n=S.giftsRecv-S.giftsClaimed;S.giftsClaimed=S.giftsRecv;S.sta+=n;toast('+'+n+' Ausdauer');refreshTop();b.innerHTML=g();m(b);};});},
+     b.querySelector('#recv').onclick=()=>{const n=S.giftsRecv-S.giftsClaimed;if(n<=0||!b.isConnected)return;const before=rewardSnapshot();S.giftsClaimed=S.giftsRecv;S.sta+=n;b.innerHTML=g();m(b);showRewards(before,'Geschenke von Freunden');};});},
   menu(){
     const toggle=(id,label,on)=>`<button class="audioToggle" id="${id}" role="switch" aria-checked="${on}" aria-label="${label}">${label}<span aria-hidden="true">${on?'An':'Aus'}</span></button>`;
     modal('Einstellungen',`<div class="prefs">
       <section class="card"><h3>Audio</h3>
         ${toggle('sndT','Soundeffekte',!SFX.mute)}
         ${toggle('musT','Musik',SFX.music)}
+        <label class="s4-volume" for="sndVolume">Effektlautstärke <output id="sndVolumeText">${Math.round(SoundManager.volume*100)} %</output><input id="sndVolume" type="range" min="0" max="100" value="${Math.round(SoundManager.volume*100)}"></label>
       </section>
       <section class="card"><h3>Spiel</h3>
         <button class="btn small blue" data-mm="konto">Spielstand ansehen</button>
         <button class="btn small blue" data-mm="gegner">Wächter & Gegner</button>
+        ${toggle('hapticT','Vibration',GameHaptics.enabled)}
         ${toggle('moreHome','Kompakte Startansicht',S.homeLayoutSet&&!S.fullHome)}
         <button class="btn small blue" id="restart">Starthelden neu wählen</button>
         <small>Deutsch · Server 17</small>
@@ -2590,6 +2760,9 @@ const MODALS={
           btn.querySelector('span').textContent=on?'An':'Aus';
         };
       }
+      const vib=b.querySelector('#hapticT');vib.onclick=()=>{GameHaptics.enabled=!GameHaptics.enabled;vib.setAttribute('aria-checked',String(GameHaptics.enabled));vib.querySelector('span').textContent=GameHaptics.enabled?'An':'Aus';if(GameHaptics.enabled)triggerHaptic('light');};
+      const vol=b.querySelector('#sndVolume');vol.oninput=()=>{SoundManager.volume=+vol.value/100;b.querySelector('#sndVolumeText').textContent=vol.value+' %';};
+      vol.onchange=()=>SoundManager.play('click');
       const refresh=()=>{
         const y=b.scrollTop;
         MODALS.menu();
@@ -2622,6 +2795,7 @@ function calendar(){
   if(S.calendarDay){
     S.login.day=Math.min(7,S.login.day+1);
     S.staBuys=0;S.quickUsed=0;S.wheel.free=true;S.wheel.ads=3;
+    S.passes.claimedM=S.passes.claimedP=S.passes.claimedW=false;
     S.guild.boss.tries=2;S.guild.gt.d={};S.gHelp.forEach(x=>x[4]=false);
     for(const ev of [S.ev,S.pev]){
       ev.day=1+(ev.day-1+day-S.calendarDay)%6;
@@ -3000,8 +3174,8 @@ const EV_SHOP=[['\ud83e\udd8d','Gorilla-Fragmente ×10',120,5],['\ud83e\udebd','
 const EV_POOL=[['\ud83c\udf9f\ufe0f','Helden-Ticket','#4aa8ff',.18,()=>S.ticketsH++],['\ud83d\udc1d','Begleiter-Ticket','#4aa8ff',.14,()=>S.ticketsB++],['\ud83d\udcdc','Fähigkeiten-Ticket ×2','#4aa8ff',.16,()=>S.faT+=2],['\ud83d\udc8e','50 Diamanten','#4aa8ff',.12,()=>S.dia+=50],['\ud83d\udd29','Schmiedesteine ×5','#5ccf6c',.14,()=>S.stones+=5],['\ud83e\udde9','Gorilla-Fragmente ×3','#b47dff',.12,()=>{}],['\ud83d\udca0','Juwel Rubin','#b47dff',.08,()=>S.gems.Rubin++],['\ud83c\udf29\ufe0f','Sturmmünzen ×20','#ff9d3a',.06,()=>S.ev.coins+=20]];
 function pickWahl(n){modal('\ud83d\udc51 Wahlheld',`<p class="sm muted" style="margin-top:0">160 Züge in diesem Event: such dir einen mythischen Helden aus allen bisherigen Heldenevents aus.</p><div class="heroes">${HERO_MYTH.map(k=>`<button class="hcard" data-w="${k}" style="--rc:#ff5a5a"><canvas width="128" height="128"></canvas><span>${HEROES[k].n}</span><span class="stars">${ELEM[HEROES[k].el].g} ${S.owned[k]?'+40 \ud83e\udde9':'neu'}</span></button>`).join('')}</div>`,b=>{b.querySelectorAll('[data-w]').forEach(x=>{portrait(x.querySelector('canvas'),x.dataset.w);x.onclick=()=>{const k=x.dataset.w;heroGive(k,40);closeModal();toast('Wahlheld: '+HEROES[k].n+'!');feedDrop('hat sich im Heldenevent den mythischen '+HEROES[k].n+' als Wahlheld geholt! Geschenk für den Server');if(n>1)pickWahl(n-1);else renderEvent();};});});}
 const PE_PITY=100,PE_MS=[[10,'\ud83d\udc8e','200 Diamanten'],[20,'\ud83d\udd29','Schmiedesteine ×30'],[40,'\u2728','Essenz ×60'],[60,'\ud83d\udca0','Juwelen-Truhe'],[80,'\ud83d\uddbc\ufe0f','Rahmen „Schmiedemeister“']];
-const PE_SHOP=[['\ud83d\udd28','Donnerhammer-Splitter ×10 (Sterne)',150,5],['\ud83c\udf20','Mythischer Begleiter „Sternenfunke“',900,1],['\ud83d\udc09','Reittier-Essenz ×30',120,3],['\ud83e\udebd','Epische Flügel „Funkenschwingen“',500,1],['\ud83d\uddbc\ufe0f','Rahmen „Funkenschmied“',300,1],['\ud83d\udca0','Juwel Topas Stufe 3',150,3],['\ud83d\udd29','Schmiedesteine ×20',60,10]];
-const PE_POOL=[['\ud83d\udd29','Schmiedesteine ×5','#5ccf6c',.24,()=>S.stones+=5],['\u2728','Essenz ×10','#4aa8ff',.18,()=>S.essenz+=10],['\ud83d\udc8e','50 Diamanten','#4aa8ff',.14,()=>S.dia+=50],['\ud83d\udcdc','Fähigkeiten-Ticket ×2','#4aa8ff',.14,()=>S.faT+=2],['\ud83d\udd28','Donnerhammer-Splitter ×2','#b47dff',.14,()=>{}],['\ud83d\udca0','Juwel Rubin','#b47dff',.08,()=>S.gems.Rubin++],['\u2734\ufe0f','Funken ×20','#ff9d3a',.08,()=>S.pev.coins+=20]];
+const PE_SHOP=[['\ud83d\udd28','Donnerhammer-Splitter ×10',150,5],['\ud83c\udf20','Mythischer Begleiter „Sternenfunke“',900,1],['\ud83d\udc09','Reittier-Essenz ×30',120,3],['\ud83e\udebd','Epische Flügel „Funkenschwingen“',500,1],['\ud83d\uddbc\ufe0f','Rahmen „Funkenschmied“',300,1],['\ud83d\udca0','Juwel Topas Stufe 3',150,3],['\ud83d\udd29','Schmiedesteine ×20',60,10]];
+const PE_POOL=[['\ud83d\udd29','Schmiedesteine ×5','#5ccf6c',.24,()=>S.stones+=5],['\u2728','Essenz ×10','#4aa8ff',.18,()=>S.essenz+=10],['\ud83d\udc8e','50 Diamanten','#4aa8ff',.14,()=>S.dia+=50],['\ud83d\udcdc','Fähigkeiten-Ticket ×2','#4aa8ff',.14,()=>S.faT+=2],['\ud83d\udd28','Donnerhammer-Splitter ×2','#b47dff',.14,()=>S.pev.hammerShards=(S.pev.hammerShards||0)+2],['\ud83d\udca0','Juwel Rubin','#b47dff',.08,()=>S.gems.Rubin++],['\u2734\ufe0f','Funken ×20','#ff9d3a',.08,()=>S.pev.coins+=20]];
 // Den aufrufenden Dialog beim Zurückgehen wiederherstellen, auch nach einem Reiterwechsel.
 function showMenuScreen(id){
   leaveToastScope();
@@ -3011,7 +3185,7 @@ function showMenuScreen(id){
   }
 }
 function prepareMenuScreen(el,page){
-  if(el.dataset.toastPage!==page){leaveToastScope();el.dataset.toastPage=page;}
+  if(el.dataset.toastPage!==page){leaveToastScope();el.dataset.toastPage=page;queueMicrotask(()=>{if(el.dataset.toastPage===page&&!el.classList.contains('hidden'))RewardModal.transition(el);});}
   // Bei einer Aktualisierung derselben Seite den reservierten Bereich wieder einsetzen.
   queueMicrotask(syncToast);
 }
@@ -3042,16 +3216,16 @@ function renderPay(){const E=S.pev,el=$('#eventScr');prepareMenuScreen(el,'pay:'
   el.innerHTML=`${menuBar('Donnerschmiede','evX',`<span class="tag keyPill num" aria-label="Schatzschlüssel: ${numDE(E.tickets)}">\ud83d\udddd\ufe0f ${numDE(E.tickets)}<small>Schatzschlüssel</small></span>`)}<div class="scr-body">${body}</div><div class="scr-tabs">${tabs.map(t=>`<button data-et="${t[0]}" class="${E.tab===t[0]?'on':''}"><span class="g">${t[1]}</span>${t[2]}</button>`).join('')}</div>`;
   $('#evX').onclick=()=>{leaveScreen(el);};
   el.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{E.tab=b.dataset.et;renderPay();});
-  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const n=+b.dataset.d;if(E.tickets<n){toast('Nicht genug Schatzschlüssel.');return;}E.tickets-=n;const out=[];let won=0;
-    for(let i=0;i<n;i++){E.draws++;E.pity++;E.coins+=10;if(E.pity>=PE_PITY||Math.random()<.005){E.pity=0;won=1;S.weapon.rar=5;S.weapon.n='Donnerhammer';out.push(['\ud83d\udd28','DONNERHAMMER!','#ff5a5a']);continue;}
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const n=+b.dataset.d;if(!b.isConnected||E.tickets<n){toast('Nicht genug Schatzschlüssel.');return;}const before=rewardSnapshot();E.tickets-=n;const out=[];let won=0;
+    for(let i=0;i<n;i++){E.draws++;E.pity++;E.coins+=10;if(E.pity>=PE_PITY||Math.random()<.005){E.pity=0;if(S.weapon.n==='Donnerhammer'&&S.weapon.rar===5){E.hammerShards=(E.hammerShards||0)+10;out.push(['\ud83d\udd28','Donnerhammer-Splitter ×10','#b47dff']);}else{won=1;S.weapon.rar=5;S.weapon.n='Donnerhammer';out.push(['\ud83d\udd28','DONNERHAMMER!','#ff5a5a']);}continue;}
       let r=Math.random(),it=PE_POOL[0];for(const p2 of PE_POOL){if(r<p2[3]){it=p2;break;}r-=p2[3];}it[4]();out.push([it[0],it[1],it[2]]);}
-    E.last=out.map(o=>`<div style="--qc:${o[2]}"><span class="g">${o[0]}</span><span>${o[1]}</span></div>`).join('');if(won){toast('MYTHISCH! Donnerhammer ausgerüstet! Server-Geschenk im Erfolge-Chat');feedDrop('hat im Spezial-Event die mythische Waffe \ud83d\udd28 Donnerhammer gezogen! Geschenk für den Server');}renderPay();refreshTop();});
+    E.last=out.map(o=>`<div style="--qc:${o[2]}"><span class="g">${o[0]}</span><span>${o[1]}</span></div>`).join('');if(won)feedDrop('hat im Spezial-Event die mythische Waffe \ud83d\udd28 Donnerhammer gezogen! Geschenk für den Server');saveGame();renderPay();showRewards(before,won?'Mythischer Fund!':'Donnerschmiede',{emblem:'hammer'});});
   const bk=$('#buyK');if(bk)bk.onclick=()=>{if((E.diaBuy||0)>=10)return;if(S.dia<150){toast('Nicht genug Diamanten.');return;}S.dia-=150;E.diaBuy=(E.diaBuy||0)+1;E.tickets++;refreshTop();renderPay();};
-  el.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{const k=+b.dataset.ms,m=PE_MS.find(x=>x[0]===k);if(E.claimed[k]||E.draws<k)return;E.claimed[k]=1;E.coins+=50;toast(m[2]+' + 50 Funken');renderPay();});
+  el.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{const k=+b.dataset.ms,m=PE_MS.find(x=>x[0]===k);if(!b.isConnected||!m||E.claimed[k]||E.draws<k)return;const before=rewardSnapshot();E.claimed[k]=1;E.coins+=50;({10:()=>S.dia+=200,20:()=>S.stones+=30,40:()=>S.essenz+=60,60:()=>S.bag.truheJ++,80:()=>E.forgeFrame=true}[k])();saveGame();renderPay();showRewards(before,'Schmiede-Meilenstein',{emblem:'hammer'});});
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t,t=E.tasks[i];
-    if(!t||E.claimed['t'+i]||t[1]<t[2])return;
-    E.claimed['t'+i]=1;E.tickets+=t[3];saveGame();toast('+'+E.tasks[i][3]+' Schatzschlüssel');renderPay();});
-  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b,x=PE_SHOP[i];if(!sparkRewards[i]||E.coins<x[2]||(E.bought[i]||0)>=x[3])return;sparkRewards[i]();E.coins-=x[2];E.bought[i]=(E.bought[i]||0)+1;saveGame();toast('Gekauft: '+x[1]);renderPay();});
+    if(!b.isConnected||!t||E.claimed['t'+i]||t[1]<t[2])return;
+    const before=rewardSnapshot();E.claimed['t'+i]=1;E.tickets+=t[3];saveGame();renderPay();showRewards(before,'Schmiede-Aufgabe');});
+  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b,x=PE_SHOP[i];if(!b.isConnected||!sparkRewards[i]||E.coins<x[2]||(E.bought[i]||0)>=x[3])return;const before=rewardSnapshot();sparkRewards[i]();E.coins-=x[2];E.bought[i]=(E.bought[i]||0)+1;saveGame();renderPay();showRewards(before,'Funken-Shop');});
   el.querySelectorAll('.list .btn.gold:not([data-b]):not([data-t])').forEach(b=>b.onclick=()=>toast('Käufe sind in dieser Testversion noch nicht verfügbar.'));
 }
 function openEvent(){showMenuScreen('eventScr');renderEvent();}
@@ -3151,7 +3325,7 @@ function chooseVillageFragments(price){
 }
 const villageRewards={3:chooseVillageFragments,0:()=>S.hammers+=10,1:()=>S.mine.picks+=10,2:()=>S.mine.bombs+=2,4:()=>S.essenz+=40};
 const stormRewards={4:()=>S.faT+=5,5:()=>S.stones+=20};
-const sparkRewards={1:()=>compGive('sternfunke'),6:()=>S.stones+=20};
+const sparkRewards={0:()=>S.pev.hammerShards=(S.pev.hammerShards||0)+10,1:()=>compGive('sternfunke'),6:()=>S.stones+=20};
 function renderArena(){cancelAnimationFrame(arRAF);const A=arenaEnsure(),el=$('#eventScr');el.style.background='radial-gradient(120% 70% at 50% 0%,#3b2a6a 0%,#1a1438 60%,#0d0a20 100%)';
   const L=leagueOf(A.pts),Li=LEAGUES.indexOf(L),next=LEAGUES[Li+1];let body='';
   const ready=LEAGUES.filter(arenaClaimable).length;
@@ -3192,11 +3366,11 @@ function renderArena(){cancelAnimationFrame(arRAF);const A=arenaEnsure(),el=$('#
   el.querySelectorAll('[data-arclaim]').forEach(b=>b.onclick=()=>{
     const l=LEAGUES.find(l=>l[0]===b.dataset.arclaim);
     if(!b.isConnected||b.disabled||!l||!arenaClaimable(l))return;
-    b.disabled=true;const [m,d]=ARENA_PRIZES[l[0]];A.leagueClaims[l[0]]=true;A.ruhm+=m;S.dia+=d;
-    saveGame();refreshTop();renderArena();toast('Liga '+l[0]+' · +'+m+' \ud83c\udfc5 · +'+d+' \ud83d\udc8e');
+    const before=rewardSnapshot();b.disabled=true;const [m,d]=ARENA_PRIZES[l[0]];A.leagueClaims[l[0]]=true;A.ruhm+=m;S.dia+=d;
+    saveGame();renderArena();showRewards(before,'Aufstiegsprämie · '+l[0]);
   });
   const rf=$('#arRef');if(rf)rf.onclick=()=>{if(!rf.isConnected||$('#arList').hidden)return;genOpps();saveGame();renderArena();};
-  const ch=$('#arChest');if(ch)ch.onclick=()=>{if(!ch.isConnected||ch.disabled||$('#arList').hidden)return;if(calendar()){renderArena();return;}if(A.done<5||A.chest)return;ch.disabled=true;A.chest=true;A.ruhm+=100;S.dia+=50;saveGame();toast('Tageskiste: +100 \ud83c\udfc5, +50 \ud83d\udc8e');refreshTop();renderArena();};
+  const ch=$('#arChest');if(ch)ch.onclick=()=>{if(!ch.isConnected||ch.disabled||$('#arList').hidden)return;if(calendar()){renderArena();return;}if(A.done<5||A.chest)return;const before=rewardSnapshot();ch.disabled=true;A.chest=true;A.ruhm+=100;S.dia+=50;saveGame();renderArena();showRewards(before,'Arena-Tageskiste');};
   el.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ab,c=+b.dataset.c;if(!b.isConnected||b.disabled||!arenaRewards[i]||A.ruhm<c||(A.bought[i]||0)>=[0,0,5,5,2,5,5][i])return; b.disabled=true;A.ruhm-=c;A.bought[i]=(A.bought[i]||0)+1;arenaRewards[i]();saveGame();toast('Gekauft');renderArena();});
 }
 let arRAF=0;
@@ -3422,7 +3596,7 @@ function renderVillage(){const V=S.vil,el=$('#villScr');prepareMenuScreen(el,'vi
   el.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{V.tab=b.dataset.vt;renderVillage();});
   el.querySelectorAll('canvas[data-w]').forEach(c=>portrait(c,c.dataset.w));
   if(V.tab==='dorf')villageHearth();
-  const all=$('#vAll');if(all)all.onclick=()=>{let n=0;
+  const all=$('#vAll');if(all)all.onclick=()=>{if(!all.isConnected)return;const before=rewardSnapshot();let n=0;
     const now=Date.now();
     for(const p of V.plots){
       if(!p.t||!vRate(p))continue;
@@ -3430,7 +3604,7 @@ function renderVillage(){const V=S.vil,el=$('#villScr');prepareMenuScreen(el,'vi
       if(!whole)continue;
       n+=whole;p.t=now-(stock-whole)*vInterval/vRate(p);
     }
-    V.coins+=n;saveGame();toast(n?'+'+n+' Dorfmünzen':'Noch nichts zum Einsammeln');renderVillage();};
+    V.coins+=n;saveGame();renderVillage();if(n)showRewards(before,'Dorf-Ernte');else toast('Noch nichts zum Einsammeln');};
   el.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{const i=+b.dataset.vb,c=+b.dataset.c;if(!b.isConnected||!villageRewards[i]||V.coins<c)return;if(i===3)return villageRewards[i](c);V.coins-=c;villageRewards[i]();saveGame();toast('Gekauft');renderVillage();});
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(!b.disabled&&b.isConnected)villPlot(+b.dataset.p);});
   el.querySelectorAll('[data-assign]').forEach(b=>b.onclick=()=>{if(!b.disabled&&b.isConnected)assignVillager(b.dataset.assign);});
@@ -3603,6 +3777,7 @@ function loadGame(){try{knownSave=localStorage.getItem(SAVE_KEY);if(!knownSave)r
     // Alte Spielstände haben kein Kennzeichen. Im Zweifel Fortschritt erhalten.
     if(o.starterReady===false)return false;
     Object.keys(o).forEach(k=>{S[k]=o[k];});S.starterReady=true;
+    if(S.extra?.veh==='Gewitterwolke')S.glCloud=true;S.pev.hammerShards??=0;S.pev.forgeFrame??=false;
     // Bis Version 136 waren 1/100 und 23/50 feste Anzeigen. Alte Balken beibehalten.
     S.storyKills=o.storyKills??1;
     S.forgedItems=o.forgedItems??23;
@@ -3870,11 +4045,11 @@ function powerUpBox(){
 }
 
 /* ---------- Klick-Gefühl: Ring, Funken, kurzer Ton, leichtes Vibrieren ---------- */
-(function(){let AC=null,M=null,SB=null,MB=null,MG=null,mute=false,musOff=false;try{mute=localStorage.getItem('be_mute')==='1';musOff=localStorage.getItem('be_mus')==='0';}catch(e){}
+(function(){let AC=null,M=null,SB=null,MB=null,MG=null,mute=false,musOff=false,volume=.85,unlocked=false;try{mute=localStorage.getItem('be_mute')==='1';musOff=localStorage.getItem('be_mus')==='0';const raw=localStorage.getItem('be_sfx_volume');if(raw!==null&&Number.isFinite(+raw))volume=Math.max(0,Math.min(1,+raw));}catch(e){}
   const MUSVOL=.3,ELV=.5;
-  const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const cp=AC.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=12;cp.ratio.value=4;cp.connect(AC.destination);
-      M=AC.createGain();M.gain.value=1.4;M.connect(cp);SB=AC.createGain();SB.gain.value=mute?0:.9;SB.connect(M);MB=AC.createGain();MB.gain.value=musOff?0:MUSVOL;MB.connect(M);MG=AC.createGain();MG.gain.value=0;MG.connect(MB);}catch(e){}}
-    if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume();return AC;};
+  const ac=()=>{if(!unlocked)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const cp=AC.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=12;cp.ratio.value=4;cp.connect(AC.destination);
+      M=AC.createGain();M.gain.value=1.4;M.connect(cp);SB=AC.createGain();SB.gain.value=mute?0:volume;SB.connect(M);MB=AC.createGain();MB.gain.value=musOff?0:MUSVOL;MB.connect(M);MG=AC.createGain();MG.gain.value=0;MG.connect(MB);}catch(e){}}
+    if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});return AC;};
   let NB=null;const nbuf=()=>{if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}return NB;};
   /* Grundbausteine: Ton mit Tonhöhen-Gleiten und optionalem Filter, gefiltertes Rauschen */
   function tone(o){const a=AC,t=o.t!=null?o.t:a.currentTime+(o.dl||0),d=o.dur||.2,os=a.createOscillator(),g=a.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(o.f0,t);
@@ -3887,6 +4062,11 @@ function powerUpBox(){
   const arp=(fs,o)=>fs.forEach((f,i)=>tone(Object.assign({f0:f},o,{dl:(o.dl||0)+i*(o.step||.06)})));
   /* Kampf-Geräusche */
   const LIB={
+    mine:()=>{tone({f0:190,f1:70,dur:.13,type:'triangle',vol:.12});noise({f0:500,dur:.09,vol:.07});},
+    mineHeavy:()=>{tone({f0:120,f1:40,dur:.36,type:'triangle',vol:.18});noise({f0:280,dur:.28,vol:.14,ft:'lowpass'});},
+    wood:()=>{tone({f0:370,f1:185,dur:.07,type:'triangle',vol:.045});noise({f0:1050,f1:480,dur:.045,vol:.035,q:.7});},
+    reel:()=>{tone({f0:520,f1:290,dur:.055,type:'triangle',vol:.045});noise({f0:1500,dur:.035,vol:.035});},
+    error:()=>arp([285,210],{type:'triangle',dur:.115,step:.07,vol:.045}),
     anvil:()=>{noise({f0:1900,f1:220,dur:.13,vol:.1});[620,1235,1870].forEach((f,i)=>tone({f0:f,f1:f*.975,type:'sine',vol:.08/(1+i),dur:.55,dl:.01*i}));},
     pip:()=>arp([1047,1319,1760],{type:'sine',dur:.21,step:.085,vol:.04,rel:.16}),
     hit:()=>{noise({f0:2400,dur:.05,vol:.06,q:.8});tone({f0:240,f1:110,dur:.07,type:'triangle',vol:.05});},
@@ -4007,7 +4187,8 @@ function powerUpBox(){
   setInterval(()=>{if(!AC)return;want=mode();tick();worldTheme();landscape();},100);
   ['menu','battle','boss'].forEach(k=>files[k]='snd/m_'+k+'.mp3');
   document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){AC.suspend();if(el)el.pause();}else{AC.resume();if(el&&!musOff)el.play().catch(()=>{});}});
-  document.addEventListener('pointerdown',()=>{ac();want=mode();tick();if(el&&el.paused&&!musOff&&!document.hidden)el.play().catch(()=>{});},{capture:true,passive:true});
+  const unlock=()=>{unlocked=true;ac();want=mode();tick();if(el&&el.paused&&!musOff&&!document.hidden)el.play().catch(()=>{});};
+  document.addEventListener('pointerdown',unlock,{capture:true,passive:true});document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')unlock();},{capture:true});
   function blip(f0,f1,dur,type,vol,dl){const a=ac();if(!a||mute)return;tone({f0,f1,dur,type,vol,dl});}
   // Kurze Rufe liegen auf dem Effektkanal, die Weltmelodie auf dem Musikkanal.
   let lastCall=-1,lastWorld=0;
@@ -4068,9 +4249,12 @@ function powerUpBox(){
   }
   window.SFX={fx,greet,summon,chest,refrain,tap:()=>blip(560,280,.07,'triangle',.09),cta:()=>{blip(620,930,.08,'triangle',.1);blip(930,1400,.12,'sine',.07,.05);},tab:()=>blip(420,760,.09,'sine',.08),
     open:()=>blip(330,660,.12,'sine',.06),back:()=>blip(600,300,.09,'sine',.06),reward:()=>[523,659,784,1047,1319].forEach((f,i)=>blip(f,f*1.02,.2,'triangle',.08,i*.075)),
+    get volume(){return volume},set volume(v){volume=Math.max(0,Math.min(1,Number(v)||0));try{localStorage.setItem('be_sfx_volume',String(volume));}catch(_){}if(SB)SB.gain.value=mute?0:volume;},
     get mode(){return cur},get el(){return el},get step(){return step},get mg(){return MG&&MG.gain.value},get ctx(){return AC},get out(){return M},
-    get mute(){return mute},set mute(v){mute=!!v;try{localStorage.setItem('be_mute',mute?'1':'0');}catch(e){}if(SB)SB.gain.value=mute?0:.9;},
+    get mute(){return mute},set mute(v){mute=!!v;try{localStorage.setItem('be_mute',mute?'1':'0');}catch(e){}if(SB)SB.gain.value=mute?0:volume;},
     get music(){return !musOff},set music(v){musOff=!v;try{localStorage.setItem('be_mus',musOff?'0':'1');}catch(e){}if(MB)MB.gain.setTargetAtTime(musOff?0:MUSVOL,AC.currentTime,.1);if(el){if(musOff)el.pause();else el.play().catch(()=>{});}}};
+  // All hooks reuse the existing mixer and music channel, no second AudioContext.
+  window.SoundManager={unlock,play(name){if(name==='reward')SFX.reward();else if(name==='chest')SFX.chest(true);else if(name==='upgrade')fx('anvil');else if(name==='coin')fx('coin');else if(name==='click')fx('wood');else if(name==='reel'||name==='error'||name==='mine'||name==='mineHeavy')fx(name);},get muted(){return SFX.mute;},set muted(v){SFX.mute=v;},get volume(){return SFX.volume;},set volume(v){SFX.volume=v;}};
   let L=null;const layer=()=>{if(!L||!L.isConnected){L=document.createElement('div');L.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden';document.body.appendChild(L);}return L;};
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function burst(x,y,big){if(RM)return;const l=layer();const r=document.createElement('i');r.style.cssText=`position:absolute;left:${x-6}px;top:${y-6}px;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.9)`;l.appendChild(r);
@@ -4078,10 +4262,11 @@ function powerUpBox(){
     const n=big?10:5,C=['#ffe27a','#ffffff','#ffb02e','#8fe3ff'];for(let i=0;i<n;i++){const a=Math.random()*6.28,d=(big?38:22)+Math.random()*(big?34:16),sz=big?10:7,sp=document.createElement('i');
       sp.style.cssText=`position:absolute;left:${x-sz/2}px;top:${y-sz/2}px;width:${sz}px;height:${sz}px;background:${C[i%4]};clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)`;l.appendChild(sp);
       sp.animate([{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2) rotate(180deg)`,opacity:0}],{duration:550,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>sp.remove();}}
-  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.mc,.lc');if(!b)return;const inMeta=b.closest('#meta');
-    const big=b.classList.contains('gold')||b.classList.contains('big-start')||b.id==='enter';burst(e.clientX,e.clientY,big);
-    if(b.disabled)return;if(navigator.vibrate)try{navigator.vibrate(big?14:6);}catch(_){}
-    if(b.classList.contains('tab'))SFX.tab();else if(b.classList.contains('x'))SFX.back();else if(big)SFX.cta();else SFX.tap();
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,summary,[role=button],.mc,.lc');if(!b)return;
+    const big=b.classList.contains('gold')||b.classList.contains('big-start')||b.id==='enter';
+    if(b.disabled||b.getAttribute('aria-disabled')==='true'){SoundManager.play('error');return;}
+    if(big&&!b.closest('#rewardModal'))burst(e.clientX,e.clientY,true);triggerHaptic(big?'medium':'light');
+    if(b.classList.contains('tab'))SFX.tab();else if(b.classList.contains('x'))SFX.back();else SoundManager.play('click');
     },{passive:true});
 })();
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.en-open'))MODALS.gegner();});

@@ -33,6 +33,7 @@ def pruefen(b, url, w, h):
             const s=JSON.parse(localStorage.be_meta_v1);
             return s.mailCl.m1&&!s.mailCl.m2&&s.dia===initial.dia+300&&s.ticketsH===initial.ticketsH+5;
         }""")
+        pg.tap('#rewardDone')
         pg.tap('[data-ml="m2"]')
     else:
         pg.tap('#mlAll')
@@ -43,8 +44,10 @@ def pruefen(b, url, w, h):
         const s=JSON.parse(localStorage.be_meta_v1);
         return s.mailCl.m1&&s.mailCl.m2&&s.dia===initial.dia+500&&s.ticketsH===initial.ticketsH+5;
     }""")
+    pg.tap('#rewardDone')
     pg.tap('#mailLogin')
     pg.tap('[data-ld="1"]')
+    pg.tap('#rewardDone')
     pg.tap('#mx')
     assert 'Morgen · 3 Helden-Tickets' in pg.inner_text('.mail')
     assert pg.evaluate('BEMETA.S.dia===initial.dia+600')
