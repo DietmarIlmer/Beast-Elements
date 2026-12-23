@@ -56,7 +56,11 @@ window.skillTest=()=>{
     own[a]=3;own[b]=2;abT[a]=abT[b]=100;
     const before=abMul(a);
     check(!comboOn().length,el+' zu früh');
-    choose({id:b});abT[b]=100;
+    // Simuliert eine gültige Kartenwahl; neuere Kampf-HUDs verwerfen veraltete Karten.
+    const choice={t:'ab',id:b};
+    state='choose';
+    if(typeof activeOffer!=='undefined')activeOffer=[choice];
+    choose(choice);abT[b]=100;
     check(Math.abs(abMul(a)/before-(1.25+csv('combo')))<.00001,el+' Bonus');
     check(document.querySelectorAll('#slots .cmb .slot').length===2,el+' Paar');
     for(const id of [a,b])if(id!=='klinge')check(cast(id),id);
