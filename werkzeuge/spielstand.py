@@ -37,16 +37,34 @@ def pruefen(b, url, w, h):
     assert not a.locator('#saveConflict').count()
     second.close()
 
-    # Simulierter Speicherfehler. Der fehlgeschlagene Versuch darf den
-    # Vergleichsstand nicht verändern und einen erneuten Versuch blockieren.
-    a.evaluate("""() => {
-        const write=Storage.prototype.setItem;
-        Storage.prototype.setItem=()=>{throw new DOMException('voll','QuotaExceededError')};
-        try{BEMETA.S.gold=600;BEMETA.saveGame()}finally{Storage.prototype.setItem=write}
-    }""")
-    assert a.evaluate(saved + '.gold') == 500
-    a.evaluate('BEMETA.saveGame()')
-    assert a.evaluate(saved + '.gold') == 600
+    # Nach erfolgreichem Speichern muss auch ein zweiter Ausfall sichtbar sein.
+    # Bei mehreren Versuchen während einer Störung nur eine Warnung anzeigen.
+    for gold in [600, 700]:
+        a.evaluate("""gold => {
+            window.writeItem=Storage.prototype.setItem;
+            Storage.prototype.setItem=function(key,value){
+                if(key==='be_meta_v1')throw new DOMException('voll','QuotaExceededError');
+                return writeItem.call(this,key,value);
+            };
+            BEMETA.S.gold=gold;BEMETA.saveGame();BEMETA.saveGame();
+        }""", gold)
+        assert a.evaluate(saved + '.gold') == gold-100
+        assert a.locator('#saveWarning').count() == 1
+        if gold == 600:
+            a.wait_for_timeout(2100)
+            assert a.is_visible('#saveWarning')
+            assert a.evaluate("""() => {
+                const notice=document.querySelector('#saveWarning');
+                return notice.scrollWidth<=notice.clientWidth &&
+                    notice.getBoundingClientRect().bottom<=document.querySelector('#topPost').getBoundingClientRect().top;
+            }""")
+            a.tap('#topPost')
+            a.tap('#mx')
+            a.screenshot(path=str(Path(OUT) / f'speicherfehler_{w}.png'))
+        a.evaluate('Storage.prototype.setItem=writeItem;BEMETA.saveGame()')
+        assert a.evaluate(saved + '.gold') == gold
+        assert not a.locator('#saveWarning').count()
+        assert not a.locator('#saveConflict').count()
 
     # Änderung ohne vorheriges storage-Ereignis, wie bei einem verspäteten
     # Ereignis während pagehide. Ein Löschvorgang muss bestehen bleiben.
@@ -65,6 +83,7 @@ def pruefen(b, url, w, h):
     print(f'{w} × {h} Spielstand OK')
 
 
+Path(OUT).mkdir(exist_ok=True)
 srv, url = server()
 try:
     with sync_playwright() as pw:

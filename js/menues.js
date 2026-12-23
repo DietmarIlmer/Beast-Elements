@@ -2721,7 +2721,7 @@ function endBattle(win,quit){
 
 /* ---------- Spielstand ---------- */
 const SAVE_KEY='be_meta_v1';
-let saveBlocked=false,knownSave=null;
+let saveBlocked=false,knownSave=null,saveWarning=null;
 
 // Auch vor pagehide direkt vergleichen. Das storage-Ereignis aus einem
 // anderen Tab kann noch ausstehen, wenn das Handy die Seite schlafen legt.
@@ -2753,8 +2753,17 @@ function saveGame(){
     const data=JSON.stringify(S);
     localStorage.setItem(SAVE_KEY,data);
     knownSave=data;
+    if(saveWarning){saveWarning.remove();saveWarning=null;}
   }catch(e){
-    if(!saveGame.warned){saveGame.warned=true;toast('Speichern fehlgeschlagen. Prüfe deinen Browserspeicher.');}
+    // Eine kurze Meldung kann hinter einem Dialog oder im Kampf unbemerkt bleiben.
+    if(!saveWarning){
+      saveWarning=document.createElement('div');
+      saveWarning.id='saveWarning';
+      saveWarning.setAttribute('role','alert');
+      saveWarning.textContent='Nicht gespeichert · Browserspeicher prüfen';
+      $('#phone').prepend(saveWarning);
+      toast('Speichern fehlgeschlagen. Prüfe deinen Browserspeicher.');
+    }
   }
 }
 function checkSave(){
