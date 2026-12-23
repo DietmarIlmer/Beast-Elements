@@ -96,10 +96,23 @@ body.story #app #toast{
 #app #over h2{margin:0 0 6px;font-size:30px}
 #app .btn{background:linear-gradient(#ffd75a,#f0a91f);color:#3a2300;border-radius:14px;padding:10px 18px;font-weight:800;font-size:16px;box-shadow:0 4px 0 #a36a00;margin-top:10px}
 #app #lab{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-height:52%;overflow:auto;display:none;flex-direction:column;gap:7px;padding:10px;border-radius:16px;background:rgba(18,30,26,.92);pointer-events:auto;font-size:12px}
-body.labon .tbtns>*:not(#labBtn){display:none}
-body.story .tbtns>*:not(#quitBtn):not(#spd):not(#autoBtn):not(#autoF){display:none}
-body:not(.story) #quitBtn{display:none}
-body.wb #autoBtn,body.wb #baseChip{display:none}
+/* Entwicklungswerkzeuge nur auf Anforderung; Spielsteuerung bleibt getrennt. */
+#app [hidden],#meta [hidden]{display:none!important}
+body:not(.dev-mode) #meta :is(#infR,#adf,#prv,#ch4,#t3d,details:has(#t3d),h2:has(+.row #t3d)){display:none!important}
+#app .tbtns{flex:0 0 98px;position:relative;align-items:stretch}
+#app .tbtns>.tb,#app #devMenu>summary{min-height:36px;line-height:1.15;font-size:12px;text-align:center;padding:5px 7px}
+#app #devMenu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#app #devMenu>summary::-webkit-details-marker{display:none}
+#app #devMenu[open]>summary{box-shadow:inset 0 0 0 2px var(--gold)}
+#app #devPanel{position:absolute;right:0;top:calc(100% + 6px);width:min(270px,75vw);max-height:55vh;overflow:auto;touch-action:pan-y;padding:10px;display:grid;gap:8px;z-index:7;border:2px solid #d5b16a;border-radius:16px;background:#1f3030f5;box-shadow:0 5px 18px #0009}
+#app #devPanel>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#app #devPanel .tb{min-height:39px;min-width:0;white-space:normal;overflow-wrap:anywhere;appearance:none;color:inherit}
+body.story #app .devTestOnly{display:none!important}
+body.labon #app .tbtns>*:not(#devMenu){display:none}
+body.wb #app #baseChip{display:none}
+body.wb #app .tbtns>#autoBtn,body.wb #app .tbtns>#bvBtn{display:none}
+#app[data-phase="bau"] :is(#hint,.skills,#slots,#autoLbl){display:none!important}
+#app[data-phase="kampf"] :is(#fight,#near){display:none!important}
 body.story #map,body.story #home{display:none!important}
 #app #lab .row{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
 #app #lab .row::-webkit-scrollbar{display:none}
@@ -109,7 +122,7 @@ body.story #map,body.story #home{display:none!important}
 #app #lab .tt{font-weight:900;font-size:14px}
 #app #lab .st{color:var(--muted);line-height:1.35}
 #app #lab .lb{font-size:10px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-#app #anims{position:absolute;left:12px;right:12px;top:calc(328px + env(safe-area-inset-top));display:none;grid-template-columns:repeat(2,1fr);gap:6px;pointer-events:auto}
+#app #anims{position:absolute;left:12px;right:12px;top:calc(185px + env(safe-area-inset-top));display:none;grid-template-columns:repeat(2,1fr);gap:6px;pointer-events:auto}
 #app #anims button{background:var(--panel);border-radius:12px;padding:9px;font-size:13px;font-weight:800;text-align:left}
 #app #anims button.on{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
 #app #anims .hint{grid-column:1/-1;font-size:12px;color:var(--muted);background:var(--panel);border-radius:12px;padding:8px 10px}
@@ -1592,6 +1605,18 @@ body.story #map,body.story #home{display:none!important}
 #meta .bk-grid>div.no{opacity:.38}
 #meta .bk-grid canvas,#meta .bk-grid img{display:inline-block}
 #meta{position:fixed;inset:0;z-index:50;padding:0;max-width:520px;margin:0 auto;font-size:14px;overflow:hidden}
+
+/* Klarer Phasenwechsel im bestehenden Kampfdesign. */
+#app #wave{padding:6px;white-space:normal;text-align:center;line-height:1.18}
+#app[data-phase="bau"] #wave{background:linear-gradient(#745324,#3d2c19);box-shadow:inset 0 0 0 1.5px #ffe09b,0 3px 0 #0005;color:#fff4ce}
+#app #fight{bottom:calc(22px + env(safe-area-inset-bottom));flex-direction:column;align-items:center;gap:8px;padding:0 14px}
+#app #buildHint{margin:0;max-width:330px;padding:9px 14px;background:#183c30eb;border:1px solid #dfbe78;border-radius:12px;text-align:center;font-size:13px;font-weight:800;line-height:1.3;text-shadow:0 1px #0e2018}
+#app #fight .btn{margin:0;max-width:100%;min-height:52px;font-size:19px}
+#app #near{bottom:calc(145px + env(safe-area-inset-bottom));max-width:calc(100% - 24px);white-space:normal}
+#app #lvup h3{font-size:clamp(20px,5.5vw,26px);line-height:1.13;max-width:100%}
+#app #lvup{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;justify-content:safe center}
+@media(max-height:700px){#app #lvup{gap:9px;padding:10px}#app #lvup h3{font-size:21px}#app #lvR{padding:7px 12px}}
+
 #meta.off{display:none}
 #meta .phone{max-width:none;max-height:none;height:100%;border-radius:0;box-shadow:none}
 @media (min-width:521px){#meta{padding:10px}#meta .phone{border-radius:24px;box-shadow:0 0 0 3px #0a1c18,0 20px 60px rgba(0,0,0,.55)}}

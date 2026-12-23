@@ -31,7 +31,7 @@ python3 -m http.server 8000
 - Im Handy-Format testen (Chrome-Entwicklertools, Gerät etwa 412 × 915). Das Layout ist auf höchstens 520 px Breite ausgelegt.
 - **Am Handy spielen:** den Ordner auf einen statischen Host legen (GitHub Pages, Netlify o. ä.). Die größte Datei hat 7,7 MB.
 - Internet braucht es nur für die Schriften (Google Fonts: Lilita One, Nunito). Ohne Netz wird die Systemschrift genommen.
-- Die Testversion startet mit **Testwerten** (Name „Dietmar“, Spielerlevel 12, viel Gold und Diamanten), damit man alles ansehen kann: Objekt `S` am Anfang von `js/menues.js`. Vor einer Veröffentlichung auf echte Startwerte umstellen.
+- Neue Profile erhalten echte Startwerte über `newPlayer()` in `js/menues.js` (Stufe 1, erster Held). Die Musterwerte im Objekt `S` sind nur über `?testprofil` auf localhost als bewusstes Testprofil erreichbar.
 - Spielstand löschen: in der Konsole `BEMETA.resetGame()`.
 - **Schnelltest:** `python3 werkzeuge/schnelltest.py` startet einen Server, öffnet das Spiel in Chromium (Playwright), klickt bis in einen Story-Kampf, ruft den Boss und meldet Konsolenfehler. Bilder landen in `schnelltest_bilder/`. Braucht `pip install playwright` und `playwright install chromium`.
 
@@ -74,7 +74,7 @@ python3 -m http.server 8000
 
 **Testhilfen:**
 
-- Im 3D-Kampf außerhalb der Story gibt es rechts Testknöpfe: Comic-Look, Animationen, Tempo, Held, Stab, Skin, Element, Auto-Bau, Auto-Kampf, Bauvorlage, Karte, Gegner-Test, Menüs. Im Story-Modus sind sie ausgeblendet (`body.story`).
+- `?dev=1` aktiviert den aufklappbaren 🔧 Dev-Bereich. Im normalen Story-HUD bleiben nur Spieleraktionen. Auto-Bau, Auto-Kampf und Bauvorlage sind ab der zweiten Welle in Level 1-1 verfügbar, im Dev-Modus auch früher. Den 3D-Entwicklermodus (Look, Animationen, Modelle, Karte, Gegner) erreichst du dann in den Einstellungen. Der getrennte 2D-Rückfallmodus bleibt erhalten.
 - Konsole: `window.__g` (`kampf3d.js` Zeile 2064), z. B. `__g.sim(10)` (10 Sekunden im Schnelldurchlauf), `__g.bossNow({chase:1})` (Boss der Welt sofort), `__g.startLevel(welt, level)`, `__g.openMap()`, `__g.MODELS`, `__g.WORLDS`. `window.__hold = true` friert das Bild ein.
 
 ## 5. 3D-Modelle

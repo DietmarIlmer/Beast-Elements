@@ -2,6 +2,19 @@
 (function(){
 "use strict";
 const $=s=>document.querySelector(s);
+const devMode=new URLSearchParams(location.search).get('dev')==='1';
+document.body.classList.toggle('dev-mode',devMode);
+// 3D- und 2D-HUD sind getrennte Modi; verdeckte Tasten dürfen keinen Fokus bekommen.
+function syncFightScreens(){
+  const app=$('#app'),fallback=$('#battle');
+  const in3D=$('#meta').classList.contains('off');
+  app.inert=!in3D;app.setAttribute('aria-hidden',String(!in3D));
+  const in2D=!in3D&&!fallback.classList.contains('hidden');
+  fallback.inert=!in2D;fallback.setAttribute('aria-hidden',String(!in2D));
+}
+const modeObserver=new MutationObserver(syncFightScreens);
+for(const el of [$('#meta'),$('#battle')])modeObserver.observe(el,{attributes:true,attributeFilter:['class']});
+syncFightScreens();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -101,7 +114,7 @@ const COMBOS=[['Gewitterfront','kette','spatz','+25 % Schaden beider'],['Glutstu
 const faOf=k=>FAEH.find(f=>f[0]===k);
 // Qualitäts- und Sterne-Effekte der Fähigkeiten (wirken im 3D-Kampf)
 const FA_STD=[0,.10,.10,.20,.20,.35];
-const FA_2={blitz:'lädt die Ultimate bei jeder Auslösung um 3 % auf',feuer:'lädt die Ultimate bei jeder Auslösung um 3 % auf',wind:'lädt die Ultimate bei jeder Auslösung um 3 % auf',wasser:'schwächt Gegner im Umkreis bei jeder Auslösung: +20 % Schaden für 2,5 s',licht:'schwächt Gegner im Umkreis bei jeder Auslösung: +20 % Schaden für 2,5 s',schatten:'schwächt Gegner im Umkreis bei jeder Auslösung: +20 % Schaden für 2,5 s',eis:'verlangsamt Gegner im Umkreis bei jeder Auslösung um 25 %',erde:'verlangsamt Gegner im Umkreis bei jeder Auslösung um 25 %'};
+const FA_2={blitz:'lädt den Superangriff bei jeder Auslösung um 3 % auf',feuer:'lädt den Superangriff bei jeder Auslösung um 3 % auf',wind:'lädt den Superangriff bei jeder Auslösung um 3 % auf',wasser:'schwächt Gegner im Umkreis bei jeder Auslösung: +20 % Schaden für 2,5 s',licht:'schwächt Gegner im Umkreis bei jeder Auslösung: +20 % Schaden für 2,5 s',schatten:'schwächt Gegner im Umkreis bei jeder Auslösung: +20 % Schaden für 2,5 s',eis:'verlangsamt Gegner im Umkreis bei jeder Auslösung um 25 %',erde:'verlangsamt Gegner im Umkreis bei jeder Auslösung um 25 %'};
 function faQEff(k){const n=faOf(k)[1];return [['Selten','Im Kampf '+n+' freischalten'],['Episch','Echo: 15 % Chance, dass '+n+' sofort ein zweites Mal auslöst'],['Mythisch','Erweckt: startet im Kampf direkt auf Stufe 2 · Echo-Chance 30 %']];}
 function faSEff(k){const fd=faOf(k),n=fd[1],E=ELEM[fd[2]].n;return [[1,n+'-Schaden +10 %',0],[2,n+' '+FA_2[fd[2]],1],[3,n+'-Schaden +10 %',0],[4,'Abklingzeit von '+n+' −15 %',1],[5,n+'-Schaden +15 % · alle '+E+'-Fähigkeiten +10 %',1]];}
 const FA_LV=[[0,70,25,5],[40,68,26,6],[100,66,27,7],[200,64,28,8],[350,62,29,9],[550,60,30,10],[800,58,31,11],[1100,56,32,12],[1500,54,33,13],[2000,52,34,14],[2700,48,36,16],[3600,46,37,17],[4800,44,38,18],[6300,42,39,19],[8200,40,40,20],[10500,38,41,21],[13500,36,42,22],[17500,34,43,23],[23000,32,44,24],[30000,30,45,25]];
@@ -130,7 +143,7 @@ function bondCard(){
   const [a,b,name,action]=d,active=!!duoOf();
   return `<div class="card bondCard"><b>${name} · ${active?'Duo aktiv':HEROES[b].n+' als Partner'}</b>
     <div><img src="${heroArt(a)}" alt="${HEROES[a].n}"><img src="${heroArt(b)}" alt="${HEROES[b].n}">
-    <span>${active?action+' · +50 % direkter Ultimate-Schaden in der Story':S.owned[b]?'Wähle '+HEROES[b].n+' als Unterstützer für die gemeinsame Ultimate.':'Sammle '+HEROES[b].n+' für die gemeinsame Ultimate.'}</span></div>
+    <span>${active?action+' · +50 % direkter Superangriff-Schaden in der Story':S.owned[b]?'Wähle '+HEROES[b].n+' als Unterstützer für die gemeinsamen Superangriff.':'Sammle '+HEROES[b].n+' für die gemeinsamen Superangriff.'}</span></div>
     ${active?'<small>Im Dorf erzählen die beiden ihre Geschichte.</small>':''}</div>`;
 }
 
@@ -141,7 +154,7 @@ const GEMS=[['Rubin','ATK','#ff4d5e'],['Saphir','HP','#3d7bff'],['Smaragd','Krit
 
 // Musterwerte aus v136 bleiben für lokale Tests verfügbar.
 const S={
-  name:'Dietmar',renames:0,starterReady:false,bpChoices:0,quickUsed:0,patrolMinutes:0,sagaCount:0,sagaDay:0,
+  name:'Spieler',renames:0,starterReady:false,bpChoices:0,quickUsed:0,patrolMinutes:0,sagaCount:0,sagaDay:0,
   starter:'schimpanse', main:'schimpanse', owned:{schimpanse:1,erdmann:1,pinguin:1}, sup:[null,null,null],
   gold:18450, dia:1260, sta:45, staMax:70, lv:12, ch:1, lvl:1, sp:34, ticketsH:3, ticketsB:2, hammers:12, marks:23, pity:57, eventPity:12,
   train:{atk:18,hp:15,def:9,spd:6}, skills:{chain:3,one:2,ult:1,pas:2},
@@ -482,7 +495,7 @@ function infToggle(){if(!S.inf){S.infBak=infPaths().map(([o,k])=>o[k]);S.inf=tru
   else{const B=S.infBak||[];infPaths().forEach(([o,k],i)=>{if(B[i]!==undefined)o[k]=B[i];});S.inf=false;S.infBak=null;toast('Testmodus aus · alte Werte zurück');}
   refreshTop();saveGame();}
 setInterval(()=>{if(S.inf){infFill();try{refreshTop();}catch(e){}}},700);
-const pName=()=>S.name||'Dietmar';
+const pName=()=>S.name||'Spieler';
 function refreshTop(){{const n=document.getElementById('topNm');if(n&&n.textContent!==pName())n.textContent=pName();}
   const st=stats(); countTo($('#kk'),st.kk,'KK '); countTo($('#rGold'),S.gold); countTo($('#rDia'),S.dia);
   $('#rSta').textContent=S.sta+'/'+S.staMax; $('#pLv').textContent='Lv '+S.lv;const ab=$('#pXpBar');if(ab)ab.style.width=(S.pxp/pxpNeed()*100)+'%'; portrait($('#avaCv'),S.main,'#36449e',1.45);fitTop();
@@ -1057,7 +1070,7 @@ function pickComp(i){
 }
 function pickMain(){
   const keys=Object.keys(S.owned);
-  modal('Hauptheld wählen',`<ul class="list">${keys.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" style="width:44px;height:44px;border-radius:50%"></canvas><span>${HEROES[k].n}<small>${ELEM[HEROES[k].el].g} ${ELEM[HEROES[k].el].n} · Skills: ${HEROES[k].sk.join(', ')}</small></span></button></li>`).join('')}</ul>`,
+  modal('Hauptheld wählen',`<ul class="list">${keys.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" style="width:44px;height:44px;border-radius:50%"></canvas><span>${HEROES[k].n}<small>${ELEM[HEROES[k].el].g} ${ELEM[HEROES[k].el].n} · Fähigkeiten: ${HEROES[k].sk.join(', ')}</small></span></button></li>`).join('')}</ul>`,
   b=>{b.querySelectorAll('[data-k]').forEach(x=>{const k=x.dataset.k;portrait(x.querySelector('canvas'),k,'#29368c');x.onclick=()=>{S.main=k;S.sup=S.sup.map(s=>s===k?null:s);closeModal();render();};});});
 }
 
@@ -1387,7 +1400,7 @@ function combatStats(){const st=stats(),h=heroOf();const c={atk:st.atk,hp:st.hp,
   if(!S.weapon.el)S.weapon.el=h.el;c.wEl=S.weapon.el;c.wRar=S.weapon.rar;c.wMatch=S.weapon.el===h.el;
   ['crit','dodge','ls','stun'].forEach(k=>c[k]=Math.min(k==='crit'?.6:.35,c[k]));return c;}
 // Waffe ↔ Held: gleiches Element +10 % auf alle Fähigkeiten dieses Elements; ab Episch wird die Signatur-Fähigkeit stärker
-const WSYN=['','','','Signatur +20 %','Signatur +35 %','Signatur +50 % · Ultimate lädt 30 % schneller'];
+const WSYN=['','','','Signatur +20 %','Signatur +35 %','Signatur +50 % · Superangriff lädt 30 % schneller'];
 function synText(){const c=combatStats(),E=ELEM[c.wEl];return c.wMatch?`${E.g} Waffe passt zum Helden: +10 % ${E.n}-Fähigkeiten${WSYN[c.wRar]?' · '+WSYN[c.wRar]:''}`:`${E.g} ${E.n}-Waffe passt nicht zum Helden (${ELEM[heroOf().el].n}) · keine Symbiose`;}
 function openStats(){const cs=combatStats();const st=stats();const has=k=>S.comp.includes(k);
   const crit=5+(compAgg().crit||0)+S.tw.l[2]*0.3+S.gear.reduce((a,g)=>a+g.bon.filter(b=>b.startsWith('Krit')).length*3,0);
@@ -1617,7 +1630,7 @@ const MODALS={
        const ad=document.createElement('div');ad.className='whl-ad';ad.innerHTML='<b>📺 Werbung</b><span>Im echten Spiel läuft hier ein kurzes Video.</span><i id="adT">3</i>';b.appendChild(ad);let t=3;const iv=setInterval(()=>{t--;const e=ad.querySelector('#adT');if(e)e.textContent=t;if(t<=0){clearInterval(iv);ad.remove();spin();}},1000);};});},
   news(){S.newsSeen=true;modal('News',`<div class="stack"><button class="card stack news-cal" id="nCal"><b>📅 Event-Kalender</b><span class="sm">Sieh auf einen Blick, wann welches Event startet: Heldenevents, Sprints, Weltbosse und Gilden-Arena.</span><span class="btn small gold" style="align-self:flex-start">Kalender öffnen</span></button>
     <div class="card stack"><b>🛠️ Wartung</b><span class="sm">Do 06:00–07:00 Uhr. Als Entschuldigung: 200 💎 per Post.</span></div>
-    <div class="card stack"><b>✨ Update 1.2</b><span class="sm">Neu: Gildenfestung, Duo-Ultimates, 2 neue Fähigkeiten (Flutwelle, Windpfeil).</span></div>
+    <div class="card stack"><b>✨ Update 1.2</b><span class="sm">Neu: Gildenfestung, Duo-Superangriffe, 2 neue Fähigkeiten (Flutwelle, Windpfeil).</span></div>
     <div class="card stack" style="box-shadow:inset 0 0 0 2px #7289da"><b>💬 Discord</b><span class="sm">Tritt der Community bei: Tipps, Gilden-Suche, Codes zuerst. Einmalig +100 💎.</span><button class="btn small blue" id="nDc" style="align-self:flex-start" ${S.discord?'disabled':''}>${S.discord?'✓ Beigetreten':'Discord öffnen'}</button></div>
     <div class="card stack"><b>🎁 Geschenk-Code</b><span class="sm">Folge uns auf Social Media: Code <b>BEAST2026</b> im Menü einlösen.</span></div></div>`,b=>{b.querySelector('#nCal').onclick=()=>MODALS.kalender();const d=b.querySelector('#nDc');if(d)d.onclick=()=>MODALS.discord();render();});},
   profil(){const st=stats();const T=[['🏅','Spielerlevel',S.lv],['💪','Kampfkraft',fmt(st.kk)],['🗺️','Story','Kap. '+S.ch+'-'+S.lvl],[lgImg(S.arena.pts,22),'Arena',leagueOf(S.arena.pts)[0]],['🛡️','Gilde','Dschungelkrone'],['👍','Ehre',S.wb.likes]];
@@ -2034,7 +2047,7 @@ const WW=360,WH=600;
 const SPOTS=[[180,150,'wall'],[70,225,'turm'],[290,225,'turm'],[78,335,'totem'],[282,335,'kas'],[102,535,'mine'],[258,535,'mine']];
 function initB(b){b.max=b.k==='wall'?300*b.lv:b.k==='turm'?120*b.lv:0;b.hp=b.max;}
 const BLD={mine:{n:'Goldmine',g:'⛏️',c:40,d:'+20 Baugold pro Welle'},turm:{n:'Schussturm',g:'🗼',c:50,d:'Schiesst auf Gegner'},wall:{n:'Wall',g:'🧱',c:40,d:'Sperrt das ganze Feld, bis er zerstört ist'},kas:{n:'Kaserne',g:'🛖',c:70,d:'Schickt Mini-Affen'},totem:{n:'Buff-Totem',g:'🗿',c:60,d:'+20 % Schaden im Umkreis'}};
-const UPS0=[['chain','⚡','Kette +1 Sprung','Dein Normalangriff springt auf einen Gegner mehr'],['dmg','💥','+25 % Schaden','Gilt für alle Angriffe des Helden'],['spd','💨','+20 % Angriffstempo','Schnellere Normalangriffe'],['rng','🎯','+30 % Reichweite','Triffst Gegner aus grösserer Entfernung'],['shield','🛡️','Elementschild','+60 max. HP und volle Heilung'],['tower','🗼','Türme +30 %','Mehr Schaden für alle Gebäude'],['cd','⏱️','−25 % Abklingzeit','Skill öfter einsetzen'],['gold','💰','+40 Baugold','Sofort mehr bauen']];
+const UPS0=[['chain','⚡','Kette +1 Sprung','Dein Normalangriff springt auf einen Gegner mehr'],['dmg','💥','+25 % Schaden','Gilt für alle Angriffe des Helden'],['spd','💨','+20 % Angriffstempo','Schnellere Normalangriffe'],['rng','🎯','+30 % Reichweite','Triffst Gegner aus grösserer Entfernung'],['shield','🛡️','Elementschild','+60 max. HP und volle Heilung'],['tower','🗼','Türme +30 %','Mehr Schaden für alle Gebäude'],['cd','⏱️','−25 % Abklingzeit','Fähigkeit öfter einsetzen'],['gold','💰','+40 Baugold','Sofort mehr bauen']];
 let B=null, raf=0, last=0, joy=null, keys={};
 function startBattle(mode){
   cancelAnimationFrame(pvRAF); closeModal();
@@ -2045,7 +2058,7 @@ function startBattle(mode){
   if(!mode){const sp=spiritOf();B.dm=clamp(reqKK(S.ch,S.lvl)/st.kk,.7,2.5);B.hero.atk*=1+sp;B.hero.hp*=1+sp;B.hero.max*=1+sp;}
   $('#sOneN').textContent=h.sk[0];$('#sUltN').textContent=duoOf()?duoOf()[2]:h.sk[1];$('#sUlt').style.boxShadow=duoOf()?'0 0 0 3px #ff9d3a,0 4px 0 #070a1d':'';$('#sOne .g').textContent=elOf().g;
   const sups=$('#hSups');sups.innerHTML='';S.sup.forEach(k=>{if(k){const c=document.createElement('canvas');c.width=56;c.height=56;sups.appendChild(c);portrait(c,k,'#29368c');}else{const e=document.createElement('span');e.className='e';sups.appendChild(e);}});
-  $('#battle').classList.remove('hidden');$('#bAuto').classList.remove('on');$('#bSpeed').textContent='×1';$('#bSpeed').classList.remove('on');
+  $('#battle').classList.remove('hidden');$('#bAuto').classList.remove('on');$('#bAuto').textContent='Auto-Kampf aus';$('#bSpeed').textContent='×1';$('#bSpeed').classList.remove('on');
   $('#hBaseL').textContent='Lager';$('#hGoldL').textContent='Baugold';
   resize();setPhase('build');last=performance.now();raf=requestAnimationFrame(loop);
 }
@@ -2054,8 +2067,8 @@ addEventListener('resize',()=>{if(B)resize();});
 function view(){const sc=Math.min(cv.width/WW,cv.height/WH);return {sc,ox:(cv.width-WW*sc)/2,oy:(cv.height-WH*sc)/2};}
 function toWorld(px,py){const r=cv.getBoundingClientRect(),d=cv.width/r.width,v=view();return {x:((px-r.left)*d-v.ox)/v.sc,y:((py-r.top)*d-v.oy)/v.sc};}
 function setPhase(p){
-  B.phase=p;const panel=$('#bPanel');$('#skillBtns').classList.toggle('hidden',p!=='fight');
-  if(p==='build'){panel.classList.remove('hidden');$('#bStart').textContent=B.wave===0?'Kampf starten':'Welle '+(B.wave+1)+' starten';
+  B.phase=p;$('#bAuto').hidden=!devMode&&S.ch===1&&S.lvl===1&&(p==='build'?B.wave===0:B.wave<=1)&&B.mode!=='boss';const panel=$('#bPanel');$('#skillBtns').classList.toggle('hidden',p!=='fight');
+  if(p==='build'){panel.classList.remove('hidden');$('#bStart').textContent=B.wave===0?'⚔️ Kampf starten':'⚔️ Welle '+(B.wave+1)+' starten';
     $('#bHint').textContent=B.wave===0?'Aufbauphase: vorne der Wall, dahinter die Türme, Mitte Totem und Kaserne, hinten beim Lager Goldminen. Tippe auf einen Bauplatz.':'Alle Gegner besiegt! Baue nach oder starte die nächste Welle.';
     if(B.auto)autoBuild();}
   else panel.classList.add('hidden');
@@ -2094,13 +2107,13 @@ function castOne(){const h=B.hero;if(h.s1>0||h.dead>0||B.phase!=='fight')return;
   B.enemies.forEach(e=>{if((e.x-t.x)**2+(e.y-t.y)**2<60*60)dmgEnemy(e,h.atk*3*B.mods.dmg,false);});}
 function castUlt(){const h=B.hero;if(h.ult<100||h.dead>0||B.phase!=='fight')return;h.ult=0;h.cast=.6;const d=duoOf();const mul=d?6:4;
   B.fx.push({k:'flash',t:d?.6:.35,col:B.el.c});
-  if(d){const sup=d[1],el=ELEM[HEROES[sup].el];B.fx.push({k:'duo',t:1.4,a:S.main,b:sup,n:d[2]});toast('Duo-Ultimate: '+d[2]+'!');
+  if(d){const sup=d[1],el=ELEM[HEROES[sup].el];B.fx.push({k:'duo',t:1.4,a:S.main,b:sup,n:d[2]});toast('Duo-Superangriff: '+d[2]+'!');
     B.enemies.forEach(e=>{bolt(e.x+rnd(-10,10),-10,e.x,e.y,B.el.c,4);bolt(e.x+rnd(-20,20),-10,e.x,e.y,el.c,3);dmgEnemy(e,h.atk*mul*B.mods.dmg,true);if(d[2]==='Gletscherbruch'||d[2]==='Eisflut')e.slow=3;});
     if(d[2]==='Gewitterregen')h.hp=Math.min(h.max,h.hp+h.max*.3);}
   else B.enemies.forEach(e=>{bolt(e.x+rnd(-10,10),-10,e.x,e.y,B.el.c,4);dmgEnemy(e,h.atk*mul*B.mods.dmg,true);});}
 $('#sOne').onclick=castOne;$('#sUlt').onclick=castUlt;
-$('#bAuto').onclick=()=>{B.auto=!B.auto;$('#bAuto').classList.toggle('on',B.auto);toast(B.auto?'Auto an: Held kämpft, baut und wählt Upgrades selbst':'Auto aus');if(B.auto&&!B.over){if($('#bOver .up'))autoPickUp();else if(B.phase==='build')autoBuild();}};
-$('#bSpeed').onclick=()=>{B.speed=B.speed===1?2:1;$('#bSpeed').textContent='×'+B.speed;$('#bSpeed').classList.toggle('on',B.speed===2);if(B.speed===2)toast('×2 Tempo (später mit Privilegienpass)');};
+$('#bAuto').onclick=()=>{if(!B||$('#bAuto').hidden)return;B.auto=!B.auto;$('#bAuto').textContent=B.auto?'Auto-Kampf an':'Auto-Kampf aus';$('#bAuto').classList.toggle('on',B.auto);toast(B.auto?'Auto an: Held kämpft, baut und wählt Upgrades selbst':'Auto aus');if(B.auto&&!B.over){if($('#bOver .up'))autoPickUp();else if(B.phase==='build')autoBuild();}};
+$('#bSpeed').onclick=()=>{B.speed=B.speed===1?2:1;$('#bSpeed').textContent='×'+B.speed;$('#bSpeed').classList.toggle('on',B.speed===2);};
 $('#bExit').onclick=()=>endBattle(false,true);
 
 /* Aufbau: Bauplätze */
@@ -2225,7 +2238,7 @@ function update(dt){
     }
   }
   B.fx.forEach(f=>f.t-=dt);B.fx=B.fx.filter(f=>f.t>0);B.fl.forEach(f=>{f.t-=dt;f.y-=28*dt;});B.fl=B.fl.filter(f=>f.t>0);
-  // Skill-Buttons
+  // Fähigkeitstasten
   $('#pcd1').style.transform='scaleY('+(B.hero.s1/B.hero.s1max)+')';$('#pcdU').style.transform='scaleY('+(1-B.hero.ult/100)+')';$('#sUlt').classList.toggle('ready',B.hero.ult>=100);
 }
 function draw(){
@@ -2644,7 +2657,7 @@ function wbEnd(r){$('#meta').classList.remove('off');if(r.quit){render();return;
   $('#phone').appendChild(d);d.querySelector('#ovOk').onclick=()=>{d.remove();render();MODALS.weltboss();};}
 function startBoss2D(){
   const el=wbToday(),E=ELEM[el];S.wb.tries--;
-  startBattle();B.mode='boss';B.blds=[];B.timer=120;B.dmgTotal=0;B.coins=[];B.bullets=[];B.coinT=0;B.xp=0;B.xpNeed=5;B.pat={k:'stand',t:2,cd:0,ang:0};B.bel=E;
+  startBattle();B.mode='boss';$('#bAuto').hidden=false;B.blds=[];B.timer=120;B.dmgTotal=0;B.coins=[];B.bullets=[];B.coinT=0;B.xp=0;B.xpNeed=5;B.pat={k:'stand',t:2,cd:0,ang:0};B.bel=E;
   B.enemies=[{x:180,y:230,type:'b',isBoss:1,hp:1e12,max:1e12,r:34,spd:45,dmg:30,col:shade(E.c,-110),hi:E.c,leg:'#222',ph:0,flash:0,atkT:0,gold:0}];
   $('#hBaseL').textContent='Restzeit';$('#hGoldL').textContent='Schaden';setPhase('fight');
   toast(WB_NAMES[el]+': 2 Minuten, so viel Schaden wie möglich!');
@@ -3128,7 +3141,7 @@ const EMO={'💎':'i_gem','💰':'i_coin','🪙':'i_gcoin','🔨':'i_hammer','�
 const EMORE=/(💎|💰|🪙|🔨|📜|🎟|⛏|🔩|🧩|🔮|💣|🎁|👑|🏆|🏅|🔑|⚔|🛡|💀|📋)\uFE0F?/u,EMOG=new RegExp(EMORE.source,'gu');
 const RINK={'rgb(154, 165, 161)':'#636d69','rgb(92, 207, 108)':'#2b8f3d','rgb(74, 168, 255)':'#1c6fc4','rgb(180, 125, 255)':'#7d44d6','rgb(255, 157, 58)':'#c9660a','rgb(255, 90, 90)':'#d6332d'};
 function rarInk(root){root.querySelectorAll('[style*="color"]').forEach(e=>{const d=RINK[e.style.color];if(!d)return;if(!e.closest('.sheet .body,.popw,.card,.rank,.fgres'))return;if(e.closest('.show,.en-boss,.gb-card,.cal-ft,.thain,.wpath,.dn-ban,.ev-ban,.scene,.btn,.chip,.fgres,canvas'))return;e.style.color=d;});}
-function emoIcons(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode())){if(EMORE.test(n.nodeValue)&&n.parentElement&&!n.parentElement.closest('canvas,script,style,textarea,input,select,option,.noico'))L.push(n);}
+function emoIcons(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode())){if(!n.parentElement||n.parentElement.closest('canvas,script,style,textarea,input,select,option,.noico'))continue;const text=n.nodeValue.replace(/⚡(?=\d)/g,'⚡ ');if(text!==n.nodeValue)n.nodeValue=text;if(EMORE.test(text))L.push(n);}
   L.forEach(n=>{const fr=document.createDocumentFragment();let last=0,m;const v=n.nodeValue;EMOG.lastIndex=0;while((m=EMOG.exec(v))){if(m.index>last)fr.appendChild(document.createTextNode(v.slice(last,m.index)));const im=document.createElement('img');im.className='emo';im.alt=m[0];im.src='img/'+EMO[m[1]]+'.webp';fr.appendChild(im);last=m.index+m[0].length;}
     if(last<v.length)fr.appendChild(document.createTextNode(v.slice(last)));n.parentNode.replaceChild(fr,n);});}
 {const M=document.getElementById('meta');let q=0;const run=()=>{q=0;mo2.disconnect();try{const v=document.getElementById('view');if(v&&!v.querySelector('.view-ib'))v.classList.remove('has-ib');infoView();avatarize(M);emoIcons(M);rarInk(M);}catch(e){}mo2.observe(M,{childList:true,subtree:true,characterData:true});};const mo2=new MutationObserver(()=>{if(!q){q=1;requestAnimationFrame(run);}});setTimeout(run,0);}
