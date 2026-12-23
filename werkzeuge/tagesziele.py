@@ -28,11 +28,14 @@ def pruefen(b, url, w, h):
     if w == 360:
         for i in range(3):
             pg.tap(f'.qlist [data-i="{i}"]')
+            pg.tap("#rewardDone")
         pg.tap('[data-ch="3"]')
+        pg.tap('#rewardDone')
     else:
         pg.evaluate("window.old=document.querySelector('#dayAll')")
         pg.tap('#dayAll')
         pg.evaluate('window.old.click()')
+        pg.tap('#rewardDone')
     # Noch im selben Menü, ohne Autosave oder Seitenwechsel.
     assert pg.evaluate("""() => {
         const s=JSON.parse(localStorage.be_meta_v1),i=initial;
@@ -48,6 +51,8 @@ def pruefen(b, url, w, h):
     assert '6 Aufgaben + 2 Truhen' in pg.inner_text('.dayCollect')
     pg.tap('#dayAll')
     assert not pg.locator('#dayAll').count()
+    assert pg.locator('#rewardModal [data-item=xp][data-count="375"]').count()==1
+    pg.tap('#rewardDone')
     pg.tap('.dayReceipt summary')
     assert 'Juwelen-Truhe' in pg.inner_text('.dayReceipt')
     assert '375 EP' in pg.inner_text('.dayReceipt')
