@@ -9,14 +9,16 @@ def test(pg,url):
     pg.tap('#tSkip')
     pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
     pg.evaluate("""()=>{const s=BEMETA.S;s.gold=10000;s.dia=1100;s.homeLayoutSet=true;s.fullHome=true;s.tab='home';BEMETA.render()}""")
-    pg.wait_for_function('document.querySelector("#rGold").textContent==="10.000"')
+    pg.wait_for_function('document.querySelector("#rGold").textContent==="10.000" && document.querySelector("#rDia").textContent==="1.100"')
     assert pg.inner_text('#rDia')=='1.100'
-    assert pg.is_visible('.trail .en-open') and pg.is_visible('.trail [data-m=ftue]')
+    assert not pg.locator('.trail .en-open').count() and pg.is_visible('.trail [data-m=ftue]')
     assert pg.evaluate("""()=>[...document.querySelectorAll('.trail button')].every(e=>{const s=getComputedStyle(e);return s.backgroundImage.includes('linear-gradient')&&s.color==='rgb(72, 43, 22)'&&e.getBoundingClientRect().height>=44})""")
+    pg.evaluate('BEMETA.MODALS.menu()')
     pg.tap('#moreHome')
-    assert pg.inner_text('#moreHome')=='Seitenleisten'
+    assert pg.get_attribute('#moreHome','aria-checked')=='true'
     pg.tap('#moreHome')
-    assert pg.inner_text('#moreHome')=='Kompakt'
+    assert pg.get_attribute('#moreHome','aria-checked')=='false'
+    pg.tap('#mx')
     pg.tap('.trail [data-m=ftue]')
     pg.tap('#mx')
     def modal(k):
@@ -49,7 +51,7 @@ def test(pg,url):
     modal('pass')
     for k,price in [('M','4,99 €'),('P','9,99 €'),('W','7,99 €')]:
         assert pg.inner_text(f'[data-buy={k}]')==price
-    assert pg.evaluate("""()=>{const e=document.querySelector('#mbody');e.scrollTop=e.scrollHeight;const daily=e.querySelector('[data-cl=W]').getBoundingClientRect();return daily.bottom<e.getBoundingClientRect().bottom&&parseFloat(getComputedStyle(e).paddingBottom)>=44}""")
+    assert pg.evaluate("""()=>{const e=document.querySelector('#mbody');e.scrollTop=e.scrollHeight;const daily=e.querySelector('[data-buy=W]').getBoundingClientRect();return !e.querySelector('[data-cl]')&&daily.bottom<e.getBoundingClientRect().bottom&&parseFloat(getComputedStyle(e).paddingBottom)>=44}""")
     pg.tap('[data-pt=s]')
     assert '5.000 Gold' in pg.inner_text('[data-sf="1"]')
     pg.tap('[data-pt=f]')

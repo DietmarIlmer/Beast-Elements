@@ -17,7 +17,7 @@ def pruefen(pg, url):
         const preview=()=>Array.from(document.querySelectorAll('.smithValues b'),b=>b.textContent);
         const verify=(values,name)=>{
             const st=stats();
-            const actual=[st.kk,st.atk,st.hp].map(n=>n.toLocaleString('de-DE',{maximumFractionDigits:2}));
+            const actual=[st.kk,st.atk,st.hp].map(n=>n.toLocaleString('de-DE',{maximumFractionDigits:0}));
             check(JSON.stringify(values)===JSON.stringify(actual),name);
         };
         s.tab='ausr';s.asub='ruest';s.stones=3;s.gold=2680;

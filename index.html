@@ -4,37 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Beast Elements</title>
+<meta name="theme-color" content="#103831">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Beast Elements">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/app-icon-192.png">
+<link rel="icon" type="image/png" href="img/app-icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="design-system.css">
+<link rel="stylesheet" href="sprint3-screens.css">
+<link rel="stylesheet" href="sprint4-juice.css">
 </head>
 <body>
 <div id="app" inert aria-hidden="true">
   <canvas id="c"></canvas>
   <div id="dmg"></div><div id="flash"></div>
   <div class="hud">
-    <div class="topbar"><span class="lvb"><small>Lv.</small><b id="lvl">1</b></span><div class="xpw"><div class="bar" id="xpb"><i id="xpi" style="width:0%"></i></div><span id="xpt"></span></div><span id="gold" class="goldp" aria-label="Baugold">🪙 0</span></div>
+    <div class="topbar"><span class="lvb"><small>Lv.</small><b id="lvl">1</b></span><div class="xpw"><div class="bar" id="xpb"><i id="xpi" style="width:0%"></i></div><span id="xpt"></span></div><span id="gold" class="goldp" aria-label="Baugold"><span data-game-icon="guild-coin"></span> 0</span></div>
     <div class="hrow">
-    <div class="lchips"><div class="chip" id="heroChip"><span class="ci">❤️</span><div class="bar"><i id="hpb" style="width:100%"></i></div></div><div class="chip" id="baseChip"><span class="ci">🏕️</span><div class="bar base"><i id="baseb" style="width:100%"></i></div></div><span class="chip kc" id="kills">0 besiegt</span><div id="sups3"></div></div>
+    <div class="lchips"><div class="chip" id="heroChip"><span class="ci"><span data-game-icon="heart"></span></span><div class="bar"><i id="hpb" style="width:100%"></i></div></div><div class="chip" id="baseChip"><span class="ci"><span data-game-icon="camp"></span></span><div class="bar base"><i id="baseb" style="width:100%"></i></div></div><span class="chip kc" id="kills">0 besiegt</span><div id="sups3"></div></div>
     <div class="wavep"><span class="disp" id="wave">Bauphase</span></div>
     <div class="tbtns">
-      <button class="tb" id="quitBtn" hidden>✕ Aufgeben</button>
+      <button class="tb" id="quitBtn" data-ui="danger" hidden>✕ Aufgeben</button>
       <button class="tb" id="spd" aria-label="Spieltempo: ×1">×1</button>
-      <button class="tb" id="autoBtn" hidden>🤖 Auto-Bau aus</button>
-      <button class="tb" id="bvBtn" hidden>📋 Bauvorlage</button>
-      <button class="tb" id="autoF" hidden>🎮 Auto-Kampf aus</button>
+      <button class="tb" id="autoBtn" hidden><span data-game-icon="robot"></span> Auto-Bau aus</button>
+      <button class="tb" id="bvBtn" hidden><span data-game-icon="clipboard"></span> Bauvorlage</button>
+      <button class="tb" id="autoF" hidden><span data-game-icon="controller"></span> Auto-Kampf aus</button>
       <details id="devMenu" hidden>
-        <summary class="tb">🔧 Dev</summary>
+        <summary class="tb"><span data-game-icon="wrench"></span> Dev</summary>
         <div id="devPanel">
           <div class="devTestOnly">
-            <button class="tb" id="look">🎨 Original</button>
-            <button class="tb" id="animBtn">🎬 Animationen</button>
-            <select class="tb" id="heroBtn" aria-label="Testheld"></select>
-            <button class="tb" id="staffBtn">🪄 Gewöhnlich</button>
-            <button class="tb" id="skinBtn">🎨 Kein Skin</button>
-            <button class="tb" id="elemBtn">⚡ Blitz</button>
-            <button class="tb" id="weltBtn">🗺️ Karte</button>
-            <button class="tb" id="labBtn">👾 Gegner-Test</button>
+            <button class="tb" id="look"><span data-game-icon="palette"></span> Original</button>
+            <button class="tb" id="animBtn"><span data-game-icon="film"></span> Animationen</button>
+            <details id="devHeroSelect" class="devHeroSelect"><summary class="tb" id="heroBtn" aria-label="Testheld auswählen">Held wählen</summary><div id="heroChoices" role="group" aria-label="Testhelden"></div></details>
+            <button class="tb" id="staffBtn"><span data-game-icon="magic-staff"></span> Gewöhnlich</button>
+            <button class="tb" id="skinBtn"><span data-game-icon="palette"></span> Kein Skin</button>
+            <button class="tb" id="elemBtn"><span data-game-icon="lightning"></span> Blitz</button>
+            <button class="tb" id="weltBtn"><span data-game-icon="map"></span> Karte</button>
+            <button class="tb" id="labBtn"><span data-game-icon="enemy"></span> Gegner-Test</button>
             <button class="tb" id="metaBtn">✕ Verlassen</button>
           </div>
           <div id="devAutomation"></div>
@@ -46,19 +57,19 @@
   <div id="slots"></div>
   <div id="anims"></div>
   <div id="lab"></div>
-  <div id="joy"><div id="knob"></div></div><div id="hint" hidden>👆 Irgendwo tippen und ziehen zum Laufen</div><div id="autoLbl">🎮 Auto-Kampf läuft …</div>
+  <div id="joy"><div id="knob"></div></div><div id="hint" hidden><span data-game-icon="pointer"></span> Irgendwo tippen und ziehen zum Laufen</div><div id="autoLbl"><span data-game-icon="controller"></span> Auto-Kampf läuft …</div>
   <div class="skills">
-    <button class="sk big" id="ult"><span class="g">⛈️</span> Gewitter<span class="cd" id="cdU"></span></button>
-    <button class="sk" id="sk1"><span class="g">⚡</span> Blitzkette<span class="cd" id="cd1"></span></button>
+    <button class="sk big" id="ult"><span class="g"><span data-game-icon="thunderstorm"></span></span> Gewitter<span class="cd" id="cdU"></span></button>
+    <button class="sk" id="sk1"><span class="g"><span data-game-icon="lightning"></span></span> Blitzkette<span class="cd" id="cd1"></span></button>
   </div>
   <div id="toast"></div>
-  <div id="lvup"><h3 id="lvT">Stufenaufstieg!</h3><div id="lvOwn"></div><div id="lvC"></div><button id="lvR">🎲 Neu würfeln</button></div>
+  <div id="lvup"><h3 id="lvT">Stufenaufstieg!</h3><div id="lvOwn"></div><div id="lvC"></div><button id="lvR"><span data-game-icon="dice"></span> Neu würfeln</button></div>
   <div id="near"></div>
-  <div id="fight"><p id="buildHint">Tippe auf einen freien Bauplatz, um ein Gebäude zu setzen.</p><button class="btn" id="fightB">⚔️ Kampf starten</button></div>
+  <div id="fight"><p id="buildHint">Tippe auf einen freien Bauplatz, um ein Gebäude zu setzen.</p><button class="btn" id="fightB"><span data-game-icon="swords"></span> Kampf starten</button></div>
   <div id="bau"><h3 id="bauT">Turm bauen</h3><div id="bauC" class="tgrid"></div><span id="bauG" style="font-size:13px;font-weight:800;color:var(--gold)"></span><button class="pill" id="bauX">Schließen</button></div>
-  <div id="bv"><h3>📋 Bauvorlage</h3><div style="font-size:12px;color:var(--muted);text-align:center;max-width:300px">Lege fest, welcher Turm auf welchen Turmplatz kommt und ob zuerst Wirtschaft (Minen, Lager) oder Türme ausgebaut werden. Der Auto-Bau baut in jeder Bauphase danach und startet dann den Kampf.</div><div id="bvC" class="tgrid"></div><button class="pill" id="bvP"></button><button class="pill" id="bvA"></button><button class="pill" id="bvX">Fertig</button></div>
+  <div id="bv"><h3><span data-game-icon="clipboard"></span> Bauvorlage</h3><div style="font-size:12px;color:var(--muted);text-align:center;max-width:300px">Lege fest, welcher Turm auf welchen Turmplatz kommt und ob zuerst Wirtschaft (Minen, Lager) oder Türme ausgebaut werden. Der Auto-Bau baut in jeder Bauphase danach und startet dann den Kampf.</div><div id="bvC" class="tgrid"></div><button class="pill" id="bvP"></button><button class="pill" id="bvA"></button><button class="pill" id="bvX">Fertig</button></div>
   <div id="over"><div class="box"><h2 class="disp" id="ovT">Sieg!</h2><div id="ovStars"></div><div id="ovS" style="font-size:14px"></div><div id="ovB"></div></div></div>
-  <div id="home"><h1>Beast <br>Elements</h1><button class="btn" id="playBtn">▶ Spielen</button><button class="tb" id="testExit" hidden>✕ Verlassen</button></div>
+  <div id="home"><h1>Beast <br>Elements</h1><button class="btn" id="playBtn"><span data-game-icon="play"></span> Spielen</button><button class="tb" id="testExit" hidden>✕ Verlassen</button></div>
   <div id="map"></div>
   <div id="load"><b class="disp" style="font-size:22px">Beast Elements</b><div class="bar" id="loadProgress" role="progressbar" aria-label="3D-Welt laden" aria-valuemin="0" aria-valuemax="100"><i id="lp"></i></div><span style="font-size:12px;color:var(--muted)" id="lt" role="status">3D-Welt wird geladen …</span></div>
 </div>
@@ -73,8 +84,8 @@
         <span class="chip"><img class="rico" src="img/i_gem.webp" alt=""><span class="num" id="rDia">0</span><button class="plus" data-plus="dia" aria-label="Diamanten holen">+</button></span>
       </div>
       <div class="res-row">
-        <button class="chip fbtn" id="topFr" aria-label="Freunde"><img class="ii" src="img/i_friends.webp" alt=""></button>
-        <button class="chip fbtn" id="topPost" aria-label="Postfach" style="position:relative"><img class="ii" src="img/i_mail.webp" alt=""><i class="dot" style="width:9px;height:9px;top:-2px;right:-2px"></i></button>
+        <button class="chip fbtn" id="topFr" aria-label="Freunde"><img class="ii" src="img/i_friends.webp" alt=""><span>Freunde</span></button>
+        <button class="chip fbtn" id="topPost" aria-label="Postfach" style="position:relative"><img class="ii" src="img/i_mail.webp" alt=""><span>Post</span><i class="dot" hidden style="width:9px;height:9px;top:-2px;right:-2px"></i></button>
         <span class="chip"><img class="rico" src="img/i_energy.webp" alt=""><span class="num" id="rSta">–</span><button class="plus" data-plus="sta" aria-label="Ausdauer kaufen">+</button></span>
       </div>
     </div>
@@ -102,18 +113,18 @@
         <div class="sups" id="hSups"></div>
       </div>
       <div class="rt">
-        <button class="tog" id="bExit">✕ Aufgeben</button>
+        <button class="tog" id="bExit" data-ui="danger">✕ Aufgeben</button>
         <button class="tog" id="bAuto" hidden>Auto-Kampf aus</button>
         <button class="tog" id="bSpeed">×1</button>
       </div>
     </div>
     <div class="skills" id="skillBtns">
-      <button class="sk ult" id="sUlt"><span class="g">⛈️</span> <span id="sUltN">Superangriff</span><i class="cdv" id="pcdU"></i></button>
-      <button class="sk" id="sOne"><span class="g">⚡</span> <span id="sOneN">Spezialfähigkeit</span><i class="cdv" id="pcd1"></i></button>
+      <button class="sk ult" id="sUlt"><span class="g"><span data-game-icon="thunderstorm"></span></span> <span id="sUltN">Superangriff</span><i class="cdv" id="pcdU"></i></button>
+      <button class="sk" id="sOne"><span class="g"><span data-game-icon="lightning"></span></span> <span id="sOneN">Spezialfähigkeit</span><i class="cdv" id="pcd1"></i></button>
     </div>
     <div class="bpanel" id="bPanel">
       <p id="bHint">Tippe auf einen freien Bauplatz, um ein Gebäude zu setzen.</p>
-      <button class="btn" id="bStart">⚔️ Kampf starten</button>
+      <button class="btn" id="bStart"><span data-game-icon="swords"></span> Kampf starten</button>
     </div>
     <div id="bOver"></div>
   </div>
@@ -138,6 +149,8 @@
 
 </div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script src="js/game-icons.js"></script>
+<script src="js/reward-ui.js"></script>
 <script src="js/modell-lader.js"></script>
 <script type="module" src="js/kampf3d.js"></script>
 <script src="js/menues.js"></script>
