@@ -64,12 +64,12 @@
     const burst=make('div','s4-sunburst');burst.setAttribute('aria-hidden','true');root.append(burst);
     const rail=make('div','s4-reward-rail');rail.setAttribute('aria-label','Ressourcenstand');const rails=new Map();
     for(const item of items){if(!item.currency||!Number.isFinite(item.total)||rails.has(item.currency))continue;
-      const p=make('div','s4-reward-balance');p.dataset.balance=item.currency;p.append(art(item,23));const txt=make('div');txt.append(make('small','',item.balanceLabel||item.label),make('strong','s4-counter',fmt(item.total-item.count)));p.append(txt);rail.append(p);rails.set(item.currency,{p,num:txt.lastChild,item});}
+      const p=make('div','s4-reward-balance');p.dataset.balance=item.currency;p.append(art(item,23));const txt=make('div');txt.append(make('small','',item.balanceLabel||counted(item.label,item.total)),make('strong','s4-counter',fmt(item.total-item.count)));p.append(txt);rail.append(p);rails.set(item.currency,{p,num:txt.lastChild,item});}
     if(rails.size)root.append(rail);
     const header=make('header','s4-reward-head');header.append(art({icon:options.emblem||'treasure-chest'},80));const h=make('h2','',options.title||'Belohnung erhalten');h.id='rewardTitle';header.append(h);if(options.subtitle)header.append(make('p','',options.subtitle));root.append(header);
     const body=make('div','s4-reward-scroll');const cards=make('div','s4-reward-grid');const cardsFor=[];
     items.forEach((item,i)=>{const r=RAR[item.rarity]||RAR.common,card=make('article','s4-reward-card');card.dataset.item=item.id||item.icon;card.dataset.count=String(item.count);card.dataset.rarity=item.rarity||'common';card.style.setProperty('--reward-rarity',r[1]);card.style.setProperty('--wait',Math.min(i,8)*45+'ms');
-      card.append(art(item,53),make('b','s4-reward-quantity','+'+fmt(item.count)),make('strong','s4-reward-label',item.label),make('small','s4-reward-rarity',r[0]));cards.append(card);cardsFor.push([item,card]);});
+      card.append(art(item,53),make('b','s4-reward-quantity','+'+fmt(item.count)),make('strong','s4-reward-label',counted(item.label,item.count)),make('small','s4-reward-rarity',r[0]));cards.append(card);cardsFor.push([item,card]);});
     body.append(cards);root.append(body);
     const footer=make('footer','s4-reward-actions');const finish=make('button','btn gold',options.doneLabel||'Weiter');finish.id=options.doneId||'rewardDone';finish.type='button';finish.disabled=true;footer.append(finish);
     for(const action of options.actions||[]){const b=make('button','btn blue',action.label);b.id=action.id;b.disabled=true;b.onclick=e=>{e.stopPropagation();if(!a.ready)return;remove(false);action.run();};footer.append(b);}
@@ -88,5 +88,15 @@
     window.triggerHaptic('success');window.SoundManager?.play(options.sound||'reward');return true;
   }
   function transition(el){if(!el||reduced())return;el.querySelector(':scope>.s4-curtain')?.remove();const d=make('div','s4-curtain');d.setAttribute('aria-hidden','true');el.append(d);d.addEventListener('animationend',()=>d.remove(),{once:true});setTimeout(()=>d.remove(),250);}
-  window.RewardModal={show,cancel:()=>remove(false),get open(){return !!active;},transition};
+  const singular={
+    Schmiedehämmer:'Schmiedehammer',Schmiedesteine:'Schmiedestein',Diamanten:'Diamant',
+    Spitzhacken:'Spitzhacke',Bomben:'Bombe',Glücksmarken:'Glücksmarke',Elementkerne:'Elementkern',
+    Tiefenkristalle:'Tiefenkristall',Heldenrufe:'Heldenruf',Münzen:'Münze',Funken:'Funke',Versuche:'Versuch',
+    Fragmente:'Fragment',Tickets:'Ticket',Truhen:'Truhe',Hämmer:'Hammer'
+  };
+  function counted(label,count){
+    if(count!==1)return label.replace(/-Truhe$/, '-Truhen');
+    return label.replace(/[^\s-]+(?= \(|$)/u,w=>singular[w]||w.replace(/münzen$/,'münze'));
+  }
+  window.RewardModal={counted,show,cancel:()=>remove(false),get open(){return !!active;},transition};
 })();

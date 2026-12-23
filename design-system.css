@@ -1,24 +1,24 @@
-/* Beast Elements — shared Jungle / Parchment / Wood / Gold design system.
+/* Beast Elements — shared Emerald / Gold design system.
    Loaded after the original layout stylesheet. Art-directed screens keep
    their existing illustrations and masks; these are component/material tokens. */
 :root{
-  --be-ink:#3b2518;--be-ink-soft:#69492e;--be-cream:#fff1d2;
+  --be-ink:#f7f2e4;--be-ink-soft:#b8cfc5;--be-cream:#f7f2e4;
   --be-pine-deep:#0a2525;--be-pine:#123e35;--be-pine-hi:#295a48;
   --be-slate:#151c30;--be-slate-hi:#353a50;--be-slate-ink:#f6eed5;
   --be-brass:#e9bd73;--be-brass-dark:#996330;--be-wood:#583923;--be-wood-deep:#2e2119;
-  --be-paper-top:#fff8df;--be-paper-mid:#f1ddaf;--be-paper-base:#d4ad73;
-  --be-paper:linear-gradient(150deg,var(--be-paper-top),var(--be-paper-mid) 80%,#eacb95);
+  --be-paper-top:#1d3c35;--be-paper-mid:#17322c;--be-paper-base:#0f2420;
+  --be-paper:linear-gradient(150deg,var(--be-paper-top),var(--be-paper-mid) 80%,var(--be-paper-base));
   --be-dark:linear-gradient(155deg,var(--be-slate-hi),var(--be-slate) 85%);
   --be-jungle:linear-gradient(180deg,var(--be-pine-hi),var(--be-pine) 52%,var(--be-pine-deep));
   --be-wood-grain:linear-gradient(160deg,#9f7243,#6d482b 50%,#442e21);
-  --be-frame-paper:inset 0 1px 0 #fffef4,inset 0 0 0 2px #fff3d4b8,0 2px 0 #a97a40,0 5px 9px #39220f31;
+  --be-frame-paper:var(--be-frame-dark);
   --be-frame-dark:inset 0 1px 0 #fde4aa36,inset 0 0 0 1px #e6bc733b,0 2px 0 #0b1518,0 5px 12px #07171955;
   --be-edge:0 2px 0 var(--be-brass),0 4px 0 var(--be-wood-deep),0 7px 12px #160f0c44;
   --be-radius:15px;--be-card-radius:13px;
   --be-touch:44px;
-  --be-gold-top:#fff4ac;--be-gold-mid:#efc34e;--be-gold-end:#c18422;--be-gold-edge:#885019;--be-gold-ink:#432711;
-  --be-green-top:#9ee4a7;--be-green-mid:#4fb679;--be-green-end:#24704e;--be-green-edge:#174635;--be-green-ink:#12392c;
-  --be-neutral-top:#f6deb0;--be-neutral-mid:#c79b65;--be-neutral-end:#a46f43;--be-neutral-edge:#684326;--be-neutral-ink:#3b2416;
+  --be-gold-top:#fff4ac;--be-gold-mid:#efc34e;--be-gold-end:#e3a739;--be-gold-edge:#885019;--be-gold-ink:#2a1805;
+  --be-green-top:#16805e;--be-green-mid:#116448;--be-green-end:#094434;--be-green-edge:#174635;--be-green-ink:#fff;
+  --be-neutral-top:#375f54;--be-neutral-mid:#245046;--be-neutral-end:#14362f;--be-neutral-edge:#684326;--be-neutral-ink:#f7f2e4;
   --be-danger-top:#b96150;--be-danger-mid:#a33f37;--be-danger-end:#6b242c;--be-danger-edge:#5b252a;--be-danger-ink:#fff5da;
   --be-focus:#7cf1c9;
 }
@@ -120,7 +120,7 @@
 #meta #phone :is(#nav .tab,.scr-tabs button) .g :is(img,.game-icon){--gi-size:29px;width:29px!important;height:29px!important;object-fit:contain}
 #meta #phone :is(#nav .tab.on,.scr-tabs button.on){
   background:linear-gradient(#fbe2a1,#d9a64d)!important;border-color:#eac07a!important;
-  box-shadow:inset 0 1px 0 #fff8cc,0 2px 0 var(--be-gold-edge)!important;color:var(--be-ink)!important;text-shadow:none!important
+  box-shadow:inset 0 1px 0 #fff8cc,0 2px 0 var(--be-gold-edge)!important;color:var(--be-gold-ink)!important;text-shadow:none!important
 }
 #meta #phone :is(#nav .tab.on,.scr-tabs button.on) .g{
   background:linear-gradient(#fff4c4,#e7bd60)!important;box-shadow:inset 0 1px 0 #fff,0 1px 0 #a36a2d!important
@@ -130,7 +130,7 @@
   box-shadow:inset 0 1px 0 #fee8b744,0 2px 0 var(--be-wood-deep)!important;border-radius:12px!important
 }
 #meta #phone :is(.seg,.bookTabs) button.on{
-  background:linear-gradient(var(--be-gold-top),var(--be-gold-mid))!important;color:var(--be-ink)!important;
+  background:linear-gradient(var(--be-gold-top),var(--be-gold-mid))!important;color:var(--be-gold-ink)!important;
   box-shadow:inset 0 1px 0 #fff6cf,0 1px 0 var(--be-gold-edge)!important
 }
 #meta #phone :is(.seg,.bookTabs) button{min-height:var(--be-touch);border-radius:9px}
@@ -212,3 +212,159 @@
 }
 #meta .sheet .body:has(.fd-h) .skillPower{color:#a5e8ca}
 #meta .sheet .body:has(.fd-h) .fd-list .fd-r.sp .fd-t b{color:#ffdc91}
+
+/* Material und Kontrast für sämtliche Menüflächen. Die Ebene gibt diesen
+   Farbregeln Vorrang vor den historischen !important-Regeln in stil.css. */
+:root{
+  --forest:radial-gradient(ellipse at 38% 0%,#1b4137 0%,#16332d 28%,#0f2420 92%);
+  --be-surface:linear-gradient(155deg,#1d3c35,#17322c 75%);
+  --rim:rgba(229,184,91,.35);
+  --lift:inset 0 1px 0 #faffea12,0 3px 7px #040e0c52;
+  --prize:#ffd466;
+}
+@layer emerald {
+  #meta :is(.view:not([data-tab=home]),.sheet,.screen,.popw,.ocard,.infoDialog,.pop-b,.sheet .body,.scr-body){
+    --ink:var(--be-ink)!important;--muted:var(--be-ink-soft)!important;--gold:var(--prize)!important;
+    color:var(--be-ink)!important
+  }
+  #meta :is(.view[data-tab=ausr],.view[data-tab=shop],.sheet .body:not(.heroClearing):not(:has(.scene,.s3-scene,.thain,#modiv)),.screen .scr-body,.popw,.pop-b,.infoDialog,.ocard){
+    background:var(--forest)!important;box-shadow:var(--lift)!important;border-color:var(--rim)!important
+  }
+  #meta :is(.sheet,.screen,.view,.pop-b,.ocard) :is(.card,.q,.rank,.wishList,.vcard,.act,.item,.mail-it,.firstGoals>div,.up,.coll-it,.fcard,.stat,.ms,.fantasySwitch,.audioToggle,.guild-shop-note,.tile:not(.ev-ban),.smithSockets,.smithInventory,.dayCollect,.formSelect button,.en-mv>div,.fg-cmp>div,.bag-it,.gem,.cslot,.cd-set,.wishSlot,.hcard,.bookTier,.pf-card,.pf-st>div,.mine-balance,.skt,.zc-t,.smithPanel,.smithSockets,.chap,.en-c,.en-w button,.bk-grid>div,.fres>div,.bonusChoice,.slot-it){
+    background:var(--be-surface)!important;border:1px solid var(--rim)!important;box-shadow:var(--lift)!important;
+    color:var(--be-ink)!important;text-shadow:none!important;border-radius:13px
+  }
+  #meta :is(.view:not([data-tab=home]),.sheet,.scr-body,.pop-b,.ocard,.infoDialog) :is(h1,h2,h3,h4,b,strong,summary,label,.disp,.sec,.q-tx,.row,.stat,.stack,.grow,.shopAmount){
+    color:var(--be-ink)!important;text-shadow:none!important;-webkit-text-stroke:0!important
+  }
+  #meta :is(.view,.sheet,.scr-body,.pop-b,.ocard,.infoDialog) :is(small,.muted,.sm,p,.q-rw,.switchState){
+    color:var(--be-ink-soft)!important;text-shadow:none!important
+  }
+  #meta :is(.view,.sheet,.scr-body,.pop-b,.ocard) :is(.num,.q-rw span,.act-rw b,.stars,.stat b,.price,.cost,.sec,.q-btn.ok){
+    color:var(--prize)!important
+  }
+  #meta :is(.seg,.bookTabs,.scr-tabs) button{
+    color:var(--be-ink-soft)!important;background:transparent!important;text-shadow:none!important
+  }
+  #meta :is(.seg,.bookTabs,.scr-tabs) button.on{
+    background:var(--menu-gold)!important;color:var(--be-gold-ink)!important
+  }
+  #meta #phone :is(.btn,.zbtn,button.q-btn):where(:not(#enter,#pickGo)){
+    background:linear-gradient(var(--be-action-top),var(--be-action-mid) 53%,var(--be-action-end))!important;
+    color:var(--be-action-ink)!important;text-shadow:none!important;border-color:var(--be-action-edge)!important;
+    -webkit-text-stroke:0!important
+  }
+  #meta #phone :is(.btn.blue,.zbtn.blue,[data-ui=secondary],.q-btn.go){
+    background:linear-gradient(#16795b,#0d503e)!important;color:#fff!important;
+    text-shadow:0 1px 2px #001e18!important;border-color:#509677!important;box-shadow:inset 0 1px #ffffff28,0 3px #072f24!important
+  }
+  #meta #phone :is(.btn.gold,.zbtn.gold,button.q-btn.gold,[data-ui=primary],:where(#enter,#pickGo)):not(:disabled){
+    color:var(--be-gold-ink)!important;text-shadow:none!important;-webkit-text-stroke:0!important
+  }
+  #meta #phone :is(.btn,.zbtn,button.q-btn):disabled{
+    filter:none!important;
+    background:linear-gradient(#344e46,#243c36)!important;color:#bfd0c9!important;opacity:1!important;
+    border-color:#60716c!important;box-shadow:0 2px #081c16!important;text-shadow:none!important
+  }
+  #meta #phone :is(.btn,.zbtn,button.q-btn,.seg button,.bookTabs button,.scr-tabs button) :is(b,small,span,strong,div){
+    color:inherit!important;text-shadow:inherit!important;-webkit-text-stroke:0!important
+  }
+}
+@layer emerald {
+  #meta :is(.sheet,.screen,.popw,.view:not([data-tab=home]),.ocard){
+    --panel:#17322c!important;--panel-hi:#1d3c35!important;--line:var(--rim)!important
+  }
+  #meta #phone :is(.act-rw,.act-rw span,.matchup,.trace,.practice,.en-mv>div,.formSelect button,.fg-cmp>div,.fcard span,.hcard span,.bookSummary span,.bookNext,.bookGallery small,.cslot span,.gem span,.cd-set,.smithSockets,.bookCount,.q-tx,.q-btn.ok,.mine-balance,.stat span,.stat,.wishSlot span,.hero-ev,.ms,.tag,.bookTier span,.pf-card,.pf-st>div,.skt,.bookTier,.bk-grid>div,.skt span,.up span,.item span,.zc-t span,.mail-tx,.fres>div,.act-h,.q,.smithInventory,.en-c,.rank span,.tile span){
+    color:var(--be-ink-soft)!important;text-shadow:none!important;-webkit-text-stroke:0!important
+  }
+  #meta #phone :is(.bookLoot b,.bookTier b,.q-rw span,.bookTier .num,.gem .num,.rank .num,.hcard .stars,.fcard .stars,.wishPlus,.mine-balance b,.act-rw b,.skt .num,.tag.num,.tile .num){
+    color:var(--prize)!important
+  }
+  #meta #phone :is(.bookTier.ready,.wishSlot.selected,.coll-it.on,.formSelect [aria-pressed=true],.q.rd,.ms.ready,.chap.cur,.gem.selected){
+    border-color:#e5b85b!important;box-shadow:inset 0 1px 5px #ffcf6528,0 2px 6px #030e0c88!important
+  }
+  #meta #phone :is(.fcard,.cslot,.hcard,.coll-it,.wishSlot,.skt,.gem,.up,.ms,.bookTier,.chap,.q,.rank,.tile,.stat,.smithPanel,.item){
+    --ink:var(--be-ink)!important;--muted:var(--be-ink-soft)!important
+  }
+  #meta #phone :is(.hcard.off,.fcard.off,.cslot.locked,.q.cl,.coll-it.lock,.up[style*="opacity"],.ms:disabled,.chap.lock){
+    opacity:1!important;filter:none!important
+  }
+  #meta #phone :is(.hcard.off,.fcard.off,.cslot.locked,.coll-it.lock,.ms:disabled) img{filter:saturate(.45) brightness(.8)!important}
+  #meta #phone :is(.tag:not(.ftuetag),.staminaTimer,.row:has([data-el]) + .sm,.pct,.bookPortrait,.goalBar,.bookTitle,.act-bar,.bar.gold,.mine-mode,.q-rw .tag,.skt.empty,.stat,.smithSockets,.bookLoot,.s3-note,.q-btn.ok){
+    background:#0b241f!important;border-color:var(--rim)!important;box-shadow:inset 0 1px 2px #07151185!important;color:#cce9d9!important
+  }
+  #meta #phone .tag{font-weight:800}
+  #meta #phone .goalBar>i{background:linear-gradient(90deg,#198764,#5cd9a2)!important}
+  #meta #phone .act-rw{font-size:12px;line-height:1.45}
+  #meta #phone .dayCollect{background:#102e27!important;padding:8px;gap:6px}
+  #meta #phone .dayCollect>span{color:var(--be-ink)!important}
+  #meta #phone .act-ch span{background:#133029!important;color:#ffdc81!important}
+  #meta #phone .bookTabs button.on small,#meta #phone .scr-tabs button.on span{color:var(--be-gold-ink)!important}
+  #meta #phone .bn .zbtn small{background:#0002!important;color:inherit!important}
+  #meta #phone .bn .zbtn[data-low]{filter:none!important}
+  #meta #phone .bn .zbtn[data-low] small{background:#591921!important;color:#fff4ea!important}
+  #meta #phone :is(.q-btn,.btn,.zbtn):disabled :is(b,small,span){color:inherit!important}
+  #meta #phone .formSelect [aria-pressed=true]{background:#10533e!important;color:var(--prize)!important}
+  #meta #phone :is(.practice,.trace,.matchup){font-size:13px;line-height:1.35}
+  #meta #phone .bookSummary>div>span{display:block;line-height:1.35;font-size:12px}
+  #meta #phone .stat{padding:9px;border-radius:10px}
+  #meta #phone .t-ma.num{color:#2a1805!important}
+  #meta #phone .ms{padding:6px;min-width:92px}
+  #meta #phone .ms:not(:disabled){border-color:#e5b85b!important}
+  #meta #phone .hero-ev.thunderForge{
+    background:radial-gradient(ellipse at 50% 4%,#7f633b55,transparent 58%),var(--be-surface)!important;
+    border:1px solid #e5b85b99!important;box-shadow:var(--lift)!important
+  }
+  #meta #phone .hero-ev.thunderForge>.disp{color:var(--prize)!important}
+  #meta #phone .hero-ev.thunderForge .game-icon{width:72px!important;height:72px!important}
+  #meta #phone .s4-reward-quantity{color:var(--prize)!important}
+  #meta #phone .s4-reward-label{color:var(--be-ink)!important}
+  #meta #phone .s4-reward-card small{font-size:11px;color:var(--be-ink-soft)}
+  #meta #phone .s4-reward-actions .btn.gold:not(:disabled){background:var(--menu-gold)!important;color:var(--be-gold-ink)!important}
+  #meta #phone .s4-reward-actions .btn:disabled{color:#d5e5de!important}
+  #meta #phone .s4-reward-actions small{color:var(--be-ink-soft)}
+  #meta #phone .smithPanel .btn:not(.blue):not(.red):not(:disabled){color:var(--be-gold-ink)!important}
+  #meta #phone :is(.slot,.stat,.card,.bookTier,.gem,.hcard,.fcard,.cslot,.up,.coll-it,.rank,.q) :is(.muted,.sm,small):not(button,.num,.q-btn){font-size:clamp(12px,3.2vw,14px);line-height:1.3}
+
+  #meta #phone :is(.slot,.stat,.bookTier,.gem,.wishSlot,.hcard,.fcard,.cslot,.up,.coll-it,.rank) small{font-size:max(11px,.8em);line-height:1.28}
+  #meta #phone .off-rw>div{background:var(--be-surface)!important;border:1px solid var(--rim);box-shadow:var(--lift)!important;color:var(--prize)!important}
+  #meta #phone .view:is([data-tab=fa],[data-tab=zieh]){background:var(--forest)!important}
+  #meta #phone :is(.sheet,.pop-b,.view,.screen) :is(input:not([type=range]),select,textarea){
+    background:#0a201d!important;color:var(--be-ink)!important;border:1px solid var(--rim)!important
+  }
+}
+
+@layer emerald {
+  #meta #phone .game-icon[data-icon=thunderstorm] {
+    filter:drop-shadow(0 0 4px #52efff) drop-shadow(0 0 10px #317aff99)!important;
+  }
+  #meta #phone .callPack{display:grid;place-items:center;width:50px;height:50px}
+  #meta #phone .callPack img{grid-area:1/1}
+  #meta #phone .callPack img:first-child:not(:only-child){transform:translate(-6px,-4px) rotate(-17deg)}
+  #meta #phone .callPack img:nth-child(2){transform:translate(5px,-2px) rotate(15deg)}
+  #meta #phone .callPack img:nth-child(3){transform:translateY(6px)}
+  #meta #phone #lookBody [data-style=cost]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #meta #phone #lookBody [data-style=cost] .coll-it{
+    --rc:#dfb663!important;background:linear-gradient(#1d3c35,#17322c)!important;
+    box-shadow:inset 0 0 0 1px #e5b85b59,0 3px 6px #0004!important;
+  }
+  #meta #phone #lookBody [data-style=cost] .coll-it.on{outline:2px solid #ffd466}
+  #meta #phone #lookBody [data-style=cost] .coll-ic,
+  #meta #phone #lookBody [data-style=cost] .coll-ic img{background:transparent!important;box-shadow:none!important}
+  #meta #phone #lookBody .coll-it b{overflow-wrap:normal!important;word-break:normal!important;font-size:13px!important}
+  #meta #phone :is(#call,#comps) .cslot .muted{
+    display:block!important;white-space:normal!important;overflow:visible!important;
+    line-height:1.28!important;font-size:11px!important;max-width:100%;
+  }
+  #meta #phone #buyK{
+    width:100%;max-width:100%;min-width:0;box-sizing:border-box;white-space:normal!important;
+    padding:9px 5px!important;height:auto!important;line-height:1.4!important;
+  }
+  #meta #phone :is(#go,#campFight,#tFight).btn{
+    color:#2a1805!important;text-shadow:none!important;font-size:18px!important;
+    min-height:46px;background:linear-gradient(#ffe797,#ffc443)!important;
+  }
+  #meta #phone #view:has(>.mainBar){scroll-padding-top:calc(68px + env(safe-area-inset-top))}
+  #meta #phone #view>.mainBar{top:0!important}
+  #meta #phone .dot[hidden]{display:none!important}
+}
