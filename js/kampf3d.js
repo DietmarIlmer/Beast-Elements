@@ -577,12 +577,32 @@ function teleGeo(o){if(o.k==='circ')return new THREE.CircleGeometry(o.r,36);if(o
     return new THREE.ShapeGeometry(path,10);
   }
   if(o.k==='cone')return new THREE.CircleGeometry(o.r,22,Math.PI/2-o.half,o.half*2);const g=new THREE.PlaneGeometry(o.w,o.l);g.translate(0,o.l/2,0);return g;}
+// Der Sonnenstrahl kündigt seine Bewegung als ruhigen Bodenpfeil an.
+// Die helle Linie zeigt die Richtung, die gefüllte Warnfläche den ersten Strahl.
+function sweepCue(o){
+  const a=o.sweep,dir=Math.sign(a),r=5.8,tail=a-dir*.14;
+  const g=new THREE.Group();g.position.y=.04;
+  const tip=(angle,R)=>[Math.sin(angle)*R,0,Math.cos(angle)*R];
+  // Dunkle Kontur, damit der Pfeil auch auf dem hellen Tempelboden lesbar ist.
+  for(const [width,col,order] of [[.28,0x77331a,2],[.145,0xfff0a8,3]]){
+    const outline=order===2;
+    const arc=new THREE.Mesh(new THREE.RingGeometry(r-width,r+width,32,1,
+      Math.PI/2-Math.max(0,tail),Math.abs(tail)),TMAT(col,.95));
+    arc.rotation.x=Math.PI/2;arc.renderOrder=order;g.add(arc);
+    const geo=new THREE.BufferGeometry(),back=tail-dir*(outline?.05:.025),size=outline?.6:.48;
+    geo.setAttribute('position',new THREE.Float32BufferAttribute([
+      ...tip(a+(outline?dir*.025:0),r),...tip(back,r-size),...tip(back,r+size)
+    ],3));
+    const arrow=new THREE.Mesh(geo,TMAT(col,.95));arrow.renderOrder=order;g.add(arrow);
+  }
+  o.g.add(g);o.sweepCue=g;
+}
 function tele(o){o.T=o.T||1;o.t=o.T;o.a=o.a||0;o.p=o.p.clone();o.p.y=0;const c=o.col||0xff3b3b;
   const g=new THREE.Group();g.position.set(o.p.x,.07,o.p.z);g.rotation.y=o.a;const geo=teleGeo(o);
   const base=new THREE.Mesh(geo,TMAT(c,.17));base.rotation.x=Math.PI/2;const fill=new THREE.Mesh(geo,TMAT(c,.3));fill.rotation.x=Math.PI/2;fill.position.y=.012;
   const edge=new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),new THREE.LineBasicMaterial({color:o.edge||0xffc0b0,transparent:true,opacity:.95,fog:false}));edge.rotation.x=Math.PI/2;edge.position.y=.024;
   g.add(base,fill,edge);scene.add(g);o.g=g;o.fill=fill;o.base=base;o.eg=edge;if(o.auto==null)o.auto=Math.random()<.85;o.rx=o.rx??rnd(.1,.26);
-  if(o.k==='charge')aimCharge(o);teles.push(o);teleFill(o,0);if(!o.quiet)SX('warn');return o;}
+  if(o.k==='charge')aimCharge(o);if(o.sweep)sweepCue(o);teles.push(o);teleFill(o,0);if(!o.quiet)SX('warn');return o;}
 function aimCharge(o){
   o.path=chargeLen(o.p,o.a);
   const delta=o.path.L-o.l;
@@ -606,14 +626,22 @@ function teleFill(o,k){
   else if(o.k!=='donut')f.scale.set(k,k,1);
   f.material.opacity=o.k==='donut'?.06+k*.42:.2+k*.3;
 }
+function rectIn(dx,dz,a,w,l,m){
+  const f=dx*Math.sin(a)+dz*Math.cos(a),r=dx*Math.cos(a)-dz*Math.sin(a);
+  return f>-m&&f<l+m&&Math.abs(r)<w/2+m;
+}
 function teleIn(o,x,z,m=0){const dx=x-o.p.x,dz=z-o.p.z,d=Math.hypot(dx,dz);if(o.k==='circ')return d<o.r+m;if(o.k==='donut')return d<o.r+m&&d>o.r2-m;
   if(o.k==='charge'){
     const along=dx*Math.sin(o.a)+dz*Math.cos(o.a);
     const side=dx*Math.cos(o.a)-dz*Math.sin(o.a);
     return Math.hypot(side,Math.max(0,-along,along-o.l))<o.r+m;
   }
-  if(o.k==='rect'){const f=dx*Math.sin(o.a)+dz*Math.cos(o.a),r=dx*Math.cos(o.a)-dz*Math.sin(o.a);return f>-m&&f<o.l+m&&Math.abs(r)<o.w/2+m;}
-  if(d>o.r+m)return false;if(d<.7)return true;let da=Math.atan2(dx,dz)-o.a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<o.half+m/Math.max(d,1);}
+  if(o.k==='rect')return rectIn(dx,dz,o.a,o.w,o.l,m);
+  // Ein Kegel trifft nicht hinter dem Boss. Nur der optionale
+  // Sicherheitsabstand darf um seine Spitze und Kante herumreichen.
+  if(d>o.r+m)return false;if(d<=m)return true;
+  let da=Math.atan2(dx,dz)-o.a;da=Math.atan2(Math.sin(da),Math.cos(da));
+  return Math.abs(da)<o.half+Math.asin(Math.min(1,m/d));}
 function teleEnd(o){scene.remove(o.g);o.g.traverse(m=>{m.geometry&&m.geometry.dispose();m.material&&m.material.dispose();});}
 function telesUpdate(dt,hp){for(let i=teles.length-1;i>=0;i--){const o=teles[i];if(o.src&&o.src.hp<=0){teleEnd(o);teles.splice(i,1);continue;}
     o.t-=dt;const k=1-o.t/o.T;
@@ -743,10 +771,17 @@ function devil(e,from){const g=new THREE.Group();const S=[];for(let i=0;i<3;i++)
       const ta=Math.atan2(hp.x-P.x,hp.z-P.z);let da=ta-va;da=Math.atan2(Math.sin(da),Math.cos(da));va+=da*Math.min(1,dt*1.6);P.x+=Math.sin(va)*2.5*dt;P.z+=Math.cos(va)*2.5*dt;fieldFix(P,.4);
       if(Math.random()<dt*10)emit(P.clone().setY(.2),{n:1,col:[0xc9a26a,0xd6c288],spd:1.5,life:.5,size:.5,end:1.6,add:false,op:.7,drag:3,lift:.6});
       if(hero.dead<=0&&h.T-h.t>.6&&Math.hypot(hp.x-P.x,hp.z-P.z)<1.25){hurtHero(bossD(.6));pushHero(P,17);ring(P,2.4,0xd8fff0);SX('wind');kick(.35);return false;}}});}
-function beam(e,a0,om,D){const L=18,W=1.5,g=new THREE.Group(),P=e.g.position.clone();g.position.set(P.x,.12,P.z);g.rotation.y=a0;
+function beam(e,a0,om,D,P){const L=18,W=1.5,g=new THREE.Group();g.position.set(P.x,.12,P.z);g.rotation.y=a0;
   const mk=(w,c,o)=>{const ge=new THREE.PlaneGeometry(w,L);ge.translate(0,L/2,0);const m=new THREE.Mesh(ge,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}));m.rotation.x=Math.PI/2;return m;};
   const outer=mk(W*1.5,0xffb030,.5),core=mk(W*.55,0xffffff,.9);core.position.y=.02;g.add(outer,core);
-  const h=hazard({o:g,k:'rect',p:P,a:a0,w:W,l:L,t:D,tick:0,bind:e,danger:(x,z,mg=0)=>{for(const f of [0,.3,.6]){if(teleIn({k:'rect',p:P,a:h.a+om*f,w:W,l:L},x,z,mg))return true;}return false;},
+  const h=hazard({o:g,k:'rect',p:P,a:a0,w:W,l:L,t:D,tick:0,bind:e,danger:(x,z,mg=0)=>{
+    // Eine kontinuierliche Vorschau statt drei schmaler Stichproben.
+    // Am Ende der Laufzeit nicht über den letzten Strahl hinaus warnen.
+    const dx=x-P.x,dz=z-P.z,turn=om*Math.min(.6,Math.max(0,h.t));
+    if(rectIn(dx,dz,h.a,W,L,mg)||rectIn(dx,dz,h.a+turn,W,L,mg))return true;
+    const a=Math.atan2(dx,dz)-h.a,delta=Math.atan2(Math.sin(a),Math.cos(a));
+    return delta*turn>0&&Math.abs(delta)<Math.abs(turn)&&Math.hypot(dx,dz)<L+mg;
+  },
     up(h,dt,hp){h.a+=om*dt;g.rotation.y=h.a;e.g.rotation.y=h.a;const fl=.8+Math.sin(T*40)*.2;outer.material.opacity=.5*fl*Math.min(1,h.t*4);core.material.opacity=.9*Math.min(1,h.t*4);
       if(Math.random()<dt*30){const q=fwd(P,h.a,rnd(1,L));fieldFix(q,.2);emit(q.setY(.3),{n:1,col:[0xfff2b0,0xffc94a],tex:TEX.star,spd:1.5,life:.5,size:.45,end:.1,lift:2});}
       h.tick-=dt;if(h.tick<=0){h.tick=.2;if(hero.dead<=0&&teleIn(h,hp.x,hp.z,.15)){hurtHero(bossD(.3));hitFx(hp.clone().setY(.8),false);}}}});SX('licht');return h;}
@@ -832,7 +867,7 @@ const BOSS_KIT={
   phase(e,ph){if(ph===1){e.wUp=4.6;bossSay(e,'Sandsturm!');toast('👹 '+e.nm+': taucht jetzt schneller ab und wieder auf!',2400);}else{bossSay(e,'Treibsand!');toast('👹 '+e.nm+': Beim Auftauchen folgt eine zweite Welle · erst raus, dann wieder rein!',2800);}SX('boss');}},
  phoenix:{gap:2.7,reborn:1,moves:[
   {n:'Sonnenstrahl',range:20,go(e){const dir=Math.random()<.5?-1:1,sw=e.bph>=1?1.75:1.25,a0=aimOf(e)-dir*sw*.45,T=.95,D=2.3;eSwing(e,'cast',1.5);
-    tele({k:'rect',p:e.g.position,w:1.5,l:18,a:a0,T,src:e,edge:0xfff2b0,col:0xffa020,hit(inn,o){if(e.hp>0)beam(e,o.a,dir*sw/D,D);}});
+    tele({k:'rect',p:e.g.position,w:1.5,l:18,a:a0,T,src:e,sweep:dir*sw,edge:0xffd47c,col:0xe94e18,hit(inn,o){if(e.hp>0)beam(e,o.a,o.sweep/D,D,o.p.clone());}});
     let t=0;e.bz=(e,dt)=>{t+=dt;if(t<T)e.g.rotation.y=a0;if(t>=T+D+.15)e.bz=null;};return T+D+.4;}},
   {n:'Federsturm',go(e){const c=fieldFix(heroP().clone(),.3);eSwing(e,'cast',1.4);bHold(e,1.2,1);
     tele({k:'donut',p:c,r2:2.3,r:7,T:1.15,src:e,edge:0xfff2b0,col:0xff7a20,hit(inn){if(inn)hurtHero(bossD(.9));SX('licht');for(let i=0;i<22;i++){const a=rnd(0,6.283),R=rnd(2.5,6.8),q=new THREE.Vector3(c.x+Math.cos(a)*R,rnd(2,4),c.z+Math.sin(a)*R);emit(q,{n:1,col:[0xffc94a,0xff7a2a,0xfff2b0],tex:TEX.leaf,spd:7,life:.45,size:.6,end:.4,dir:new THREE.Vector3(0,-1,0),cone:.25,add:false,op:1});}ring(c,7,0xffc94a);

@@ -75,6 +75,19 @@ window.checkDodge=()=>{
   const btn=document.querySelector('#ult').getBoundingClientRect();
   check(dodgeHint.getBoundingClientRect().right<=btn.left-6,'Hinweis über Kampftaste');
   bossClear();
+  // Kegel (Feueratem, Sandspucke, Mehrfachbiss) haben auch direkt vor
+  // dem Boss eine sichtbare Vorder- und Rückseite.
+  for(const [x,z,hit] of [[0,.4,true],[0,-.4,false],[.4,0,false],[.4,.4,false],[0,6,true]]){
+    p.set(x,0,z);
+    let landed=null;
+    const c=warn('cone',0,0,{r:7,half:.35,hit:inn=>{landed=inn}});
+    check(teleIn(c,p.x,p.z)===hit,'Kegelwarnung bei '+x+'/'+z);
+    telesUpdate(1.01,p);
+    check(landed===hit,'Kegeltreffer bei '+x+'/'+z);
+  }
+  const close=warn('cone',0,0,{r:7,half:.35});
+  check(teleIn(close,0,-.1,.2)&&!teleIn(close,0,-.4,.2),'Sicherheitsabstand am Kegelursprung');
+  bossClear();
   const wall=[WALL.obj,WALL.lv,wallHp];
   WALL.obj={};WALL.lv=wallHp=1;
   p.set(2,0,WALL_Z+1);
@@ -172,6 +185,55 @@ window.checkMammoth=async()=>{
   start();advance(30);
   snapCam();updateDodgeHint(p);renderer.render(scene,camera);
 };
+window.checkPhoenix=async()=>{
+  const check=(ok,name)=>{if(!ok)throw Error(name)};
+  WI=6;
+  enReady['6:boss']=await loadEn(6,'boss');
+  const p=heroP(),boss=__g.bossNow({x:0,z:0,l:0});
+  check(boss.mdl==='phoenix','Sonnen-Phönix fehlt');
+  function start(phase,dir){
+    bossClear();
+    boss.g.position.set(0,0,0);
+    boss.bph=phase;p.set(0,0,6);
+    const rand=Math.random;
+    try{Math.random=()=>dir<0?.1:.9;boss.kit.moves[0].go(boss);}
+    finally{Math.random=rand;}
+    return teles[0];
+  }
+  for(const phase of [0,1])for(const dir of [-1,1]){
+    const o=start(phase,dir),sw=dir*(phase?1.75:1.25);
+    check(o.sweep===sw&&o.sweepCue?.parent===o.g,'Schwenkrichtung fehlt');
+    const arrow=o.sweepCue.children.at(-1),tip=arrow.geometry.attributes.position;
+    check(Math.abs(Math.atan2(tip.getX(0),tip.getZ(0))-sw)<.001,'Pfeil zeigt in die falsche Richtung');
+    // Grafische Warnung und spätere Kollision beginnen an derselben Stelle.
+    const C=o.p.clone(),a=o.a;
+    let disposed=0;
+    o.sweepCue.traverse(m=>{if(m.geometry)m.geometry.addEventListener('dispose',()=>disposed++)});
+    telesUpdate(o.T+.01,p);
+    check(!o.g.parent&&disposed===4,'Schwenkhinweis bleibt im Speicher');
+    const beam=hazards[0],om=sw/2.3;
+    check(beam&&beam.p.distanceTo(C)<.001&&beam.a===a,'Strahl beginnt neben der Warnung');
+    // Bei großer Entfernung liegen Lücken zwischen diskreten Stichproben.
+    const mid=fwd(C,a+om*.15,17);
+    check(beam.danger(mid.x,mid.z),'Lücke in der Schwenkprognose');
+    const behind=fwd(C,a-om*.45,17);
+    check(!beam.danger(behind.x,behind.z),'Warnung in Gegenrichtung');
+    // Der vorhergesagte Zwischenwinkel ist ein echter Trefferpunkt.
+    p.copy(mid);hero.dead=0;hero.hp=hero.max;const hpBefore=hero.hp;
+    const rand=Math.random;
+    try{Math.random=()=>.99;hazardsUpdate(.15,p);}
+    finally{Math.random=rand;}
+    check(hero.hp<hpBefore,'Vorausgesagter Strahl trifft nicht');
+    beam.t=.1;
+    const beyond=fwd(C,beam.a+om*.55,17);
+    check(!beam.danger(beyond.x,beyond.z),'Warnung nach Ende des Strahls');
+    bossClear();check(!beam.o.parent,'Strahl bleibt nach Abbruch');
+  }
+  clearBattleEffects();
+  buildGround(); // Screenshot auf dem tatsächlichen Sonnentempel-Boden.
+  const o=start(1,1);
+  telesUpdate(.3,p);snapCam();renderer.render(scene,camera);
+};
 """
 
 Path(OUT).mkdir(exist_ok=True)
@@ -195,6 +257,8 @@ try:
             pg.screenshot(path=str(Path(OUT) / f'ausweichen_{w}.png'))
             pg.evaluate('checkMammoth()')
             pg.screenshot(path=str(Path(OUT) / f'mammut_{w}.png'))
+            pg.evaluate('checkPhoenix()')
+            pg.screenshot(path=str(Path(OUT) / f'phoenix_{w}.png'))
             assert not errors, errors
             pg.close()
             print(f'{w} × {h} Ausweichen OK')
