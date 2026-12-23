@@ -645,16 +645,19 @@ function escapeHint(p,risk){
   for(const dir of exits){
     // Bei nahezu gleich langen Wegen die bisherige Richtung beibehalten.
     const bonus=dir===risk.exit ? .25 : 0;
-    let prevZ=p.z;
+    let prevX=p.x,prevZ=p.z;
     for(let d=.2;d<=reach&&d-bonus<bestCost;d+=.2){
       const x=p.x+dir.x*d,z=p.z+dir.z*d;
       probe.set(x,0,z);
       keepIn(probe);
       palisade(probe,prevZ);
       if(Math.abs(probe.x-x)+Math.abs(probe.z-z)>.001)break;
-      prevZ=z;
-      if(groundDanger(x,z,.2))break;
-      let free=true,blocked=false;
+      // Bereits betretene Bodenfallen verlassen dürfen, keine neue betreten.
+      // Der Zielpunkt muss außerhalb aller Gefahren liegen.
+      const ground=groundDanger(x,z,.2);
+      if(ground&&groundDanger(x,z,.2,prevX,prevZ))break;
+      prevX=x;prevZ=z;
+      let free=!ground,blocked=false;
       for(const o of teles){
         if(o.src&&o.src.hp<=0||!teleIn(o,x,z,.2))continue;
         if(o!==risk&&!teleIn(o,p.x,p.z,.2)){blocked=true;break;}
@@ -698,10 +701,21 @@ function rockFall(q,T,col=0xb89a70,sz=1.3){later(()=>{const s=spr(false,TEX.rock
 // --- Auto-Kampf: Gefahr erkennen und ausweichen ---
 function dangerAt(x,z,m=.45){for(const o of teles){if(!o.auto||o.T-o.t<o.rx)continue;if(teleIn(o,x,z,m))return true;}
   return groundDanger(x,z,m);}
-function groundDanger(x,z,m){
-  for(const h of hazards){if(h.danger&&h.danger(x,z,m))return true;}
-  for(const f of fields){if(Math.hypot(x-f.p.x,z-f.p.z)<1.6+m*.5)return true;}
-  for(const k of marks){if(Math.hypot(x-k.p.x,z-k.p.z)<1.6+m)return true;}return false;}
+function groundDanger(x,z,m,fromX,fromZ){
+  // Optionaler vorheriger Wegpunkt: nur neu betretene Flächen zählen.
+  for(const h of hazards){
+    if(h.danger&&h.danger(x,z,m)&&(fromX===undefined||!h.danger(fromX,fromZ,m)))return true;
+  }
+  for(const f of fields){
+    const r=1.6+m*.5;
+    if(Math.hypot(x-f.p.x,z-f.p.z)<r&&(fromX===undefined||Math.hypot(fromX-f.p.x,fromZ-f.p.z)>=r))return true;
+  }
+  for(const k of marks){
+    const r=1.6+m;
+    if(Math.hypot(x-k.p.x,z-k.p.z)<r&&(fromX===undefined||Math.hypot(fromX-k.p.x,fromZ-k.p.z)>=r))return true;
+  }
+  return false;
+}
 const _dd=new THREE.Vector3();
 function dodgeDir(p){if(!teles.length&&!hazards.length&&!fields.length&&!marks.length)return null;if(!dangerAt(p.x,p.z))return null;const hx=hero.dx||0,hz=hero.dz||0;
   for(let r=1;r<=7;r++){let best=null,bc=-9;for(let i=0;i<12;i++){const a=i*Math.PI/6,sx=Math.sin(a),sz=Math.cos(a),x=p.x+sx*r,z=p.z+sz*r;_dd.set(x,0,z);fieldFix(_dd,.45);if(Math.hypot(_dd.x-x,_dd.z-z)>.05)continue;

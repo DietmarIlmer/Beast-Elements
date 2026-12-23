@@ -35,6 +35,37 @@ window.checkDodge=()=>{
   pool(new THREE.Vector3(1.3,0,3.8),1.1,2,0xff5533);
   expect('links');
   bossClear();
+  // Wer schon in einer Lavapfütze steht, braucht einen Weg aus beiden Gefahren.
+  p.set(0,0,4);
+  pool(new THREE.Vector3(-.5,0,4),1.25,2,0xff5533);
+  let strike=warn('rect',0,0,{w:2,l:10});
+  expect('rechts');
+  check(groundDanger(p.x,p.z,.2),'Test steht nicht in Lava');
+  keys.arrowright=true;
+  for(let i=0;i<24;i++)heroUpdate(1/60);
+  keys.arrowright=false;
+  check(!groundDanger(p.x,p.z,.2)&&!teleIn(strike,p.x,p.z,.2),'Ausweichweg bleibt gefährlich');
+  bossClear();
+  p.set(0,0,4);
+  // Eine zweite Pfütze auf dem kürzesten Weg darf nicht betreten werden.
+  pool(new THREE.Vector3(-.5,0,4),1.25,2,0xff5533);
+  pool(new THREE.Vector3(1.65,0,4),1.35,2,0xff5533);
+  strike=warn('rect',0,0,{w:2,l:10});
+  updateDodgeHint(p);
+  check(dodgeHint.classList.contains('directed')&&strike.exit?.x<-.5,'Fluchtweg führt zur zweiten Pfütze');
+  bossClear();
+  // Auch ältere Elementflächen und Einschlagmarkierungen unterscheiden
+  // einen Schritt innerhalb der Fläche von einem Schritt hinein.
+  for(const list of [fields,marks]){
+    list.push({p:p.clone()});
+    check(groundDanger(0,4,.2)&&!groundDanger(0,4,.2,-.2,4),'Bestehende Fläche blockiert Flucht');
+    check(groundDanger(0,4,.2,-2,4)&&!groundDanger(-2,4,.2,0,4),'Eintritt oder Austritt falsch');
+    list.pop();
+  }
+  pool(p.clone(),8,2,0xff5533);
+  warn('rect',0,0,{w:2,l:10});
+  expect(null);
+  bossClear();
   warn('rect',0,0,{w:2,l:10});
   warn('circ',1.8,4,{r:1.2,T:1.1,auto:false});
   expect('links');
