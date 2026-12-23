@@ -1187,22 +1187,22 @@ function dmgEnemy(e,d,o={}){if(e.hp<=0)return;e.hurtT=0;if(e.lab&&lab&&lab.inv){
 const ELC={blitz:0xffe45c,feuer:0xff6a1a,wasser:0x4fc3ff,erde:0x8bd36a,eis:0x9fe8ff,wind:0x9fffd8,licht:0xffe9a0,schatten:0xb46bff};
 const ELN={blitz:'⚡ Blitz',feuer:'🔥 Feuer',wasser:'💧 Wasser',erde:'🪨 Erde',eis:'❄️ Eis',wind:'🌪️ Wind',licht:'☀️ Licht',schatten:'🌑 Schatten'};
 const AB={
- kette:{n:'Kettenblitz',el:'blitz',ic:'⚡',cd:2.6,d:'Blitz springt von Gegner zu Gegner (4 Ziele, +1 pro Stufe).'},
- spatz:{n:'Donnerspatz',el:'blitz',ic:'🐦',cd:3.2,d:'Blitzvogel fliegt zum stärksten Gegner, viel Schaden und kurze Betäubung.'},
- meteor:{n:'Meteor',el:'feuer',ic:'☄️',cd:4.5,d:'Schlägt in die dichteste Gegnergruppe ein und setzt sie in Brand.'},
- ring:{n:'Flammenring',el:'feuer',ic:'🔥',cd:3.0,d:'Flammenkranz entzündet sich in der dichtesten Gegnergruppe und brennt dort mehrere Sekunden.'},
- flut:{n:'Flutwelle',el:'wasser',ic:'🌊',cd:5.0,d:'Welle rollt übers Feld, stößt Gegner zurück und verlangsamt sie.'},
- strahl:{n:'Wasserstrahl',el:'wasser',ic:'💧',cd:2.4,d:'Durchschlagender Strahl in einer Linie, stark gegen Einzelne.'},
- nova:{n:'Frostnova',el:'eis',ic:'❄️',cd:4.0,d:'Frostexplosion in der dichtesten Gruppe, hinterlässt Eisboden; ab Stufe 3 friert sie kurz ein.'},
- zapfen:{n:'Frostzapfen',el:'eis',ic:'🧊',cd:2.0,d:'Eiszapfen auf das nächste Ziel, verlangsamt es stark.'},
- hagel:{n:'Steinhagel',el:'erde',ic:'🪨',cd:3.6,d:'Felsbrocken fallen auf 4 Gegner (+1 pro Stufe).'},
- stoss:{n:'Erdstoß',el:'erde',ic:'⛰️',cd:4.0,d:'Felsspitzen brechen in einer Linie aus dem Boden und betäuben.'},
- klinge:{n:'Wirbelklinge',el:'wind',ic:'🌀',cd:0,d:'Ein Klingensturm jagt durch die Gegnergruppen (2 Klingen, +1 ab Stufe 3 und 5).'},
- pfeil:{n:'Windpfeil',el:'wind',ic:'🏹',cd:1.8,d:'Schneller Pfeil auf den stärksten Gegner, durchschlägt alles dahinter.'},
- sonne:{n:'Sonnenstrahl',el:'licht',ic:'☀️',cd:5.0,d:'Lichtsäule über der dichtesten Gruppe, trifft mehrfach und blendet (verlangsamt).'},
- lanze:{n:'Lichtlanze',el:'licht',ic:'✨',cd:3.0,d:'Lanze auf den stärksten Gegner; markiert ihn, er erleidet 20 % mehr Schaden.'},
- schwarm:{n:'Schattenschwarm',el:'schatten',ic:'🦇',cd:4.0,d:'Fledermäuse fliegen zu 5 Gegnern (+1 pro Stufe) und schwächen sie: +20 % Schaden auf sie.'},
- dolch:{n:'Schattendolch',el:'schatten',ic:'🗡️',cd:2.2,d:'Dolch auf das nächste Ziel: 50 % Krit-Chance, Krits mit 2,5-fachem Schaden.'},
+ kette:{n:'Kettenblitz',el:'blitz',ic:'⚡',cd:2.6,d:'Blitz springt zu 4 Zielen. +1 Ziel je Stufe.'},
+ spatz:{n:'Donnerspatz',el:'blitz',ic:'🐦',cd:3.2,d:'Trifft den stärksten Gegner und betäubt kurz.'},
+ meteor:{n:'Meteor',el:'feuer',ic:'☄️',cd:4.5,d:'Einschlag in eine Gruppe. Setzt Gegner in Brand.'},
+ ring:{n:'Flammenring',el:'feuer',ic:'🔥',cd:3.0,d:'Flammenkranz verbrennt Gegner mehrere Sekunden.'},
+ flut:{n:'Flutwelle',el:'wasser',ic:'🌊',cd:5.0,d:'Welle stößt Gegner zurück und verlangsamt.'},
+ strahl:{n:'Wasserstrahl',el:'wasser',ic:'💧',cd:2.4,d:'Strahl durchschlägt Gegner in einer Linie.'},
+ nova:{n:'Frostnova',el:'eis',ic:'❄️',cd:4.0,d:'Frostfläche verlangsamt; ab Stufe 3 friert sie ein.'},
+ zapfen:{n:'Frostzapfen',el:'eis',ic:'🧊',cd:2.0,d:'Eiszapfen trifft und verlangsamt stark.'},
+ hagel:{n:'Steinhagel',el:'erde',ic:'🪨',cd:3.6,d:'Felsen treffen 5 Ziele. +1 Ziel je Stufe.'},
+ stoss:{n:'Erdstoß',el:'erde',ic:'⛰️',cd:4.0,d:'Felsspitzen treffen in einer Linie und betäuben.'},
+ klinge:{n:'Wirbelklinge',el:'wind',ic:'🌀',cd:0,d:'2 Wirbelklingen. +1 auf Stufe 3 und 5.'},
+ pfeil:{n:'Windpfeil',el:'wind',ic:'🏹',cd:1.8,d:'Pfeil trifft den stärksten Gegner und Ziele dahinter.'},
+ sonne:{n:'Sonnenstrahl',el:'licht',ic:'☀️',cd:5.0,d:'Lichtsäule trifft mehrfach und verlangsamt.'},
+ lanze:{n:'Lichtlanze',el:'licht',ic:'✨',cd:3.0,d:'Markiert den stärksten Gegner: +20 % Schaden.'},
+ schwarm:{n:'Schattenschwarm',el:'schatten',ic:'🦇',cd:4.0,d:'6 Ziele (+1 je Stufe) schwächen: +20 % Schaden.'},
+ dolch:{n:'Schattendolch',el:'schatten',ic:'🗡️',cd:2.2,d:'50 % Krit-Chance. Krits: 2,5-facher Schaden.'},
 };
 const STATS=[{k:'dmg',n:'Mehr Schaden',ic:'💪',d:'+12 % Schaden auf alles'},{k:'aspd',n:'Angriffstempo',ic:'⚔️',d:'+12 % Angriffstempo'},{k:'hp',n:'Mehr Leben',ic:'❤️',d:'+25 max. HP'},{k:'crit',n:'Kritische Treffer',ic:'🎯',d:'+6 % Krit-Chance'},{k:'move',n:'Flinke Füße',ic:'👟',d:'+10 % Lauftempo'}];
 // Signatur-Fähigkeit je Held (+30 %, wird bevorzugt angeboten). Mythische haben beide ihres Elements.

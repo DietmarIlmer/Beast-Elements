@@ -79,22 +79,22 @@ function cTxt(L,m){m=m||1;return L.map(([k,v])=>(CSTN[k]||((ELEM[k]?ELEM[k].n:k)
 Object.keys(COMPS).forEach(k=>{COMPS[k].b=cTxt(COMPS[k].st);});
 const COMP_BY=r=>Object.keys(COMPS).filter(k=>COMPS[k].rar===r&&!COMPS[k].src);
 const FAEH=[
-  ['kette','Kettenblitz','blitz','<img class="fai" src="img/ab_kette.webp" alt="">','Blitz springt von Gegner zu Gegner (4 Ziele, +1 pro Stufe)','AoE'],
-  ['spatz','Donnerspatz','blitz','<img class="fai" src="img/ab_spatz.webp" alt="">','Blitzvogel fliegt zum stärksten Gegner, betäubt kurz','Einzel'],
-  ['meteor','Meteor','feuer','<img class="fai" src="img/ab_meteor.webp" alt="">','Einschlag in die dichteste Gruppe, setzt sie in Brand','AoE'],
-  ['ring','Flammenring','feuer','<img class="fai" src="img/ab_ring.webp" alt="">','Flammenkranz in der dichtesten Gruppe, brennt dort mehrere Sekunden','Nahbereich'],
-  ['flut','Flutwelle','wasser','<img class="fai" src="img/ab_flut.webp" alt="">','Welle rollt übers Feld, stößt zurück und verlangsamt','AoE'],
-  ['strahl','Wasserstrahl','wasser','<img class="fai" src="img/ab_strahl.webp" alt="">','Durchschlagender Strahl in einer Linie','Einzel'],
-  ['nova','Frostnova','eis','<img class="fai" src="img/ab_nova.webp" alt="">','Frostexplosion in der dichtesten Gruppe, Eisboden verlangsamt, ab Stufe 3 Einfrieren','AoE'],
-  ['zapfen','Frostzapfen','eis','<img class="fai" src="img/ab_zapfen.webp" alt="">','Eiszapfen trifft und verlangsamt stark','Einzel'],
-  ['hagel','Steinhagel','erde','<img class="fai" src="img/ab_hagel.webp" alt="">','Felsbrocken fallen auf 4 Gegner (+1 pro Stufe)','AoE'],
-  ['stoss','Erdstoß','erde','<img class="fai" src="img/ab_stoss.webp" alt="">','Felsspitzen in einer Linie, betäuben','AoE'],
-  ['klinge','Wirbelklinge','wind','<img class="fai" src="img/ab_klinge.webp" alt="">','Ein Klingensturm jagt dauerhaft durch die Gegnergruppen','Nahbereich'],
-  ['pfeil','Windpfeil','wind','<img class="fai" src="img/ab_pfeil.webp" alt="">','Schneller Pfeil auf den stärksten Gegner, durchschlägt alles','Einzel'],
-  ['sonne','Sonnenstrahl','licht','<img class="fai" src="img/ab_sonne.webp" alt="">','Lichtsäule über der dichtesten Gruppe, trifft mehrfach und blendet','AoE'],
-  ['lanze','Lichtlanze','licht','<img class="fai" src="img/ab_lanze.webp" alt="">','Lanze markiert den stärksten Gegner: +20 % Schaden auf ihn','Einzel'],
-  ['schwarm','Schattenschwarm','schatten','<img class="fai" src="img/ab_schwarm.webp" alt="">','Fledermäuse fliegen zu 5 Gegnern und schwächen sie (+20 % Schaden)','AoE'],
-  ['dolch','Schattendolch','schatten','<img class="fai" src="img/ab_dolch.webp" alt="">','Dolch mit 50 % Krit-Chance, Krits mit 2,5-fachem Schaden','Einzel']
+  ['kette','Kettenblitz','blitz','<img class="fai" src="img/ab_kette.webp" alt="">','Blitz springt zu 4 Zielen. +1 Ziel je Stufe.','AoE'],
+  ['spatz','Donnerspatz','blitz','<img class="fai" src="img/ab_spatz.webp" alt="">','Trifft den stärksten Gegner und betäubt kurz.','Einzel'],
+  ['meteor','Meteor','feuer','<img class="fai" src="img/ab_meteor.webp" alt="">','Einschlag in eine Gruppe. Setzt Gegner in Brand.','AoE'],
+  ['ring','Flammenring','feuer','<img class="fai" src="img/ab_ring.webp" alt="">','Flammenkranz verbrennt Gegner mehrere Sekunden.','Nahbereich'],
+  ['flut','Flutwelle','wasser','<img class="fai" src="img/ab_flut.webp" alt="">','Welle stößt Gegner zurück und verlangsamt.','AoE'],
+  ['strahl','Wasserstrahl','wasser','<img class="fai" src="img/ab_strahl.webp" alt="">','Strahl durchschlägt Gegner in einer Linie.','Einzel'],
+  ['nova','Frostnova','eis','<img class="fai" src="img/ab_nova.webp" alt="">','Frostfläche verlangsamt; ab Stufe 3 friert sie ein.','AoE'],
+  ['zapfen','Frostzapfen','eis','<img class="fai" src="img/ab_zapfen.webp" alt="">','Eiszapfen trifft und verlangsamt stark.','Einzel'],
+  ['hagel','Steinhagel','erde','<img class="fai" src="img/ab_hagel.webp" alt="">','Felsen treffen 5 Ziele. +1 Ziel je Stufe.','AoE'],
+  ['stoss','Erdstoß','erde','<img class="fai" src="img/ab_stoss.webp" alt="">','Felsspitzen treffen in einer Linie und betäuben.','AoE'],
+  ['klinge','Wirbelklinge','wind','<img class="fai" src="img/ab_klinge.webp" alt="">','2 Wirbelklingen. +1 auf Stufe 3 und 5.','Nahbereich'],
+  ['pfeil','Windpfeil','wind','<img class="fai" src="img/ab_pfeil.webp" alt="">','Pfeil trifft den stärksten Gegner und Ziele dahinter.','Einzel'],
+  ['sonne','Sonnenstrahl','licht','<img class="fai" src="img/ab_sonne.webp" alt="">','Lichtsäule trifft mehrfach und verlangsamt.','AoE'],
+  ['lanze','Lichtlanze','licht','<img class="fai" src="img/ab_lanze.webp" alt="">','Markiert den stärksten Gegner: +20 % Schaden.','Einzel'],
+  ['schwarm','Schattenschwarm','schatten','<img class="fai" src="img/ab_schwarm.webp" alt="">','6 Ziele (+1 je Stufe) schwächen: +20 % Schaden.','AoE'],
+  ['dolch','Schattendolch','schatten','<img class="fai" src="img/ab_dolch.webp" alt="">','50 % Krit-Chance. Krits: 2,5-facher Schaden.','Einzel']
 ];
 const QUAL=[['Selten','#4aa8ff',1,10],['Episch','#b47dff',1.4,30],['Mythisch','#ff5a5a',1.9,100]];
 const COMBOS=[['Gewitterfront','kette','spatz','+25 % Schaden beider'],['Glutsturm','meteor','ring','+25 % Schaden beider'],['Sturmflut','flut','strahl','+25 % Schaden beider'],['Gletscher','nova','zapfen','+25 % Schaden beider'],['Bergsturz','hagel','stoss','+25 % Schaden beider'],['Orkan','klinge','pfeil','+25 % Schaden beider'],['Morgenröte','sonne','lanze','+25 % Schaden beider'],['Finsternis','schwarm','dolch','+25 % Schaden beider']];
@@ -2751,6 +2751,10 @@ function goalBar(value,total){
 function faDetail(k,tab,upgraded=false){
   const fd=faOf(k),owned=!!S.fa[k],f=S.fa[k]||{st:0,q:-1},el=ELEM[fd[2]];
   const need=100*(f.st+1)*(f.q+1),qc=owned?QUAL[f.q][1]:el.c;
+  const progress=!owned?'':f.st>=5?'<div class="skillProgress"><b>Maximale Sterne erreicht</b></div>':
+    `<div class="skillProgress"><div class="row"><b>Sammelfortschritt</b><span class="num">${f.fr} / ${need}</span></div>
+      <div class="fa-fr big" role="progressbar" aria-label="Fragmente zum Sternenaufstieg" aria-valuenow="${Math.min(f.fr,need)}" aria-valuemax="${need}"><i style="width:${Math.min(100,f.fr/need*100)}%"></i><span>${f.fr>=need?'Aufwerten bereit':'Noch '+(need-f.fr)+' Fragmente'}</span></div>
+      <button class="btn gold" id="star" ${f.fr<need?'disabled':''}>Aufwerten · ★${f.st+1}</button></div>`;
   const pair=COMBOS.find(c=>c[1]===k||c[2]===k);
   const partner=pair[1]===k?pair[2]:pair[1];
   const rows=tab==='q'?faQEff(k).map((r,i)=>`<div class="fd-r ${i<=f.q?'on':''}" style="--rc:${QUAL[i][1]}"><span class="fd-b">${r[0]}</span><span class="fd-t">${r[1]}</span>${i>f.q?'<span class="fd-l">🔒</span>':''}</div>`).join('')
@@ -2763,11 +2767,11 @@ function faDetail(k,tab,upgraded=false){
     </div></div>
    <div class="skillEffect">${fd[4]}</div>
    <div class="skillPower">${owned?'Stärke im Kampf ×'+faPower(k).toFixed(2).replace('.',',')+(fd[2]===heroOf().el?' · Heldenelement':''):'Noch nicht gezogen · Erhältlich bei den Fähigkeiten-Ziehungen'}</div>
+   ${progress}
    <div class="skillPair"><img src="img/ab_${partner}.webp" alt=""><div><b>${pair[0]} mit ${faOf(partner)[1]}</b><br>Beide im Kampf auf Stufe 3 · +25 % Schaden</div></div>
    <div class="seg"><button data-t="q" class="${tab==='q'?'on':''}">Qualitäts-Effekte</button><button data-t="s" class="${tab==='s'?'on':''}">Sterne-Effekte</button></div>
    <div class="fd-list">${rows}</div>
-   ${!owned?'':tab==='s'?(f.st>=5?'<p class="sm muted" style="text-align:center">Maximale Sterne erreicht'+(f.q<2?' · höhere Qualität ziehen':'')+'</p>':`<div class="fa-fr big"><i style="width:${Math.min(100,f.fr/need*100)}%"></i><span class="num">${f.fr} / ${need} Fragmente</span></div><button class="btn gold" id="star" style="width:100%;margin-top:8px" ${f.fr<need?'disabled':''}>Sternenaufstieg ★${f.st+1}</button>`)
-     :(f.q>=2?'<p class="sm muted" style="text-align:center">Maximale Qualität erreicht</p>':`<p class="sm muted" style="text-align:center">Nächste Qualität: <b style="color:${QUAL[f.q+1][1]}">${QUAL[f.q+1][0]}</b> – einmal in dieser Qualität ziehen</p>`)}`,b=>{
+   ${!owned||tab!=='q'?'':f.q>=2?'<p class="sm muted" style="text-align:center">Maximale Qualität erreicht</p>':`<p class="sm muted" style="text-align:center">Nächste Qualität: <b style="color:${QUAL[f.q+1][1]}">${QUAL[f.q+1][0]}</b> – einmal in dieser Qualität ziehen</p>`}`,b=>{
      b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>faDetail(k,x.dataset.t));
      const s=b.querySelector('#star');
      if(s)s.onclick=()=>{

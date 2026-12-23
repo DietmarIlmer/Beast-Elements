@@ -52,7 +52,7 @@ with sync_playwright() as p:
     assert pg.inner_text('.wrew .row:nth-child(2) b') == '+8'
     pg.tap('#ovOk')
     pg.evaluate("()=>BEMETA.MODALS.daily()")
-    assert '3 000 Gold' in pg.inner_text('.qlist')
+    assert any(x in pg.inner_text('.qlist') for x in ('3 000 Gold','3.000 Gold'))
     pg.tap('[data-dt=erf]')
     dia = pg.evaluate('BEMETA.S.dia')
     pg.tap('[data-ac=a]')
