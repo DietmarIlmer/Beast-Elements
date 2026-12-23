@@ -71,8 +71,79 @@ window.checkDodge=()=>{
   const box=dodgeHint.getBoundingClientRect();
   check(box.left>=0&&box.right<=innerWidth&&box.height>0&&box.bottom<innerHeight,'Layout');
 };
+window.checkMammoth=async()=>{
+  const check=(ok,name)=>{if(!ok)throw Error(name)};
+  WI=4;
+  enReady['4:boss']=await loadEn(4,'boss');
+  const p=heroP(),boss=__g.bossNow({x:0,z:0,l:0});
+  check(boss.mdl==='mammut','Frost-Mammut fehlt');
+  const start=(phase=0)=>{
+    bossClear();
+    boss.g.position.set(0,0,0);
+    boss.bph=phase;
+    p.set(0,0,6);
+    hero.push=null;
+    boss.kit.moves[0].go(boss);
+    return teles[0];
+  };
+  const advance=n=>{
+    for(let i=0;i<n;i++){
+      if(boss.bz)boss.bz(boss,1/60);
+      telesUpdate(1/60,p);
+    }
+  };
+  // Echte Kollision am seitlichen Rand der Bahn und hinter dem Endpunkt.
+  for(const [x,z,hit] of [[1.85,6,true],[2.25,6,false],[0,14,true],[1.8,14.4,false]]){
+    const o=start();
+    advance(41);
+    p.set(x,0,z);
+    updateDodgeHint(p);
+    const warned=!dodgeHint.hidden;
+    advance(80);
+    check(!!hero.push===hit,'Kontakt bei '+x+'/'+z);
+    check(warned===hit,'Warnung '+warned+' trotz Trefferstatus '+hit+' bei '+x+'/'+z);
+    check(!boss.bz&&!teles.length&&!o.g.parent,'Warnung nicht entfernt');
+  }
+  const o=start(1);
+  function checkShape(){
+    for(const mesh of [o.base,o.eg]){
+      const geo=mesh.geometry;
+      geo.computeBoundingBox();
+      const {min,max}=geo.boundingBox;
+      check(Math.abs(max.y-o.l-o.r)<.001&&Math.abs(min.y+o.r)<.001&&
+        Math.abs(max.x-min.x-2*o.r)<.001,'Form der Warnfläche');
+    }
+  }
+  p.set(4,0,0);
+  advance(3);checkShape();
+  check(o.l<6&&teleIn(o,3,0)&&!teleIn(o,0,6),'Kurze Bahn am Spielfeldrand');
+  p.set(0,0,6);
+  advance(24);checkShape();
+  check(o.l===13&&o.a===0,'Bahn folgt dem Ziel');
+  updateDodgeHint(p);
+  check(dodgeHint.classList.contains('directed'),'Kein Ausweg aus der Mitte');
+  const dir=o.exit;
+  keys[dir.x>0?'arrowright':'arrowleft']=true;
+  for(let i=0;i<36;i++){heroUpdate(1/60);advance(1);}
+  keys.arrowright=keys.arrowleft=false;
+  check(!teleIn(o,p.x,p.z),'Angezeigter Weg führt nicht ins Freie');
+  for(let i=0;i<60&&(!teles.length||teles[0]===o);i++)advance(1);
+  check(!hero.push,'Treffer trotz Ausweichen');
+  const second=teles[0];
+  check(second&&second!==o&&second.T===.8,'Zweiter Lauf fehlt');
+  advance(8);
+  const a=second.a;
+  p.set(-p.x,0,6);
+  advance(6);
+  check(second.a===a&&second.t>.5,'Zweiter Lauf verfolgt den Helden zu lange');
+  bossClear();
+  boss.bz=null;
+  start();advance(30);
+  snapCam();updateDodgeHint(p);renderer.render(scene,camera);
+};
 """
 
+Path(OUT).mkdir(exist_ok=True)
 srv, url = server()
 try:
     with sync_playwright() as pw:
@@ -91,6 +162,8 @@ try:
             pg.wait_for_function("BE3D.playing && __g.st==='play'")
             pg.evaluate('checkDodge()')
             pg.screenshot(path=str(Path(OUT) / f'ausweichen_{w}.png'))
+            pg.evaluate('checkMammoth()')
+            pg.screenshot(path=str(Path(OUT) / f'mammut_{w}.png'))
             assert not errors, errors
             pg.close()
             print(f'{w} × {h} Ausweichen OK')

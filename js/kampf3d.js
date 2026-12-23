@@ -569,22 +569,55 @@ function bossAdds(e,n,type='normal'){for(let i=0;i<n;i++){const a=makeBug(type),
 function bHold(e,t,face){e.bz=(e,dt)=>{t-=dt;if(face&&hero.dead<=0)e.g.rotation.y=aimOf(e);if(t<=0)e.bz=null;};}
 // --- Warnflächen ---
 function teleGeo(o){if(o.k==='circ')return new THREE.CircleGeometry(o.r,36);if(o.k==='donut')return new THREE.RingGeometry(o.r2,o.r,44);
+  if(o.k==='charge'){
+    // Der Körper des Mammuts überstreicht auch zwei Halbkreise an den Enden.
+    const path=new THREE.Shape();
+    path.absarc(0,o.l,o.r,0,Math.PI,false);
+    path.absarc(0,0,o.r,Math.PI,2*Math.PI,false);
+    return new THREE.ShapeGeometry(path,10);
+  }
   if(o.k==='cone')return new THREE.CircleGeometry(o.r,22,Math.PI/2-o.half,o.half*2);const g=new THREE.PlaneGeometry(o.w,o.l);g.translate(0,o.l/2,0);return g;}
-function tele(o){o.T=o.T||1;o.t=o.T;o.a=o.a||0;o.p=o.p.clone();o.p.y=0;if(o.k==='rect')o.l0=o.l;const c=o.col||0xff3b3b;
+function tele(o){o.T=o.T||1;o.t=o.T;o.a=o.a||0;o.p=o.p.clone();o.p.y=0;const c=o.col||0xff3b3b;
   const g=new THREE.Group();g.position.set(o.p.x,.07,o.p.z);g.rotation.y=o.a;const geo=teleGeo(o);
   const base=new THREE.Mesh(geo,TMAT(c,.17));base.rotation.x=Math.PI/2;const fill=new THREE.Mesh(geo,TMAT(c,.3));fill.rotation.x=Math.PI/2;fill.position.y=.012;
   const edge=new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),new THREE.LineBasicMaterial({color:o.edge||0xffc0b0,transparent:true,opacity:.95,fog:false}));edge.rotation.x=Math.PI/2;edge.position.y=.024;
   g.add(base,fill,edge);scene.add(g);o.g=g;o.fill=fill;o.base=base;o.eg=edge;if(o.auto==null)o.auto=Math.random()<.85;o.rx=o.rx??rnd(.1,.26);
-  if(o.lenFn)teleLen(o);teles.push(o);teleFill(o,0);if(!o.quiet)SX('warn');return o;}
-function teleLen(o){const L=Math.max(1,o.lenFn(o));o.l=L;o.ls=L/o.l0;o.base.scale.y=o.eg.scale.y=o.ls;}
-function teleFill(o,k){const f=o.fill;k=Math.max(.02,Math.min(1,k));if(o.k==='rect')f.scale.set(1,k*(o.ls||1),1);else if(o.k!=='donut')f.scale.set(k,k,1);f.material.opacity=o.k==='donut'?.06+k*.42:.2+k*.3;}
+  if(o.k==='charge')aimCharge(o);teles.push(o);teleFill(o,0);if(!o.quiet)SX('warn');return o;}
+function aimCharge(o){
+  o.path=chargeLen(o.p,o.a);
+  const delta=o.path.L-o.l;
+  if(!delta)return;
+  // Nur die vordere Rundung verschieben. Grundfläche und Füllung teilen ein Mesh-Attribut.
+  for(const geo of [o.base.geometry,o.eg.geometry]){
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const y=pos.getY(i);
+      if(y>o.l/2)pos.setY(i,y+delta);
+    }
+    pos.needsUpdate=true;
+    geo.computeBoundingSphere();
+  }
+  o.l=o.path.L;
+}
+function teleFill(o,k){
+  const f=o.fill;k=Math.max(.02,Math.min(1,k));
+  if(o.k==='charge'){f.scale.y=k;f.position.z=(k-1)*o.r;}
+  else if(o.k==='rect')f.scale.y=k;
+  else if(o.k!=='donut')f.scale.set(k,k,1);
+  f.material.opacity=o.k==='donut'?.06+k*.42:.2+k*.3;
+}
 function teleIn(o,x,z,m=0){const dx=x-o.p.x,dz=z-o.p.z,d=Math.hypot(dx,dz);if(o.k==='circ')return d<o.r+m;if(o.k==='donut')return d<o.r+m&&d>o.r2-m;
+  if(o.k==='charge'){
+    const along=dx*Math.sin(o.a)+dz*Math.cos(o.a);
+    const side=dx*Math.cos(o.a)-dz*Math.sin(o.a);
+    return Math.hypot(side,Math.max(0,-along,along-o.l))<o.r+m;
+  }
   if(o.k==='rect'){const f=dx*Math.sin(o.a)+dz*Math.cos(o.a),r=dx*Math.cos(o.a)-dz*Math.sin(o.a);return f>-m&&f<o.l+m&&Math.abs(r)<o.w/2+m;}
   if(d>o.r+m)return false;if(d<.7)return true;let da=Math.atan2(dx,dz)-o.a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<o.half+m/Math.max(d,1);}
 function teleEnd(o){scene.remove(o.g);o.g.traverse(m=>{m.geometry&&m.geometry.dispose();m.material&&m.material.dispose();});}
 function telesUpdate(dt,hp){for(let i=teles.length-1;i>=0;i--){const o=teles[i];if(o.src&&o.src.hp<=0){teleEnd(o);teles.splice(i,1);continue;}
     o.t-=dt;const k=1-o.t/o.T;
-    if(o.track&&k<o.track&&o.src){const s=o.src.g.position;o.p.x=s.x;o.p.z=s.z;o.g.position.x=s.x;o.g.position.z=s.z;if(hero.dead<=0){o.a=Math.atan2(hp.x-s.x,hp.z-s.z)+(o.off||0);o.g.rotation.y=o.a;o.src.g.rotation.y=o.a-(o.off||0);}if(o.lenFn)teleLen(o);}
+    if(o.track&&k<o.track&&o.src){const s=o.src.g.position;o.p.x=s.x;o.p.z=s.z;o.g.position.x=s.x;o.g.position.z=s.z;if(hero.dead<=0){o.a=Math.atan2(hp.x-s.x,hp.z-s.z)+(o.off||0);o.g.rotation.y=o.a;o.src.g.rotation.y=o.a-(o.off||0);}if(o.k==='charge')aimCharge(o);}
     teleFill(o,k);
     if(o.t<=0){teles.splice(i,1);teleEnd(o);try{o.hit&&o.hit(hero.dead<=0&&teleIn(o,hp.x,hp.z),o);}catch(err){console.warn(err);}}}}
 // --- bleibende Gefahren ---
@@ -755,11 +788,20 @@ const BOSS_KIT={
     [[0,3.3],[3.3,6.4],[6.4,9.6]].forEach(([a,b],i)=>later(()=>{if(e.hp<=0)return;tele(Object.assign({p:P,T:.95,src:e,edge:0xd9b26a,hit(inn,o){if(inn)hurtHero(bossD(.9));ring(P,b,0xc9a26a);kick(.45);SX('erde');for(let j=0;j<10;j++){const q=fwd(P,j*.628+i,(a+b)/2);emit(q.setY(.2),{n:2,col:[0x8a6a45,0xc9a26a],tex:TEX.rock,spd:4,life:.5,size:.4,end:.6,grav:9,add:false});}}},a?{k:'donut',r2:a,r:b}:{k:'circ',r:b}));},i*780));}},
  mammut:{gap:2.9,moves:[
   {n:'Sturmlauf',range:18,go(e){const P=e.g.position;let second=0;
-    const run=T=>{eSwing(e,'cast',T);const o=tele({k:'rect',p:P,w:3,l:13,a:aimOf(e),T,src:e,track:.55,edge:0xbfefff,lenFn:o=>chargeLen(o.p,o.a).L});let t=0,st=0,C=null,hitH=0;
-      e.bz=(e,dt)=>{t+=dt;if(st===0){if(t>=T){st=1;t=0;C=chargeLen(P,o.a);C.a=o.a;C.from=P.clone();SX('wind');}return;}
+    const run=T=>{
+      eSwing(e,'cast',T);
+      // Auch beim zweiten Lauf bleiben 0,7 s mit feststehender Bahn zum Ausweichen.
+      const o=tele({k:'charge',p:P,r:1.3+e.r*.6,l:13,a:aimOf(e),T,src:e,track:1-.7/T,edge:0xbfefff});
+      let t=0,C=null,hitH=0;
+      e.bz=(e,dt)=>{
+        t+=dt;
+        if(!C){
+          if(t>=T){t=0;C=o.path;C.a=o.a;C.from=o.p;SX('wind');}
+          return;
+        }
         const d=Math.min(C.L,t*18),q=fwd(C.from,C.a,d);P.x=q.x;P.z=q.z;fieldFix(P,.8);e.g.rotation.y=C.a;
         if(Math.random()<dt*40)emit(P.clone().setY(.3),{n:1,col:[0xffffff,0x9fe8ff],spd:2,life:.5,size:.9,end:2,add:false,op:.7,drag:3});
-        const h=heroP();if(!hitH&&hero.dead<=0&&Math.hypot(h.x-P.x,h.z-P.z)<1.3+e.r*.6){hitH=1;hurtHero(bossD(1.3));const sd=((h.x-P.x)*Math.cos(C.a)-(h.z-P.z)*Math.sin(C.a))>=0?1:-1;hero.push=new THREE.Vector3(Math.cos(C.a)*sd,0,-Math.sin(C.a)*sd).multiplyScalar(15);kick(.5);SX('erde');}
+        const h=heroP();if(!hitH&&hero.dead<=0&&Math.hypot(h.x-P.x,h.z-P.z)<o.r&&teleIn(o,h.x,h.z)){hitH=1;hurtHero(bossD(1.3));const sd=((h.x-P.x)*Math.cos(C.a)-(h.z-P.z)*Math.sin(C.a))>=0?1:-1;hero.push=new THREE.Vector3(Math.cos(C.a)*sd,0,-Math.sin(C.a)*sd).multiplyScalar(15);kick(.5);SX('erde');}
         if(d>=C.L){if(C.edge){kick(.7);ring(P,3,0x9fe8ff);SX('erde');emit(P.clone().setY(.8),{n:18,col:[0xffffff,0x9fe8ff,0xc9a26a],spd:6,life:.6,size:.8,end:1.8,add:false,op:.8,drag:3});if(C.wall)hitWall(e.dmg*e.wallMul*3);
             e.stunT=2.4;e.vulnT=2.4;bossSay(e,'Benommen!','bm2');e.bz=null;}
           else if(e.bph>=1&&!second){second=1;run(.8);}else e.bz=null;}};};
