@@ -145,8 +145,8 @@ const S={
   starter:'schimpanse', main:'schimpanse', owned:{schimpanse:1,erdmann:1,pinguin:1}, sup:[null,null,null],
   gold:18450, dia:1260, sta:45, staMax:70, lv:12, ch:1, lvl:1, sp:34, ticketsH:3, ticketsB:2, hammers:12, marks:23, pity:57, eventPity:12,
   train:{atk:18,hp:15,def:9,spd:6}, skills:{chain:3,one:2,ult:1,pas:2},
-  gear:SLOTS.map((s,i)=>({rar:[1,2,1,1,2,0,1,1][i],lvl:[24,12,10,11,9,6,8,7][i],bon:[pick(BONI)],gems:i===1?[{n:'Saphir',lv:1}]:[]})),
-  weapon:{n:'Blitzstab',rar:2,lvl:12,bon:['Blitzschaden +10 %','Krit +3 %'],gems:[{n:'Rubin',lv:2},null]},
+  gear:SLOTS.map((s,i)=>({rar:[1,2,1,1,2,0,1,1][i],lvl:[24,12,10,11,9,6,8,7][i],reforgeCount:0,bon:[pick(BONI)],gems:i===1?[{n:'Saphir',lv:1}]:[]})),
+  weapon:{n:'Blitzstab',rar:2,lvl:12,reforgeCount:0,bon:['Blitzschaden +10 %','Krit +3 %'],gems:[{n:'Rubin',lv:2},null]},
   gems:{Rubin:5,Saphir:3,Smaragd:4,Topas:1,Onyx:2,Mondstein:3,Perle:1,Achat:2}, gemLv:{Rubin:2,Saphir:1,Smaragd:1,Topas:1,Onyx:1,Mondstein:1,Perle:1,Achat:1},
   offline:Date.now()-(2*3600+14*60)*1000, dailies:[['Story-Level schaffen',1,1],['3× Schmieden',3,3],['Mine: 10 Felder graben',10,10],['Arena: 2 Kämpfe',0,2],['Gildenspende',0,1],['Schnell-Patrouille',1,1],['Weltboss angreifen',0,1],['Rüstung 3× aufwerten',0,3],['Dungeon: 2 Kämpfe',0,2]], pev:{day:3,tickets:6,draws:31,coins:210,pity:31,tab:'zieh',claimed:{},tasks:[['Login heute',1,1,1],['3× Schmieden',3,3,1],['Rüstung 5× aufwerten',2,5,1],['50 Ausdauer verbrauchen',50,50,1]],last:'',bought:{}}, weekly:[['5 Tage alle Tagesaufgaben abholen',3,5,'💎 100'],['30 Story-Level betreten',22,30,'💎 50 · Spitzhacken ×20'],['15× Weltboss angreifen',9,15,'💎 50 · Elementkerne ×10'],['20 Arena-Kämpfe',12,20,'💎 50 · Ruhmesmünzen ×100'],['100 Mine-Felder graben',100,100,'💎 50 · Schmiedesteine ×20'],['20 Züge im Heldenevent',23,20,'💎 50 · Helden-Ticket ×2']], wkClaimed:{}, ftue:{c:{},cl:{}}, dshop:{}, glDia:0, dcm:{}, lvChests:{}, spirit:{}, staBuys:0, sprintGoal:null, rangCat:'kk', rangTop:'list', serverFeed:[{id:'a1',who:'MaxPower',tx:'hat als 1. Spieler 200 m tief gegraben',v:20},{id:'a2',who:'Lina',tx:'hat als 2. Spieler 200 m tief gegraben',v:10},{id:'a5',who:'Lina',tx:'hat im Heldenevent den mythischen 🦍 Gorilla gezogen! Geschenk für den Server',v:10,drop:1},{id:'a3',who:'MaxPower',tx:'hat als 1. Spieler Spielerlevel 30 erreicht',v:20},{id:'a6',who:'Tiki',tx:'hat in der Glücksmaschine die ☁️ Gewitterwolke gewonnen! Geschenk für den Server',v:10,drop:1},{id:'a4',who:'Koko',tx:'hat als 1. Spieler Kapitel 10 geschafft',v:20}],
   dailyClaimed:{}, achClaimed:{}, tab:'home', freePack:false, donated:false, bossTries:2,
@@ -175,8 +175,8 @@ function newPlayer(){
     ticketsH:1,ticketsB:0,hammers:3,marks:0,pity:0,eventPity:0,faT:0,stones:0,
     owned:{schimpanse:1},comp:[null,null,null],compOwn:{},essenz:0,stash:[],
     bag:{truheG:0,truheJ:0,bombs:0},train:{atk:0,hp:0,def:0,spd:0},
-    gear:SLOTS.map(()=>({rar:1,lvl:6,bon:[],gems:[]})),
-    weapon:{n:'Blitzstab',rar:1,lvl:10,bon:['Blitzschaden +10 %'],gems:[]},
+    gear:SLOTS.map(()=>({rar:1,lvl:6,reforgeCount:0,bon:[],gems:[]})),
+    weapon:{n:'Blitzstab',rar:1,lvl:10,reforgeCount:0,bon:['Blitzschaden +10 %'],gems:[]},
     extra:{wing:'',cost:'Standard',veh:'',frame:''},gear2:{wing:{lv:1,st:0},veh:{lv:1,st:0}},
     tower:{floor:1,best:0},kerne:0,crystals:0,erz:0,
     login:{day:1,claimed:{}},season:{lv:1,xp:0,prem:false,claimed:{}},giftsRecv:0
@@ -1166,13 +1166,35 @@ function upgradeAll(){
     };
   });
 }
+const reforgeCost=it=>{const n=Math.max(0,Math.floor(+it.reforgeCount||0));return {gold:1000+500*n,stones:2+n};};
+const reforgePrice=c=>smithNum(c.gold)+' Gold · '+stoneCount(c.stones);
 function slotDetail(k,receipt=null){
   const W=S.weapon,it=k==='w'?W:S.gear[+k],name=k==='w'?W.n:SLOTS[+k][0],n=k==='w'?2:sockN(it);if(!it.gems)it.gems=[];
   const sk=[];for(let s2=0;s2<n;s2++){const x=it.gems[s2];sk.push(x?`<button class="skt" data-s="${s2}"><i style="background:${gemCol(x.n)}"></i><b>${x.n}</b><span class="muted">Stufe ${x.lv}</span></button>`:`<button class="skt empty" data-s="${s2}"><i></i><span class="muted">+ Juwel</span></button>`);}
   const next=k==='w'||n===4?'':` · nächster bei +${n*20}`;
-  modal(name,`${upgradeCard(k,it,receipt)}${k==='w'?`<div class="smithSockets">${synText()}</div><h2 class="sec" style="margin-top:10px">Element der Waffe</h2><div class="row" style="gap:4px;flex-wrap:wrap">${Object.keys(ELEM).map(e=>`<button class="btn small ${e===(W.el||heroOf().el)?'gold':''}" data-el="${e}" style="padding:6px 8px">${ELEM[e].g}</button>`).join('')}</div><span class="sm muted" style="display:block;margin-top:8px">Element wechseln kostet 50 💎. Passt es zum Helden, wirkt die Symbiose.</span>`:''}
+  const detailHtml=()=>`${upgradeCard(k,it,receipt)}${k==='w'?`<div class="smithSockets">${synText()}</div><h2 class="sec" style="margin-top:10px">Element der Waffe</h2><div class="row" style="gap:4px;flex-wrap:wrap">${Object.keys(ELEM).map(e=>`<button class="btn small ${e===(W.el||heroOf().el)?'gold':''}" data-el="${e}" style="padding:6px 8px">${ELEM[e].g}</button>`).join('')}</div><span class="sm muted" style="display:block;margin-top:8px">Element wechseln kostet 50 💎. Passt es zum Helden, wirkt die Symbiose.</span>`:''}
    <div class="smithSockets">Sockel · ${n} offen${next}</div><div class="sockets">${sk.join('')}</div>
-   <div class="row" style="margin-top:12px;gap:8px"><button class="btn small blue" id="reroll">Umschmieden</button></div>`,bb=>{
+   <div class="smithPanel" style="margin-top:12px;--metal:#88b9ff"><b>Zusatzbonus umschmieden</b>
+   ${it.bon.length?`<label for="reforgeSlot" class="sm muted">Bonus wählen</label><select id="reforgeSlot">${it.bon.map((v,i)=>`<option value="${i}">${v}</option>`).join('')}</select>`:'<span class="sm muted">Neuen Zusatzbonus würfeln.</span>'}
+   <button class="btn blue" id="reroll" ${S.gold<reforgeCost(it).gold||S.stones<reforgeCost(it).stones?'disabled':''}>Umschmieden <span class="cost num">${reforgePrice(reforgeCost(it))}</span></button>
+   <div class="smithStock">Du entscheidest danach. Die Kosten fallen auch an, wenn du den alten Bonus behältst.</div></div>`;
+  const equipped=()=>it===(k==='w'?S.weapon:S.gear[+k]);
+  const compare=bb=>{
+    const offer=it.reforgeOffer;if(!offer)return;
+    const rows=arr=>arr.map((v,i)=>`<div class="${i===offer.index?'reforge-changed':''}">${v}</div>`).join('')||'Kein Zusatzbonus';
+    bb.innerHTML=`<div class="smithPanel reforge-compare" style="--metal:#88b9ff"><b class="disp">Bonus vergleichen</b><div class="fg-cmp"><div><span class="sm muted">Alt · angelegt</span>${rows(offer.old)}</div><i>→</i><div><span class="sm muted">Neu · Angebot</span>${rows(offer.next)}</div></div>
+    <div class="smithCost">Bezahlt · ${reforgePrice(offer)}</div><div class="smithStock">Nächster Wurf · ${reforgePrice(reforgeCost(it))}</div><button class="btn blue" id="reforgeKeep">Alt behalten</button><button class="btn gold" id="reforgeAccept">Neu übernehmen</button></div>`;
+    const finish=(e,accept)=>{
+      if(!e.currentTarget.isConnected||!equipped()||it.reforgeOffer!==offer)return;
+      if(accept)it.bon=offer.next.slice();
+      delete it.reforgeOffer;saveGame();
+      bb.innerHTML=detailHtml();bind(bb);render();refreshTop();
+      toast(accept?'Neuer Bonus übernommen':'Alter Bonus behalten');
+    };
+    bb.querySelector('#reforgeKeep').onclick=e=>finish(e,false);
+    bb.querySelector('#reforgeAccept').onclick=e=>finish(e,true);
+  };
+  const bind=bb=>{
    bb.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const si=+x.dataset.s;const cur=it.gems[si];if(cur){S.gems[cur.n]++;it.gems[si]=null;toast(cur.n+' entfernt');slotDetail(k);return;}
      const av=GEMS.filter(g=>S.gems[g[0]]>0);
      modal('Juwel einsetzen',`<ul class="list">${av.map(g=>`<li><button class="up" style="width:100%" data-n="${g[0]}"><span class="gem" style="background:none;padding:0"><i style="background:${g[2]}"></i></span><span><b>${g[0]}</b> Stufe ${S.gemLv[g[0]]} · ×${S.gems[g[0]]}<small>${g[1]}</small></span></button></li>`).join('')||'<li class="muted sm">Keine Juwelen im Inventar. Mine und Juwelen-Dungeon liefern welche.</li>'}</ul>`,b3=>b3.querySelectorAll('[data-n]').forEach(y=>y.onclick=()=>{const gn=y.dataset.n;S.gems[gn]--;it.gems[si]={n:gn,lv:S.gemLv[gn]};toast(gn+' eingesetzt');render();slotDetail(k);}));});
@@ -1184,7 +1206,16 @@ function slotDetail(k,receipt=null){
      payUp(it);it.lvl++;dq(7);saveGame();window.SFX?.fx('anvil');
      render();slotDetail(k,{kk,socket:k!=='w'&&sockN(it)>n});
    };
-   bb.querySelector('#reroll').onclick=()=>{it.bon=[pick(BONI)];toast('Neuer Bonus: '+it.bon[0]+' · nächster Wurf kostet mehr');render();slotDetail(k);};});
+   bb.querySelector('#reroll').onclick=e=>{
+     if(!e.currentTarget.isConnected||!equipped()||it.reforgeOffer)return;
+     const c=reforgeCost(it),old=it.bon.slice(),index=+(bb.querySelector('#reforgeSlot')?.value||0);
+     if(S.gold<c.gold||S.stones<c.stones||!Number.isInteger(index)||index<0||index>=Math.max(1,old.length))return;
+     const next=old.slice();next[index]=pick(BONI.filter(v=>v!==old[index]));
+     S.gold-=c.gold;S.stones-=c.stones;it.reforgeCount=Math.max(0,Math.floor(+it.reforgeCount||0))+1;
+     it.reforgeOffer={index,old,next,...c};saveGame();refreshTop();window.SFX?.fx('anvil');compare(bb);
+   };
+  };
+  modal(name,detailHtml(),bb=>it.reforgeOffer?compare(bb):bind(bb));
 }
 const G2={wing:['Flügel','ATK',3],veh:['Fahrzeug','HP',2]};
 const g2Cost=x=>20+x.lv*8;
@@ -1396,14 +1427,15 @@ function forge(){
     window.SFX?.fx('anvil');
   }
   const pending=S.pendingForge,{slot:i,rar,bon}=pending,old=S.gear[i];
-  const it={rar,lvl:old.lvl,bon,gems:old.gems||[]};
+  const it={rar,lvl:old.lvl,bon,gems:old.gems||[],reforgeCount:0};
   const finish=action=>{
     if(S.pendingForge!==pending)return;
     if(action!=='melt'&&S.stash.length>=stashMax()){
       toast('Lager voll. Schaffe Platz und öffne das Schmiedestück erneut.');return;
     }
     if(action==='keep'){
-      S.stash.unshift({slot:i,rar:old.rar,bon:old.bon});
+      if(old.reforgeOffer){toast('Bitte zuerst den Umschmiede-Bonus des angelegten Teils wählen.');return;}
+      S.stash.unshift({slot:i,rar:old.rar,bon:old.bon,reforgeCount:old.reforgeCount||0});
       S.gear[i]=it;
     }else if(action==='store')S.stash.unshift(pending);
     else S.gold+=120;
@@ -1439,7 +1471,7 @@ function forge(){
 function openStash(){
   const rows=S.stash.map((x,j)=>{const cur=S.gear[x.slot],dk=kkDelta(x.slot,x),better=dk>0;return `<li class="rank" style="grid-template-columns:30px 1fr auto auto"><span style="font-size:22px">${gIco(x.slot,x.rar)}</span><span><b style="color:${RAR[x.rar].c}">${RAR[x.rar].n} ${SLOTS[x.slot][0]}</b> ${kkArrow(dk)}<br><span class="sm muted">${x.bon.join(', ')}</span></span><button class="btn small" data-on="${j}">Anlegen</button><button class="btn small red" data-del="${j}">✕</button></li>`;}).join('');
   modal('Lager',`<p class="sm muted" style="margin-top:0">Hier bewahrst du Rüstung auf, um später andere Sets zusammenzustellen. Juwelen und Slot-Stufen bleiben immer am Slot. ${S.stash.length}/${stashMax()}</p><ul class="list">${rows||'<li class="sm muted">Noch leer. Beim Schmieden „Einlagern“ wählen.</li>'}</ul>`,b=>{
-    b.querySelectorAll('[data-on]').forEach(x=>x.onclick=()=>{const j=+x.dataset.on,it=S.stash[j],cur=S.gear[it.slot];S.stash[j]={slot:it.slot,rar:cur.rar,bon:cur.bon};S.gear[it.slot]={rar:it.rar,lvl:cur.lvl,bon:it.bon,gems:cur.gems||[]};toast('Angelegt · getauscht');render();openStash();});
+    b.querySelectorAll('[data-on]').forEach(x=>x.onclick=()=>{const j=+x.dataset.on,it=S.stash[j],cur=S.gear[it.slot];if(cur.reforgeOffer){toast('Bitte zuerst den Umschmiede-Bonus des angelegten Teils wählen.');return;}S.stash[j]={slot:it.slot,rar:cur.rar,bon:cur.bon,reforgeCount:cur.reforgeCount||0};S.gear[it.slot]={rar:it.rar,lvl:cur.lvl,bon:it.bon,gems:cur.gems||[],reforgeCount:it.reforgeCount||0};toast('Angelegt · getauscht');render();openStash();});
     b.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{const j=+x.dataset.del,it=S.stash[j];
       if(itemScore(it)>itemScore(S.gear[it.slot])&&!x.dataset.ok){x.dataset.ok=1;x.textContent='Sicher?';toast('Achtung: besser als dein angelegtes Teil. Nochmal tippen zum Zerlegen.');return;}
       S.stash.splice(j,1);S.gold+=120;toast('Zerlegt · +120 Gold');render();openStash();});});

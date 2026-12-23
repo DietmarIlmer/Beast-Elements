@@ -1914,6 +1914,12 @@ body.story #map,body.story #home{display:none!important}
 #meta .smithCost{margin-top:10px}
 #meta .smithPanel .btn{width:100%;min-height:44px;margin:9px 0 5px;padding:8px;font-size:16px}
 #meta .smithPanel .btn:disabled{background:#465164;color:#f5f6ff;opacity:1;text-shadow:none}
+/* Die bezahlte Bonuswahl bleibt im selben Ausrüstungsdialog. */
+#reforgeSlot{width:100%;min-height:44px;background:#17283a;color:#fff;border:1px solid #617d9a;border-radius:8px;padding:8px;font:inherit}
+.reforge-compare .fg-cmp>div{min-width:0;overflow-wrap:anywhere;gap:5px}
+.reforge-compare .reforge-changed{color:#fce49b;font-weight:700}
+#reroll .cost{display:block;font-size:.81em;margin-top:3px}
+
 #meta .smithItems{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:12px auto}
 #meta .smithItems span{padding:5px 8px;border-radius:8px;background:#39435b}
 #meta .smithReceipt{background:#144139;color:#a6ffd7;padding:6px;border-radius:9px}
