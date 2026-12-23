@@ -88,36 +88,60 @@ with sync_playwright() as p:
       return results.length;
     }""")
     # Nur die Ergebnisse der 3D-Kämpfe simulieren. Menü, Buchung und Rückweg sind echt.
-    run("""() => {
+    run("""async () => {
       const {S,MODALS}=BEMETA, q=s=>document.querySelector(s);
       const click=s=>q(s).click(),close=()=>q('#scrim')?.click();
       const check=(v,m)=>{if(!v)throw Error(m)};
+      async function receipt(items){
+        for(const [id,n] of Object.entries(items)){
+          const card=q('#rewardModal [data-item="'+id+'"] .s4-reward-quantity');
+          check(card&&Number(card.textContent.replace(/[^0-9]/g,''))===n,'Belohnung '+id+' erwartet '+n+', erhalten '+card?.textContent);
+        }
+        await new Promise(resolve=>setTimeout(resolve,420));
+        click('#rewardModal footer button');
+        check(!q('#rewardModal'),'Belohnungsfenster schließen');
+      }
+      await receipt({guild:60,guildXP:25});
       const engine=window.BE3D;
       try{
         let fight;
         window.BE3D={ready:true,boss:async o=>{fight=o},trial:o=>{fight=o}};
         close();
         click('[data-k="boss"]');click('#campFight');
-        const coins=S.guild.coins,dia=S.dia;
+        S.lv=10;S.pxp=0;const coins=S.guild.coins,dia=S.dia;
         check(fight.onStart()&&fight.onStart()&&S.guild.boss.tries===1,'Versuch doppelt');
         fight.onEnd({dmg:66000});
         check(S.guild.coins===coins+40&&S.dia===dia+300&&S.guild.boss.personal===66000,'Titan');
-        close();click('#nav [data-tab="home"]');
+        await receipt({guild:40,guildXP:20,dia:300,xp:30});close();click('#nav [data-tab="home"]');
         MODALS.weltboss();click('#go');fight.onEnd({quit:true});
         check(S.wb.tries===3,'Abbruch');
         click('#go');fight.onStart();fight.onEnd({dmg:35000});
         check(S.wb.best===35000&&S.wb.tries===2&&S.dia===dia+450,'Weltboss');
-        click('#ovOk');close();
+        await receipt({dia:150,kerne:7,xp:30});close();
         MODALS.turm();click('#tFight');fight.onEnd({win:true,kills:5});
-        check(S.tower.floor===2,'Turm');click('#ovOk');close();
+        check(S.tower.floor===2,'Turm');await receipt({gold:3000,xp:25});close();
+        S.tower.floor=9;MODALS.turm();click('#tFight');fight.onEnd({win:true,kills:12});
+        await receipt({dia:200,kerne:10,truheG:1,xp:25});close();
         for(const k of ['gold','stein','juwel']){
           MODALS.dun();click('[data-dp="'+k+'"]');fight.onEnd({win:true,kills:5});
-          click('#ovOk');click('[data-ds="'+k+'"]');close();
+          await receipt({xp:10});click('[data-ds="'+k+'"]');await receipt({xp:10});close();
           check(S.dun[k][0]===1&&S.dun[k][1]===1,k);
         }
         S.calendarDay--;MODALS.daily();
         check(!S.guild.campClaims[0]&&S.guild.boss.personal===0&&S.wb.best===0&&S.wb.record===35000,'Tageswechsel');
-        close();MODALS.glueck();S.marks=11;close();MODALS.glueck();click('#spin');
+        close();
+        S.dailies.forEach(t=>t[1]=t[2]);S.lv=1;S.pxp=30;
+        MODALS.daily();click('.qlist [data-i="0"]');await receipt({gold:3000,xp:20,seasonXP:10});
+        click('#dayAll');
+        await receipt({gold:10000,guild:20,xp:466,seasonXP:80,faT:5,truheG:1,truheJ:1,marks:3,stones:23,picks:5,kerne:8,dia:300,ticketsH:5,level:4});
+        check(!q('#dayAll')&&Object.keys(S.dailyClaimed).length===9,'Doppelte Abholung');
+        close();S.mine.depth=9;S.mine.drills=1;S.mine.mode='drill';
+        MODALS.mine();click('.mc[data-i="20"]');await receipt({xp:50});
+        check(S.mine.depth===10,'Minen-Meilenstein');
+        close();S.pev.draws=10;S.pev.tab='zieh';MODALS.events();click('[data-ev=pay]');
+        click('[data-ms="10"]');await receipt({dia:200,sparks:50});
+        const paid=S.dia;click('[data-ms="10"]');check(S.dia===paid,'Schmiede doppelt');
+        click('#evX');close();MODALS.glueck();S.marks=11;close();MODALS.glueck();click('#spin');
         check(S.marks===10&&S.glReceipt,'Glücksmaschine');
       }finally{window.BE3D=engine;}
     }""")
