@@ -1319,7 +1319,7 @@ function openBagChest(kind){
       ${gold?'<img class="lootCoin" src="img/i_coin.webp" alt="">':'<div class="lootGem"></div>'}
       <div class="lootBurst ${gold?'coins':'gems'}" aria-hidden="true">${Array.from({length:12},(_,i)=>
         `<i style="--dx:${(i%2?1:-1)*(26+Math.floor(i/2)*10)}%;--rise:${40+i*29%48}%;--wait:${i*23}ms"></i>`).join('')}</div>
-      <strong>+${gold?'25 000':'2 ×'} ${name}</strong>
+      <strong>+${gold?'25.000':'2 ×'} ${name}</strong>
       ${stat?`<span>${stat} · Stufe ${S.gemLv[name]}</span>`:''}
       <b>Jetzt im Besitz · ${total.toLocaleString('de-AT')}</b>
     </div>

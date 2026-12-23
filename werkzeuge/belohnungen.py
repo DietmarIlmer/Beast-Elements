@@ -53,6 +53,7 @@ with sync_playwright() as p:
     gold = pg.evaluate('BEMETA.S.gold')
     pg.tap('[data-op=G]')
     assert pg.locator('.coins i').count() == 12
+    assert '+25.000 Gold' in pg.inner_text('.chestWin')
     saved = 'JSON.parse(localStorage.getItem("be_meta_v1"))'
     assert pg.evaluate(saved+'.gold') == gold+25000
     pg.tap('#nextChest')
