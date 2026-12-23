@@ -1231,7 +1231,7 @@ function offerPool(start){const sig=SIG[curModel]||[];const ids=Object.keys(AB).
   for(const id of ids){if(own[id]){if(own[id]<MAXST&&!start)pool.push({t:'ab',id,w:sig.includes(id)?2:1.4});}else if(slots<MAXSLOT)pool.push({t:'ab',id,w:sig.includes(id)?(start?20:4):AB[id].el===heroEl()?1.6:1});}
   if(!start)STATS.forEach(s=>pool.push({t:'st',s,w:slots>=MAXSLOT?1.2:.35}));return pool;}
 function pick3(pool){const out=[];const p=pool.slice();while(out.length<3&&p.length){let tw=p.reduce((a,b)=>a+b.w,0),r=Math.random()*tw,i=0;for(;i<p.length;i++){r-=p[i].w;if(r<=0)break;}out.push(p.splice(Math.min(i,p.length-1),1)[0]);}return out;}
-let pendLv=0;function offer(start){if(!Object.keys(own).length)start=true;if(state==='choose'||state==='build'){pendLv++;return;}if(state!=='play')return;state='choose';const ov=$('#lvup');const pool=offerPool(start),cards=pick3(pool);
+let pendLv=0,activeOffer=[];function offer(start){if(!Object.keys(own).length)start=true;if(state==='choose'||state==='build'){pendLv++;return;}if(state!=='play')return;state='choose';const ov=$('#lvup');const pool=offerPool(start),cards=pick3(pool);activeOffer=cards;
   // In 1-3 zwei zusammengehörige Karten für einen Probekampf anbieten.
   const lesson=firstChapter()&&CUR.l===2&&STORY.lesson;
   if(lesson){
@@ -1264,7 +1264,7 @@ let pendLv=0;function offer(start){if(!Object.keys(own).length)start=true;if(sta
   let picked=false;$('#lvC').querySelectorAll('.lc').forEach(b=>b.onclick=()=>{if(picked)return;picked=true;const c=cards[+b.dataset.i];b.classList.add('pick');$('#lvC').querySelectorAll('.lc').forEach(x=>{if(x!==b)x.classList.add('gone');});if(window.__noAnim)choose(c);else setTimeout(()=>choose(c),330);});
   $('#lvR').onclick=()=>{if(rerolls<=0)return;rerolls--;state='play';offer(start);};
   ov.style.display='flex';
-  if(autoF){$('#lvT').textContent='🤖 Auto wählt …';const best=lesson&&lesson.includes(cards[0]?.id)&&!own[cards[0].id]?0:autoScore(cards);setTimeout(()=>{if(picked||state!=='choose')return;const b=$('#lvC').querySelectorAll('.lc')[best];if(b)b.click();},window.__noAnim?0:1100);}}
+  if(autoF){$('#lvT').textContent='🤖 Auto wählt …';const best=lesson&&lesson.includes(cards[0]?.id)&&!own[cards[0].id]?0:autoScore(cards),button=$('#lvC').querySelectorAll('.lc')[best];setTimeout(()=>{if(picked||state!=='choose'||!button?.isConnected)return;button.click();},window.__noAnim?0:1100);}}
 // Bewertung für die Auto-Wahl: Signatur > Element des Helden > Kombi fertig machen > Rest; Grundwerte nur wenn nichts Besseres
 function autoScore(cards){const sig=SIG[curModel]||[];let bi=0,bs=-1;cards.forEach((c,i)=>{let s;
   if(c.t==='st'){s=Object.keys(own).length>=MAXSLOT?2.5:.8;if(c.s.k==='dmg')s+=.6;if(c.s.k==='hp'&&hero.hp<hero.max*.45)s+=2;}
@@ -1272,7 +1272,14 @@ function autoScore(cards){const sig=SIG[curModel]||[];let bi=0,bs=-1;cards.forEa
     const pr=Object.keys(AB).find(k=>k!==c.id&&AB[k].el===a.el);if(L)s+=2+(own[pr]&&L<3?2.5:0);else if(own[pr])s+=2;
     const Q=STORY&&STORY.fa[c.id];if(Q)s+=Q.q*1.2+(Q.st||0)*.3;}
   if(s>bs){bs=s;bi=i;}});return bi;}
-function choose(c){SX('pick');$('#lvup').style.display='none';picks++;
+function choose(c){
+  if(state!=='choose'||!activeOffer.includes(c))return;
+  // Erst die angenommene erste Fähigkeit startet den zeitbegrenzten Bosskampf.
+  if(WB&&!WB.trial&&!WB.started){
+    if(WB.onStart?.()===false){wbFinish(true);return;}
+    WB.started=true;
+  }
+  SX('pick');$('#lvup').style.display='none';picks++;
   if(c.t==='st'){const k=c.s.k;if(k==='hp'){hero.max+=25;hero.hp=Math.min(hero.max,hero.hp+25);}else if(k==='crit')ST.crit+=.06;else ST[k]+=k==='move'?.1:.12;toast(c.s.ic+' '+c.s.n,1200);}
   else{const was=own[c.id]||0;own[c.id]=was+1;{const Q=faQ(c.id);if(!was&&Q&&Q.q>=2&&MAXST>1)own[c.id]=2;}const a=AB[c.id];
     const trial=firstChapter()&&CUR.l===2&&STORY.lesson?.includes(c.id)&&!was;
@@ -2834,7 +2841,12 @@ window.BE3D={ready:false,elemMul,crestArt,get worldIndex(){return WI},heroView,h
     STORY.powA=attack;STORY.powH=health*2.2;startGame();timers.length=0;phase='kampf';closeBau();$('#fight').style.display='none';$('.skills').style.visibility='';spawnQ=[];wave=1;
     WB={t:o.t||120,addT:5,dmg:0,k:8,onEnd:o.onEnd};document.body.classList.add('wb');buildArena();hero.obj.position.set(ARX,0,ARZ+5);hero.obj.rotation.y=Math.PI;$('#fight').style.display='none';snapCam();coverOff();
     const B=makeBug('boss');B.wb=1;B.chase=1;B.hp=B.max=1e9;B.dmg=Math.round(B.dmg*.4);B.name=o.name;B.g.position.set(ARX,0,ARZ-6);B.lx=0;B.lz=B.g.position.z;if(B.worm){B.wst='rise';B.wt=.7;B.under=0;B.g.visible=true;}
-    later(()=>offer(true),300);toast('👹 '+o.name+': '+(o.msg||'2 Minuten, so viel Schaden wie möglich!'),2600);},
+    WB.started=false;WB.onStart=o.onStart;
+    // Keine Kampfuhr, Angriffe oder Treffer vor der ersten Fähigkeitswahl.
+    $('#wave').textContent='⏱ '+Math.floor(WB.t/60)+':'+String(WB.t%60).padStart(2,'0')+' · 💥 0';
+    offer(true);
+    if(WB.onStart&&!WB.started){const cancel=$('#lvR');cancel.textContent='✕ Abbrechen';cancel.disabled=false;cancel.style.opacity=1;cancel.onclick=()=>wbFinish(true);}
+    toast('👹 '+o.name+': '+(o.msg||'2 Minuten, so viel Schaden wie möglich!'),2600);},
   async trial(o){if(lab)labClose();coverOn((o.icon||'')+' '+(o.title||''));STORY={fa:o.fa,st:o.st,cs:o.cs,req:o.req,spirit:0,pow:1};document.body.classList.add('story');$('#home').style.display='none';$('#map').style.display='none';$('#over').style.display='none';
     try{await storyHero(o);}catch(e){console.warn(e);}
     CUR={w:o.w,l:Math.max(0,Math.min(9,o.lv|0))};WAVES=[['n',1]];if(o.w!==WI)await setWorld(o.w);

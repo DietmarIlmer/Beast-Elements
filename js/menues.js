@@ -152,7 +152,7 @@ const S={
   dailyClaimed:{}, achClaimed:{}, tab:'home', freePack:false, donated:false, bossTries:2,
   fa:{klinge:{q:0,st:1,fr:120},meteor:{q:2,st:3,fr:900},kette:{q:1,st:2,fr:260},zapfen:{q:0,st:0,fr:40},ring:{q:1,st:0,fr:80}}, faT:35,
   stones:60, stash:[{slot:0,rar:2,bon:['Krit +3 %','Bossschaden +5 %']},{slot:6,rar:3,bon:['Blitzschaden +6 %','Kombo +2 %']}], rerolls:{}, adFree:false, priv:false, bag:{truheG:2,truheJ:1,bombs:0}, gear2:{wing:{lv:3,st:1},veh:{lv:2,st:0}}, sprintC:12, sprintTab:'rang', sprintBought:{},
-  guild:{boss:{el:'feuer',lv:4,dealt:0.58,tries:2,my:0,claimed:{},log:[['Lina',4.1e6],['MaxPower',6.8e6],['Koko',3.2e6],['Zara',1.9e6],['Tiki',1.1e6]]},gt:{c:[[6120,10000],[38,60],[1240,2000],[18,30],[146,200]],cl:{},d:{}},lv:5,xp:9800,coins:840,don:{g:false,d:false},gifts:3,tech:{krallen:2,fell:1,beute:1,dorf:0}},discord:false,
+  guild:{boss:{el:'feuer',lv:4,dealt:0.58,tries:2,my:0,claimed:{},log:[['Lina',4.1e6],['MaxPower',6.8e6],['Koko',3.2e6],['Zara',1.9e6],['Tiki',1.1e6]]},gt:{c:[[6120,10000],[38,60],[1240,2000],[18,30],[146,200]],cl:{},d:{}},lv:5,xp:9800,coins:840,don:{g:false,d:false},gifts:3,shopDay:0,shopBought:{},shopLog:[],tech:{krallen:2,fell:1,beute:1,dorf:0}},discord:false,
   pz:{fa:120,held:17,begl:9,waffe:4,hP:17,bP:9,wP:4}, wheel:{free:true,ads:3}, code:{used:{}}, invite:{n:2,claimed:{}}, linked:{g:false,a:false}, book:{claimed:{}}, gHelp:[['Lina','Wassermühle Stufe 3',2,5],['Koko','Rathaus Stufe 4',4,5],['Tiki','Lehmofen Stufe 2',0,5]], newsSeen:false,
   dun:{gold:[5,3],dia:[3,3],stein:[4,3],kern:[2,3],juwel:[2,3]}, tower:{floor:12,best:12}, kerne:40,
   statues:{blitz:2,feuer:1,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0}, mastery:{blitz:3,feuer:0,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0},
@@ -376,7 +376,7 @@ function modal(title,html,mount){
 }
 let MST=[],DISPM=null,PENDM=null,CURT=null,NOPUSH=0;
 function popup(title,html,mount){closeModal();const r=$('#modalRoot');r.innerHTML=`<div class="scrim pop-scrim" id="scrim"><div class="popw" role="dialog" aria-label="${title}"><div class="pop-rings"><i></i><i></i><i></i><i></i></div><h3 class="pop-t">${title}</h3><div class="pop-b" id="mbody">${html}</div></div><div class="pop-hint">Zum Schließen auf eine freie Stelle tippen</div></div>`;if(window.SFX)SFX.open();$('#scrim').onclick=e=>{if(e.target.id==='scrim'||e.target.classList.contains('pop-hint'))closeModal();};if(mount)mount($('#mbody'));}
-function closeModal(){$('#modalRoot').innerHTML='';SUB=null;MST=[];DISPM=null;CURT=null;}
+function closeModal(){$('#modalRoot').innerHTML='';SUB=null;MST=[];DISPM=null;CURT=null;syncSceneCounters();}
 function modalBack(){
   if(!MST.length){closeModal();return;}
   const {show,y}=MST.pop();
@@ -535,7 +535,7 @@ function render(){
   refreshTop();
 }
 /* ---------- Szenen (Untergrund, Gilde): gerenderte Karte mit Gebäuden zum Antippen ---------- */
-const SCSPOTS={"untergrund": [{"k": "mine", "n": "Mine", "x": 30, "y": 28, "ty": 12}, {"k": "tief", "n": "Tiefenwerk", "x": 74, "y": 34, "ty": 10}, {"k": "staerke", "n": "Statuen", "x": 24, "y": 82, "ty": 60}, {"k": "kerker", "n": "Kerker", "x": 77, "y": 80, "ty": 62}], "gilde": [{"k": "boss", "n": "Gildenboss", "x": 55, "y": 24, "ty": 9}, {"k": "shop", "n": "Gildenshop", "x": 20, "y": 36, "ty": 24}, {"k": "spende", "n": "Schatzkammer", "x": 82, "y": 40, "ty": 27}, {"k": "aufg", "n": "Aufgaben", "x": 45, "y": 40, "ty": 32}, {"k": "mit", "n": "Mitglieder", "x": 17, "y": 56, "ty": 45}, {"k": "home", "n": "Gildenhalle", "x": 48, "y": 62, "ty": 52}, {"k": "tech", "n": "Technik", "x": 20, "y": 86, "ty": 72}, {"k": "war", "n": "Festung", "x": 80, "y": 88, "ty": 73}], "modi": [{"k": "turm", "n": "Turm der Pr\u00fcfungen", "x": 27.75, "y": 28.41, "ty": 13.43}, {"k": "dun", "n": "Dungeons", "x": 72.5, "y": 29.98, "ty": 21.88}, {"k": "weltboss", "n": "Weltboss", "x": 26.97, "y": 50, "ty": 39.83}, {"k": "arena", "n": "Arena", "x": 74.39, "y": 53.18, "ty": 46.41}, {"k": "fort", "n": "Gildenfestung", "x": 25.91, "y": 79.48, "ty": 72.31}, {"k": "dorf", "n": "Dschungeldorf", "x": 76.39, "y": 80.95, "ty": 75.62}], "halle": [{"k": "stufen", "n": "Gildenstufen", "x": 50, "y": 24.17, "ty": 11.01}, {"k": "mit", "n": "Mitglieder", "x": 50, "y": 50.76, "ty": 44.31}, {"k": "spende", "n": "Schatzkammer", "x": 24, "y": 73.05, "ty": 68.62}, {"k": "gift", "n": "Geschenke", "x": 77.5, "y": 73.05, "ty": 68.62}, {"k": "hilfe", "n": "Gilden-Hilfe", "x": 21.5, "y": 39.45, "ty": 31.82}, {"k": "boss", "n": "Troph\u00e4en", "x": 80.5, "y": 39.45, "ty": 31.82}], "dorf": [{"k": "p0", "n": "", "x": 23.56, "y": 34.59, "ty": 29.14}, {"k": "p1", "n": "", "x": 48.4, "y": 34.59, "ty": 29.14}, {"k": "p2", "n": "", "x": 73.24, "y": 34.59, "ty": 29.14}, {"k": "p3", "n": "", "x": 25.2, "y": 50, "ty": 44.86}, {"k": "p4", "n": "", "x": 52.66, "y": 50, "ty": 44.86}, {"k": "p5", "n": "", "x": 80.12, "y": 50, "ty": 44.86}, {"k": "p6", "n": "", "x": 17.32, "y": 69.04, "ty": 64.54}, {"k": "p7", "n": "", "x": 48.02, "y": 69.04, "ty": 64.54}, {"k": "p8", "n": "", "x": 78.72, "y": 69.04, "ty": 64.54}]};
+const SCSPOTS={"untergrund": [{"k": "mine", "n": "Mine", "x": 30, "y": 28, "ty": 12}, {"k": "tief", "n": "Tiefenwerk", "x": 74, "y": 34, "ty": 10}, {"k": "staerke", "n": "Statuen", "x": 24, "y": 82, "ty": 60}, {"k": "kerker", "n": "Kerker", "x": 77, "y": 80, "ty": 62}], "gilde": [{"k": "boss", "n": "Gildenboss", "x": 55, "y": 24, "ty": 9}, {"k": "shop", "n": "Gildenshop", "x": 20, "y": 36, "ty": 24}, {"k": "spende", "n": "Schatzkammer", "x": 82, "y": 40, "ty": 27}, {"k": "aufg", "n": "Aufgaben", "x": 45, "y": 40, "ty": 32}, {"k": "mit", "n": "Mitglieder", "x": 17, "y": 56, "ty": 45}, {"k": "home", "n": "Gildenhalle", "x": 48, "y": 62, "ty": 52}, {"k": "tech", "n": "Technik", "x": 20, "y": 86, "ty": 72}, {"k": "war", "n": "Festung", "x": 80, "y": 88, "ty": 73}], "modi": [{"k": "turm", "n": "Turm der Pr\u00fcfungen", "x": 27.75, "y": 28.41, "ty": 13.43}, {"k": "dun", "n": "Dungeons", "x": 72.5, "y": 29.98, "ty": 21.88}, {"k": "weltboss", "n": "Weltboss", "x": 26.97, "y": 50, "ty": 39.83}, {"k": "arena", "n": "Arena", "x": 74.39, "y": 53.18, "ty": 46.41}, {"k": "fort", "n": "Gildenfestung", "x": 25.91, "y": 79.48, "ty": 72.31}, {"k": "dorf", "n": "Dschungeldorf", "x": 76.39, "y": 80.95, "ty": 75.62}], "dorf": [{"k": "p0", "n": "", "x": 23.56, "y": 34.59, "ty": 29.14}, {"k": "p1", "n": "", "x": 48.4, "y": 34.59, "ty": 29.14}, {"k": "p2", "n": "", "x": 73.24, "y": 34.59, "ty": 29.14}, {"k": "p3", "n": "", "x": 25.2, "y": 50, "ty": 44.86}, {"k": "p4", "n": "", "x": 52.66, "y": 50, "ty": 44.86}, {"k": "p5", "n": "", "x": 80.12, "y": 50, "ty": 44.86}, {"k": "p6", "n": "", "x": 17.32, "y": 69.04, "ty": 64.54}, {"k": "p7", "n": "", "x": 48.02, "y": 69.04, "ty": 64.54}, {"k": "p8", "n": "", "x": 78.72, "y": 69.04, "ty": 64.54}]};
 let SUB=null;
 function openSub(title,fn){modal(title,'<div id="subv"></div>');SUB=fn;fn($('#subv'));}
 const SCBOX={modi:{turm:[8,50,2,38],dun:[54,98,2,33],weltboss:[4,50,41,63],arena:[54,97,39,63],fort:[4,50,67,93],dorf:[53,99,68,97]}};
@@ -562,10 +562,19 @@ function sceneView(v,key,img,dots,on,top){const L=SCSPOTS[key],BX=SCBOX[key]||{}
 function viewUnter(v){const M=S.mine||{};sceneView(v,'untergrund','sc_untergrund.webp',{mine:(M.picks||0)>=10,staerke:S.crystals>=50},k=>{
   if(k==='mine')MODALS.mine();else if(k==='tief')MODALS.tiefenwerk();else if(k==='kerker')MODALS.kerker();else{TOT_OPEN=null;openSub('Statuen',viewStaerke);}},
   `<div class="sc-top"><b>⛏️ Untergrund</b><span>Tiefe ${M.depth||0} m · 🔮 ${S.crystals||0}</span></div>`);}
-function openHall(){const G=S.guild;modal('Gildenhalle','<div id="modiv"></div>');
-  const sub=(gt,then)=>openSub(({home:'Gildenhalle',boss:'Gildenboss',aufg:'Gilden-Aufgaben',tech:'Gilden-Technik',mit:'Mitglieder',stufen:'Gildenstufen',spende:'Spenden'})[gt]||'Gilde',w=>{S.gtab=gt;viewGildeOld(w);if(then){const f=then;then=null;setTimeout(()=>f(w),30);}});
-  sceneView($('#modiv'),'halle','sc_halle.webp',{spende:!G.don.g||!G.don.d,gift:G.gifts>0},k=>{if(k==='gift')sub('home',w=>w.querySelector('#gGift')?.scrollIntoView({block:'center'}));else if(k==='hilfe')sub('home',w=>[...w.querySelectorAll('h2')].find(h=>/Hilfe/.test(h.textContent))?.scrollIntoView({block:'start'}));else if(k==='spende')sub('home');else sub(k);},
-    `<div class="sc-top"><b>🦁 Gildenhalle</b><span>Stufe ${G.lv} · 28 Mitglieder</span></div>`);}
+// Jeder Bereich hat genau einen Einstieg vom illustrierten Hub.
+const GUILD_SECTIONS={home:'Gildenhalle',boss:'Gildenboss',shop:'Gildenshop',spende:'Schatzkammer',aufg:'Gilden-Aufgaben',tech:'Gilden-Technik',mit:'Mitglieder',stufen:'Gildenstufen'};
+function openGuildSection(gt){
+  if(!GUILD_SECTIONS[gt])return;
+  PENDM=()=>openGuildSection(gt);
+  openSub(GUILD_SECTIONS[gt],w=>{S.gtab=gt;viewGildeOld(w);});
+}
+function syncSceneCounters(){
+  const mine=document.querySelector('#view .sc-untergrund .sc-top span');
+  if(mine)mine.textContent='Tiefe '+(S.mine.depth||0)+' m · 🔮 '+(S.crystals||0);
+  const guild=document.querySelector('#view .sc-gilde .sc-top span');
+  if(guild)guild.textContent='Gildenstufe '+S.guild.lv+' · 🪙 '+S.guild.coins;
+}
 /* ---------- Gilde lebt: Mitglieder greifen den Gildenboss über den Tag an ---------- */
 const GMEM=[['MaxPower',1.5,'🦍'],['Lina',1.25,'🦊'],['Koko',1.05,'🐼'],['Zara',.85,'🐧'],['Tiki',.75,'🐰'],['Rumo',.65,'🦦'],['Bo',.55,'🐗'],['Pip',.5,'🐑'],['Nala',.45,'🦁'],['Juri',.4,'🐺']];
 const GB_HIT=['Volltreffer!','Weiter so!','Für die Krone! 👑','Der wackelt schon!','Gemeinsam schaffen wir das!','Boss, du bist dran! 💥'];
@@ -578,16 +587,34 @@ function gbSim(){const GB=gbEnsure(),now=Date.now(),el=now-GB.simT;if(el<60000)r
 function gbChat(name,tx){gbEnsure();S.guild.chat.push([name,tx]);if(S.guild.chat.length>30)S.guild.chat.shift();}
 function gbRally(after){const G=S.guild,GB=gbEnsure();const today=new Date().toDateString();if(G.rally===today){toast('Die Gilde wurde heute schon gerufen.');return;}G.rally=today;gbChat('Du','📣 Alle zum Gildenboss! Jetzt angreifen!');
   const who=GMEM.slice().sort(()=>Math.random()-.5).slice(0,4);who.forEach((g,i)=>setTimeout(()=>{if(GB.dead)return;const d=Math.round(gbHP(GB)*.015*g[1]*rnd(.8,1.3));gbHit(g[0],d);gbChat(g[0],pick(['Bin dabei! ⚔️','Komme!','Los geht’s!','Ich hau rein!']));toast(g[2]+' '+g[0]+' greift an: '+fmt(d)+' Schaden');if(after)after();},1200+i*1500));}
-function gbAttack(){const G=S.guild,GB=gbEnsure();if(GB.tries<1||GB.dead)return;if(!(window.BE3D&&BE3D.ready)){toast('Kampf lädt noch …');return;}GB.tries--;const st=stats(),h=heroOf(),el=GB.el;
-  closeModal&&document.querySelector('#modalRoot .scrim')&&closeModal();$('#meta').classList.add('off');
-  BE3D.boss({mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),el,w:WB_ELS.indexOf(el),name:'Urzeit-Titan Stufe '+GB.lv,t:60,msg:'60 Sekunden für deine Gilde!',hero:h.m3||'schimpanse',st,fa:faForBattle(),weaponRar:S.weapon.rar,onEnd:gbEnd});}
-function gbEnd(r){$('#meta').classList.remove('off');const G=S.guild,GB=gbEnsure();if(r.quit){render();return;}const hp=gbHP(GB),d=Math.round(r.dmg*14);const before=GB.dealt;gbHit((pName()+' (du)'),d,1);
+let guildBattlePending=false;
+function gbAttack(){
+  calendar();const GB=gbEnsure();
+  if(guildBattlePending||GB.tries<1||GB.dead)return;
+  if(!(window.BE3D&&BE3D.ready)){toast('Kampf lädt noch …');return;}
+  guildBattlePending=true;let started=false;
+  const st=stats(),h=heroOf(),el=GB.el;
+  closeModal();$('#meta').classList.add('off');
+  BE3D.boss({mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),el,w:WB_ELS.indexOf(el),name:'Urzeit-Titan Stufe '+GB.lv,t:60,msg:'60 Sekunden für deine Gilde!',hero:h.m3||'schimpanse',st,fa:faForBattle(),weaponRar:S.weapon.rar,
+    onStart:()=>{
+      if(started)return true;
+      calendar();if(GB!==S.guild.boss||GB.tries<1||GB.dead)return false;
+      started=true;GB.tries--;saveGame();return true;
+    },
+    onEnd:r=>{
+      guildBattlePending=false;
+      if(!started){$('#meta').classList.remove('off');S.tab='gilde';render();openGuildSection('boss');return;}
+      gbEnd(r);
+    }
+  }).catch(e=>{guildBattlePending=false;$('#meta').classList.remove('off');render();toast('Gildenboss konnte nicht geladen werden.');console.warn(e);});
+}
+function gbEnd(r){$('#meta').classList.remove('off');const G=S.guild,GB=gbEnsure();if(r.quit){S.tab='gilde';render();openGuildSection('boss');return;}const hp=gbHP(GB),d=Math.round(r.dmg*14);const before=GB.dealt;gbHit((pName()+' (du)'),d,1);
   contribute(1);G.xp+=20;G.coins+=40;addPxp(30);const pct=d/hp*100;saveGame();S.tab='gilde';render();
   const re=GMEM.slice().sort(()=>Math.random()-.5).slice(0,2);re.forEach((g,i)=>setTimeout(()=>gbChat(g[0],pick(GB_HIT)),600+i*900));
   const dv=document.createElement('div');dv.id='resOver';dv.innerHTML=`<div class="over"><div class="ocard"><h3 style="color:var(--gold)">${GB.dead?'🎉 Boss besiegt!':'Angriff beendet'}</h3><span class="sm muted">Urzeit-Titan Stufe ${GB.lv} · 60 Sekunden</span>
     <div class="gb-bar big"><i style="width:${(1-before)*100}%" class="old"></i><i style="width:${(1-GB.dealt)*100}%"></i><span class="num">${Math.round((1-GB.dealt)*100)} % Leben</span></div>
     <div class="card stack" style="text-align:left"><div class="row"><span class="grow">Dein Schaden</span><b class="num">${fmt(d)}</b></div><div class="row"><span class="grow">Anteil am Boss</span><b class="num">${pct.toFixed(1).replace('.',',')} %</b></div><div class="row"><span class="grow">Belohnung</span><b class="num">+40 🪙 · +20 Gilden-EP</b></div></div>
-    <button class="btn gold" id="ovOk">Zur Gilde</button></div></div>`;$('#phone').appendChild(dv);dv.querySelector('#ovOk').onclick=()=>{dv.remove();if(GB.dead)gbVictory();else openSub('Gilde',w=>{S.gtab='boss';viewGildeOld(w);});};}
+    <button class="btn gold" id="ovOk">Zur Gilde</button></div></div>`;$('#phone').appendChild(dv);dv.querySelector('#ovOk').onclick=()=>{dv.remove();if(GB.dead)gbVictory();else openGuildSection('boss');};}
 function gbVictory(){const G=S.guild,GB=gbEnsure();if(!GB.dead)return;const rows=[...GB.log,[(pName()+' (du)'),GB.my]].sort((a,b)=>b[1]-a[1]),tot=rows.reduce((a,r)=>a+r[1],0)||1,me=rows.findIndex(r=>r[0]===(pName()+' (du)'));
   const coins=me===0?300:me<3?200:100;
   modal('🎉 Gemeinsamer Sieg!',`<div class="gb-win"><div class="gb-crown"><img src="img/gb_titan.webp" alt="" style="width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--gold),0 6px 14px rgba(0,0,0,.5);filter:grayscale(.5) brightness(.8)"></div><b class="disp">Urzeit-Titan Stufe ${GB.lv} besiegt!</b><span class="sm muted">${rows.length} Mitglieder haben zusammen ${fmt(tot)} Schaden gemacht.</span></div>
@@ -595,10 +622,9 @@ function gbVictory(){const G=S.guild,GB=gbEnsure();if(!GB.dead)return;const rows
     <div class="card stack"><div class="row"><span class="grow">Dein Platz</span><b class="num">#${me+1} · ${(GB.my/tot*100).toFixed(1).replace('.',',')} %</b></div><div class="row"><span class="grow">Für alle</span><b class="num">500 🪙 · 2 Helden-Tickets</b></div><div class="row"><span class="grow">Platz-Bonus</span><b class="num">+${coins} 🪙</b></div></div>
     <button class="btn gold" id="gbNext" style="width:100%;margin-top:10px">Belohnung holen · nächster Boss</button>`,b=>b.querySelector('#gbNext').onclick=()=>{G.coins+=500+coins;S.ticketsH+=2;GB.lv++;GB.el=WB_ELS[(WB_ELS.indexOf(GB.el)+1)%8];GB.dealt=0;GB.claimed={};GB.my=0;GB.dead=0;GB.log=GMEM.slice(0,5).map(g=>[g[0],0]);GB.feed=[];gbChat('Lina','Neuer Boss: Stufe '+GB.lv+'! Auf geht’s 💪');refreshTop();closeModal();S.gtab='boss';render();toast('+'+(500+coins)+' 🪙 · +2 Helden-Tickets');});}
 function viewGilde(v){gbSim();if(S.guild.boss.dead)setTimeout(()=>{if(!document.querySelector('#modalRoot .scrim')&&!document.getElementById('resOver'))gbVictory();},300);const G=S.guild;G.lv=GL.filter(l=>G.xp>=l[0]).length;
-  const sub=(gt,then)=>openSub(({home:'Gildenhalle',boss:'Gildenboss',aufg:'Gilden-Aufgaben',tech:'Gilden-Technik',mit:'Mitglieder',stufen:'Gildenstufen',spende:'Spenden'})[gt]||'Gilde',w=>{S.gtab=gt;viewGildeOld(w);if(then){const f=then;then=null;setTimeout(()=>f(w),30);}});
-  sceneView(v,'gilde','sc_gilde.webp',{spende:!G.don.g||!G.don.d,boss:G.boss.tries>0,home:G.gifts>0},k=>{
-    if(k==='shop')sub('home',w=>w.querySelector('#gshop')?.click());else if(k==='war'){if(typeof openFort==='function')openFort();}else if(k==='spende')sub('home');else if(k==='home')openHall();else sub(k);},
-    `<div class="sc-top"><b>🦁 Dschungelkrone</b><span>Gildenstufe ${G.lv} · 🪙 ${G.coins}</span></div>`);}
+  sceneView(v,'gilde','sc_gilde.webp',{boss:G.boss.tries>0,home:!G.don.g||!G.don.d||G.gifts>0},k=>{
+    if(k==='war'){if(typeof openFort==='function')openFort();}else openGuildSection(k);
+  },`<div class="sc-top"><b>🦁 Dschungelkrone</b><span>Gildenstufe ${G.lv} · 🪙 ${G.coins}</span></div>`);}
 /* ---------- Mine: Texturen und Grab-Effekte ---------- */
 function mineTexCss(){if(document.getElementById('mineTex'))return;const mk=(base,dots,cracks,seed)=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');let sd=seed;const R=(a,b)=>{sd=(sd*16807)%2147483647;return a+(sd/2147483647)*(b-a);};
     g.fillStyle=base;g.fillRect(0,0,96,96);for(let i=0;i<140;i++){g.fillStyle=`rgba(${dots[0]+R(-25,25)|0},${dots[1]+R(-25,25)|0},${dots[2]+R(-20,20)|0},${R(.25,.6)})`;g.beginPath();g.ellipse(R(0,96),R(0,96),R(2,9),R(1.5,6),R(0,3),0,7);g.fill();}
@@ -1456,22 +1482,40 @@ function openStats(){const cs=combatStats();const st=stats();const has=k=>S.comp
 
 const GL=Array.from({length:50},(_,i)=>{const lv=i+1;return [i===0?0:Math.round(650*Math.pow(i,1.6)/100)*100,30+Math.floor(lv/2)+Math.floor(lv/10),lv>=30?3:lv>=10?2:1,2+Math.floor(lv/8)];});
 const GTECH=[['krallen','🐾','Krallen','+1 % ATK für alle'],['fell','🛡️','Dickes Fell','+1 % HP für alle'],['beute','💰','Schnelle Beute','+2 % Offline-Belohnung'],['dorf','🏡','Dorf-Handwerk','+3 % Dorfmünzen']];
+const GSHOP=[
+  ['orang','🧩',()=>HEROES.orang.n+'-Fragmente ×5',300,()=>{zlEnsure();S.hfr.orang=(S.hfr.orang||0)+5;}],
+  ['rubin','💎',()=> 'Juwel Rubin',180,()=>S.gems.Rubin++],
+  ['essenz','✨',()=> 'Essenz ×50',120,()=>S.essenz+=50],
+  ['steine','🔩',()=> 'Schmiedesteine ×10',150,()=>S.stones+=10],
+  ['kerne','🌀',()=> 'Elementkerne ×10',200,()=>S.kerne+=10]
+];
+function guildShopEnsure(){
+  calendar();const G=S.guild;
+  if(G.shopDay!==S.calendarDay){G.shopDay=S.calendarDay;G.shopBought={};}
+  if(!G.shopBought)G.shopBought={};
+  if(!Array.isArray(G.shopLog))G.shopLog=[];
+  return G;
+}
 function viewGildeOld(v){const G=S.guild;G.lv=GL.filter(l=>G.xp>=l[0]).length;const cur=GL[G.lv-1],nx=GL[G.lv];
   const gtab=S.gtab||'home';
-  const head=`<div class="card stack" style="margin-top:4px"><div class="row"><span style="font-size:40px">🦁</span><div class="grow"><b class="disp" style="font-size:20px">Dschungelkrone</b><div class="sm muted num">Gildenstufe ${G.lv} · 28/${cur[1]} Mitglieder · Gilden-KK 4,8 Mio</div></div><span class="chip num">🪙 ${G.coins}</span></div>
+  const head=`<div class="card stack" style="margin-top:4px"><div class="row"><span style="font-size:40px">🦁</span><div class="grow"><b class="disp" style="font-size:20px">Dschungelkrone</b><div class="sm muted num">Gildenstufe ${G.lv} · 28/${cur[1]} Mitglieder · Gilden-KK 4,8 Mio</div></div><span class="chip num" data-guild-coins aria-label="Gildenmünzen">🪙 ${G.coins}</span></div>
     ${nx?`<div class="bar gold"><i style="width:${(G.xp-cur[0])/(nx[0]-cur[0])*100}%"></i></div><span class="sm muted num">${fmt(G.xp)}/${fmt(nx[0])} Gilden-EP bis Stufe ${G.lv+1}: ${nx[1]} Plätze · ${nx[2]} Vize · ${nx[3]} Älteste</span>`:'<span class="sm">Maximale Gildenstufe</span>'}</div>`;
   let body='';
   if(gtab==='home')body=`<div class="card stack"><b>Spenden <span class="sm muted" style="font-family:var(--font-b)">· lässt die Gilde wachsen</span></b><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" id="dG" ${G.don.g?'disabled':''}>💰 5 000 Gold <span class="cost">+50 EP · +50 🪙</span></button><button class="btn small gold" id="dD" ${G.don.d?'disabled':''}>💎 100 <span class="cost">+200 EP · +250 🪙</span></button></div><span class="sm muted">Je 1× täglich. Gilden-EP bringen neue Stufen: mehr Plätze, mehr Vize und Älteste, stärkere Technologie.</span></div>
-   <div class="quick" style="margin-top:8px">
-    <button class="qbtn" id="gboss"><span class="g">🐉</span><span>Gildenboss<small class="num">${G.boss.tries}/2 · ${Math.round((1-G.boss.dealt)*100)} %</small></span></button>
-    <button class="qbtn" id="gshop"><span class="g">🏪</span><span>Gildenshop<small class="num">🪙 ${G.coins}</small></span></button>
-    <button class="qbtn" id="gwar"><span class="g">🏰</span><span>Festung<small>Gildenkrieg</small></span></button></div>
+   <button class="card row guild-level-link" id="gLevels" style="width:100%;margin-top:8px;text-align:left"><span class="sh-ic"><img src="img/i_crown.webp" alt=""></span><span class="grow"><b>Gildenstufen</b><br><span class="sm muted">Stufe ${G.lv} · Fortschritt und Freischaltungen</span></span><span>›</span></button>
    <div class="card row" style="margin-top:8px;box-shadow:inset 0 0 0 2px var(--gold)"><span style="font-size:30px">🎁</span><div class="grow"><b>Gildengeschenke</b><div class="sm muted">Kauft ein Mitglied ein Paket, bekommt die ganze Gilde ein Geschenk.</div></div><button class="btn small gold" id="gGift" ${G.gifts<1?'disabled':''}>Öffnen (${G.gifts})</button></div>
    <h2 class="sec" style="margin-top:12px">Gilden-Hilfe</h2>
    <ul class="list">${S.gHelp.map((h,i)=>`<li class="rank" style="grid-template-columns:1fr auto"><span><b>${h[0]}</b> · ${h[1]}<br><span class="sm muted num">${h[2]}/${h[3]} Hilfen</span></span><button class="btn small blue" data-gh="${i}" ${h[2]>=h[3]||h[4]?'disabled':''}>${h[4]?'✓':'Helfen'}</button></li>`).join('')}</ul>
-   <button class="btn small" id="gAsk" style="margin-top:6px">Selbst um Hilfe bitten</button>
-   <button class="card row" id="gToAufg" style="margin-top:12px;width:100%;text-align:left"><span style="font-size:26px">📋</span><span class="grow"><b>Gildenaufgaben</b><br><span class="sm muted">3 tägliche für dich · 5 Wochenaufgaben für alle</span></span><span>›</span></button>
-   <h2 class="sec" style="margin-top:12px">Gilden-Chat</h2><div class="stack"><div class="msg"><b>Lina:</b> Boss heute bei 62 %, wer hat noch Versuche?</div><div class="msg"><b>Gilde:</b> MaxPower hat ein Paket gekauft – alle bekommen ein Gildengeschenk! 🎁</div></div>`;
+   <button class="btn small" id="gAsk" style="margin-top:6px">Selbst um Hilfe bitten</button>`;
+  if(gtab==='shop'){
+    guildShopEnsure();
+    body=`<div class="guild-shop-note">Einmal pro Angebot und Tag · nur Gildenmünzen.</div><ul class="list guild-shop-list">${GSHOP.map(([id,ic,name,price])=>`<li class="rank"><span class="sh-ic">${icoOf(ic,name())}</span><span><b>${name()}</b><small class="muted">${G.shopBought[id]?'Heute abgeholt':G.coins<price?'Nicht genug Münzen':'Heute verfügbar'}</small></span><button class="btn small ${G.shopBought[id]||G.coins<price?'':'gold'}" data-gbuy="${id}" ${G.shopBought[id]||G.coins<price?'disabled':''}>${G.shopBought[id]?'Gekauft':price+' 🪙'}</button></li>`).join('')}</ul>`;
+  }
+  if(gtab==='spende'){
+    guildShopEnsure();
+    body=`<div class="card stack guild-treasury"><b>Dein Guthaben</b><div class="row"><img src="img/i_gcoin.webp" alt=""><b class="disp num">${G.coins} Gildenmünzen</b></div><span class="sm">Verdiene Münzen durch Spenden, Hilfe, Aufgaben und Gildenboss. Nutze sie für Material und Gildentechnik.</span></div>
+      <h2 class="sec" style="margin-top:12px">Letzte Einkäufe</h2>${G.shopLog.length?`<ul class="list">${G.shopLog.map(o=>`<li class="rank"><span>${GSHOP.find(i=>i[0]===o.id)?.[2]()||'Gildenangebot'}</span><b class="num">−${o.price} 🪙</b></li>`).join('')}</ul>`:'<div class="empty">Noch keine Einkäufe seit der Umstellung.</div>'}`;
+  }
   if(gtab==='boss'){gbSim();const GB=gbEnsure(),E2=ELEM[GB.el],hpM=gbHP(GB),MS=[[.25,'🎁','Truhe I','100 🪙 · 5 Steine'],[.5,'🧰','Truhe II','200 🪙 · Essenz ×30'],[.75,'💠','Truhe III','300 🪙 · Juwelen-Truhe'],[1,'👑','Boss besiegt','500 🪙 · 2 Helden-Tickets']];
     const rows=[...GB.log,[(pName()+' (du)'),GB.my]].sort((a,b)=>b[1]-a[1]),tot=rows.reduce((s,r)=>s+r[1],0)||1;const rallied=S.guild.rally===new Date().toDateString();
     const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'gerade eben':s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h';};
@@ -1500,19 +1544,22 @@ function viewGildeOld(v){const G=S.guild;G.lv=GL.filter(l=>G.xp>=l[0]).length;co
   const q=id=>v.querySelector(id);
   if(q('#dG'))q('#dG').onclick=()=>{if(S.gold<5000){toast('Nicht genug Gold.');return;}S.gold-=5000;G.don.g=true;dq(4);addPxp(30);G.xp+=50;G.coins+=50;toast('Gespendet · +50 Gilden-EP');render();};
   if(q('#dD'))q('#dD').onclick=()=>{if(S.dia<100){toast('Nicht genug Diamanten.');return;}S.dia-=100;G.don.d=true;dq(4);addPxp(30);G.xp+=200;G.coins+=250;toast('Gespendet · +200 Gilden-EP');render();};
-  if(q('#gboss'))q('#gboss').onclick=()=>{S.gtab='boss';render();};
   if(q('#gbRally'))q('#gbRally').onclick=()=>gbRally(()=>{if(S.gtab==='boss'&&S.tab==='gilde'&&document.querySelector('#gbRally'))render();});
   v.querySelectorAll('[data-thx]').forEach(b=>b.onclick=()=>{const f=G.boss.feed[+b.dataset.thx];if(!f||f[3])return;f[3]=1;G.coins+=3;gbChat(f[1],pick(['Danke dir! 😊','Gerne! 💪','Immer für die Gilde!','❤️']));toast(f[1]+' freut sich · +3 🪙');render();});
   if(q('#gbAtk'))q('#gbAtk').onclick=()=>gbAttack();
-  if(false)q('#gbAtk').onclick=()=>{const GB=G.boss;if(GB.tries<1)return;GB.tries--;const hpM=20e6*Math.pow(1.6,GB.lv-1),dmg=Math.round(stats().kk*rnd(25,35)*(1+elMul(heroOf().el,GB.el)-1));GB.my+=dmg;GB.dealt=Math.min(1,GB.dealt+dmg/hpM);contribute(1);G.xp+=20;G.coins+=40;addPxp(30);
-    if(GB.dealt>=1){toast('Urzeit-Titan besiegt! Nächste Woche Stufe '+(GB.lv+1));}else toast('60 Sekunden Kampf: '+fmt(dmg)+' Schaden · +40 🪙');render();};
   v.querySelectorAll('[data-gbm]').forEach(b=>b.onclick=()=>{const GB=G.boss,k=+b.dataset.gbm;if(GB.dealt<k||GB.claimed[k])return;GB.claimed[k]=1;G.coins+=k*400;S.stones+=5;toast('Gildenboss-Truhe: +'+k*400+' 🪙');render();});
   v.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.gd;if(G.gt.d[i])return;G.gt.d[i]=1;G.coins+=30;G.xp+=50;toast('+30 🪙 · +50 Gilden-EP');render();});
   v.querySelectorAll('[data-gw]').forEach(b=>b.onclick=()=>{const i=+b.dataset.gw;if(G.gt.cl[i]||G.gt.c[i][0]<G.gt.c[i][1])return;G.gt.cl[i]=1;G.coins+=[500,400,300,400,600][i];[()=>S.bag.truheJ++,()=>G.xp+=2000,()=>S.mine.picks+=20,()=>S.ticketsH+=2,()=>G.xp+=3000][i]();
     saveGame();toast('Gildenbelohnung erhalten!');render();});
-  if(q('#gshop'))q('#gshop').onclick=()=>modal('Gildenshop',`<div class="card row" style="margin-bottom:8px"><span style="font-size:26px">🪙</span><b class="grow">Gildenmünzen</b><b class="num" style="color:var(--gold)">${G.coins}</b></div>`+shopList([['🧩','Orang-Utan-Fragmente ×5','300'],['💎','Juwel Rubin','180'],['✨','Essenz ×50','120'],['🔩','Schmiedesteine ×10','150'],['🌀','Elementkerne ×10','200']],'🪙'));
-  if(q('#gwar'))q('#gwar').onclick=openFort;
-  if(q('#gToAufg'))q('#gToAufg').onclick=()=>{S.gtab='aufg';render();};
+  if(q('#gLevels'))q('#gLevels').onclick=()=>openGuildSection('stufen');
+  v.querySelectorAll('[data-gbuy]').forEach(b=>b.onclick=()=>{
+    if(!b.isConnected||b.disabled)return;
+    const G=guildShopEnsure(),item=GSHOP.find(x=>x[0]===b.dataset.gbuy);
+    if(!item||G.shopBought[item[0]]||G.coins<item[3])return;
+    b.disabled=true;G.coins-=item[3];item[4]();G.shopBought[item[0]]=true;
+    G.shopLog.unshift({id:item[0],price:item[3]});G.shopLog.length=Math.min(10,G.shopLog.length);
+    saveGame();syncSceneCounters();viewGildeOld(v);refreshTop();toast('Gekauft: '+item[2]());
+  });
   if(q('#gGift'))q('#gGift').onclick=()=>{if(G.gifts<1)return;G.gifts--;const r=pick([['💎 30 Diamanten',()=>S.dia+=30],['🎟️ Helden-Ticket',()=>S.ticketsH++],['🔩 5 Schmiedesteine',()=>S.stones+=5],['📜 3 Fähigkeiten-Tickets',()=>S.faT+=3]]);r[1]();toast('Gildengeschenk: '+r[0]);refreshTop();render();};
   v.querySelectorAll('[data-gh]').forEach(b=>b.onclick=()=>{const h=S.gHelp[+b.dataset.gh];h[2]++;h[4]=1;G.coins+=10;toast('Geholfen · +10 🪙');render();});
   if(q('#gAsk'))q('#gAsk').onclick=()=>toast('Hilfe-Anfrage im Gilden-Chat gepostet');
@@ -1600,7 +1647,7 @@ const MODALS={
    const R=[['img/i_coin.webp',fmt(gold),'Gold'],['img/i_scroll.webp',tk,'Fähigkeiten-Tickets'],['img/i_hammer.webp',ham,'Hämmer']];
    popup('Offline-Belohnung',`<div class="off-top"><div class="off-chest"><img src="img/i_chest.webp" alt=""><i></i></div><div class="off-time"><small>Dein Trupp hat gesammelt</small><b class="num">${Math.floor(om/60)} Std ${om%60} Min</b><div class="bar gold"><i style="width:${Math.min(100,om/(mx*60)*100)}%"></i></div><small>Speicher voll nach ${mx} Std${S.priv?'':' · 24 Std mit Privilegienpass'}</small></div></div>
     <div class="off-rw">${R.map(r=>`<div><img src="${r[0]}" alt=""><b class="num">+${r[1]}</b><small>${r[2]}</small></div>`).join('')}</div>
-    <div class="off-btns"><button class="btn gold" id="claim" ${om?'':'disabled'}>Abholen</button><button class="btn blue" id="quick">Schnell-Patrouille<small>2 Std · ${free?'Heute gratis':'10 Ausdauer'}</small></button></div>`,b=>{
+    <div class="off-btns"><button class="btn ${om?'gold':'off-empty'}" id="claim" ${om?'':'disabled'}>${om?'Abholen':'Nichts abzuholen'}</button><button class="btn blue" id="quick">Schnell-Patrouille<small>2 Std · ${free?'Heute gratis':'10 Ausdauer'}</small></button></div>`,b=>{
     b.querySelector('#claim').onclick=()=>{
       if(!b.isConnected||!om)return;
       grantPatrol({gold,ham,tk});
@@ -1932,7 +1979,7 @@ const MODALS={
     <button class="tile" data-u="mine"><span class="g">⛏️</span><span class="grow"><b class="disp" style="font-size:18px">Mine</b><small class="num">Tiefe ${S.mine.depth} m · ${S.mine.picks}/50 Spitzhacken</small></span></button>
     <button class="tile" data-u="tiefenwerk"><span class="g">🔮</span><span class="grow"><b class="disp" style="font-size:18px">Tiefenwerk</b><small class="num">${S.crystals} Tiefenkristalle · zwei Bahnen</small></span></button>
     <button class="tile" data-u="kerker"><span class="g">⛓️</span><span class="grow"><b class="disp" style="font-size:18px">Kerker</b><small class="num">${S.kerker.cells.filter(Boolean).length}/5 Gefangene · Ruhmesmünzen</small></span></button></div>`,b=>b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>MODALS[x.dataset.u]()));},
-  mine(){const M=S.mine;
+  mine(){const M=S.mine;let digging=false;
    const kc=.06;const kAmt=()=>3+Math.floor(Math.min(M.depth,5000)/200);const gen=()=>{const v=Math.random();return {t:v<.05?'juwel':v<.05+kc?'kristall':v<.2?'erz':v<.24?'truhe':v<.45?'stein':'erde',hp:v>=.24&&v<.45?2:1,open:false};};
    if(!M.grid){M.grid=[];for(let i=0;i<25;i++){const c=gen();if(i<5){c.open=true;}M.grid.push(c);}}
    const IC={juwel:'<img class="mi" src="img/i_gem.webp" alt="">',kristall:'<img class="mi" src="img/i_crystal.webp" alt="">',erz:'<img class="mi" src="img/i_ore.webp" alt="">',truhe:'<img class="mi" src="img/i_chest.webp" alt="">',stein:'',erde:''};mineTexCss();
@@ -1943,16 +1990,17 @@ const MODALS={
    const g=()=>`<div class="row sm" style="margin-bottom:6px"><span class="grow">Tiefe <b class="num">${M.depth} m</b> · 🔮 ${kAmt()} pro Kristall (+1 alle 200 m)</span><span class="num">⛏️ ${M.picks}/50</span></div>
     <div class="mshaft"><div class="mruler">${[0,1,2,3,4].map(r=>`<span>${M.depth+r} m</span>`).join('')}</div><div class="mgrid">${M.grid.map((c,i)=>`<button class="mc r${i/5|0} ${c.open?'open':c.t==='stein'?'stone':'dirt'} ${canDig(i)&&!M.mode?'can':''} ${!c.open&&c.t==='stein'&&c.hp<2?'cracked':''} ${c.open&&i>=5&&M.grid[i-5].open?'':'mtop'}" data-i="${i}" aria-label="Feld">${c.open?'':IC[c.t]}</button>`).join('')}</div></div>
     <div class="items"><button class="item ${M.mode==='bomb'?'on':''}" data-it="bomb"><img src="img/i_bomb.webp" alt=""><span>Bombe ×${M.bombs}<br><span class="sm muted">räumt 3×3</span></span></button><button class="item ${M.mode==='drill'?'on':''}" data-it="drill"><img src="img/i_drill.webp" alt=""><span>Bohrer ×${M.drills}<br><span class="sm muted">5 Felder senkrecht</span></span></button></div>
-    <p class="sm muted" style="margin:0">${M.mode?'Tippe auf ein Feld, um das Item einzusetzen.':'Grabe nach unten: nur Felder neben offenen sind erreichbar (gelber Rand). Erreichst du die unterste Reihe, rutscht alles eine Reihe hoch.'} Bomben und Bohrer liegen nur hier, nicht im Rucksack.</p>
-    <p class="sm muted num" style="margin:6px 0 0">🔮 Tiefenkristalle ${S.crystals} · für Statuen (Stärke) und Tiefenwerk</p>`;
+    ${M.mode?'<div class="mine-mode" role="status">Tippe auf ein Feld, um das Item einzusetzen.</div>':''}
+    <div class="mine-balance num" role="status"><img src="img/i_crystal.webp" alt=""> <span>Tiefenkristalle</span><b>${S.crystals}</b></div>
+    <p class="sm muted">Grabe nach unten: nur Felder neben offenen sind erreichbar (gelber Rand). Erreichst du die unterste Reihe, rutscht alles eine Reihe hoch. Bomben und Bohrer sind im Beutel unter Material sichtbar; einsetzen kannst du sie in der Mine. Tiefenkristalle brauchst du für Statuen und Tiefenwerk.</p>`;
    modal('Mine',g(),function m(b){
-     b.querySelectorAll('[data-it]').forEach(x=>x.onclick=()=>{const it=x.dataset.it;if((it==='bomb'?M.bombs:M.drills)<1){toast('Keine '+(it==='bomb'?'Bomben':'Bohrer')+' mehr.');return;}M.mode=M.mode===it?null:it;b.innerHTML=g();m(b);});
-     b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,r=i/5|0,c=i%5,out=[];const rects=[...b.querySelectorAll('.mc')].map(t=>t.getBoundingClientRect()),kinds=M.grid.map(q=>q.open?null:q.t),mode=M.mode;
-       if(M.mode==='bomb'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr2=r+dr,cc=c+dc;if(rr2>=0&&rr2<5&&cc>=0&&cc<5)openCell(rr2*5+cc,out);}M.bombs--;M.mode=null;out.unshift('Bumm! 3×3 frei');}
-       else if(M.mode==='drill'){for(let k=0;k<5;k++)openCell(k*5+c,out);M.drills--;M.mode=null;out.unshift('Bohrer: Spalte frei');}
-       else{if(!canDig(i))return;if(M.picks<1){toast('Keine Spitzhacken. Sie füllen sich mit der Zeit auf.');return;}M.picks--;const cell=M.grid[i];cell.hp--;if(cell.hp>0){digFx([rects[i]],['stein'],'hit');setTimeout(()=>{b.innerHTML=g();m(b);},240);return;}openCell(i,out);}
+     b.querySelectorAll('[data-it]').forEach(x=>x.onclick=()=>{if(digging||!x.isConnected)return;const it=x.dataset.it;if((it==='bomb'?M.bombs:M.drills)<1){toast('Keine '+(it==='bomb'?'Bomben':'Bohrer')+' mehr.');return;}M.mode=M.mode===it?null:it;b.innerHTML=g();m(b);});
+     b.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{if(digging||!x.isConnected)return;const i=+x.dataset.i,r=i/5|0,c=i%5,out=[];const rects=[...b.querySelectorAll('.mc')].map(t=>t.getBoundingClientRect()),kinds=M.grid.map(q=>q.open?null:q.t),mode=M.mode;
+       if(M.mode==='bomb'){if(M.bombs<1)return;digging=true;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr2=r+dr,cc=c+dc;if(rr2>=0&&rr2<5&&cc>=0&&cc<5)openCell(rr2*5+cc,out);}M.bombs--;M.mode=null;out.unshift('Bumm! 3×3 frei');}
+       else if(M.mode==='drill'){if(M.drills<1)return;digging=true;for(let k=0;k<5;k++)openCell(k*5+c,out);M.drills--;M.mode=null;out.unshift('Bohrer: Spalte frei');}
+       else{if(!canDig(i))return;if(M.picks<1){toast('Keine Spitzhacken. Sie füllen sich mit der Zeit auf.');return;}digging=true;M.picks--;const cell=M.grid[i];cell.hp--;if(cell.hp>0){saveGame();digFx([rects[i]],['stein'],'hit');setTimeout(()=>{digging=false;if(!b.isConnected)return;b.innerHTML=g();m(b);},240);return;}openCell(i,out);}
        const opened=M.grid.map((q,j)=>kinds[j]&&q.open?j:-1).filter(j=>j>=0);const d0=M.depth;digFx(opened.map(j=>rects[j]),opened.map(j=>kinds[j]),mode||'pick',rects[i]);
-       shift();const sh=M.depth>d0;setTimeout(()=>{b.innerHTML=g();m(b);refreshTop();if(sh){const gr=b.querySelector('.mgrid');gr&&gr.animate([{transform:'translateY(20%)'},{transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.2,1.3,.4,1)'});}
+       shift();saveGame();syncSceneCounters();const sh=M.depth>d0;setTimeout(()=>{digging=false;if(!b.isConnected)return;b.innerHTML=g();m(b);refreshTop();if(sh){const gr=b.querySelector('.mgrid');gr&&gr.animate([{transform:'translateY(20%)'},{transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.2,1.3,.4,1)'});}
          if(out.length)lootFx(out,rects[i]);},mode?260:240);});});},
   tiefenwerk(){const T=S.tw;const L=[['ATK für alle Helden','+1 % ATK je Stufe'],['HP für alle Helden','+1 % HP je Stufe'],['Krit-Chance','+0,3 % je Stufe']],Rr=[['Spitzhacken schneller','−3 % Produktionszeit'],['Grösseres Lager','+2 Spitzhacken max.'],['Mehr Bomben & Bohrer','+5 % Chance in Truhen']];
    const cost=lv=>3+lv;
@@ -1961,8 +2009,8 @@ const MODALS={
    const g=()=>`<p class="sm muted" style="margin-top:0">Tiefenkristalle: <b class="num" style="color:var(--ink)">${S.crystals}</b> · aus der Mine</p><div class="tw"><div class="lane"><h4>Stärke · bis 10</h4>${L.map((d,i)=>node('l',i,d,10)).join('')}</div><div class="lane"><h4>Minenbetrieb · bis 5</h4>${Rr.map((d,i)=>node('r',i,d,5)).join('')}</div></div>
     <button class="junc" id="junc">${T.j?'<b>Treffpunkt freigeschaltet</b> · neue Bahnen offen':allMax()?'<b>Treffpunkt freischalten</b> · 🔮 50':'<b>🔒 Treffpunkt</b><br><span class="muted">Alle Felder oben auf Max. nötig ('+(T.l.filter(v=>v>=10).length+T.r.filter(v=>v>=5).length)+'/6)</span>'}</button>
     <div class="tw" style="margin-top:8px;opacity:${T.j?1:.35}"><div class="node"><b>Neue Bahn Stärke</b><span class="muted">${T.j?'Bossschaden +':'gesperrt'}</span></div><div class="node"><b>Neue Bahn Minenbetrieb</b><span class="muted">${T.j?'Doppelte Funde':'gesperrt'}</span></div></div>`;
-   modal('Tiefenwerk',g(),function m(b){b.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{const side=x.dataset.n[0],i=+x.dataset.n[1],max=side==='l'?10:5;const lv=T[side][i];if(lv>=max)return;if(i>0&&T[side][i-1]<1){toast('Erst das Feld darüber auf Stufe 1 bringen.');return;}if(S.crystals<cost(lv)){toast('Nicht genug Tiefenkristalle.');return;}S.crystals-=cost(lv);T[side][i]++;b.innerHTML=g();m(b);refreshTop();});
-     b.querySelector('#junc').onclick=()=>{if(T.j)return;if(!allMax()){toast('Der Treffpunkt braucht alle Felder darüber auf Maximalstufe.');return;}if(S.crystals<50){toast('Nicht genug Tiefenkristalle.');return;}S.crystals-=50;T.j=1;toast('Treffpunkt frei! Neue Bahnen offen.');b.innerHTML=g();m(b);};});},
+   modal('Tiefenwerk',g(),function m(b){b.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{const side=x.dataset.n[0],i=+x.dataset.n[1],max=side==='l'?10:5;const lv=T[side][i];if(lv>=max)return;if(i>0&&T[side][i-1]<1){toast('Erst das Feld darüber auf Stufe 1 bringen.');return;}if(S.crystals<cost(lv)){toast('Nicht genug Tiefenkristalle.');return;}S.crystals-=cost(lv);T[side][i]++;saveGame();syncSceneCounters();b.innerHTML=g();m(b);refreshTop();});
+     b.querySelector('#junc').onclick=()=>{if(T.j)return;if(!allMax()){toast('Der Treffpunkt braucht alle Felder darüber auf Maximalstufe.');return;}if(S.crystals<50){toast('Nicht genug Tiefenkristalle.');return;}S.crystals-=50;T.j=1;saveGame();syncSceneCounters();toast('Treffpunkt frei! Neue Bahnen offen.');b.innerHTML=g();m(b);};});},
   kerker(){const K=S.kerker;const rate=p=>Math.round(p.kk/1000);
    const tick=()=>{const now=Date.now();const min=(now-K.last)/60000;K.acc=(K.acc||0)+K.cells.reduce((a,p)=>a+(p?rate(p):0),0)*min/10;const w=Math.floor(K.acc);K.acc-=w;S.arena.ruhm+=w;K.last=now;};tick();
    const g=()=>`<div class="card row" style="margin-bottom:8px"><span style="font-size:26px">🏅</span><div class="grow"><b>Ruhmesmünzen</b><div class="sm muted num">+${(K.cells.reduce((a,p)=>a+(p?rate(p):0),0)/10).toFixed(1).replace('.',',')} pro Minute aus dem Kerker</div></div><b class="num" id="kkC" style="color:var(--gold);font-size:18px">${fmt(S.arena.ruhm)}</b></div>
