@@ -1,0 +1,113 @@
+"""Handyregression: Menüabstände, Kontrast, Glücksrad und Texte (kein Kauf)."""
+from schnelltest import browser,server,sync_playwright
+
+def test(pg,url):
+    errors=[]
+    pg.on('pageerror',lambda e: errors.append(str(e)))
+    pg.goto(url)
+    pg.tap('#pickGo')
+    pg.tap('#tSkip')
+    pg.wait_for_function('window.BE3D && BE3D.ready',timeout=60000)
+    pg.evaluate("""()=>{const s=BEMETA.S;s.gold=10000;s.dia=1100;s.homeLayoutSet=true;s.fullHome=true;s.tab='home';BEMETA.render()}""")
+    pg.wait_for_function('document.querySelector("#rGold").textContent==="10.000"')
+    assert pg.inner_text('#rDia')=='1.100'
+    assert pg.is_visible('.trail .en-open') and pg.is_visible('.trail [data-m=ftue]')
+    assert pg.evaluate("""()=>[...document.querySelectorAll('.trail button')].every(e=>{const s=getComputedStyle(e);return s.backgroundImage.includes('linear-gradient')&&s.color==='rgb(72, 43, 22)'&&e.getBoundingClientRect().height>=44})""")
+    pg.tap('#moreHome')
+    assert pg.inner_text('#moreHome')=='Seitenleisten'
+    pg.tap('#moreHome')
+    assert pg.inner_text('#moreHome')=='Kompakt'
+    pg.tap('.trail [data-m=ftue]')
+    pg.tap('#mx')
+    def modal(k):
+        pg.evaluate('k=>BEMETA.MODALS[k]()',k)
+        pg.wait_for_selector('#mbody',state='visible')
+    def close():
+        pg.tap('#mx')
+    modal('tiefenwerk')
+    assert 'Größeres Lager' in pg.inner_text('#mbody')
+    assert pg.evaluate("""()=>{const b=document.querySelector('.depthBalance').getBoundingClientRect();return [...document.querySelectorAll('.lane h4')].every(e=>e.getBoundingClientRect().top>b.bottom)&&document.querySelector('#mbody').scrollWidth<=document.querySelector('#mbody').clientWidth+2}""")
+    close()
+    pg.evaluate("""()=>{const s=BEMETA.S;s.mine.depth=0;s.mine.picks=50;s.mine.mode=null;s.crystals=0;s.mine.grid=Array.from({length:25},(_,i)=>({t:'erz',hp:1,open:i<5}))}""")
+    modal('mine')
+    pg.tap('[data-i="5"]')
+    pg.wait_for_function('BEMETA.S.crystals===1')
+    pg.wait_for_function('document.body.innerText.includes("+1 Tiefenkristall (Splitter)")')
+    close()
+    pg.evaluate("""()=>{const s=BEMETA.S;s.mine.depth=1234;s.crystals=3456;s.tab='unter';BEMETA.render()}""")
+    assert '1.234 m' in pg.inner_text('#view .sc-top') and '3.456' in pg.inner_text('#view .sc-top')
+    pg.tap('#view [data-k=mine] .plate')
+    assert '3.456' in pg.inner_text('.mine-balance') and '1.234 m' in pg.inner_text('#mbody')
+    close()
+    modal('kerker')
+    assert 'Gefangene erzeugen automatisch Ruhmesmünzen.' in pg.inner_text('#mbody')
+    close()
+    modal('konto')
+    assert 'Dein Spielstand wird aktuell lokal in diesem Browser gespeichert. Beim Löschen der Browserdaten oder im privaten Modus kann er verloren gehen. Eine Cloud-Sicherung ist in Vorbereitung.' in pg.inner_text('#mbody')
+    close()
+    pg.evaluate("""()=>{const s=BEMETA.S;s.passes.monat=false;s.priv=false;s.adFree=false;BEMETA.MODALS.ptab='p'}""")
+    modal('pass')
+    for k,price in [('M','4,99 €'),('P','9,99 €'),('W','7,99 €')]:
+        assert pg.inner_text(f'[data-buy={k}]')==price
+    assert pg.evaluate("""()=>{const e=document.querySelector('#mbody');e.scrollTop=e.scrollHeight;const daily=e.querySelector('[data-cl=W]').getBoundingClientRect();return daily.bottom<e.getBoundingClientRect().bottom&&parseFloat(getComputedStyle(e).paddingBottom)>=44}""")
+    pg.tap('[data-pt=s]')
+    assert '5.000 Gold' in pg.inner_text('[data-sf="1"]')
+    pg.tap('[data-pt=f]')
+    assert '1.200' in pg.locator('[data-fc="8"]').locator('..').text_content(),pg.inner_text('#mbody')
+    close()
+    modal('events')
+    assert 'Schmiede-Event: Donnerschmiede' in pg.inner_text('#mbody')
+    assert 'Pay-Event' not in pg.inner_text('#mbody')
+    pg.tap('[data-ev=pay]')
+    assert 'Pay-Event' not in pg.inner_text('#eventScr')
+    pg.tap('#evX')
+    if pg.is_visible('#mx'):close()
+    pg.evaluate("""()=>{BEMETA.S.wheel.free=true;BEMETA.S.wheel.skip=false;window.__noAnim=false}""")
+    modal('rad')
+    assert pg.locator('.whl-s').count()==8
+    assert '3×' in pg.locator('.whl-s b').all_text_contents()
+    def upright():
+        return pg.evaluate("""()=>{const w=document.querySelector('#wh'),rot=e=>new DOMMatrix(getComputedStyle(e).transform);return [...w.querySelectorAll('.whl-s')].every(e=>{const m=rot(w).multiply(rot(e));return m.a>.98&&Math.abs(m.b)<.08})}""")
+    assert upright()
+    assert pg.evaluate("""()=>{const w=document.querySelector('#wh').getBoundingClientRect();return [...document.querySelectorAll('.whl-s')].every(e=>{const r=e.getBoundingClientRect();return r.left>=w.left&&r.right<=w.right&&r.top>=w.top&&r.bottom<=w.bottom})}""")
+    pg.evaluate("""()=>{window.faBefore=BEMETA.S.faT;const rnd=Math.random;Math.random=()=>.4;try{document.querySelector('#spinF').click()}finally{Math.random=rnd}}""")
+    pg.wait_for_timeout(450)
+    assert upright()
+    pg.wait_for_selector('.whl-win',timeout=7000)
+    assert upright()
+    assert '3 Fähigkeiten-Tickets' in pg.inner_text('.whl-win')
+    assert pg.evaluate('BEMETA.S.faT===faBefore+3')
+    assert pg.is_disabled('#spinF')
+    close()
+    pg.evaluate("""()=>{const s=BEMETA.S;s.tab='ausr';s.asub='tuerme';BEMETA.render()}""")
+    assert pg.locator('.fcard.off[data-t]').count()>0
+    assert pg.evaluate("""()=>[...document.querySelectorAll('.fcard.off[data-t]')].every(c=>{const b=c.querySelector('b'),i=c.querySelector('.ficon');return b.getBoundingClientRect().top>=i.getBoundingClientRect().bottom&&getComputedStyle(c).opacity==='1'&&getComputedStyle(b).color==='rgb(83, 60, 36)'&&c.scrollWidth<=c.clientWidth+2})""")
+    pg.tap('[data-a=ruest]')
+    pg.evaluate("""()=>{BEMETA.S.extra.cost='Dschungelkönig';BEMETA.S.extra.veh='Fliegender Teppich';BEMETA.render()}""")
+    assert pg.evaluate("""()=>[...document.querySelectorAll('.extras .xbtn small')].every(e=>getComputedStyle(e).whiteSpace==='normal'&&e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)""")
+    pg.tap('[data-g=w]')
+    assert pg.evaluate("""()=>{const e=document.querySelector('.row:has([data-el]) + .sm');return e.textContent.includes('Element wechseln kostet 50')&&getComputedStyle(e).color==='rgb(66, 46, 28)'&&getComputedStyle(e).backgroundColor==='rgb(255, 245, 218)'}""")
+    close()
+    pg.evaluate("""()=>{BEMETA.S.guild.coins=1140;BEMETA.S.tab='gilde';BEMETA.render()}""")
+    assert '1.140' in pg.inner_text('#view .sc-top')
+    pg.tap('#view [data-k=shop] .plate')
+    assert '1.140' in pg.inner_text('[data-guild-coins]')
+    close()
+    pg.tap('#view [data-k=aufg] .plate')
+    assert '10.000 Gegner' in pg.inner_text('#subv')
+    assert '2.000 Mine-Felder' in pg.inner_text('#subv')
+    assert not errors,errors
+
+if __name__=='__main__':
+    srv,url=server()
+    try:
+        with sync_playwright() as p:
+            b=browser(p)
+            for w,h in [(360,640),(390,844),(430,932)]:
+                pg=b.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True)
+                pg.set_default_timeout(20000)
+                test(pg,url)
+                print(w,'Menütexte, Abstände, Kontrast und Glücksrad OK',flush=True)
+                pg.close()
+            b.close()
+    finally:srv.shutdown()
