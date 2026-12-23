@@ -157,7 +157,7 @@ const S={
   dun:{gold:[5,3],dia:[3,3],stein:[4,3],kern:[2,3],juwel:[2,3]}, tower:{floor:12,best:12}, kerne:40,
   statues:{blitz:2,feuer:1,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0}, mastery:{blitz:3,feuer:0,wasser:1,erde:0,eis:0,wind:0,licht:0,schatten:0},
   arenaStreak:0, arenaRecord:0, forestFriend:null, fullHome:true, homeLayoutSet:false, calendarDay:0, calendarWeek:0, pxp:340, login:{day:3,claimed:{1:1,2:1}}, season:{lv:7,xp:40,prem:false,claimed:{}}, fund:{bought:false,claimed:{}}, achClaimed2:{}, tut:0,
-  arena:{pts:1240,ruhm:180,fights:5,done:0,chest:false,tab:'kampf',opps:null,log:[],bought:{}},
+  arena:{pts:1240,ruhm:180,fights:5,done:0,chest:false,tab:'kampf',opps:null,log:[],bought:{},bestPts:0,leagueClaims:{}},
   wb:{tries:3,best:0,honored:false,ehre:0,likes:0},
   ev:{day:2,tickets:9,draws:23,coins:140,pity:23,stage:0,feat:'gorilla',tab:'zieh',claimed:{},tasks:[['Login heute',1,1,1],['5 Story-Level betreten',3,5,1],['100 Ausdauer verbrauchen',60,100,1],['3× Weltboss angreifen',1,3,1],['10× Schmieden',10,10,1],['2 Arena-Kämpfe',0,2,1],['Alle 6 Aufgaben erledigt',2,6,1]],last:'',bought:{}},
   passes:{monat:false,claimedM:false,claimedP:false,claimedW:false},
@@ -1904,7 +1904,7 @@ const MODALS={
     <button class="btn gold" id="mlAll" style="width:100%;margin-top:10px" ${open.length?'':'disabled'}>Alle abholen${open.length?' ('+open.length+')':''}</button>`,b=>{const cl=id=>{const m=L.find(x=>x[0]===id);if(!m||S.mailCl[id])return;S.mailCl[id]=1;m[5]();};
      b.querySelectorAll('[data-ml]').forEach(x=>x.onclick=()=>{cl(x.dataset.ml);if(window.SFX)SFX.reward();refreshTop();saveGame();MODALS.post();});b.querySelector('#mlAll').onclick=()=>{open.forEach(m=>cl(m[0]));if(window.SFX)SFX.reward();refreshTop();saveGame();MODALS.post();};});},
   rang(){const me=n=>[(pName()+' (du)'),n];
-   const CAT=[['kk','⚔️ KK','Wöchentlich: Top 1 Rahmen „Champion“ + 500 💎 · Top 10: 200 💎'],['lv','⭐ Level','Saisonende: Top 3 Titel „Veteran“'],['story','🗺️ Story','Gebietsherr: Rahmen + 5 % Patrouille für die ganze Gilde'],['mine','⛏️ Mine','Monatlich: Top 3 Juwelen-Truhe'],['turm','🗼 Turm','Monatlich: Top 1 Rahmen „Turmbezwinger“'],['arena','🏟️ Arena','Saisonende: Liga-Belohnung + Ruhmesmünzen'],['wb','🐲 Weltboss','Täglich: Top 6 werden geehrt'],['gilde','🛡️ Gilden','Wöchentlich: Top 3 Gildentruhe für alle Mitglieder']];
+   const CAT=[['kk','⚔️ KK','Wöchentlich: Top 1 Rahmen „Champion“ + 500 💎 · Top 10: 200 💎'],['lv','⭐ Level','Saisonende: Top 3 Titel „Veteran“'],['story','🗺️ Story','Gebietsherr: Rahmen + 5 % Patrouille für die ganze Gilde'],['mine','⛏️ Mine','Monatlich: Top 3 Juwelen-Truhe'],['turm','🗼 Turm','Monatlich: Top 1 Rahmen „Turmbezwinger“'],['arena','🏟️ Arena','Lokale Arena: einmalige Aufstiegsprämien + Ruhmesmünzen'],['wb','🐲 Weltboss','Täglich: Top 6 werden geehrt'],['gilde','🛡️ Gilden','Wöchentlich: Top 3 Gildentruhe für alle Mitglieder']];
    const data={kk:[['MaxPower','412k',1],['Lina','371k',0],['Koko','358k',2],['Tiki','290k',-1],['Rumo','244k',0],[(pName()+' (du)'),fmt(stats().kk),3,38]],lv:[['MaxPower','Lv 34',0],['Koko','Lv 33',1],['Lina','Lv 31',-1],['Tiki','Lv 28',0],['Bo','Lv 26',0],[(pName()+' (du)'),'Lv '+S.lv,2,58]],story:[['Koko','Kap. 13-4',0],['MaxPower','Kap. 12-11',0],['Lina','Kap. 12-2',1],['Zara','Kap. 11-8',-1],['Tiki','Kap. 10-9',0],[(pName()+' (du)'),'Kap. '+S.ch+'-'+S.lvl,4,52]],mine:[['Lina','412 m',0],['MaxPower','388 m',1],['Tiki','301 m',-1],['Koko','287 m',0],['Pip','240 m',2],[(pName()+' (du)'),S.mine.depth+' m',-2,61]],turm:[['Koko','Etage 84',0],['MaxPower','Etage 80',0],['Lina','Etage 71',1],['Rumo','Etage 66',-1],['Bo','Etage 60',0],[(pName()+' (du)'),'Etage '+S.tower.floor,5,44]],arena:[['MaxPower','2 980',0],['Zara','2 610',1],['Koko','2 540',-1],['Lina','2 390',0],['Tiki','2 210',0],[(pName()+' (du)'),fmt(S.arena.pts),1,33]],wb:[['MaxPower','82k',0],['Lina','64k',1],['Koko','51k',-1],['Tiki','38k',0],['Rumo','27k',0],[(pName()+' (du)'),fmt(S.wb.best),0,61]],gilde:[['Dschungelkrone','St. 18',0],['Vulkanfaust','St. 15',1],['Eisklaue','St. 14',-1],['Wolkenreiter','St. 12',0],['Lagunenwacht','St. 10',0],['Deine Gilde','St. '+S.guild.lv,1,9]]};
    {const F=[2.6,2.3,2.1,1.9,1.75],set=(k,vals,f)=>vals.forEach((v,i)=>{data[k][i][1]=f(v);});
     set('kk',rivals(stats().kk,[412e3,371e3,358e3,290e3,244e3],F),fmt);set('lv',rivals(S.lv,[34,33,31,28,26],[1.3,1.25,1.2,1.15,1.1]),v=>'Lv '+v);
@@ -2493,13 +2493,35 @@ function renderEvent(){const E=S.ev,el=$('#eventScr');const tabs=[['zieh','🎰'
 }
 /* ================= ARENA ================= */
 const LEAGUES=[['Bronze',0,'#c98e5a'],['Silber',1000,'#c9d2d8'],['Gold',1500,'#ffc93a'],['Diamant',2000,'#7fd6ff'],['Legende',2600,'#ff7ad9']];
-const leagueOf=p=>[...LEAGUES].reverse().find(l=>p>=l[1]);
+const leagueOf=p=>[...LEAGUES].reverse().find(l=>p>=l[1])||LEAGUES[0];
+// Einmalige lokale Aufstiege, keine vorgetäuschten Online-Saisons.
+const ARENA_PRIZES={Silber:[150,50],Gold:[250,75],Diamant:[400,100],Legende:[600,150]};
+function arenaEnsure(){
+  const A=S.arena;
+  A.bestPts=Math.max(A.bestPts||0,A.pts||0);
+  if(!A.leagueClaims)A.leagueClaims={};
+  if(!Array.isArray(A.log))A.log=[];
+  A.log.length=Math.min(20,A.log.length);
+  return A;
+}
+function arenaClaimable(l){return !!ARENA_PRIZES[l[0]]&&S.arena.bestPts>=l[1]&&!S.arena.leagueClaims[l[0]];}
+function arenaPrizes(){
+  const A=arenaEnsure();
+  return `<div class="card row ar-best"><span class="grow">Persönlicher Rekord</span><b class="num">${A.bestPts} Punkte</b></div>
+    <h2 class="sec">Aufstiegsprämien</h2><div class="sm muted ar-note">Einmal pro Liga · auch nach einem Abstieg abholbar.</div>
+    <div class="ar-leagues">${LEAGUES.slice(1).map((l,i)=>{
+      const [m,d]=ARENA_PRIZES[l[0]],claimed=A.leagueClaims[l[0]],ready=arenaClaimable(l);
+      return `<div class="card ar-league ${ready?'ar-ready':''}"><img src="img/x_lg${i+2}.webp" alt=""><div><b>${l[0]}</b><span class="sm muted num">${fmt(l[1])} Punkte</span><span class="num">🏅 ${m} · 💎 ${d}</span></div>
+        <button class="btn small ${ready?'gold':''}" data-arclaim="${l[0]}" ${ready?'':'disabled'}>${claimed?'✓ Erhalten':ready?'Abholen':'Gesperrt'}</button></div>`;
+    }).join('')}</div>`;
+}
 const lgImg=(p,sz)=>{const i=LEAGUES.indexOf(leagueOf(p))+1;return `<img class="lg-b" src="img/x_lg${i}.webp" alt="" style="width:${sz||44}px;height:${sz||44}px">`;};
 const BEATS={feuer:'eis',eis:'wind',wind:'erde',erde:'blitz',blitz:'wasser',wasser:'feuer'};
 const elMul=(a,b)=>BEATS[a]===b?1.15:BEATS[b]===a?0.9:1;
 function genOpps(){const my=stats().kk,A=S.arena,names=['Grimm','Nox','Vela','Kiro','Sami','Yuu','Pia','Taro','Rumo','Lina','Bo','Zara'];const keys=['schimpanse','luchs','otter','erdmann','pinguin','hase','orang','loewe'];
-  const nm=names.sort(()=>Math.random()-.5);A.opps=[0.8,1,1.2].map((f,i)=>{const k=pick(keys);return {n:nm[i],hero:k,kk:Math.round(my*f*rnd(.92,1.08)),pts:A.pts+[-60,0,80][i]+Math.round(rnd(-20,20)),win:[18,24,32][i],sup:pick(keys.filter(x=>x!==k))};});}
-function openArena(){if(!S.arena.opps)genOpps();$('#eventScr').classList.remove('hidden');renderArena();}
+  const nm=names.sort(()=>Math.random()-.5);A.opps=[0.8,1,1.2].map((f,i)=>{const k=pick(keys);return {n:nm[i],hero:k,kk:Math.round(my*f*rnd(.92,1.08)),pts:Math.max(0,A.pts+[-60,0,80][i]+Math.round(rnd(-20,20))),win:[18,24,32][i],sup:pick(keys.filter(x=>x!==k))};});}
+let arenaArt=null;
+function openArena(){if(!arenaArt){arenaArt=new Image();arenaArt.src='img/bn_ev_arena.webp';}calendar();const A=arenaEnsure();if(!A.opps)genOpps();saveGame();$('#eventScr').classList.remove('hidden');renderArena();}
 // Nur Angebote mit umgesetzter Gutschrift anzeigen. Nummern bleiben für alte Kaufzähler stabil.
 const arenaRewards={2:()=>S.mine.bombs+=2,3:()=>S.mine.drills++,4:()=>S.gems.Smaragd++,5:()=>S.stones+=15,6:()=>S.arena.fights++};
 function chooseVillageFragments(price){
@@ -2536,50 +2558,139 @@ function chooseVillageFragments(price){
 const villageRewards={3:chooseVillageFragments,0:()=>S.hammers+=10,1:()=>S.mine.picks+=10,2:()=>S.mine.bombs+=2,4:()=>S.essenz+=40};
 const stormRewards={4:()=>S.faT+=5,5:()=>S.stones+=20};
 const sparkRewards={1:()=>compGive('sternfunke'),6:()=>S.stones+=20};
-function renderArena(){const A=S.arena,el=$('#eventScr');el.style.background='radial-gradient(120% 70% at 50% 0%,#3b2a6a 0%,#1a1438 60%,#0d0a20 100%)';
+function renderArena(){cancelAnimationFrame(arRAF);const A=arenaEnsure(),el=$('#eventScr');el.style.background='radial-gradient(120% 70% at 50% 0%,#3b2a6a 0%,#1a1438 60%,#0d0a20 100%)';
   const L=leagueOf(A.pts),Li=LEAGUES.indexOf(L),next=LEAGUES[Li+1];let body='';
-  const head=`<div class="card stack ar-head" style="margin-bottom:8px"><div class="row">${lgImg(A.pts,54)}<div class="grow"><b style="color:${L[2]}">Liga ${L[0]}</b><div class="sm muted num">${A.pts} Punkte${next?' · noch '+(next[1]-A.pts)+' bis '+next[0]:''}</div></div><div style="text-align:right"><b class="num">${A.fights}/5</b><div class="sm muted">Kämpfe heute</div></div></div>
+  const ready=LEAGUES.filter(arenaClaimable).length;
+  const head=`<div class="card stack ar-head" style="margin-bottom:8px"><div class="row">${lgImg(A.pts,54)}<div class="grow"><b style="color:${L[2]}">Liga ${L[0]}</b><div class="sm muted num">${A.pts} Punkte${next?' · noch '+(next[1]-A.pts)+' bis '+next[0]:''}</div></div><div style="text-align:right"><b class="num">${A.fights}</b><div class="sm muted">Versuche übrig</div></div></div>
     <div class="lg">${LEAGUES.map((l,i)=>`<span class="lg-s ${l===L?'on':''}"><img src="img/x_lg${i+1}.webp" alt="">${l[0]}</span>`).join('')}</div>${next?`<div class="bar gold"><i style="width:${Math.min(100,(A.pts-L[1])/(next[1]-L[1])*100)}%"></i></div>`:''}</div>`;
-  if(A.tab==='kampf'){body=head+`<div class="card row"><b class="grow">Siegesserie · ${S.arenaStreak}</b><span>Rekord ${S.arenaRecord}</span></div><div id="arFight"></div><div id="arList"><h2 class="sec">Gegner wählen</h2><ul class="list">${A.opps.map((o,i)=>{const m=elMul(heroOf().el,HEROES[o.hero].el);return `<li class="rank" style="grid-template-columns:44px 1fr auto"><canvas width="88" height="88" data-oc="${o.hero}" style="width:44px;height:44px;border-radius:50%"></canvas><span><b>${o.n}</b> ${ELEM[HEROES[o.hero].el].g}<br><span class="sm muted num">KK ${fmt(o.kk)} · ${o.pts} Pkt · Sieg +${o.win}${m>1?' · <span style="color:var(--leaf)">Element-Vorteil</span>':m<1?' · <span style="color:var(--danger)">Element-Nachteil</span>':''}</span></span><button class="btn small ${A.fights>0?'gold':''}" data-of="${i}" ${A.fights<1&&S.dia<50?'disabled':''}>${A.fights>0?'Kämpfen':'50 💎'}</button></li>`;}).join('')}</ul>
-     <div class="row" style="gap:8px;margin-top:8px"><button class="btn small blue" id="arRef">🔄 Neue Gegner</button><button class="btn small ${A.done>=5&&!A.chest?'gold':''}" id="arChest" ${A.done<5||A.chest?'disabled':''}>🎁 Tageskiste ${Math.min(A.done,5)}/5</button></div>
+  if(A.tab==='kampf'){body=head+`<div class="card row ar-streak"><b class="grow">Siegesserie · ${S.arenaStreak}</b><span>Rekord ${S.arenaRecord}</span></div><div id="arFight"></div><div id="arList">${ready?`<button class="btn gold ar-claimlink" id="arLeagueLink">🏆 ${ready} Aufstiegsprämie${ready>1?'n':''} abholen</button>`:''}<h2 class="sec">Gegner wählen</h2><div class="sm muted ar-note">Automatischer Kampf gegen simulierte Rivalen. Dein Element und deine Stärke entscheiden mit.</div><ul class="list">${A.opps.map((o,i)=>{const m=elMul(heroOf().el,HEROES[o.hero].el);return `<li class="rank" style="grid-template-columns:44px 1fr auto"><canvas width="88" height="88" data-oc="${o.hero}" style="width:44px;height:44px;border-radius:50%"></canvas><span><b>${o.n}</b> ${ELEM[HEROES[o.hero].el].g}<br><span class="sm muted num">KK ${fmt(o.kk)} · ${o.pts} Pkt · Sieg +${o.win}${m>1?' · <span style="color:var(--leaf)">Element-Vorteil</span>':m<1?' · <span style="color:var(--danger)">Element-Nachteil</span>':''}</span></span><button class="btn small ${A.fights>0?'gold':''}" data-of="${i}" ${A.fights<1&&S.dia<50?'disabled':''}>${A.fights>0?'Kämpfen':'50 💎'}</button></li>`;}).join('')}</ul>
+     <div class="row" style="gap:8px;margin-top:8px"><button class="btn small blue" id="arRef">🔄 Neue Gegner</button><button class="btn small ${A.done>=5&&!A.chest?'gold':''}" id="arChest" ${A.done<5||A.chest?'disabled':''}>🎁 ${A.chest?'Abgeholt':'Tageskiste '+Math.min(A.done,5)+'/5'}</button></div>
      ${A.log.length?`<h2 class="sec" style="margin-top:10px">Letzte Kämpfe</h2><ul class="list">${A.log.slice(0,4).map(l=>`<li class="rank" style="grid-template-columns:1fr auto"><span>${l[0]?'✅ Sieg':'❌ Niederlage'} gegen ${l[1]}</span><b class="num ${l[0]?'':''}">${l[2]>0?'+':''}${l[2]} Pkt · +${l[3]} 🏅</b></li>`).join('')}</ul>`:''}</div>`;}
   if(A.tab==='liga'){const others=[['MaxPower',2810],['Koko',2640],['Lina',2210],['Tiki',1980],['Rumo',1630],['Zara',1420],['Bo',1180]];const all=[...others,[(pName()+' (du)'),A.pts]].sort((a,b)=>b[1]-a[1]);
-    body=head+`<h2 class="sec">Server-Rangliste</h2>${rankRows(all.map((r,i)=>[r[0],r[1]+' Pkt',leagueOf(r[1])[2]]))}<h2 class="sec" style="margin-top:10px">Saisonbelohnung (alle 2 Wochen)</h2><ul class="list">${LEAGUES.map((l,i)=>`<li class="rank" style="grid-template-columns:36px 1fr auto"><img src="img/x_lg${i+1}.webp" alt="" style="width:34px;height:34px;object-fit:contain"><b style="color:${l[2]}">${l[0]}</b><span class="sm">${{Bronze:'200 🏅',Silber:'400 🏅 · 100 💎',Gold:'700 🏅 · 200 💎',Diamant:'1 000 🏅 · 400 💎',Legende:'1 500 🏅 · 800 💎 · Rahmen (Top 3)'}[l[0]]}</span></li>`).join('')}</ul><p class="sm muted">Nach der Saison wirst du teilweise zurückgestuft.</p>`;}
+    body=head+arenaPrizes()+`<h2 class="sec" style="margin-top:12px">Simulierte Rangliste</h2><div class="sm muted ar-note">Lokaler Vergleich · keine echten Mitspieler.</div>${rankRows(all.map(r=>[r[0],r[1]+' Pkt',leagueOf(r[1])[2]]))}`;}
   if(A.tab==='shop'){const items=[['🖼️','PvP-Rahmen „Kerkermeister“ (+1 % ATK)',800,1],['🧩','Epische Helden-Fragmente (Wahl) ×10',300,3],['💣','Bombe ×2 (Mine)',150,5],['🔩','Bohrer ×1 (Mine)',120,5],['💠','Juwel Smaragd',200,2],['🔩','Schmiedesteine ×15',120,5],['🎟️','Arena-Ticket (+1 Kampf)',60,5]];
-    body=`<div class="card row" style="margin-bottom:8px"><span style="font-size:26px">🏅</span><b class="grow">Ruhmesmünzen</b><b class="num" style="color:var(--gold)">${A.ruhm}</b></div><p class="sm muted" style="margin:0 2px 8px">Ruhmesmünzen gibt es aus jedem Arena-Kampf (auch bei Niederlage), der Tageskiste und der Arena-Saison.</p><ul class="list">${items.map((x,i)=>{if(!arenaRewards[i])return '';const left=x[3]-(A.bought[i]||0);return `<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}<br><span class="sm muted num">noch ${left}×</span></span><button class="btn small gold" data-ab="${i}" data-c="${x[2]}" ${left<1||A.ruhm<x[2]?'disabled':''}>${x[2]} 🏅</button></li>`;}).join('')}</ul>`;}
-  el.innerHTML=`${menuBar('Arena','aX',`<span class="tag num">Saison endet in 9T</span>`)}<div class="scr-body">${body}</div>
+    body=`<div class="card row" style="margin-bottom:8px"><span style="font-size:26px">🏅</span><b class="grow">Ruhmesmünzen</b><b class="num" style="color:var(--gold)">${A.ruhm}</b></div><p class="sm muted" style="margin:0 2px 8px">Ruhmesmünzen gibt es aus jedem Arena-Kampf (auch bei Niederlage), der Tageskiste und einmaligen Aufstiegsprämien.</p><ul class="list">${items.map((x,i)=>{if(!arenaRewards[i])return '';const left=x[3]-(A.bought[i]||0);return `<li class="rank" style="grid-template-columns:34px 1fr auto"><span style="font-size:22px">${x[0]}</span><span>${x[1]}<br><span class="sm muted num">noch ${left}×</span></span><button class="btn small gold" data-ab="${i}" data-c="${x[2]}" ${left<1||A.ruhm<x[2]?'disabled':''}>${x[2]} 🏅</button></li>`;}).join('')}</ul>`;}
+  el.innerHTML=`${menuBar('Arena','aX',`<span class="tag num">Lokal</span>`)}<div class="scr-body">${body}</div>
    <div class="scr-tabs" style="grid-template-columns:repeat(3,1fr)">${[['kampf','⚔️','Kampf'],['liga','🏆','Liga'],['shop','🏪','Ruhmesshop']].map(t=>`<button data-at="${t[0]}" class="${A.tab===t[0]?'on':''}"><span class="g">${t[1]}</span>${t[2]}</button>`).join('')}</div>`;
   $('#aX').onclick=()=>{cancelAnimationFrame(arRAF);leaveScreen(el);};
   el.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{cancelAnimationFrame(arRAF);A.tab=b.dataset.at;renderArena();});
   el.querySelectorAll('canvas[data-oc]').forEach(c=>portrait(c,c.dataset.oc,'#3a2a6a'));
-  el.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{if(A.fights>0)A.fights--;else{if(S.dia<50)return;S.dia-=50;refreshTop();}dq(3);addPxp(10);arenaFight(A.opps[+b.dataset.of]);});
-  const rf=$('#arRef');if(rf)rf.onclick=()=>{genOpps();renderArena();};
-  const ch=$('#arChest');if(ch)ch.onclick=()=>{if(A.done<5||A.chest)return;A.chest=true;A.ruhm+=100;S.dia+=50;toast('Tageskiste: +100 🏅, +50 💎');refreshTop();renderArena();};
-  el.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ab,c=+b.dataset.c;if(!arenaRewards[i]||A.ruhm<c||(A.bought[i]||0)>=[0,0,5,5,2,5,5][i])return;A.ruhm-=c;A.bought[i]=(A.bought[i]||0)+1;arenaRewards[i]();saveGame();toast('Gekauft');renderArena();});
+  el.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{
+    if(!b.isConnected||b.disabled||$('#arList').hidden)return;
+    const o=A.opps[+b.dataset.of];if(!o)return;
+    if(calendar()){renderArena();return;} // Tageswechsel: erst die fünf neuen Versuche zeigen.
+    if(A.fights>0){arenaStart(o,false);return;}
+    if(S.dia<50)return;
+    modal('Zusätzlicher Arenakampf',`<div class="card stack"><b>Keine freien Versuche mehr</b><span>Ein weiterer Kampf kostet 50 Diamanten. Möchtest du gegen ${o.n} antreten?</span><button class="btn gold" id="arPay">💎 50 · Kämpfen</button><button class="btn" id="arCancel">Abbrechen</button></div>`,root=>{
+      const pay=root.querySelector('#arPay');
+      root.querySelector('#arCancel').onclick=closeModal;
+      pay.onclick=()=>{
+        if(!pay.isConnected||pay.disabled||!b.isConnected||!A.opps.includes(o)||$('#arList').hidden)return;
+        if(calendar()||A.fights>0||S.dia<50){closeModal();renderArena();return;}
+        pay.disabled=true;closeModal();arenaStart(o,true);
+      };
+    });
+  });
+  const link=$('#arLeagueLink');if(link)link.onclick=()=>{if(!link.isConnected)return;A.tab='liga';renderArena();};
+  el.querySelectorAll('[data-arclaim]').forEach(b=>b.onclick=()=>{
+    const l=LEAGUES.find(l=>l[0]===b.dataset.arclaim);
+    if(!b.isConnected||b.disabled||!l||!arenaClaimable(l))return;
+    b.disabled=true;const [m,d]=ARENA_PRIZES[l[0]];A.leagueClaims[l[0]]=true;A.ruhm+=m;S.dia+=d;
+    saveGame();refreshTop();renderArena();toast('Liga '+l[0]+' · +'+m+' 🏅 · +'+d+' 💎');
+  });
+  const rf=$('#arRef');if(rf)rf.onclick=()=>{if(!rf.isConnected||$('#arList').hidden)return;genOpps();saveGame();renderArena();};
+  const ch=$('#arChest');if(ch)ch.onclick=()=>{if(!ch.isConnected||ch.disabled||$('#arList').hidden)return;if(calendar()){renderArena();return;}if(A.done<5||A.chest)return;ch.disabled=true;A.chest=true;A.ruhm+=100;S.dia+=50;saveGame();toast('Tageskiste: +100 🏅, +50 💎');refreshTop();renderArena();};
+  el.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ab,c=+b.dataset.c;if(!b.isConnected||b.disabled||!arenaRewards[i]||A.ruhm<c||(A.bought[i]||0)>=[0,0,5,5,2,5,5][i])return; b.disabled=true;A.ruhm-=c;A.bought[i]=(A.bought[i]||0)+1;arenaRewards[i]();saveGame();toast('Gekauft');renderArena();});
 }
 let arRAF=0;
-function arenaFight(o){const A=S.arena;$('#arList').hidden=true;const box=$('#arFight');
-  box.innerHTML=`<canvas class="arcv" id="arCv" width="720" height="600"></canvas><div class="row" style="justify-content:center;gap:8px;margin-top:8px"><button class="btn small blue" id="arSkip">Überspringen ⏩</button></div>`;
-  const st=stats(),me={k:S.main,el:heroOf().el,hp:st.hp,max:st.hp,atk:st.atk*elMul(heroOf().el,HEROES[o.hero].el),spd:st.spd,x:90,cd:.4,hit:0,ult:0},f=o.kk/st.kk;
-  const op={k:o.hero,el:HEROES[o.hero].el,hp:st.hp*f,max:st.hp*f,atk:st.atk*f*elMul(HEROES[o.hero].el,heroOf().el),spd:st.spd*rnd(.9,1.1),x:270,cd:.7,hit:0,ult:0};
-  const cv=$('#arCv'),c=cv.getContext('2d');let t=0,last=performance.now(),fx=[],fl=[],done=false,speed=1;
-  const hitF=(a,b,dir)=>{const crit=Math.random()<.15,d=b.max*.075*Math.pow(a.atk/Math.max(1,b.atk),.7)*rnd(.85,1.15)*(crit?1.5:1)*(a.ult>=100?2.5:1);if(a.ult>=100){a.ult=0;fx.push({k:'ult',t:.4,col:ELEM[a.el].c});}b.hp-=d;b.hit=.15;a.ult+=22;
-    fx.push({k:'bolt',x1:a.x+dir*14,y1:150,x2:b.x,y2:170,t:.15,col:ELEM[a.el].c});fl.push({x:b.x,y:120,t:.8,s:(crit?'💥':'')+fmt(d),c:crit?'#ffe45c':'#fff'});};
-  let fin=false;const finish=()=>{if(fin)return;fin=true;done=true;cancelAnimationFrame(arRAF);const win=me.hp>0;const dp=win?o.win:-8,rm=win?30:12;A.pts=Math.max(0,A.pts+dp);A.ruhm+=rm;A.done++;S.arenaStreak=win?S.arenaStreak+1:0;
-    S.arenaRecord=Math.max(S.arenaRecord,S.arenaStreak);saveGame();A.log.unshift([win,o.n,dp,rm]);genOpps();
-    box.innerHTML=`<div class="card stack" style="text-align:center;box-shadow:inset 0 0 0 3px ${win?'var(--gold)':'var(--danger)'}"><b class="disp" style="font-size:24px;color:${win?'var(--gold)':'var(--danger)'}">${win?'Sieg!':'Niederlage'}</b><span class="num">${dp>0?'+':''}${dp} Arena-Punkte · +${rm} 🏅 Ruhmesmünzen</span><span class="sm muted">${win?'':'Auch Niederlagen geben Ruhmesmünzen.'}</span><button class="btn gold" id="arOk">Weiter</button></div>`;
-    $('#arOk').onclick=()=>renderArena();};
-  $('#arSkip').onclick=()=>{let n=0;while(me.hp>0&&op.hp>0&&n<400){n++;hitF(me,op,1);if(op.hp>0)hitF(op,me,-1);}finish();};
-  function fr(now){let dt=Math.min(.05,(now-last)/1000)*speed;last=now;t+=dt;
-    if(!done){[[me,op,1],[op,me,-1]].forEach(([a,b,dir])=>{a.cd-=dt;a.hit=Math.max(0,a.hit-dt);if(a.cd<=0&&a.hp>0&&b.hp>0){a.cd=1/a.spd;hitF(a,b,dir);}});
-      if(me.hp<=0||op.hp<=0){setTimeout(finish,500);done=true;}if(t>15){op.hp=me.hp/me.max>op.hp/op.max?0:op.hp;me.hp=op.hp>0?0:me.hp;setTimeout(finish,300);done=true;}}
-    c.setTransform(2,0,0,2,0,0);const g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,'#2a2a5a');g.addColorStop(.6,'#3a3a6a');g.addColorStop(1,'#6a5a3a');c.fillStyle=g;c.fillRect(0,0,360,300);
-    c.fillStyle='#8a6a48';c.fillRect(0,215,360,85);c.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<12;i++)c.fillRect(i*32,215,2,85);
-    [[me,false],[op,true]].forEach(([u,fl2])=>{drawHero(c,u.k,u.x,175,34,t,{flip:fl2,hit:u.hit>0,cast:u.hit>0?.3:0});const w=90,x0=u.x-w/2;c.fillStyle='rgba(0,0,0,.6)';c.fillRect(x0,30,w,9);c.fillStyle=fl2?'#ff5a5a':'#62d36b';c.fillRect(x0,30,w*Math.max(0,u.hp/u.max),9);c.fillStyle='rgba(0,0,0,.6)';c.fillRect(x0,42,w,4);c.fillStyle='#ffc93a';c.fillRect(x0,42,w*Math.min(1,u.ult/100),4);});
-    c.fillStyle='#fff';c.font='bold 12px Nunito';c.textAlign='center';c.fillText('Du',me.x,24);c.fillText(o.n,op.x,24);c.font='bold 20px Lilita One, sans-serif';c.fillStyle='#ffc93a';c.fillText('VS',180,110);
-    fx.forEach(f=>{f.t-=dt;if(f.k==='bolt'){c.strokeStyle=f.col;c.shadowColor=f.col;c.shadowBlur=10;c.lineWidth=3;c.beginPath();c.moveTo(f.x1,f.y1);for(let i=1;i<6;i++){const k=i/6;c.lineTo(f.x1+(f.x2-f.x1)*k+rnd(-6,6),f.y1+(f.y2-f.y1)*k+rnd(-6,6));}c.lineTo(f.x2,f.y2);c.stroke();c.shadowBlur=0;}if(f.k==='ult'){c.fillStyle=f.col;c.globalAlpha=f.t;c.fillRect(0,0,360,300);c.globalAlpha=1;}});fx=fx.filter(f=>f.t>0);
+// Die Kampfrechnung läuft genau einmal, in Spielzeit statt in Renderframes.
+// Die Darstellung liest nur diese Ereignisse; Überspringen kann nichts ändern.
+function arenaPlan(o){
+  const st=stats(),f=Math.max(.01,o.kk/st.kk);
+  const u=[{k:S.main,el:heroOf().el,hp:st.hp,max:st.hp,atk:st.atk*elMul(heroOf().el,HEROES[o.hero].el),spd:st.spd,x:90,cd:.4,hit:0,ult:0},
+    {k:o.hero,el:HEROES[o.hero].el,hp:st.hp*f,max:st.hp*f,atk:st.atk*f*elMul(HEROES[o.hero].el,heroOf().el),spd:st.spd*rnd(.9,1.1),x:270,cd:.7,hit:0,ult:0}];
+  const initial=u.map(a=>({...a})),hits=[];
+  let end=15;
+  while(u[0].hp>0&&u[1].hp>0){
+    const i=u[0].cd<=u[1].cd?0:1,a=u[i],b=u[1-i],t=a.cd;
+    if(t>end)break;
+    a.cd+=1/a.spd;
+    const crit=Math.random()<.15,burst=a.ult>=100,
+      d=b.max*.075*Math.pow(a.atk/Math.max(1,b.atk),.7)*rnd(.85,1.15)*(crit?1.5:1)*(burst?2.5:1);
+    a.ult=(burst?0:a.ult)+22;b.hp=Math.max(0,b.hp-d);
+    hits.push({t,i,crit,burst,d,hp:b.hp,ult:a.ult});
+    if(!b.hp){end=t;break;}
+  }
+  return {initial,hits,end,win:u[0].hp>0&&u[0].hp/u[0].max>u[1].hp/u[1].max};
+}
+function arenaStart(o,paid){
+  const A=arenaEnsure(),list=$('#arList');
+  if(!list||list.hidden||!A.opps.includes(o)|| (paid?A.fights>0||S.dia<50:A.fights<1))return;
+  const plan=arenaPlan(o);
+  list.hidden=true;
+  const win=plan.win,oldPts=A.pts,oldLeague=leagueOf(oldPts);
+  if(paid)S.dia-=50;else A.fights--;
+  const rm=win?30:12;A.pts=Math.max(0,A.pts+(win?o.win:-8));
+  const dp=A.pts-oldPts;A.ruhm+=rm;A.done++;S.arenaStreak=win?S.arenaStreak+1:0;
+  S.arenaRecord=Math.max(S.arenaRecord,S.arenaStreak);
+  A.bestPts=Math.max(A.bestPts,A.pts);
+  A.log.unshift([win,o.n,dp,rm]);A.log.length=Math.min(A.log.length,20);
+  dq(3);const lvUp=addPxp(10,true);
+  genOpps();saveGame();refreshTop();
+  // Versuch, Ergebnis, Verlauf und Aufgaben sind jetzt gemeinsam gespeichert.
+  // Auch Zurück, Tabwechsel oder Neuladen behalten genau dieses Ergebnis.
+  arenaFight(o,plan,{dp,rm,lvUp,newLeague:leagueOf(A.pts)!==oldLeague&&dp>0?leagueOf(A.pts)[0]:null});
+}
+function arenaFight(o,plan,reward){
+  const box=$('#arFight'),body=box.closest('.scr-body'),[me,op]=plan.initial;
+  box.innerHTML=`<canvas class="arcv" id="arCv" width="720" height="600"></canvas><div class="ar-play"><button class="btn blue" id="arSkip">⏩ Ergebnis anzeigen</button><span class="sm muted">Automatischer Kampf</span></div>`;
+  body.scrollTop=0;
+  const cv=$('#arCv'),c=cv.getContext('2d');let t=0,last=performance.now(),start=last,fx=[],fl=[],index=0,finished=false;
+  const finish=()=>{
+    if(finished||!box.isConnected||!cv.isConnected)return;
+    finished=true;cancelAnimationFrame(arRAF);fx=[];fl=[];
+    const {dp,rm,lvUp,newLeague}=reward,win=plan.win;
+    box.innerHTML=`<div class="card stack ar-result ${win?'ar-win':''}" role="status"><b class="disp">${win?'Sieg!':'Niederlage'}</b><b class="num">${dp>0?'+':''}${dp} Arena-Punkte · +${rm} 🏅</b><span class="sm muted">Ruhmesmünzen · +10 Spieler-EP</span><span class="sm muted">${S.arena.pts} Punkte gesamt · ${S.arena.fights} Versuche übrig</span>${newLeague?`<b>🏆 Aufstieg: ${newLeague}</b>`:''}${lvUp?`<span class="sm">Spielerstufe ${S.lv} · +${50*lvUp} 💎 · +${lvUp} Helden-Ticket</span>`:''}<button class="btn gold" id="arOk">Weiter</button></div>`;
+    const ok=$('#arOk');ok.onclick=()=>{if(ok.isConnected)renderArena();};
+  };
+  $('#arSkip').onclick=finish;
+  function fr(now){
+    if(finished||!cv.isConnected||$('#eventScr').classList.contains('hidden'))return;
+    const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;t=(now-start)/1000;
+    [me,op].forEach(a=>a.hit=Math.max(0,a.hit-dt));
+    while(index<plan.hits.length&&plan.hits[index].t<=t){
+      const h=plan.hits[index++],a=h.i?op:me,b=h.i?me:op;const dir=h.i?-1:1;
+      a.hit=.15;a.ult=h.ult;b.hp=h.hp;b.hit=.15;
+      if(t-h.t<.4){
+        if(h.burst)fx.push({k:'ult',t:.32,col:ELEM[a.el].c,x:b.x});
+        fx.push({k:'bolt',x1:a.x+dir*14,y1:192,x2:b.x,y2:203,t:.15,col:ELEM[a.el].c});
+        fl.push({x:b.x,y:157,t:.8,s:(h.crit?'💥 ':'')+fmt(h.d),c:h.crit?'#ffe45c':'#fff'});
+      }
+    }
+    if(t>=plan.end+.55){finish();return;}
+    c.setTransform(2,0,0,2,0,0);const g=c.createLinearGradient(0,0,0,300);
+    if(arenaArt?.naturalWidth){
+      const h=arenaArt.naturalHeight,w=h*1.2;
+      c.drawImage(arenaArt,(arenaArt.naturalWidth-w)/2,0,w,h,0,0,360,300);
+      g.addColorStop(0,'#17192ae8');g.addColorStop(.28,'#17192a25');g.addColorStop(.64,'#20161110');g.addColorStop(1,'#20161160');
+      c.fillStyle=g;c.fillRect(0,0,360,300);
+    }else{
+      g.addColorStop(0,'#282750');g.addColorStop(.65,'#524654');g.addColorStop(1,'#795738');c.fillStyle=g;c.fillRect(0,0,360,300);
+    }
+    [[me,false],[op,true]].forEach(([u,fl2])=>{
+      c.fillStyle='#231b1390';c.beginPath();c.ellipse(u.x,257,31,9,0,0,Math.PI*2);c.fill();
+      drawHero(c,u.k,u.x,211,45,t,{flip:fl2,hit:u.hit>0,cast:u.hit>0?.3:0});
+      const w=104,x0=u.x-w/2;c.fillStyle='#191626';c.fillRect(x0-2,28,w+4,15);
+      c.fillStyle=fl2?'#db655f':'#65cb83';c.fillRect(x0,30,w*Math.max(0,u.hp/u.max),11);
+      c.fillStyle='#231d29';c.fillRect(x0,44,w,6);c.fillStyle='#ffc93a';c.fillRect(x0,44,w*Math.min(1,u.ult/100),6);
+    });
+    c.fillStyle='#fff8e4';c.font='bold 14px Nunito, sans-serif';c.textAlign='center';
+    c.fillText('Du',me.x,23);c.fillText(o.n,op.x,23);
+    c.strokeStyle='#2d2119';c.lineWidth=4;c.font='bold 23px Lilita One, sans-serif';c.strokeText('VS',180,125);c.fillStyle='#ffc93a';c.fillText('VS',180,125);
+    fx.forEach(f=>{f.t-=dt;if(f.k==='bolt'){c.strokeStyle=f.col;c.shadowColor=f.col;c.shadowBlur=10;c.lineWidth=3;c.beginPath();c.moveTo(f.x1,f.y1);for(let i=1;i<6;i++){const k=i/6;c.lineTo(f.x1+(f.x2-f.x1)*k+rnd(-6,6),f.y1+(f.y2-f.y1)*k+rnd(-6,6));}c.lineTo(f.x2,f.y2);c.stroke();c.shadowBlur=0;}if(f.k==='ult'){c.fillStyle=f.col;c.globalAlpha=f.t;c.beginPath();c.arc(f.x,203,48*(1.4-f.t),0,Math.PI*2);c.fill();c.globalAlpha=1;}});fx=fx.filter(f=>f.t>0);
     fl.forEach(f=>{f.t-=dt;f.y-=30*dt;c.globalAlpha=Math.min(1,f.t*2);c.fillStyle=f.c;c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3;c.font='bold 13px Nunito';c.strokeText(f.s,f.x,f.y);c.fillText(f.s,f.x,f.y);c.globalAlpha=1;});fl=fl.filter(f=>f.t>0);
-    if(!done||fx.length)arRAF=requestAnimationFrame(fr);}
+    arRAF=requestAnimationFrame(fr);
+  }
   arRAF=requestAnimationFrame(fr);
 }
 /* ================= GILDENFESTUNG ================= */

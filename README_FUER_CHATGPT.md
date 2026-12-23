@@ -99,7 +99,7 @@ Laut Konzept (Nachträge vom 4. und 10. November). Vor dem Bauen kurz im Spiel n
 5. **Sammelbuch:** die Belohnungen je Stufe sind noch dünn.
 6. **Gilden-Hilfe** (Bauzeit im Dorf verkürzen) ist nur angedeutet.
 7. **Licht- und Schatten-Helden** erst nach 2–3 Monaten freischalten (noch nicht abgebildet).
-8. **Liga-Abzeichen** für die Arena.
+8. **Arena (lokale Simulation):** Liga-Abzeichen und einmalige Aufstiegsprämien für Silber bis Legende sind umgesetzt. Siege/Niederlagen werden unabhängig von Animation oder Überspringen berechnet und sofort einschließlich Versuch, Verlauf, EP und Ruhm gespeichert. Echte PvP-Saisons, Mitspieler und Wirtschaftsbalance bleiben offen.
 9. **Echte Tests mit Spielern:** Tempo und Wirtschaft sind nur gerechnet.
 
 **Braucht Server und Store** (vor einer Veröffentlichung Pflicht): Konten und Cloud-Speicher, echte Käufe (App Store, Google Play), echte Werbung statt Platzhalter, echte Mitspieler (Gilde, Chat, Arena, Ranglisten sind heute simuliert), Server-Prüfung gegen Schummeln, Push-Nachrichten, App-Pakete (z. B. mit Capacitor), Rechtliches (Wahrscheinlichkeiten, Altersfreigabe, Datenschutz). Der Technik-Vorschlag dazu steht im Konzept unter „Technik & Umsetzungsplan“.
