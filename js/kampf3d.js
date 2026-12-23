@@ -147,7 +147,31 @@ function moveRim(){
   pollen.material.opacity=.65+.26*Math.cos(T*1.4);
 }
 
-function buildGround(){const Wd=W();if(worldG){scene.remove(worldG);worldG.traverse(n=>{n.geometry?.dispose();if(n.material?.map)n.material.map.dispose();if(n.isInstancedMesh)n.dispose();if(n===worldG.userData.leaves||n===worldG.userData.pollen)n.material.dispose();});}
+// Nur für vollständig pro Welt/Arena erzeugte Landschaften. Mehrere
+// Bäume, Felsen und Säulen teilen Geometrien und Materialien innerhalb
+// der Gruppe. Globale Texturen und Sprite-Pool bleiben erhalten.
+function releaseLandscape(g){
+  g.removeFromParent();
+  const geos=new Set(),mats=new Set(),maps=new Set(),sprites=[];
+  g.traverse(n=>{
+    if(n.isSprite){sprites.push(n);return;}
+    if(n.isInstancedMesh)n.dispose();
+    if(n.geometry)geos.add(n.geometry);
+    for(const m of Array.isArray(n.material)?n.material:[n.material]){
+      if(!m)continue;
+      mats.add(m);
+      if(m.map&&m.map!==gradTex&&m.map!==softTex)maps.add(m.map);
+    }
+  });
+  // Erst nach der Traversierung aus der Gruppe lösen, damit kein
+  // benachbarter Sprite übersprungen wird.
+  sprites.forEach(recycleSprite);
+  geos.forEach(g=>g.dispose());
+  mats.forEach(m=>m.dispose());
+  maps.forEach(t=>t.dispose());
+  g.clear();
+}
+function buildGround(){const Wd=W();if(worldG)releaseLandscape(worldG);
   const G=worldG=new THREE.Group();scene.add(G);
   scene.background=new THREE.Color(Wd.sky);scene.fog=new THREE.Fog(Wd.sky,36,72);
   const dark=WI===7;hemi.intensity=dark?1.25:1.7;setTimeout(()=>{DAY={hi:hemi.intensity,hc:hemi.color.clone(),si:sun.intensity,sc:sun.color.clone(),bg:scene.background.clone()};},0);hemi.groundColor.set(dark?0x3a2a5a:WI===1?0x6a3a2a:0x4d7a5a);sun.color.set(dark?0xc8b0ff:WI===1?0xffc89a:WI===4?0xf0f6ff:0xfff1d0);sun.intensity=dark?2:2.6;
@@ -930,6 +954,18 @@ function enInst(type){const P=enReady[WI+':'+type];if(!P)return null;const o=skC
   let bodyU=null;const bc=BODYC[P.mdl];if(bc){bodyU={t:{value:0},a:{value:bc.a},l:{value:0},w:{value:0}};o.traverse(n=>{if(!n.isMesh)return;const ol=n.userData.ol,g=n.geometry;g.computeBoundingBox();const bb=g.boundingBox;
     const b={k:bc.k,y0:bb.min.y,h:bb.max.y-bb.min.y,x:(bb.min.x+bb.max.x)/2,z:(bb.min.z+bb.max.z)/2};if(ol)cloneMaterial(n);bodyMat(n.material,OBC.get(g.uuid+(ol?'o':'b')),b,bodyU,'body'+(ol?'o':'b')+g.uuid);});}
   return {o,body,release,mixer:P.clips&&Object.keys(P.clips).length?mixer:null,act,h:P.h,mdl:P.mdl,gnd:P.gnd||{},base0:P.y0*P.msc,flap,bodyU};}
+// Pro Welt höchstens eine vorgewärmte Kopie je Gegnertyp. Erst
+// beim tatsächlichen Erscheinen wird daraus ein normaler Kampfgegner.
+const warmPool=new Map();
+function takeWarmEnemy(type){
+  const key=WI+':'+type,m=warmPool.get(key);
+  if(m)warmPool.delete(key);
+  return m;
+}
+function clearWarmEnemies(){
+  for(const m of warmPool.values()){m.o.removeFromParent();m.release();}
+  warmPool.clear();
+}
 const wingG=new THREE.PlaneGeometry(.7,.32),wingM=new THREE.MeshBasicMaterial({color:0xf4f0ff,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false});
 // Geometrien und unveränderliche Materialien bleiben für die nächsten Wellen erhalten.
 const enemyBar=new THREE.PlaneGeometry(1,.12);
@@ -955,7 +991,7 @@ function registerEnemy(e,model){
 }
 function makeBug(type){return applyWorld(makeBug0(type));}
 function makeBug0(type){const R=ROLE[type]||ROLE.normal;const big=type==='boss'||type==='elite';const s=R.s;
-  const g=new THREE.Group();const M=enInst(type);if(M)return makeModelEnemy(type,R,big,s,g,M);
+  const g=new THREE.Group();const M=takeWarmEnemy(type)||enInst(type);if(M)return makeModelEnemy(type,R,big,s,g,M);
   const body=new THREE.Mesh(bugGeo.body,toon(R.col));body.scale.set(.85,.6,1);body.position.y=.45;body.castShadow=true;g.add(body);
   const shell=new THREE.Mesh(bugGeo.body,toon(R.hi));shell.scale.set(.6,type==='brecher'||type==='elite'?.45:.25,.75);shell.position.set(0,.72,-.05);g.add(shell);
   const head=new THREE.Mesh(bugGeo.head,toon(R.col));head.position.set(0,.45,.5);g.add(head);
@@ -1195,13 +1231,7 @@ function buildArena(){if(ARENA)leaveArena();const Wd=W(),G=new THREE.Group();
     if(i%2===0){const f=spr(true);f.material.color.set(ELC[Wd.el]||0xffa040);f.scale.setScalar(.9);f.position.set(p.position.x,2.9,p.position.z);G.add(f);}}
   for(let i=0;i<46;i++){const a=rnd(0,6.283),d=rnd(ARR+3,ARR+16);const t=new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(.5,1.4),0),i%3?rk:dk);t.position.set(Math.cos(a)*d,.4,Math.sin(a)*d);t.rotation.set(rnd(0,3),rnd(0,3),0);G.add(t);}
   G.position.set(ARX,0,ARZ);scene.add(G);ARENA={g:G,x:ARX,z:ARZ,r:ARR};}
-function leaveArena(){if(ARENA){
-  scene.remove(ARENA.g);
-  ARENA.g.traverse(m=>{
-    if(m.isSprite){ppool.push(m);return;}
-    if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();}
-  });
-  ARENA=null;}if(worldG)worldG.visible=true;}
+function leaveArena(){if(ARENA){releaseLandscape(ARENA.g);ARENA=null;}if(worldG)worldG.visible=true;}
 // Story: bei genau der empfohlenen KK ist der Held so stark wie im Test-Fortschritt; mehr KK = stärker, weniger = schwächer
 function storyPow(){const o=STORY;const base=PROG[WI]*(1+.04*CUR.l);const r=Math.max(.45,Math.min(2.2,Math.pow(o.st.kk/o.req,.55)));return base*r*(1+(o.spirit||0));}
 // ATK und HP getrennt: Bezug sind die Werte, die bei der empfohlenen KK typisch sind (ATK ~69 % der KK, HP ~21 %)
@@ -1962,10 +1992,21 @@ let WAVES=genWaves(0,0);
 const LVM=()=>1+CUR.l*.06;   // innerhalb der Welt wird jedes Level etwas härter
 const WCODE={n:'normal',b:'brecher',w:'werfer',f:'flieger',e:'elite',x:'boss'};
 let worldBusy=false;
-async function setWorld(i){if(worldBusy)return;worldBusy=true;WI=(i+8)%8;try{localStorage.setItem('be_welt',WI);}catch(e){}weltLbl();toast('🌍 '+W().n+' lädt …',1200);
+async function setWorld(i){if(worldBusy)return;worldBusy=true;clearWarmEnemies();WI=(i+8)%8;try{localStorage.setItem('be_welt',WI);}catch(e){}weltLbl();toast('🌍 '+W().n+' lädt …',1200);
   enemies.splice(0).forEach(e=>scene.remove(e.g));spawnQ.length=0;buildGround();await preloadEnemies(WI);warmEnemies();worldBusy=false;if(lab){labSpawn();return;}startGame();}
 // Shader der neuen Gegner vorab bauen, damit der Kampf nicht ruckelt
-function warmEnemies(){try{const G=new THREE.Group();for(const t of Object.keys(ROLE)){const M=enInst(t);if(M)G.add(M.o);}G.position.set(0,-30,0);scene.add(G);renderer.compile(scene,camera);scene.remove(G);}catch(e){console.warn(e);}}
+function warmEnemies(){
+  clearWarmEnemies();
+  const G=new THREE.Group();
+  try{
+    for(const t of Object.keys(ROLE)){
+      const M=enInst(t);if(!M)continue;
+      warmPool.set(WI+':'+t,M);G.add(M.o);
+    }
+    G.position.set(0,-30,0);scene.add(G);renderer.compile(scene,camera);
+  }catch(e){clearWarmEnemies();console.warn(e);}
+  finally{G.removeFromParent();G.clear();}
+}
 
 // Der Vorspann hält die Simulation an. Die Gegner bleiben an ihrem echten Standort.
 // Seitliche Kamerafahrt, Augenhöhe und Abstand je Wächter
@@ -2630,7 +2671,7 @@ function followCrest(){
   crest.position.set(p.x,.05,p.z);
   crest.rotation.z=reduced.matches?0:T*.32;
 }
-function storyFinish(win,quit){clearBattleEffects();document.querySelectorAll(".duetCue").forEach(el=>el.remove());endKong();clearCrest();const o=STORY;if(!o)return;clearRide();STORY=null;document.body.classList.remove('story');
+function storyFinish(win,quit){clearBattleEffects();document.querySelectorAll(".duetCue").forEach(el=>el.remove());endKong();clearCrest();const o=STORY;if(!o)return;clearWarmEnemies();clearRide();STORY=null;document.body.classList.remove('story');
   const res={win:!!win,quit:!!quit,wave,waves:WAVES.length,kills,base:Math.max(0,base.hp)/base.max};
   enemies.splice(0).forEach(e=>scene.remove(e.g));bossClear();spawnQ.length=0;state='menu';$('#winFx')?.remove();$('#over').style.display='none';$('#lvup').style.display='none';hero.lock=0;
   o.onEnd(res);}
@@ -2646,7 +2687,7 @@ function wbTick(dt){if(WB.trial){trTick(dt);return;}WB.t-=dt;WB.addT-=dt;const m
   $('#wave').textContent='⏱ '+m+':'+String(sc).padStart(2,'0')+' · 💥 '+Math.round(WB.dmg*WB.k).toLocaleString('de-DE');
   if(WB.addT<=0){WB.addT=Math.max(4,7-(120-WB.t)/40);const n=2+Math.floor((120-WB.t)/30);for(let i=0;i<n;i++){const e=makeBug(Math.random()<.2?'brecher':'normal');e.chase=1;e.dmg=Math.max(1,Math.round(e.dmg*.6));const p=e.g.position;const a=rnd(0,6.283);p.set(ARX+Math.cos(a)*(ARR-1),0,ARZ+Math.sin(a)*(ARR-1));e.lx=p.x;e.lz=p.z;}}
   if(WB.t<=0&&!WB.done){WB.done=1;wbFinish(false);}}
-function wbFinish(quit,win){const o=WB;if(!o)return;clearBattleEffects();WB=null;document.body.classList.remove('wb');leaveArena();hero.obj.position.set(0,0,Z_BASE-5);hero.dead=0;hero.hp=hero.max;clearRide();STORY=null;document.body.classList.remove('story');const dmg=o.dmg*o.k;
+function wbFinish(quit,win){const o=WB;if(!o)return;clearBattleEffects();clearWarmEnemies();WB=null;document.body.classList.remove('wb');leaveArena();hero.obj.position.set(0,0,Z_BASE-5);hero.dead=0;hero.hp=hero.max;clearRide();STORY=null;document.body.classList.remove('story');const dmg=o.dmg*o.k;
   enemies.splice(0).forEach(e=>scene.remove(e.g));marks.splice(0).forEach(m=>{releaseMesh(m.o);releaseMesh(m.r);});bossClear();spawnQ.length=0;state='menu';$('#lvup').style.display='none';hero.lock=0;$('#winFx')?.remove();o.onEnd({quit:!!quit,dmg,win:!!win,kills});}
 function snapCam(){const o=hero.obj.position,ax=ARENA?ARENA.x:0,t=new THREE.Vector3(ax+(o.x-ax)*.5,0,o.z-5);camTgt.copy(t);camera.position.set(ax+(t.x-ax)*.6,24,t.z+20);camera.lookAt(t);}
 function coverOn(txt){let c=document.getElementById('ldCover');if(!c){c=document.createElement('div');c.id='ldCover';c.style.cssText='position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#2a3a2a,#0c140e);color:#fff;font:400 22px "Lilita One",sans-serif;letter-spacing:.5px;transition:opacity .45s;text-shadow:0 2px 0 #000';document.body.appendChild(c);}c.textContent=txt||'';c.style.opacity=1;}
@@ -2892,12 +2933,12 @@ window.BE3D={ready:false,elemMul,crestArt,get worldIndex(){return WI},heroView,h
     STORY.pow=storyPow();[STORY.powA,STORY.powH]=storyPowAH();await startLevel(o.w,o.l);makeCrest(o.form,o.el);mountParty(o);
     if(firstBuild())toast(autoBau?'Beschütze dein Lager! Auto-Bau baut für dich.':'Tippe auf einen Bauplatz und baue deinen ersten Turm.',3600);
     else toast((o.cycle?chTitle(o):'')+'🌍 '+W().n+' · Level '+(o.l+1)+(o.l===4||o.l===9?' · 👹 Boss-Level':''),2600);},
-  testMode(){clearCrest();STORY=null;document.body.classList.remove('story');$('#home').style.display='flex';state='menu';},
+  testMode(){clearCrest();clearWarmEnemies();STORY=null;document.body.classList.remove('story');$('#home').style.display='flex';state='menu';},
   get playing(){return !!STORY}};
 const chTitle=o=>'Runde '+(o.cycle+1)+' · ';
 {const b=$('#autoF');const upd=()=>{b.classList.toggle('on',autoF);b.textContent=autoF?'🎮 Auto an':'🎮 Auto aus';};upd();b.onclick=()=>{autoF=!autoF;try{localStorage.setItem('be_autof',autoF?'1':'0');}catch(e){}upd();toast(autoF?'Auto-Kampf an: der Held kämpft selbst. Joystick übernimmt jederzeit.':'Auto-Kampf aus',1600);};}
 $('#quitBtn').onclick=()=>{if(WB)wbFinish(true);else if(STORY)storyFinish(false,true);};
-$('#metaBtn').onclick=()=>{if(lab)labClose();$('#home').style.display='none';$('#map').style.display='none';state='menu';window.BEMETA&&BEMETA.show();};
+$('#metaBtn').onclick=()=>{if(lab)labClose();clearWarmEnemies();$('#home').style.display='none';$('#map').style.display='none';state='menu';window.BEMETA&&BEMETA.show();};
 
 /* ---------- Schleife ---------- */
 const clock=new THREE.Clock();let T=0,TS=1;
