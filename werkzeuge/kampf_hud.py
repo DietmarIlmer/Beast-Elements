@@ -54,14 +54,14 @@ def pruefen(b, url, w, h, pick, saved_auto=False, dev=False):
     tippe(pg,'#spd');assert pg.locator('#spd').inner_text()=='×1,5'
     tippe(pg,'#spd');assert pg.locator('#spd').inner_text()=='×1'
     if dev:
-        pg.locator('#devMenu summary').tap()
+        pg.locator('#devMenu > summary').tap()
         for sel in ['#autoBtn','#autoF','#bvBtn']:
             assert pg.locator(sel).is_visible(),sel
         # Developing on a fresh profile: settings can be enabled despite the tutorial gate.
         pg.locator('#autoBtn').tap();pg.locator('#autoF').tap()
         assert pg.evaluate("hudState().autoBau && hudState().autoF")
         pg.locator('#autoBtn').tap();pg.locator('#autoF').tap()
-        pg.locator('#devMenu summary').tap()
+        pg.locator('#devMenu > summary').tap()
     else:
         for sel in ['#look','#animBtn','#staffBtn','#skinBtn','#labBtn','#weltBtn','#metaBtn','#autoBtn','#autoF','#bvBtn']:
             assert not pg.locator(sel).is_visible(),sel
@@ -127,17 +127,31 @@ def pruefen(b, url, w, h, pick, saved_auto=False, dev=False):
         pg.locator('#t3d').tap();pg.wait_for_selector('#playBtn',state='visible')
         pg.locator('#playBtn').tap();pg.locator('#map .node[data-l="0"]').tap()
         pg.wait_for_function("__g.st==='play' && !document.querySelector('#app').inert")
-        pg.locator('#devMenu summary').tap()
+        pg.locator('#devMenu > summary').tap()
         for sel in ['#look','#animBtn','#heroBtn','#staffBtn','#skinBtn','#elemBtn','#weltBtn','#labBtn','#metaBtn']:
             assert pg.locator(sel).is_visible(),sel
+        # Custom model picker is a nested disclosure, not the Dev menu itself.
+        assert not pg.locator('#devPanel select').count()
+        pg.locator('#heroBtn').tap()
+        selected=pg.locator('#heroChoices [aria-pressed=true]')
+        assert selected.count()==1 and selected.is_visible()
+        model=selected.get_attribute('data-model')
+        candidate=pg.locator(f'#heroChoices [data-model]:not([data-model="{model}"])').first
+        other=candidate.get_attribute('data-model')
+        candidate.tap()
+        pg.wait_for_function("(k)=>document.querySelector('#heroChoices [data-model='+k+']').getAttribute('aria-pressed')==='true'",arg=other,timeout=60000)
+        assert not pg.locator('#heroChoices').is_visible()
+        pg.locator('#heroBtn').tap()
+        pg.locator(f'#heroChoices [data-model="{model}"]').tap()
+        pg.wait_for_function("(k)=>document.querySelector('#heroChoices [data-model='+k+']').getAttribute('aria-pressed')==='true'",arg=model,timeout=60000)
         assert 'Original' in pg.locator('#look').inner_text()
         pg.locator('#look').tap();assert 'Comic' in pg.locator('#look').inner_text()
         pg.locator('#look').tap();assert 'Original' in pg.locator('#look').inner_text()
         pg.locator('#animBtn').tap();assert pg.locator('#anims').is_visible()
-        pg.locator('#devMenu summary').tap();pg.locator('#animBtn').tap();assert not pg.locator('#anims').is_visible()
-        pg.locator('#devMenu summary').tap();pg.locator('#labBtn').tap();assert pg.locator('#lab').is_visible()
-        pg.locator('#devMenu summary').tap();pg.locator('#labBtn').tap();assert not pg.locator('#lab').is_visible()
-        pg.locator('#devMenu summary').tap();pg.screenshot(path=str(Path(OUT)/'hud_dev.png'))
+        pg.locator('#devMenu > summary').tap();pg.locator('#animBtn').tap();assert not pg.locator('#anims').is_visible()
+        pg.locator('#devMenu > summary').tap();pg.locator('#labBtn').tap();assert pg.locator('#lab').is_visible()
+        pg.locator('#devMenu > summary').tap();pg.locator('#labBtn').tap();assert not pg.locator('#lab').is_visible()
+        pg.locator('#devMenu > summary').tap();pg.screenshot(path=str(Path(OUT)/'hud_dev.png'))
         pg.locator('#metaBtn').tap();pg.wait_for_function("document.querySelector('#app').inert")
     # Use the actual 2D fallback if WebGL is not marked ready, not a duplicate HUD.
     pg.evaluate('BE3D.ready=false;BEMETA.MODALS.weltboss()')

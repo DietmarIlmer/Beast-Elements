@@ -77,6 +77,7 @@ def test(pg,url,w):
     pg.tap('.qlist [data-i="2"]')
     assert ev('!!BEMETA.S.dailyClaimed[2]')
     assert pg.locator('.qlist .q.cl').count()==2
+    pg.tap('#rewardDone')
     pg.tap('[data-dt=woche]')
     back()
     modal('begl')
@@ -116,6 +117,7 @@ def test(pg,url,w):
     assert ev('BEMETA.S.stones')==before+3
     assert 'drop-shadow' in pg.locator('#reveal img[src$="i_ore.webp"]').evaluate('e=>getComputedStyle(e).filter')
     pg.tap('#rvOk')
+    pg.tap('#rewardDone')
     ev("""()=>{const s=BEMETA.S;s.tab='home';s.homeLayoutSet=true;s.fullHome=true;s.freePack=true;s.wheel.free=false;s.bag.truheG=s.bag.truheJ=0;s.offline=Date.now();s.bpChoices=0;s.ticketsH=100;s.gold=100000;s.stones=900;BEMETA.render()}""")
     assert not pg.locator('.trail #moreHome,.trail .en-open').count()
     for k in ('tagesshop','rad','beutel','offline','modi','news'):
@@ -126,7 +128,7 @@ def test(pg,url,w):
     pg.tap('[data-m=rad]')
     pg.tap('#spinF')
     assert not ev('BEMETA.S.wheel.free')
-    back()
+    pg.tap('#rewardDone');back()
     assert pg.locator('[data-m=rad] .dot').count()==0
     ev("BEMETA.S.freePack=false;BEMETA.render()")
     assert pg.locator('[data-m=tagesshop] .dot').count()==1
@@ -134,6 +136,7 @@ def test(pg,url,w):
     assert '5× Helden-Ticket' in pg.inner_text('#shopc')
     pg.tap('#free')
     assert ev('BEMETA.S.freePack && JSON.parse(localStorage.be_meta_v1).freePack')
+    pg.tap('#rewardDone')
     pg.tap('#nav [data-tab=home]')
     assert pg.locator('[data-m=tagesshop] .dot').count()==0
     assert pg.inner_text('#topFr')=='Freunde' and pg.inner_text('#topPost')=='Post'

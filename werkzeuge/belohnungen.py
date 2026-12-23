@@ -27,11 +27,13 @@ with sync_playwright() as p:
     pg.wait_for_selector('.starGoal')
     pg.tap('#rvOk')
     pg.tap('#rvOk')
+    pg.tap('#rewardDone')
     assert drawn == pg.evaluate(state)
     pg.emulate_media(reduced_motion='reduce')
     pg.tap('[data-p=held][data-n="1"]')
     pg.wait_for_selector('.starGoal')
     pg.tap('#rvOk')
+    pg.tap('#rewardDone')
     assert pg.evaluate(state)[0] == 0
     # Nur für die synchrone Ziehung einen festen Zufallswert vorgeben.
     pg.emulate_media(reduced_motion='no-preference')
@@ -47,13 +49,14 @@ with sync_playwright() as p:
         pg.wait_for_selector(f'#reveal.summoned[data-rank="{rank}"]')
         assert pg.is_visible('.arrival')
         pg.tap('#rvOk')
+        pg.tap('#rewardDone')
     assert pg.evaluate('BEMETA.S.dia===0 && BEMETA.S.faT===0')
     pg.evaluate("()=>BEMETA.MODALS.beutel()")
     pg.tap('[data-bt=tru]')
     gold = pg.evaluate('BEMETA.S.gold')
     pg.tap('[data-op=G]')
-    assert pg.locator('.coins i').count() == 12
-    assert '+25.000 Gold' in pg.inner_text('.chestWin')
+    assert pg.locator('#rewardModal [data-item=gold][data-count="25000"]').count()==1
+    assert pg.locator('.s4-sunburst').count()==1
     saved = 'JSON.parse(localStorage.getItem("be_meta_v1"))'
     assert pg.evaluate(saved+'.gold') == gold+25000
     pg.tap('#nextChest')
@@ -63,10 +66,10 @@ with sync_playwright() as p:
     pg.tap('#chestDone')
     gems = pg.evaluate('BEMETA.S.gems')
     pg.tap('[data-op=J]')
-    assert pg.locator('.gems i').count() == 12
+    assert pg.locator('#rewardModal [data-count="2"]').count()==1
     after = pg.evaluate(saved+'.gems')
     name, = [k for k in gems if after[k] != gems[k]]
-    assert after[name] == gems[name]+2 and name in pg.inner_text('.chestWin')
+    assert after[name] == gems[name]+2 and name in pg.inner_text('#rewardModal')
     pg.tap('#chestDone')
     pg.tap('#mx')
     pg.evaluate("""()=>{const {S,render}=BEMETA;S.hfr[S.main]=1000;

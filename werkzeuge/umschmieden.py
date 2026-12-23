@@ -27,7 +27,9 @@ def pruefen(pg, url):
     pg.tap("#reforgeKeep")
     assert pg.evaluate("BEMETA.S.weapon.bon.join('|')==='Blitzschaden +10 %|Krit +3 %'")
     assert "1.500 Gold" in pg.inner_text("#reroll")
-    pg.select_option("#reforgeSlot", "1")
+    pg.tap("#reforgeSlot")
+    pg.tap('[data-reforge-option="1"]')
+    assert "Krit +3 %" in pg.inner_text("#reforgeSlot").replace("\xa0", " ")
     pg.tap("#reroll")
     offer = pg.evaluate("BEMETA.S.weapon.reforgeOffer")
     assert offer['index'] == 1 and offer['next'][0] == offer['old'][0] and offer['next'][1] != offer['old'][1]

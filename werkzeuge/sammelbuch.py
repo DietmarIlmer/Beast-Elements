@@ -32,7 +32,7 @@ def pruefen(b, url, w, h):
         if i<2:
             keys.append(pg.locator(f'.bk-grid [{selector}]').evaluate_all(f'els=>els.map(e=>e.getAttribute("{selector}"))'))
         else:
-            keys.append(pg.locator('.bk-grid img').evaluate_all("els=>els.map(e=>e.getAttribute('src').split('ab_')[1].split('.webp')[0])"))
+            keys.append(pg.locator('.bk-grid img[src*="ab_"]').evaluate_all("els=>els.map(e=>e.getAttribute('src').split('ab_')[1].split('.webp')[0])"))
     assert [len(k) for k in keys] == [24,26,16], [len(k) for k in keys]
     pg.tap('[data-a=ruest]')
     pg.tap('[data-x=frame]')
@@ -89,14 +89,14 @@ def pruefen(b, url, w, h):
     pg.tap('#bookAll')
     pg.wait_for_selector('#bookContinue')
     pg.evaluate('oldAll.click()')
-    assert '8 Etappen geschafft' in pg.inner_text('.bookWin')
-    assert 'Sammlerrahmen freigeschaltet' in pg.inner_text('.bookWin')
-    assert 'Titel „Sammler“ erreicht' in pg.inner_text('.bookWin')
+    assert '8 Etappen geschafft' in pg.inner_text('#rewardModal')
+    assert 'Sammlerrahmen freigeschaltet' in pg.inner_text('#rewardModal')
+    assert 'Titel „Sammler“ erreicht' in pg.inner_text('#rewardModal')
     assert pg.evaluate("""()=>{const s=JSON.parse(localStorage.be_meta_v1);
         return Object.keys(s.book.claimed).length===9&&s.dia===start.dia+1050&&
                s.ticketsH===start.h+3&&s.ticketsB===start.b+6&&s.faT===start.f+11}""")
     pg.wait_for_timeout(400)
-    assert pg.evaluate('document.querySelector("#mbody").scrollWidth<=document.querySelector("#mbody").clientWidth+2')
+    assert pg.evaluate('document.querySelector("#rewardModal .s4-reward-grid").scrollWidth<=document.querySelector("#rewardModal .s4-reward-grid").clientWidth+2')
     box=pg.locator('#bookContinue').bounding_box()
     assert box['height']>=43 and box['y']+box['height']<=h-2, box
     pg.screenshot(path=str(Path(OUT)/f'sammelbeute_{w}.png'))
@@ -135,8 +135,8 @@ def pruefen(b, url, w, h):
     pg.tap('#bookAll')
     assert pg.evaluate("""()=>{const s=JSON.parse(localStorage.be_meta_v1);
        return s.dia===legacy.dia+150&&s.ticketsH===legacy.h+3&&Object.keys(s.book.claimed).length===4}""")
-    assert 'Sammlerrahmen freigeschaltet' not in pg.inner_text('.bookWin')
-    assert 'Titel „Sammler“ erreicht' not in pg.inner_text('.bookWin')
+    assert 'Sammlerrahmen freigeschaltet' not in pg.inner_text('#rewardModal')
+    assert 'Titel „Sammler“ erreicht' not in pg.inner_text('#rewardModal')
     pg.tap('#bookContinue')
     assert not pg.locator('#bookAll').count()
     assert not errors, errors
