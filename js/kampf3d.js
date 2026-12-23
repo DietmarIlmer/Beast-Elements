@@ -908,16 +908,51 @@ function bodyMat(mat,base,b,U,key){mat.onBeforeCompile=sh=>{sh.uniforms.uBT=U.t;
   mat.customProgramCacheKey=()=>key;mat.needsUpdate=true;}
 function preloadEnemies(wi=WI){return Promise.all(Object.keys(ROLE).map(t=>loadEn(wi,t).then(P=>enReady[wi+':'+t]=P).catch(e=>console.warn('Gegner-Modell fehlt',wi,t,e))));}
 function enInst(type){const P=enReady[WI+':'+type];if(!P)return null;const o=skClone(P.o);let body=null;
-  o.traverse(n=>{if(n.isMesh&&!n.userData.ol){n.material=n.material.clone();if(!body)body=n;}});o.scale.setScalar(P.msc);o.position.y=P.y0*P.msc;
+  const materials=[];
+  function cloneMaterial(n){
+    n.material=n.material.clone();
+    materials.push(n.material);
+  }
+  function release(){
+    mixer.stopAllAction();
+    mixer.uncacheRoot(o);
+    // skClone erzeugt eigene Skelette. Modellgeometrien, Texturen und
+    // unveränderte Konturen gehören hingegen der geladenen Vorlage.
+    o.traverse(n=>{if(n.isSkinnedMesh)n.skeleton.dispose();});
+    for(const material of materials)material.dispose();
+  }
+  o.traverse(n=>{if(n.isMesh&&!n.userData.ol){cloneMaterial(n);if(!body)body=n;}});o.scale.setScalar(P.msc);o.position.y=P.y0*P.msc;
   const mixer=new THREE.AnimationMixer(o);const act={};for(const k in P.clips){act[k]=mixer.clipAction(P.clips[k]);}
   if(act.fall){act.fall.setLoop(THREE.LoopOnce);act.fall.clampWhenFinished=true;}if(PROC_RUN[P.mdl]&&act.idle)act.run=act.idle;
   if(act.run)act.run.play();else if(act.walk)act.walk.play();
   let flap=null;if(type==='flieger'){flap={t:{value:0},a:{value:0}};o.traverse(n=>{if(!n.isMesh)return;const ol=n.userData.ol,src=ol?n.parent:n,wg=src.userData.wing||n.userData.wing;if(!wg)return;
-    if(ol)n.material=n.material.clone();flapMat(n.material,OBC.get(n.geometry.uuid+(ol?'o':'b')),wg,flap,'flap'+(ol?'o':'b')+n.geometry.uuid);});}
+    if(ol)cloneMaterial(n);flapMat(n.material,OBC.get(n.geometry.uuid+(ol?'o':'b')),wg,flap,'flap'+(ol?'o':'b')+n.geometry.uuid);});}
   let bodyU=null;const bc=BODYC[P.mdl];if(bc){bodyU={t:{value:0},a:{value:bc.a},l:{value:0},w:{value:0}};o.traverse(n=>{if(!n.isMesh)return;const ol=n.userData.ol,g=n.geometry;g.computeBoundingBox();const bb=g.boundingBox;
-    const b={k:bc.k,y0:bb.min.y,h:bb.max.y-bb.min.y,x:(bb.min.x+bb.max.x)/2,z:(bb.min.z+bb.max.z)/2};if(ol)n.material=n.material.clone();bodyMat(n.material,OBC.get(g.uuid+(ol?'o':'b')),b,bodyU,'body'+(ol?'o':'b')+g.uuid);});}
-  return {o,body,mixer:P.clips&&Object.keys(P.clips).length?mixer:null,act,h:P.h,mdl:P.mdl,gnd:P.gnd||{},base0:P.y0*P.msc,flap,bodyU};}
+    const b={k:bc.k,y0:bb.min.y,h:bb.max.y-bb.min.y,x:(bb.min.x+bb.max.x)/2,z:(bb.min.z+bb.max.z)/2};if(ol)cloneMaterial(n);bodyMat(n.material,OBC.get(g.uuid+(ol?'o':'b')),b,bodyU,'body'+(ol?'o':'b')+g.uuid);});}
+  return {o,body,release,mixer:P.clips&&Object.keys(P.clips).length?mixer:null,act,h:P.h,mdl:P.mdl,gnd:P.gnd||{},base0:P.y0*P.msc,flap,bodyU};}
 const wingG=new THREE.PlaneGeometry(.7,.32),wingM=new THREE.MeshBasicMaterial({color:0xf4f0ff,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false});
+// Geometrien und unveränderliche Materialien bleiben für die nächsten Wellen erhalten.
+const enemyBar=new THREE.PlaneGeometry(1,.12);
+const enemyCrown=new THREE.ConeGeometry(.18,.3,5),bugCrown=new THREE.ConeGeometry(.25,.4,5);
+const bugStaff=new THREE.CylinderGeometry(.03,.03,.9,5),crownGold=toon(0xffd34d);
+function registerEnemy(e,model){
+  // Alle Kampfenden, Durchbrüche und Fallanimationen entfernen die Gruppe aus der Szene.
+  e.g.addEventListener('removed',function releaseEnemy(){
+    e.g.removeEventListener('removed',releaseEnemy);
+    if(e.shell){
+      e.g.remove(e.shell);
+      e.shell.traverse(n=>{n.geometry?.dispose();n.material?.dispose();});
+      e.shell=null;
+    }
+    if(model)model.release();
+    else for(const child of e.g.children){
+      if(child.isMesh&&child.material!==wingM&&child.material!==crownGold)child.material.dispose();
+    }
+  });
+  scene.add(e.g);
+  enemies.push(e);
+  return e;
+}
 function makeBug(type){return applyWorld(makeBug0(type));}
 function makeBug0(type){const R=ROLE[type]||ROLE.normal;const big=type==='boss'||type==='elite';const s=R.s;
   const g=new THREE.Group();const M=enInst(type);if(M)return makeModelEnemy(type,R,big,s,g,M);
@@ -927,19 +962,19 @@ function makeBug0(type){const R=ROLE[type]||ROLE.normal;const big=type==='boss'|
   [-1,1].forEach(sd=>{const e=new THREE.Mesh(bugGeo.eye,new THREE.MeshBasicMaterial({color:0xc070ff}));e.position.set(sd*.12,.55,.72);g.add(e);});
   const legs=[];if(!R.fly)for(let i=-1;i<=1;i++)[-1,1].forEach(sd=>{const l=new THREE.Mesh(bugGeo.leg,toon(0x223322));l.position.set(sd*.42,.25,i*.28);l.rotation.y=sd*Math.PI/2;g.add(l);legs.push(l);});
   const wings=[];if(R.fly)[-1,1].forEach(sd=>{const w=new THREE.Mesh(wingG,wingM);w.position.set(sd*.45,.8,-.05);w.rotation.x=-Math.PI/2;g.add(w);wings.push(w);});
-  if(R.range){const st=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.9,5),toon(0x7a5530));st.position.set(.35,.7,.2);st.rotation.z=.4;g.add(st);}
-  if(R.crown){const crown=new THREE.Mesh(new THREE.ConeGeometry(.25,.4,5),toon(0xffd34d));crown.position.set(0,.85,.45);g.add(crown);}
-  const hb=new THREE.Group();const bg=new THREE.Mesh(new THREE.PlaneGeometry(1,.12),hpBg);const fg=new THREE.Mesh(new THREE.PlaneGeometry(1,.12),big?hpFgB:hpFg);fg.position.z=.001;hb.add(bg,fg);hb.position.y=1.25;g.add(hb);
+  if(R.range){const st=new THREE.Mesh(bugStaff,toon(0x7a5530));st.position.set(.35,.7,.2);st.rotation.z=.4;g.add(st);}
+  if(R.crown){const crown=new THREE.Mesh(bugCrown,crownGold);crown.position.set(0,.85,.45);g.add(crown);}
+  const hb=new THREE.Group();const bg=new THREE.Mesh(enemyBar,hpBg);const fg=new THREE.Mesh(enemyBar,big?hpFgB:hpFg);fg.position.z=.001;hb.add(bg,fg);hb.position.y=1.25;g.add(hb);
   g.scale.setScalar(s);
   const e={s0:s,sq:0,kb:null,dying:null,g,legs,wings,hb,fg,type,hp:R.hp,max:R.hp,spd:rnd(R.spd[0],R.spd[1]),dmg:R.dmg,wallMul:R.wall||1,range:R.range||0,fly:!!R.fly,r:.55*s,atk:0,ph:rnd(0,6),flash:0,body,mT:3,name:type==='boss'?R.n:null};
-  g.position.set(rnd(-1.3,1.3),0,SPAWN_Z+rnd(-.7,.3));scene.add(g);enemies.push(e);return e;}
+  g.position.set(rnd(-1.3,1.3),0,SPAWN_Z+rnd(-.7,.3));return registerEnemy(e);}
 function makeModelEnemy(type,R,big,s,g,M){g.add(M.o);
-  if(R.crown&&type==='elite'){const crown=new THREE.Mesh(new THREE.ConeGeometry(.18,.3,5),toon(0xffd34d));crown.position.set(0,M.h+.05,0);g.add(crown);}
-  const hb=new THREE.Group();const bg=new THREE.Mesh(new THREE.PlaneGeometry(1,.12),hpBg);const fg=new THREE.Mesh(new THREE.PlaneGeometry(1,.12),big?hpFgB:hpFg);fg.position.z=.001;hb.add(bg,fg);hb.position.y=M.h+(R.fly?.1:.3);g.add(hb);
+  if(R.crown&&type==='elite'){const crown=new THREE.Mesh(enemyCrown,crownGold);crown.position.set(0,M.h+.05,0);g.add(crown);}
+  const hb=new THREE.Group();const bg=new THREE.Mesh(enemyBar,hpBg);const fg=new THREE.Mesh(enemyBar,big?hpFgB:hpFg);fg.position.z=.001;hb.add(bg,fg);hb.position.y=M.h+(R.fly?.1:.3);g.add(hb);
   g.scale.setScalar(s);
   const e={s0:s,sq:0,kb:null,dying:null,g,legs:[],wings:[],hb,fg,type,hp:R.hp,max:R.hp,spd:rnd(R.spd[0],R.spd[1]),dmg:R.dmg,wallMul:R.wall||1,range:R.range||0,fly:!!R.fly,r:.55*s,atk:0,ph:rnd(0,6),flash:0,body:M.body,mT:3,name:type==='boss'?R.n:null,
     mixer:M.mixer,act:M.act,anim:'run',lx:0,lz:0,model:M.o,mdl:M.mdl,norig:!!NORIG[M.mdl],gnd:M.gnd,base0:M.base0,gy:M.base0-((M.mixer&&M.gnd.run)||0),flap:M.flap,bodyU:M.bodyU,mh:M.h,px:0,pz:0,mvS:0,dig:0};
-  g.position.set(rnd(-1.3,1.3),0,SPAWN_Z+rnd(-.7,.3));e.lx=g.position.x;e.lz=g.position.z;scene.add(g);enemies.push(e);return e;}
+  g.position.set(rnd(-1.3,1.3),0,SPAWN_Z+rnd(-.7,.3));e.lx=g.position.x;e.lz=g.position.z;return registerEnemy(e,M);}
 // Welt auf einen Gegner anwenden: Werte und Besonderheiten
 function applyWorld(e){const M=WMOD[WI],t=e.type;e.el=W().el;e.nm=W().nm[t==='elite'?'brecher':t];if(t==='boss')e.name=e.nm;
   let hp=e.hp*M.hp*LVM();e.spd*=M.spd;e.dmg=Math.round(e.dmg*M.dmg*LVM());
@@ -2454,7 +2489,7 @@ async function portraitEnemy(wi,type,opt={}){await preloadEnemies(wi);const w0=W
   const bb=new THREE.Box3().setFromObject(o,true),h=bb.max.y-bb.min.y,w=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z);const cam=new THREE.PerspectiveCamera(28,1,.05,200);const cy=bb.min.y+h*.5,R=Math.max(h,w*.9)*2.2;
   cam.position.set(0,cy+h*.12,R);cam.lookAt(0,cy,0);
   const sz=new THREE.Vector2();renderer.getSize(sz);const pr=renderer.getPixelRatio();renderer.setPixelRatio(1);renderer.setSize(512,512,false);renderer.render(ps,cam);const url=renderer.domElement.toDataURL('image/png');
-  renderer.setSize(sz.x,sz.y,false);renderer.setPixelRatio(pr);return url;}
+  renderer.setSize(sz.x,sz.y,false);renderer.setPixelRatio(pr);M.release();return url;}
 // Bild eines Helden für die Menüs rendern (nur für die Werkzeug-Seite)
 async function portraitShot(k,opt={}){await loadPack(k);usePack(k);const ps=new THREE.Scene();ps.background=new THREE.Color(opt.bg??0xff00ff);
   ps.add(new THREE.HemisphereLight(0xfff6e0,0x4d7a5a,1.7));const sl=new THREE.DirectionalLight(0xfff1d0,2.4);sl.position.set(3,6,8);ps.add(sl);
