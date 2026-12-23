@@ -8,7 +8,8 @@ with sync_playwright() as p:
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.set_default_timeout(10000)
-    pg.goto(url)
+    # Der Test betätigt bewusst Entwicklerschalter, die normale Spieler nicht sehen.
+    pg.goto(url+'?dev=1')
     pg.tap('#pickGo')
     pg.tap('#tSkip')
     pg.wait_for_function('window.BE3D && BE3D.ready')
