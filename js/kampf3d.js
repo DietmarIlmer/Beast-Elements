@@ -1524,25 +1524,58 @@ function volcano(g,c){
   let seed=381;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const base=c.createRadialGradient(256,246,15,256,256,256);
-  base.addColorStop(0,'#665353');base.addColorStop(.8,'#403740');base.addColorStop(1,'#792f21');
+  base.addColorStop(0,'#514751');base.addColorStop(.8,'#332e3c');base.addColorStop(1,'#792f21');
   c.fillStyle=base;c.fillRect(0,0,512,512);
-  const grid=Array.from({length:18},(_,j)=>Array.from({length:18},(_,i)=>[i*33-25+rand()*19,j*33-25+rand()*19]));
-  for(let j=1;j<18;j++)for(let i=1;i<18;i++){
+  // Unregelmäßige Bruchplatten aus den Mittelsenkrechten benachbarter Kerne.
+  const sites=Array.from({length:175},()=>[rand()*556-22,rand()*556-22]);
+  c.lineJoin='round';
+  for(const [x,y] of sites){
+    let poly=[[-24,-24],[536,-24],[536,536],[-24,536]];
+    for(const [u,v] of sites){
+      const dx=u-x,dy=v-y;
+      if(dx*dx+dy*dy>180*180||(!dx&&!dy))continue;
+      const side=([a,b])=>(a-(u+x)/2)*dx+(b-(v+y)/2)*dy;
+      const next=[];
+      let a=poly[poly.length-1],sa=side(a);
+      for(const b of poly){
+        const sb=side(b);
+        if((sa>0)!==(sb>0)){
+          const t=sa/(sa-sb);
+          next.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);
+        }
+        if(sb<=0)next.push(b);
+        a=b;sa=sb;
+      }
+      poly=next;
+    }
+    const shade=c.createLinearGradient(x-18,y-25,x+14,y+16);
+    shade.addColorStop(0,'rgba(232,190,154,'+rand()*.12+')');
+    shade.addColorStop(1,'rgba(18,15,34,'+rand()*.36+')');
     c.beginPath();
-    for(const [x,y] of [grid[j-1][i-1],grid[j-1][i],grid[j][i],grid[j][i-1]])c.lineTo(x,y);
-    c.closePath();c.fillStyle=rand()<.5?'#1612222b':'#ffc37f0c';c.fill();
-    c.strokeStyle='#190f2066';c.lineWidth=1.5;c.stroke();
-    c.translate(0,1);c.strokeStyle='#ffcb9320';c.lineWidth=.8;c.stroke();c.translate(0,-1);
+    for(const [a,b] of poly)c.lineTo(a,b);
+    c.closePath();c.fillStyle=shade;c.fill();
+    c.strokeStyle='#150e214d';c.lineWidth=.85+rand();c.stroke();
+    c.translate(0,1.3);c.strokeStyle='#ffd8971c';c.lineWidth=.8;c.stroke();c.translate(0,-1.3);
   }
-  for(let i=0;i<19000;i++){
+  for(let i=0;i<24000;i++){
     c.fillStyle=i%2?'#ffdab51a':'#100c2333';c.fillRect(512*rand(),512*rand(),rand()*2,1);
   }
   c.save();c.translate(256,256);c.shadowColor='#ff4000';
-  for(let i=0;i<36;i++){
-    c.rotate(Math.PI/18);c.beginPath();c.moveTo(257,0);
-    for(let j=0,x=254;j<7;j++)c.lineTo(x-=rand()*12,rand()*17-8);
-    c.shadowBlur=10;c.strokeStyle='#ff4a0f';c.lineWidth=2.8;c.stroke();
-    c.shadowBlur=2;c.strokeStyle='#ffcf65';c.lineWidth=.95;c.stroke();
+  function fissure(x,y,angle,length,thickness,fork){
+    while(length>0&&Math.hypot(x,y)>186){
+      const step=5+rand()*12,a=angle+rand()*1.45-.725;
+      c.beginPath();c.moveTo(x,y);
+      x+=step*Math.cos(a);y+=step*Math.sin(a);length-=step;
+      c.lineTo(x,y);
+      c.shadowBlur=8;c.strokeStyle='#ff480c';c.lineWidth=thickness;c.stroke();
+      c.shadowBlur=1;c.strokeStyle='#ffd666';c.lineWidth=thickness*.4;c.stroke();
+      if(fork&&rand()<.25)fissure(x,y,a+(rand()<.5?1:-1),rand()*26,thickness*.52,false);
+      thickness*=.79;
+    }
+  }
+  for(let i=0;i<31;i++){
+    c.rotate(.1+rand()*.21);
+    fissure(257,0,Math.PI+rand()*1.9-.95,16+rand()*70,2+rand()*3,true);
   }
   c.restore();
   const rock=new THREE.InstancedMesh(new THREE.CylinderGeometry(.76,1,1,6),new THREE.MeshStandardMaterial({flatShading:true,roughness:.92}),96);
@@ -1559,7 +1592,7 @@ function volcano(g,c){
   rim.position.set(-5,5,-8);g.add(rim,rim.target);
   const positions=new THREE.BufferAttribute(new Float32Array(84*3),3);
   const sparks=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',positions),
-    new THREE.PointsMaterial({map:softTex,color:0xff892f,size:.24,depthWrite:false,transparent:true,blending:THREE.AdditiveBlending}));
+    new THREE.PointsMaterial({map:softTex,color:0xffa43a,size:.29,depthWrite:false,transparent:true,blending:THREE.AdditiveBlending}));
   sparks.frustumCulled=false;g.add(sparks);
   g.userData.embers=time=>{
     sparks.visible=!reduced.matches;if(!sparks.visible)return;
