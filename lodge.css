@@ -1,0 +1,54 @@
+/* Abenteuer */
+#meta .expeditions{display:grid;gap:12px}
+#meta #phone .expedition{
+ display:grid;grid-template-columns:37% 1fr;align-items:center;text-align:left;
+ border:1px solid #d6ab5f;border-radius:18px;padding:12px 8px;min-height:clamp(128px,18vh,174px);
+ background:linear-gradient(100deg,#081e2422 10%,#061d20df 48%,#0a2928f5),var(--scene) center/cover;
+ box-shadow:inset 0 2px 3px #fff3,0 4px 8px #0005
+}
+#meta #phone .expedition[data-k=turm]{background-position:center,center 8%}
+#meta .expedition img{width:93%;filter:drop-shadow(0 5px 5px #061518)}
+#meta .expedition span{display:grid;justify-items:start;gap:8px}
+#meta #phone .expedition b{font:400 21px/1.05 var(--font-d);color:#fff3ce!important}
+#meta #phone .expedition small{font:800 12px/1.25 var(--font-b);background:#051f22;color:#e3fff3!important;border-radius:12px;padding:4px 9px}
+#meta #phone .expedition strong{background:linear-gradient(#ffeb93,#eda432);padding:6px 19px;border-radius:12px;color:#2a1805!important;font-size:15px;text-shadow:none}
+#meta #phone .cutGem{display:inline-block;width:58px;height:58px;background:url(img/icons/jewels.webp) no-repeat;background-size:400% 200%;flex:none;vertical-align:middle}
+#meta #phone :is(.skt,.up) .cutGem{width:42px;height:42px}
+#meta #phone .skt{height:auto;min-width:0}
+#meta #phone .weaponElements{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#meta #phone .weaponElements button,#meta #phone #reforgeKeep,#meta #phone .poolSwitch button{
+ background:linear-gradient(#20473f,#102d29)!important;color:#fff4db!important;border:1px solid #ab9061!important;
+ border-radius:12px;min-height:42px;box-shadow:inset 0 1px 2px #ffffff18;text-shadow:0 1px 2px #000
+}
+#meta #phone :is(.weaponElements,.poolSwitch) button[aria-pressed=true]{border:2px solid #ffdb70!important;box-shadow:inset 0 0 12px #f4bb283d,0 0 6px #ffd95750}
+#meta .labGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#meta .labGrid article{display:grid;justify-items:center;gap:3px;text-align:center;padding:9px 3px;background:radial-gradient(ellipse at top,#285549,#102823);border:1px solid #b78e53;border-radius:14px;color:#fff4db}
+#meta .labGrid span,#meta .labGrid small{font:700 12px/1.35 var(--font-b);color:#d2ece3}
+#meta .labGrid .btn{width:85%;margin-top:4px}
+#meta .labGrid strong,#meta .campOrder.order0 small{color:#ffdc81}
+#meta .campOrder.order0{border-color:#ffc054!important}
+#meta .campOrder.order2{background:#10231f!important}
+#meta .campOrder:not(.order0) button:disabled,#meta .labGrid button:disabled{background:#243c37!important;color:#d4ddd9!important;opacity:1!important;text-shadow:none!important}
+#meta #phone .pcard.bn{min-height:282px!important}
+#meta #phone .bn .bn-t{max-width:96%;font-size:19px;background:#071e21de}
+#meta #phone .bn-info{padding:7px 10px;max-width:61%!important;background:linear-gradient(105deg,#04171afd,#06191ce6);border-radius:11px;color:#fff}
+#meta .poolSwitch{display:flex;gap:6px;position:relative;z-index:2;margin:6px 12px}
+#meta #phone .poolSwitch button{font:800 13px var(--font-b);min-height:34px;padding:3px 14px}
+#meta #upcoming{margin:14px 0;border:1px solid #927646;background:#112c28;border-radius:14px;padding:12px;color:#fff0c1}
+#meta #upcoming summary{cursor:pointer;font-weight:800}
+#meta #phone .bk-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#meta #phone .bk-grid>div>b{word-break:keep-all;overflow-wrap:normal;hyphens:none;font-size:11px;line-height:1.25}
+#meta #phone [data-m=unter] small{font-size:10px!important;white-space:normal;overflow:visible}
+#meta #phone #buyM{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;font-size:14px}
+#meta #phone #buyM small{margin:0;color:inherit!important}
+#meta #phone .off-rw small{font-size:10px;hyphens:none;overflow-wrap:normal}
+@layer emerald{
+ #meta #phone .expedition strong{color:#2a1805!important;text-shadow:none!important}
+ #meta #phone #reforgeKeep.btn[data-ui=neutral]{color:#fff4db!important;background:linear-gradient(#265548,#15372f)!important;border:1px solid #d6ad70!important;text-shadow:0 1px 2px #081e19!important}
+ #meta #phone .sock .cutGem{width:15px;height:15px;margin:-4px 0}
+ #meta #phone #call .notOwned canvas{filter:grayscale(.45);opacity:.7}
+ #meta #phone #call .notOwned span{color:#bad7cb!important}
+ #meta #phone .bn .bn-info small{color:#fff6ce!important}
+ #meta #phone .labGrid span strong{color:#ffdc81!important}
+ #meta #phone .expedition span strong{color:#2a1805!important}
+}

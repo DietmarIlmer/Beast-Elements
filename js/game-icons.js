@@ -284,6 +284,7 @@ I('clock','Zeit','\u23f1',clock());
 I('refresh','Erneuern','\ud83d\udd04 \ud83d\udd01',roundArrow());
 I('magic-trail','Magie','\ud83d\udcab',G(swirl('purple'),'translate(0 4) scale(.85)')+gleam(46,17,13,'gold'));
 I('meteor','Meteor','\ud83c\udf20 \u2604',P('M59 3 42 30 54 25 39 50 15 58 7 48 13 24 34 10 29 25Z','fire')+G(rock('red'),'translate(0 20) scale(.68)'));
+I('essence','Essenz','',gleam(32,32,28,'purple'));
 I('spark','Funke','\u2734',gleam(32,32,28,'fire')+gleam(32,32,14,'gold'));
 I('shop','Shop','\ud83c\udfea',shop());
 I('treasure-key','Schatzschlüssel','\ud83d\udddd',key());
@@ -358,6 +359,7 @@ const artwork = {
   "medal": "curr_fame_coin",
   "crystal": "curr_depth_crystal",
   "book": "curr_skill_xp",
+  "essence": "mat_essence",
   "spark": "curr_spark",
   "smith-stone": "mat_forge_stone",
   "element-core": "mat_element_core",
