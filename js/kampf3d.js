@@ -973,6 +973,7 @@ function updateBossTrack(e){
   e.hpFill.parentElement.setAttribute('aria-valuenow',String(percent));
   e.hpFill.style.transform='scaleX('+(percent/100)+')';
 }
+const bossPhase=fr=>fr<=.35?2:fr<=.70?1:0;
 function bossAI(e,dt,dh){const K=e.kit;
   updateBossTrack(e);
   if(e.armT>0){e.armT-=dt;if(e.shell)e.shell.rotation.y+=dt*.8;if(e.armT<=0&&e.shell){e.g.remove(e.shell);e.shell.traverse(m=>{m.geometry&&m.geometry.dispose();m.material&&m.material.dispose();});e.shell=null;}}
@@ -984,7 +985,7 @@ function bossAI(e,dt,dh){const K=e.kit;
   const inactive=e.bz||e.stunT>0||e.under||(e.worm&&e.wst!=='up');
   if(!e.mini){
     const fr=e.wb&&WB?Math.max(0,WB.t)/(WB.t0||(WB.t0=Math.max(1,WB.t))):e.hp/e.max;
-    const target=WB?.steps&&e.wb?(fr<=.35?2:fr<=.70?1:0):(fr<.34?2:fr<.67?1:0);
+    const target=bossPhase(fr);
     // Auch nach einer Heilung bleibt eine bereits erreichte Schwelle vorgemerkt.
     e.bNext=Math.max(e.bNext??e.bph,target);
     const safe=!inactive&&e.bActionT<=0&&!teles.some(o=>o.src===e);
@@ -4040,8 +4041,27 @@ let HVID=0;async function heroView(cv,k,opt={}){heroViewStop();const my=++HVID;c
   cskin(o,opt.cskin,elcOf(key));
   const mx=new THREE.AnimationMixer(o);const A=P.actBase||P.act;const clip=A&&A.idle&&A.idle.getClip();if(clip)mx.clipAction(clip).play();
   let rot=.45,vel=0,drag=null,last=performance.now(),raf=0,idleT=0;
-  const down=e=>{drag=e.clientX;vel=0;try{cv.setPointerCapture(e.pointerId);}catch(_){}},move=e=>{if(drag==null)return;const d=e.clientX-drag;drag=e.clientX;rot+=d*.013;vel=d*.013;idleT=0;},up=()=>{drag=null;};
-  cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.style.touchAction='none';
+  const down=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,turn:false};
+    vel=0;
+  };
+  const move=e=>{
+    if(drag?.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.turn){
+      if(Math.hypot(dx,dy)<7)return;
+      if(Math.abs(dy)>=Math.abs(dx)){drag=null;return;}
+      drag.turn=true;
+      cv.setPointerCapture(e.pointerId);
+    }
+    if(e.cancelable)e.preventDefault();
+    drag.x=e.clientX;vel=dx*.013;rot+=vel;idleT=0;
+  };
+  const up=e=>{if(drag?.id===e.pointerId)drag=null;};
+  const gestures={pointerdown:down,pointermove:move,pointerup:up,pointercancel:up,lostpointercapture:up};
+  for(const [type,fn] of Object.entries(gestures))cv.addEventListener(type,fn);
+  cv.style.touchAction='pan-y';
   let visible=true;
   const observer=window.IntersectionObserver?new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;}):null;
   observer?.observe(cv);
@@ -4049,7 +4069,7 @@ let HVID=0;async function heroView(cv,k,opt={}){heroViewStop();const my=++HVID;c
     const scrim=document.getElementById('scrim');
     if(!visible||document.hidden||(scrim&&!scrim.contains(cv))){raf=requestAnimationFrame(loop);return;}
     idleT+=dt;if(drag==null){vel=reduced.matches?0:vel*.93;rot+=vel;if(idleT>2.5&&!reduced.matches)rot+=dt*.4;}pv.rotation.y=rot;if(mnt){pv.position.y=Math.sin(t/520)*h*.03;try{mnt.userData.tick(t/1000);}catch(_){}}if(!reduced.matches)mx.update(dt);r.render(sc,cam);raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
-  const stop=()=>{observer?.disconnect();cancelAnimationFrame(raf);mx.stopAllAction();cv.removeEventListener('pointerdown',down);cv.removeEventListener('pointermove',move);try{r.dispose();r.forceContextLoss();}catch(_){}};HV={stop,my};}
+  const stop=()=>{observer?.disconnect();cancelAnimationFrame(raf);mx.stopAllAction();for(const [type,fn] of Object.entries(gestures))cv.removeEventListener(type,fn);try{r.dispose();r.forceContextLoss();}catch(_){}};HV={stop,my};}
 window.BE3D={ready:false,
   previewWorld(w,k){
     if(!this.ready||preparing||STORY)return;
