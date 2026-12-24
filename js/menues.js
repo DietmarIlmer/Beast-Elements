@@ -488,6 +488,7 @@ function toastDestination(){
 }
 function clearToast(){
   clearTimeout(toastTimer);clearTimeout(toastFadeTimer);toastScope=null;
+  toastPhone.classList.remove('story-toast');
   toastRoot.replaceChildren();toastRoot.classList.remove('toast-battle');
   if(toastRoot.parentNode!==toastPhone||toastRoot.nextElementSibling!==$('#nav'))toastPhone.insertBefore(toastRoot,$('#nav'));
 }
@@ -507,6 +508,9 @@ function toast(t){
   clearToast();
   const dst=toastDestination();if(!dst)return;
   const msg=document.createElement('div');msg.className='toast';msg.textContent=t;
+  // Die feste Storyzeile behält ihren Platz, auch wenn Pip den Satz wiederholt.
+  const line=dst.host===toastPhone&&$('#view .forestLine')?.textContent;
+  if(line&&(line===t||'Pip · '+line===t))toastPhone.classList.add('story-toast');
   toastScope=dst.key;toastRoot.appendChild(msg);syncToast();
   toastTimer=setTimeout(()=>{
     if(toastRoot.firstElementChild!==msg)return;

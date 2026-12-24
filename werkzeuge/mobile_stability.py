@@ -57,11 +57,16 @@ def test(b, height):
         print(height,'Home',before)
         run("BEMETA.toast(q('.forestLine').textContent)")
         p.wait_for_function("q('.toast')?.innerText.startsWith('Pip ·')&&getComputedStyle(q('.toast')).opacity==='1'")
-        print('Vergleich',run('boxes()')); errors.extend([] if run('boxes()')==before else ['Layout'])
+        current = run('boxes()')
+        print('Vergleich',current)
+        assert current == before
+        assert run("getComputedStyle(q('.forestLine')).opacity==='0'")
         assert run("q('#toastRoot').getBoundingClientRect().bottom<=q('#nav').getBoundingClientRect().top+1")
         p.screenshot(path=str(out/f'pip{height}.png'))
         p.wait_for_selector('#toastRoot:empty',state='attached')
-        print('Vergleich',run('boxes()')); errors.extend([] if run('boxes()')==before else ['Layout'])
+        current = run('boxes()')
+        print('Vergleich',current)
+        assert current == before
         run("()=>{Object.assign(S,{tab:'ausr',asub:'held',ch:5});BEMETA.render()}")
         p.wait_for_function("window.yaw&&q('#stillHero').hidden")
         p.wait_for_timeout(500)

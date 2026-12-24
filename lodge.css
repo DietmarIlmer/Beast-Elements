@@ -168,3 +168,4 @@
 }
 #meta :is(.hallStage, #turnHero, #dollCv, .hcStage) {touch-action:pan-y!important}
 #meta #phone #view[data-tab=home] #enter {animation:none!important}
+#meta #phone.story-toast #view[data-tab=home] .forestLine {opacity:0}
