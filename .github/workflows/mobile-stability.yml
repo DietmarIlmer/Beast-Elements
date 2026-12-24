@@ -1,0 +1,23 @@
+name: Mobile UI und GDD-Kampfregeln
+on:
+  push:
+    branches: [codex/mobile-stability]
+permissions:
+  contents: read
+jobs:
+  mobil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright==1.51.0
+      - run: python -u werkzeuge/mobile_stability.py
+      - run: python -u werkzeuge/handypass.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: handypass
+          path: handypass_bilder
+          retention-days: 3

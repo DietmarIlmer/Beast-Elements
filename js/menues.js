@@ -470,6 +470,8 @@ function drawBug(c,e,t){
 /* ---------- UI Helfer ---------- */
 // Eine Meldung gehört genau zu dem Screen, auf dem sie entstanden ist.
 const toastRoot=$('#toastRoot'),toastPhone=$('#phone');
+new ResizeObserver(()=>toastPhone.style.setProperty('--nav-height', $('#nav').offsetHeight+'px'))
+  .observe($('#nav'),{box:'border-box'});
 toastRoot.setAttribute('role','status');toastRoot.setAttribute('aria-live','polite');toastRoot.setAttribute('aria-atomic','true');
 let toastScope=null,toastTimer=0,toastFadeTimer=0,menuVisit=0;
 function toastDestination(){
