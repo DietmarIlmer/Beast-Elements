@@ -1,0 +1,78 @@
+name: Livecheck Mobile 91
+on:
+  push:
+    branches: [codex/live-check-mobile91]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright==1.51.0
+      - shell: python
+        run: |
+          import time,sys
+          from pathlib import Path
+          sys.path.insert(0,'werkzeuge')
+          from schnelltest import sync_playwright,WEBGL
+          url='https://birdshipproductions.com/Beast-Elements/'
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(channel='chrome',args=WEBGL)
+              p=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+              errors=[];bad=[];responses={}
+              def response(r):
+                  responses[r.url]=r
+                  if r.status>=400:bad.append((r.status,r.url))
+              p.on('response',response)
+              p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+              p.on('pageerror',lambda e:errors.append(str(e)))
+              for i in range(28):
+                  if 'mobile91' in p.request.get(url).text():break
+                  time.sleep(8)
+              p.goto(url,wait_until='domcontentloaded')
+              p.wait_for_function('window.BEMETA&&window.BE3D?.ready',timeout=120000)
+              p.evaluate("""()=>{
+                window.c=s=>document.querySelector(s)?.click()
+                c('#picks .pick:nth-child(3)');c('#pickGo');c('#tSkip');c('#scrim');
+                Object.assign(BEMETA.S,{tab:'home',ch:1,lvl:2,lv:25});BEMETA.render()
+                window.boxes=()=>['#view','.home','#enter'].map(s=>document.querySelector(s).getBoundingClientRect().toJSON())
+              }""")
+              for f in ['js/menues.js','js/kampf3d.js','lodge.css']:
+                  assert responses[url+f+'?v=mobile91'].body()==Path(f).read_bytes(),f
+              p.wait_for_timeout(2600)
+              before=p.evaluate('boxes()')
+              p.evaluate("c('#pipGuide')")
+              p.locator('#toastRoot .toast').wait_for()
+              p.wait_for_timeout(350)
+              assert p.evaluate('boxes()')==before
+              p.screenshot(path='home.png')
+              p.wait_for_timeout(2200)
+              assert p.evaluate('boxes()')==before
+              p.evaluate("()=>{Object.assign(BEMETA.S,{tab:'ausr',asub:'held',ch:5});BEMETA.render()}")
+              p.wait_for_function("document.querySelector('#stillHero')?.hidden")
+              p.wait_for_timeout(600)
+              code=Path('werkzeuge/mobile_stability.py').read_text()
+              exec(code[code.index('def swipe'):code.index('def test')])
+              swipe(p,2,-185)
+              state=p.evaluate("""()=>{
+                const v=document.querySelector('#view'),h=v.querySelector('.menuBar');
+                return [v.scrollTop,h.getBoundingClientRect().top-v.getBoundingClientRect().top]
+              }""")
+              print('LIVE mobile91, scroll / gap',state,flush=True)
+              assert state[0]>0 and state[1]==0
+              p.screenshot(path='held.png')
+              print('RESULT',len(responses),'responses, errors:',errors,'HTTP:',bad,flush=True)
+              assert not errors and not bad
+              b.close()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-ziehen
+          path: |
+            home.png
+            held.png
+          retention-days: 3
