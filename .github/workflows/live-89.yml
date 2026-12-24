@@ -19,7 +19,7 @@ jobs:
           from pathlib import Path
           from urllib.parse import urlparse
           import time
-          url='https://dietmarilmer.github.io/Beast-Elements/'
+          url='https://birdshipproductions.com/Beast-Elements/'
           with sync_playwright() as pw:
            b=pw.chromium.launch(channel='chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
            p=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
