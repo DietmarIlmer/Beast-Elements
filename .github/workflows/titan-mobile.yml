@@ -1,0 +1,17 @@
+name: Tagesboss auf 390 x 844
+on:
+  push:
+    branches: [codex/glutvulkan-hud]
+    paths: ['js/kampf3d.js', 'index.html', 'battle.css', 'werkzeuge/titan_test.py', '.github/workflows/titan-mobile.yml']
+permissions:
+  contents: read
+jobs:
+  titan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright==1.51.0
+      - run: python werkzeuge/titan_test.py
