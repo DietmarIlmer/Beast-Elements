@@ -25,6 +25,23 @@ with sync_playwright() as pw:
           }""")
         src += """
         window.titanTest={
+          carpet:()=>[ride.mesh.rotation.x,ride.group.position.y,ride.shade.position.y],
+          labels:(index,text)=>{
+            const e=enemies.find(e=>e.wb);
+            triggerChain(e,pairs[index]);dmgNum(e.g.position,text,'gd');
+            numsUpdate(.04);
+          },
+          project:()=>{
+            const e=makeBug('normal');
+            e.g.position.copy(hero.obj.position);
+            e.g.rotation.set(.3,.9,.42);
+            e.g.updateMatrixWorld(true);placeBadges();
+            const r=e.health.getBoundingClientRect();
+            e.g.position.x+=1000;e.g.updateMatrixWorld(true);placeBadges();
+            const off=e.health.hidden;
+            enemies.splice(enemies.indexOf(e),1);scene.remove(e.g);
+            return [r.width,r.height,off,e.health.isConnected];
+          },
           speed:()=>moveSpeed({slowT:0}),
           level:()=>{window.fixtureCards=true;gainXP('boss')},
           hit:()=>{
@@ -45,6 +62,7 @@ with sync_playwright() as pw:
       c('#picks .pick:nth-child(3)');c('#pickGo');c('#tSkip');c('#scrim');
       const S=BEMETA.S;
       Object.assign(S,{tab:'gilde',ch:5,lvl:1,lv:25});
+      S.extra.veh='Fliegender Teppich';
       Object.assign(S.guild.boss,{tries:2,el:'feuer'});
       BEMETA.render();c('.spot[data-k=boss]');
     }""")
@@ -67,11 +85,29 @@ with sync_playwright() as pw:
     pulse, value = run("titanTest.hit()")
     assert pulse==80 and 0<value<=.401
     page.wait_for_function("titanTest.read()<.001")
+    assert run("titanTest.project()")==[34,5,True,False]
+    ride=run("titanTest.carpet()")
+    run("titanTest.labels(3,'Ausgewichen')")
+    page.screenshot(path="titan-lava.png")
+    run("()=>{titanTest.labels(4,'ECHO');__g.sim(.4)}")
+    assert run("""()=>{
+      const q=s=>document.querySelectorAll('#dmg '+s);
+      const a=q('.chain'),b=q('.combatStatus');
+      if(a.length!==1||b.length!==1)return false;
+      const r=a[0].getBoundingClientRect(),t=b[0].getBoundingClientRect();
+      return a[0].innerText.includes('FINSTERNIS')&&b[0].innerText==='ECHO'&&
+        (r.bottom<t.top||t.bottom<r.top)&&r.left>=0&&r.right<=390
+    }""")
+    page.screenshot(path="titan-echo.png")
+    after=run("titanTest.carpet()")
+    assert ride[0]!=after[0] and ride[1]!=after[1] and ride[2]==after[2]
     speed=run("titanTest.speed()")
     run("()=>{titanTest.level();__g.sim(.9)}")
     page.wait_for_function("document.querySelectorAll('#lvC .statSculpt').length===2 && [...document.querySelectorAll('#lvC .statSculpt')].every(i=>i.naturalWidth)")
     card=page.locator('#lvC .lc').filter(has_text="Flinke Füße")
     assert "+10 % Lauftempo" in card.inner_text()
+    page.wait_for_timeout(650)
+    page.screenshot(path="titan-karten.png")
     card.tap()
     assert abs(run("titanTest.speed()")/speed-1.10)<1e-6
     phases=set()
@@ -83,6 +119,8 @@ with sync_playwright() as pw:
         run("__g.sim(.5)")
         phase=run("__g.E.find(e=>e.wb)?.bph")
         if phase is not None:
+            if phase not in phases:
+                page.screenshot(path=f"titan-phase-{phase+1}.png")
             phases.add(phase)
         assert run("""()=>[...document.querySelectorAll('.enemyLife:not([hidden])')].every(b=>{
           const m=new DOMMatrix(getComputedStyle(b).transform);
