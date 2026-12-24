@@ -86,3 +86,51 @@
  #meta #phone .worldGolem{width:82px}
  #meta #phone .off-rw small{font-size:clamp(9px,2.52vw,11px)!important;white-space:nowrap}
 }
+
+/* GDD 9 – Touchziele in Menüs. Die sichtbaren Symbole dürfen kleiner bleiben. */
+@layer emerald {
+ #meta #phone :is(.btn,.seg button,.poolSwitch button,.q-btn,.zbtn,.scr-tabs button,.xbtn,.sbtn,.qbtn,.expedition strong,.hcBadge,.spot,.plate,.sup,button[data-buy],[id=mx]){
+   min-width:44px!important;min-height:44px!important;box-sizing:border-box;touch-action:manipulation
+ }
+ #meta #phone :is(.poolSwitch button,.rank .btn,.labGrid button,.expedition strong,.hcBadge,.campLoot,[data-op]){
+   display:flex!important;align-items:center!important;justify-content:center!important;gap:5px;padding:6px 12px!important
+ }
+ #meta #phone .qlist button.q-btn.gold{clip-path:none!important;width:auto!important;min-width:94px!important;padding:0 12px!important;white-space:nowrap;align-self:center;margin:5px;border-radius:12px}
+ #meta #phone .q-tx{flex:1;min-width:0}
+ #meta #phone .ready .s3-day-action{background:linear-gradient(#ffeb94,#f4a934)!important;color:#2a1805!important;border:1px solid #ffdc7f;border-radius:10px;padding:6px 9px;font:800 13px/1.1 var(--font-b);text-shadow:none!important;box-shadow:0 2px #855022}
+ #meta #phone .chestBag button[data-op]{height:46px!important;max-height:46px!important;flex:0 0 46px;line-height:1!important;align-self:end}
+ #meta #phone .seg:has([data-a]){display:flex!important;overflow-x:auto;gap:3px;scroll-padding:4px;padding:4px;scrollbar-width:thin}
+ #meta #phone .seg button[data-a]{flex:1 0 auto!important;font-size:13px!important;white-space:nowrap;min-height:46px!important;padding:5px 6px!important}
+ #meta #phone .side .sbtn{min-height:60px!important}
+ #meta #phone .side .sbtn .g,#meta #phone .quick .qbtn .g{width:46px!important;height:46px!important;flex-shrink:0}
+ #meta #phone .quick{width:min(94vw,382px)!important}
+ #meta #phone .quick .qbtn{min-height:76px!important}
+ #meta #phone #friend .hcBadge{left:58%;border-radius:16px;background:linear-gradient(#26735a,#103731);border:2px solid #efc566;color:#fff4cd!important;font:16px var(--font-d);box-shadow:0 3px 4px #071a16aa}
+ #meta #phone .seg [data-a] .dot{top:1px!important;right:2px!important}
+ #meta #phone .sc-gilde .spot{width:clamp(146px,40%,166px)!important}
+ #meta #phone .sc-gilde .spot:is([data-k=shop],[data-k=tech]){left:24%!important}
+ #meta #phone .sc-gilde .spot[data-k=aufg]{left:76%!important}
+ #meta #phone .sc-gilde .spot .plate{justify-content:center;min-width:100%;font-size:13px!important;display:flex;align-items:center;gap:4px;border:2px solid #f0c967;background:linear-gradient(160deg,#2c6758,#0b2725 85%);box-shadow:0 4px 0 #543b1e,0 6px 8px #051514aa,inset 0 2px #ffffff38;border-radius:16px;min-height:52px!important;padding:6px 9px;white-space:nowrap}
+ #meta #phone #campFight:disabled{background:#394544!important;color:#c7d0cd!important;box-shadow:none!important;filter:grayscale(1);opacity:1!important;cursor:not-allowed}
+ #meta #phone .campLoot{font-size:13px;font-weight:800;color:#ffd466;flex-wrap:wrap}
+ #meta #phone .gslot{height:92px!important;aspect-ratio:auto;justify-content:flex-start!important;padding:5px 2px 0!important;gap:2px}
+ #meta #phone .gslot .g{display:grid!important;place-items:center;height:42px!important;flex:none!important}
+ #meta #phone .gslot .gearName{font:800 11px/1.2 var(--font-b);color:#fff4d8;white-space:nowrap}
+ #meta #phone .gslot .sock{height:16px!important;bottom:5px!important;align-items:center!important}
+ #meta #phone .gslot .sock .cutGem{width:15px!important;height:15px!important;margin:0!important}
+ #meta #phone .dmid .gslot{width:106px!important}
+ #meta #phone #gems .gem .muted{white-space:normal!important;text-overflow:clip;overflow:visible!important;font-size:11px!important;line-height:1.15;min-height:26px;height:auto;text-align:center}
+ #meta #phone .dn-ban{isolation:isolate;overflow:hidden;border-radius:13px}
+ #meta #phone .dn-ban img,#meta #phone .dn-ban:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+ #meta #phone .dn-ban:after{content:"";z-index:-1;background:linear-gradient(transparent,#071914cf)}
+ #meta #phone .s3-reel{box-sizing:content-box!important;padding:0!important;min-width:0;height:var(--s3-reel-h)!important}
+ #meta #phone .s3-reel-track>span{box-sizing:border-box;height:var(--s3-reel-h)!important;line-height:1;margin:0;padding:0}
+ #meta #phone .s3-reel-track .game-icon{width:min(80%,54px)!important;height:calc(var(--s3-reel-h) - 14px)!important;object-fit:contain;flex:none}
+ #meta #phone .shardPortrait{width:36px;height:36px;object-fit:contain;background:#162c32;border:2px solid #ffcc63;border-radius:35%}
+ #meta #phone .starterDeal button{width:100%;height:48px}
+ #meta #phone .vaultArt{position:relative;display:block;width:53px;height:52px;filter:drop-shadow(0 0 5px #46e8ff9c)}
+ #meta #phone .vaultArt img.game-icon{position:absolute;left:1px;bottom:0;--gi-size:49px!important}
+ #meta #phone .vaultArt.radiant img:last-child{--gi-size:28px!important;left:12px;top:-3px}
+ #meta #phone .vaultArt.twin img.game-icon{--gi-size:39px!important;left:14px;top:0}
+ #meta #phone .vaultArt.twin img:last-child{left:-3px;top:14px}
+}

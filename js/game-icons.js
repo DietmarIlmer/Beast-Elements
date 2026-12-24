@@ -356,6 +356,7 @@ const artwork = {
   "diamond-chest": "shop_gem_large",
   "diamond-vault": "shop_gem_chest",
   "guild-coin": "curr_guild_coin",
+  "fragment": "curr_depth_crystal",
   "medal": "curr_fame_coin",
   "crystal": "curr_depth_crystal",
   "book": "curr_skill_xp",
