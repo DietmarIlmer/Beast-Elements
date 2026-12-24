@@ -1193,7 +1193,7 @@ function registerEnemy(e,model){
       e.shell.traverse(n=>{n.geometry?.dispose();n.material?.dispose();});
       e.shell=null;
     }
-    e.health?.remove();e.shade.removeFromParent();e.badge?.remove();
+    e.health?.remove();e.shade.removeFromParent();e.badges?.forEach(b=>b.remove());
     if(model)model.release();
     else for(const child of e.g.children){
       if(child.isMesh&&child.material!==wingM&&child.material!==crownGold)child.material.dispose();
@@ -1661,24 +1661,32 @@ function comboBadge(el){
 }
 const iceGeo=new THREE.OctahedronGeometry(.55),iceMat=new THREE.MeshPhongMaterial({color:0x68e3ff,emissive:0x1c719f,transparent:true,opacity:.73,flatShading:true,depthWrite:false});
 // GDD 4. In CSS-Pixeln an die projizierte Oberkante der Lebensleiste binden.
-function showStatus(e,key){
-  if(e.symbol===key)return;
-  e.symbol=key;
-  if(!key){e.badge?.remove();e.badge=null;return;}
-  if(!e.badge){
-    e.badge=document.createElement('span');
-    e.badge.className='markBadge';
-    $('#app').appendChild(e.badge);
+const markNames={erde:'Erde',wasser:'Nass',feuer:'Brennend',eis:'Gefroren',blitz:'Elektrisiert',wind:'Wind',licht:'Licht',schatten:'Schatten'};
+function syncMarks(e){
+  if(!e.marks?.size&&!e.frost&&!e.badges?.size)return;
+  const badges=e.badges??=new Map();
+  for(const [key,badge] of badges){
+    if(e.marks?.has(key)||(key==='eis'&&e.frost>0))continue;
+    badge.remove();badges.delete(key);
   }
-  e.badge.setAttribute('aria-label',({erde:'Erde',wasser:'Nass',feuer:'Brennend',eis:'Gefroren',blitz:'Elektrisiert',wind:'Wind',licht:'Licht',schatten:'Schatten'})[key]);
-  e.badge.innerHTML=GameIcon(elements[key],16);
+  function ensure(key){
+    if(badges.has(key))return;
+    const badge=document.createElement('span');
+    badge.className='markBadge';badge.setAttribute('role','img');
+    badge.setAttribute('aria-label',markNames[key]);
+    badge.innerHTML=GameIcon(elements[key],16);
+    $('#app').appendChild(badge);badges.set(key,badge);
+  }
+  if(e.marks)for(const key of e.marks.keys())ensure(key);
+  if(e.frost>0)ensure('eis');
 }
 const markPoint=new THREE.Vector3();
 function placeBadges(){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   for(const e of enemies){
-    const b=e.badge,bar=e.health;
-    if(!b&&!bar)continue;
+    syncMarks(e);
+    const badges=e.badges,bar=e.health;
+    if(!badges?.size&&!bar)continue;
     const project=object=>{
       markPoint.setFromMatrixPosition(object.matrixWorld).project(camera);
       return Math.max(Math.abs(markPoint.x),Math.abs(markPoint.y),Math.abs(markPoint.z))<=1;
@@ -1693,13 +1701,19 @@ function placeBadges(){
         bar.firstChild.style.transform='scaleX('+clamp(e.hp/e.max,0,1)+')';
       }
     }
-    if(!b)continue;
-    b.hidden=hide;if(hide)continue;
-    // 34 × 5 px Lebensleiste. Am rechten Rand nach links wechseln.
-    const bx=bar?(x+40<=w?x+20:x-40):x-10;
-    b.style.transform='translate('+bx+'px,'+clamp(y-8,0,h-20)+'px)';
-    const left=e.frost>0?e.frost/2:(e.marks?.get(e.symbol)||0)/5;
-    b.style.setProperty('--left',Math.ceil(left*100)+'%');
+    if(!badges?.size)continue;
+    // Bei mehreren Marken zuerst beide Seiten der Leiste nutzen.
+    let right=x+20,left=x-40,center=clamp(x-badges.size*11,0,w-badges.size*22);
+    for(const [key,b] of badges){
+      b.hidden=hide;if(hide)continue;
+      let bx;
+      if(!bar){bx=center;center+=22;}
+      else if(right+20<=w&&(left<0||right-x<=x-left-20)){bx=right;right+=22;}
+      else{bx=left;left-=22;}
+      b.style.transform='translate('+bx+'px,'+clamp(y-8,0,h-20)+'px)';
+      const duration=key==='eis'&&e.frost>0?e.frost/2:(e.marks?.get(key)||0)/5;
+      b.style.setProperty('--left',Math.ceil(duration*100)+'%');
+    }
   }
 }
 function freezeTarget(e){
@@ -1712,15 +1726,13 @@ function freezeTarget(e){
     }
     e.g.add(e.ice);
   }
-  e.ice.visible=true;showStatus(e,'eis');
+  e.ice.visible=true;
 }
 function tickMarks(e,dt){
   if(e.marks)for(const [el,time] of e.marks){
     if(time<=dt)e.marks.delete(el);else e.marks.set(el,time-dt);
   }
   if(e.frost>0){e.frost=Math.max(0,e.frost-dt);e.ice.visible=e.frost>0;}
-  if(e.frost>0)showStatus(e,'eis');
-  else if(e.marks||e.symbol)showStatus(e,e.marks?.keys().next().value);
 }
 function applyMark(e,el){
   if(!elements[el])return;
@@ -1730,7 +1742,7 @@ function applyMark(e,el){
     if(!pair)continue;
     marks.delete(other);marks.delete(el);triggerChain(e,pair);return;
   }
-  marks.set(el,5);if(!e.frost)showStatus(e,el);
+  marks.set(el,5);
 }
 function triggerChain(e,[a,b,title,col,key]){
   const p=e.g.position.clone().setY(0),origin=epos(e);

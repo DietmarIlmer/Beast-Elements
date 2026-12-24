@@ -104,6 +104,5 @@ body.wb #app #slots{top:calc(181px + env(safe-area-inset-top))}
 #app .towerArt{object-fit:contain;filter:drop-shadow(0 3px 3px #0006)}
 #app #bv .pill{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:min(100%,370px);border:1px solid #a68a54;background:#1d3c35;color:#fff4d6;box-shadow:0 3px 3px #0005;text-shadow:none;font:900 14px Nunito,sans-serif}
 #app #bv .pill.on{background:#14674d}
-#app #bv #bvX{background:linear-gradient(#ffe79e,#edad39);color:#2a1805}
 #app #bv h3 img,#app #bvP img{width:32px!important;height:32px!important}
 #app #bvC .tc:active{background:#295348!important;border-color:#ffe596!important}

@@ -33,7 +33,7 @@ with sync_playwright() as pw:
           window.go=(tab,asub)=>{c('#scrim');Object.assign(S,{tab,asub});BEMETA.render()};
           window.m=k=>{c('#scrim');BEMETA.MODALS[k]()};
           Object.assign(S,{ch:5,lvl:2,lv:25,patrolMinutes:0,sta:30});
-          S.pev.hammerShards=10;delete S.compOwn.eule;
+          S.pev.coins=450;S.pev.hammerShards=10;delete S.compOwn.eule;
           S.bp={schuss:{st:1,fr:0},bambus:{st:1,fr:0},kanone:{st:1,fr:0}};
           go('zieh')
         }""")
@@ -68,6 +68,9 @@ with sync_playwright() as pw:
         run("""()=>{m('begl');[...document.querySelectorAll('#call button')].find(x=>x.innerText.includes('Sturmeule')).click();c('#findOwl')}""")
         snap('eule')
         check('Sturmeule',"q('#eventScr').textContent.includes('Sturmeule')&&!!q('#eventScr [data-b=\"7\"]')")
+        run("""()=>{const btn=q('#eventScr [data-b="7"]');btn.click();btn.click()}""")
+        check('Einmalige Freischaltung',"S.compOwn.eule===1&&S.pev.coins===0&&S.pev.bought[7]===1")
+        run("RewardModal.cancel()")
         run("""()=>{c('#evX');S.ch=1;S.lvl=2;go('home')}""")
         check('Pip',"q('.forestLine').textContent==='Pip · Klopft am Tor. Sein Licht ist aus!'")
         run("""()=>{S.lvl=6;go('home');c('#enter')}""")
@@ -84,16 +87,28 @@ with sync_playwright() as pw:
             if k!='kanone':card.tap()
         snap('wechsel')
         p.locator('#bvX').tap()
+        run("__g.hero.obj.position.z=-15;__g.sim(1.3)")
+        snap('hoehle')
         check('Portal',"""()=>{const P=__g.scene.getObjectByName('Höhlenportal');const gold=P.children[2].material;
           const before=gold.opacity;__g.startKampf();__g.sim(.5);return before<.1&&gold.opacity>.4}""")
         snap('portal')
         run("__g.sim(1.2)")
         check('Abklingen',"__g.scene.getObjectByName('Höhlenportal').children[2].material.opacity<.1")
         run("""()=>{const e=__g.E[0];e.g.position.copy(__g.hero.obj.position);e.g.position.z-=2;
-          e.marks=new Map([['erde',4]]);__g.sim(.05)}""")
+          e.marks=new Map([['erde',4],['blitz',3]]);}""")
         snap('marke')
-        check('Marke',"""()=>{const e=__g.E[0],r=e.badge.getBoundingClientRect(),h=e.health.getBoundingClientRect();
-          return r.width===20&&r.height===20&&Math.abs(r.top+10-h.top-2.5)<2&&(r.left>=h.right||r.right<=h.left)}""")
+        check('Mehrere Marken',"""()=>{const e=__g.E[0],h=e.health.getBoundingClientRect();
+          return e.badges.size===2&&[...e.badges.values()].every(el=>{
+            const r=el.getBoundingClientRect();
+            return r.width===20&&r.height===20&&Math.abs(r.top+10-h.top-2.5)<2&&(r.left>=h.right||r.right<=h.left)
+          })}""")
+        for key in ['erde','wasser','feuer','eis','blitz','wind','licht','schatten']:
+            run("key=>{__g.E[0].marks=new Map([[key,5]])}",key)
+            p.wait_for_function("""key=>{const badges=__g.E[0].badges,b=badges.get(key);
+              return badges.size===1&&b&&!b.hidden&&b.querySelector('img').naturalWidth>0}""",arg=key)
+        run("__g.E[0].marks.clear()")
+        p.wait_for_function("__g.E[0].badges.size===0")
+        print('Alle acht Marken und Ablauf geprüft')
     finally:
         print('Fehler',errors,flush=True)
         p.screenshot(path=str(out/'ende.png'))
