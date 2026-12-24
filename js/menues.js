@@ -309,12 +309,17 @@ const heroOf=()=>HEROES[S.main];
 const elOf=()=>ELEM[heroOf().el];
 // Training entfernt: die Grundwerte wachsen jetzt automatisch mit dem Spielerlevel (Stand Lv 12 ≈ alte Trainingswerte)
 function trainEq(){const L=S.lv||1;return {atk:L*1.5,hp:L*1.25,def:L*.75,spd:L*.5};}
+const SUPPORT_PCT=[5,4,3];
+function supportSummary(){
+  const factor=S.sup.reduce((f,k,i)=>k?f*(1+SUPPORT_PCT[i]/100):f,1);
+  return factor===1?'–':'+'+Number(((factor-1)*100).toFixed(3)).toLocaleString('de-DE')+' %';
+}
 function stats(gear=S.gear,weapon=S.weapon){
   const t=trainEq(), gearAtk=gear.reduce((a,g)=>a+(g.rar+1)*g.lvl*1.6,0)+ (weapon.rar+1)*weapon.lvl*3;
   const gearHp=gear.reduce((a,g)=>a+(g.rar+1)*g.lvl*9,0);
   let atk=22+t.atk*1.6+gearAtk*0.12+(S.gemLv.Rubin||1)*2, hp=200+t.hp*12+gearHp*0.1+(S.gemLv.Saphir||1)*15;
   [...gear.flatMap(g=>g.gems||[]),...(weapon.gems||[])].forEach(x=>{if(!x)return;if(x.n==='Rubin')atk+=x.lv*4;else if(x.n==='Saphir')hp+=x.lv*30;else atk+=x.lv*1.5;});
-  const supPct=[.10,.08,.06]; S.sup.forEach((k,i)=>{if(k){atk*=1+supPct[i]*0.5;hp*=1+supPct[i]*0.5;}});
+  S.sup.forEach((k,i)=>{if(k){atk*=1+SUPPORT_PCT[i]/100;hp*=1+SUPPORT_PCT[i]/100;}});
   {const ca=compAgg();atk*=1+(ca.atk||0)/100;hp*=1+(ca.hp||0)/100;}
   const el0=HEROES[S.main].el,stAll=Object.values(S.statues).reduce((a,b)=>a+b,0)*0.01+(S.statues[el0]||0)*0.02;atk*=1+stAll+(S.mastery[el0]||0)*0.015;hp*=1+stAll;atk*=1+S.lv*0.01;hp*=1+S.lv*0.01;if(S.extra.wing)atk*=1+S.gear2.wing.lv*0.03;if(S.extra.veh)hp*=1+S.gear2.veh.lv*0.02;atk*=1+S.guild.tech.krallen*0.01;hp*=1+S.guild.tech.fell*0.01;
   atk*=1+S.tw.l[0]*0.01; hp*=1+S.tw.l[1]*0.01;
@@ -1440,7 +1445,7 @@ function heroDetail(k,unlocked=false,gain=null){zlEnsure();const h=HEROES[k],st=
     b.querySelectorAll('[data-form]').forEach(x=>x.onclick=()=>previewRank(b,k,+x.dataset.form));
     const u=b.querySelector('#hdUp');if(u)u.onclick=()=>{if(!u.isConnected||!heroCan(k))return;const before=formRank(k),kk=stats().kk;heroStar(k);render();heroDetail(k,formRank(k)>before,stats().kk-kk);};});}
 function viewHeld(v){
-  const st=stats(); const supTxt=['5 %','4 %','3 %'], lock=[null,S.ch>=3||S.sup[1]?null:'Welt 3',S.lv>=25||S.sup[2]?null:'Level 25'];
+  const st=stats(); const lock=[null,S.ch>=3||S.sup[1]?null:'Welt 3',S.lv>=25||S.sup[2]?null:'Level 25'];
   v.innerHTML=`   <div class="heroHall">
      <header><b>${heroOf().n}</b><span>${ELEM[heroOf().el].g} ${rankNames[formRank(S.main)]} · ${S.owned[S.main]} ★</span></header>
      <div class="hallStage">
@@ -1455,7 +1460,7 @@ function viewHeld(v){
    </div>
    <div class="squad" id="ring">
      ${[0,1,2].map(i=>lock[i]?`<div class="slot sup s${i+1} locked">\ud83d\udd12<br>${lock[i]}</div>`:
-       `<button class="slot sup s${i+1}" data-sup="${i}">${S.sup[i]?'<canvas width="120" height="120"></canvas>':'<span class="add">+</span>'}<span class="pct">${supTxt[i]}</span></button>`).join('')}
+       `<button class="slot sup s${i+1}" data-sup="${i}">${S.sup[i]?'<canvas width="120" height="120"></canvas>':'<span class="add">+</span>'}<span class="pct">${SUPPORT_PCT[i]} %</span></button>`).join('')}
    </div>
    <p class="sm muted" style="text-align:center;margin:14px 0 8px">Unterstützer verstärken deinen Helden und teilen einen Teil ihrer passiven Fähigkeiten.</p>
    ${bondCard()}
@@ -1492,10 +1497,10 @@ function viewHeld(v){
   $('#upcoming').hidden=!pending;$('#upcoming summary').textContent='Kommende Helden ('+pending+')';
   $('#pull').onclick=()=>{summonHero='held';document.querySelector('#modalRoot .scrim')&&closeModal();document.querySelector('[data-tab=zieh]').click();};
 }
-function verst(){const st=stats();return [['Spielerlevel '+S.lv,'+'+fmt(trainEq().atk*1.6)+' ATK'],['Ausrüstung & Waffe','+'+S.gear.reduce((a,g)=>a+g.lvl,0)+' Stufen'],['Unterstützer',S.sup.filter(Boolean).length?'+'+S.sup.filter(Boolean).length*5+' %':'–'],['Juwelen (Resonanz)','Gesamtstufe '+Object.values(S.gemLv).reduce((a,b)=>a+b,0)],['Sammlung ('+Object.keys(S.owned).length+' Helden)','+'+Object.keys(S.owned).length*2+' % HP'],['Rahmen & Kostüme (Besitz)','+3 % ATK']];}
+function verst(){const st=stats();return [['Spielerlevel '+S.lv,'+'+fmt(trainEq().atk*1.6)+' ATK'],['Ausrüstung & Waffe','+'+S.gear.reduce((a,g)=>a+g.lvl,0)+' Stufen'],['Unterstützer',supportSummary()],['Juwelen (Resonanz)','Gesamtstufe '+Object.values(S.gemLv).reduce((a,b)=>a+b,0)],['Sammlung ('+Object.keys(S.owned).length+' Helden)','+'+Object.keys(S.owned).length*2+' % HP'],['Rahmen & Kostüme (Besitz)','+3 % ATK']];}
 function pickSup(i){
   const keys=Object.keys(S.owned).filter(k=>k!==S.main);
-  modal('Unterstützer wählen',`<p class="sm muted" style="margin-top:0">Platz ${i+1} gibt +${['5','4','3'][i]} % ATK und HP sowie die halbe Passive.</p><ul class="list">${keys.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" style="width:44px;height:44px;border-radius:50%"></canvas><span>${HEROES[k].n} ${starHtml(S.owned[k])}<small>${DUOS.find(d=>d[0]===S.main&&d[1]===k)?'Duo möglich · ':''}${ELEM[HEROES[k].el].g} ${ELEM[HEROES[k].el].n} · Passive: ${HEROES[k].pas} (abgeschwächt)</small></span></button></li>`).join('')}<li><button class="up" style="width:100%" data-k=""><span class="g">✕</span><span>Platz leeren</span></button></li></ul>`,
+  modal('Unterstützer wählen',`<p class="sm muted" style="margin-top:0">Platz ${i+1} gibt +${SUPPORT_PCT[i]} % ATK und HP sowie die halbe Passive.</p><ul class="list">${keys.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" style="width:44px;height:44px;border-radius:50%"></canvas><span>${HEROES[k].n} ${starHtml(S.owned[k])}<small>${DUOS.find(d=>d[0]===S.main&&d[1]===k)?'Duo möglich · ':''}${ELEM[HEROES[k].el].g} ${ELEM[HEROES[k].el].n} · Passive: ${HEROES[k].pas} (abgeschwächt)</small></span></button></li>`).join('')}<li><button class="up" style="width:100%" data-k=""><span class="g">✕</span><span>Platz leeren</span></button></li></ul>`,
   b=>{b.querySelectorAll('[data-k]').forEach(x=>{const k=x.dataset.k;const cv=x.querySelector('canvas');if(cv)portrait(cv,k,'#29368c');x.onclick=()=>{S.sup=S.sup.map(s=>s===k?null:s);S.sup[i]=k||null;closeModal();toast(k?HEROES[k].n+' unterstützt jetzt':'Platz geleert');render();};});});
 }
 /* ---------- Begleiter: Sterne (Fragmente) + Level (Essenz) ---------- */
@@ -2165,7 +2170,7 @@ function openStats(){const cs=combatStats();const st=stats();const has=k=>S.comp
    <span>Waffe</span><b>${S.weapon.n} +${S.weapon.lvl}</b>
    <span>Juwelen eingesetzt</span><b class="num">${gemsIn.length} · Resonanz ${Object.values(S.gemLv).reduce((a,b)=>a+b,0)}</b>
    ${S.comp.filter(Boolean).map(k=>`<span>Begleiter ${COMPS[k].n}</span><b>${compB(k)}${cGabeOn(k)?' · '+cTxt(COMPS[k].g[1],cGM(S.compOwn[k])):''}</b>`).join('')}${cFamSets().map(([f,n,m])=>`<span>${CFAM[f][0]} ${CFAM[f][1]} ×${n}</span><b>${cTxt(CFAM[f][2],m)}</b>`).join('')}
-   ${S.sup.map((k,i)=>k?`<span>Unterstützer ${HEROES[k].n}</span><b>${['10','8','6'][i]} % · ${HEROES[k].pas}</b>`:'').join('')}
+   ${S.sup.map((k,i)=>k?`<span>Unterstützer ${HEROES[k].n}</span><b>+${SUPPORT_PCT[i]} % ATK/HP · ½ Passive (${HEROES[k].pas})</b>`:'').join('')}
    <span>Minen-Upgrades</span><b class="num">ATK +${S.tw.l[0]} % · HP +${S.tw.l[1]} %</b>
    <span>Besitzboni</span><b>Kostüme, Rahmen, ${Object.keys(S.owned).length} Helden</b></div>`);}
 
