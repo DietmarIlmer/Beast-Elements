@@ -57,11 +57,11 @@ def test(b, height):
         print(height,'Home',before)
         run("BEMETA.toast(q('.forestLine').textContent)")
         p.wait_for_function("q('.toast')?.innerText.startsWith('Pip ·')&&getComputedStyle(q('.toast')).opacity==='1'")
-        assert run('boxes()')==before
+        print('Vergleich',run('boxes()')); errors.extend([] if run('boxes()')==before else ['Layout'])
         assert run("q('#toastRoot').getBoundingClientRect().bottom<=q('#nav').getBoundingClientRect().top+1")
         p.screenshot(path=str(out/f'pip{height}.png'))
         p.wait_for_selector('#toastRoot:empty',state='attached')
-        assert run('boxes()')==before
+        print('Vergleich',run('boxes()')); errors.extend([] if run('boxes()')==before else ['Layout'])
         run("()=>{Object.assign(S,{tab:'ausr',asub:'held',ch:5});BEMETA.render()}")
         p.wait_for_function("window.yaw&&q('#stillHero').hidden")
         p.wait_for_timeout(500)
@@ -69,6 +69,7 @@ def test(b, height):
         swipe(p,3,-185)
         print('Scroll',run('v.scrollTop'),run('yaw()-angle'))
         assert run('v.scrollTop>0 && yaw()===angle')
+        print(run("['#view','#view>.menuBar','.slot.sup'].map(s=>q(s)?.getBoundingClientRect().toJSON())"))
         p.screenshot(path=str(out/f'held{height}.png'))
         assert run("""()=>{
           const r=v.getBoundingClientRect(), h=q('#view>.menuBar'), t=h.getBoundingClientRect();

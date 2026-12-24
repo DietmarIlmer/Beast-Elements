@@ -167,3 +167,4 @@
   background:#102e28!important; z-index:10;
 }
 #meta :is(.hallStage, #turnHero, #dollCv, .hcStage) {touch-action:pan-y!important}
+#meta #phone #view[data-tab=home] #enter {animation:none!important}
