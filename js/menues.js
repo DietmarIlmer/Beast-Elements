@@ -172,7 +172,7 @@ const COMPS={
   fledermaus:{n:'Fledermaus',c:'#6b5a8a',rar:3,fam:'fab',el:'schatten',st:[['ls',3],['atk',4]],g:['',[['boss',12]]]},
   falke:{n:'Wappenfalke',c:'#ffd27a',rar:3,fam:'vog',el:'wind',st:[['atk',5],['tower',8]],g:['',[['boss',10]]]},
   phoenix:{n:'Phönixküken',c:'#ff5a2a',rar:4,fam:'vog',el:'feuer',st:[['atk',6],['feuer',8],['ls',2]],g:['el',[['critDmg',20]]],src:'Glücksmaschine'},
-  eule:{n:'Sturmeule',c:'#9cf0b8',rar:4,fam:'vog',el:'wind',st:[['atk',6],['wind',8],['crit',2]],g:['fam',[['aspd',6]]],src:'Sprint-Shop'},
+  eule:{n:'Sturmeule',c:'#9cf0b8',rar:4,fam:'vog',el:'wind',st:[['atk',6],['wind',8],['crit',2]],g:['fam',[['aspd',6]]],src:'Spezial-Event · Donnerschmiede · Funken-Shop (ab Welt 4)'},
   sternfunke:{n:'Sternenfunke',c:'#ff5a8a',rar:5,fam:'fab',el:'blitz',st:[['atk',8],['critDmg',15],['blitz',10]],g:['el',[['atk',10]]],src:'Spezial-Event'}
 };
 const CSTN={atk:'ATK',hp:'HP',crit:'Krit',critDmg:'Krit-Schaden',boss:'Bossschaden',aspd:'Tempo',ls:'Lebensraub',tower:'Turmschaden',dodge:'Ausweichen',stun:'Betäubung',combo:'Kombo'};
@@ -580,7 +580,8 @@ const chName=n=>{const c=WINFO[(n-1)%8],r=Math.floor((n-1)/8)+1;return [c[0],c[1
 const chInfo=n=>WINFO[(n-1)%8];
 const WMOD3=[['ratte','kaefer','echse','wespe','kong'],['wiesel','lavakaefer','kroete','feuerfalter','salamander'],['axolotl','hummer','krabbe','muecke','seeschlange'],['maulwurf','guerteltier','stachelschwein','geier','golem'],
   ['lemming','walross','schneeaffe','eule','mammut'],['springmaus','bison','kobra','falke','sandwurm'],['goldkaefer','schildkroete','ibis','sonnenfalter','phoenix'],['spinne','sumpfbestie','kraehe','fledermaus','hydra']];
-const EIMG={};function enImg(m){let im=EIMG[m];if(!im){im=EIMG[m]=new Image();im.src='img/e_'+m+'.webp';}return im.complete&&im.naturalWidth?im:null;}
+const enemyArt=model=>model==='golem'?'img/golem_3d.webp':'img/e_'+model+'.webp';
+const EIMG={};function enImg(m){let im=EIMG[m];if(!im){im=EIMG[m]=new Image();im.src=enemyArt(m);}return im.complete&&im.naturalWidth?im:null;}
 const ENN=[['Seuchen-Ratte','Panzerkäfer','Sumpf-Echse','Giftwespe','Donnerkong'],['Glut-Wiesel','Lava-Nashornkäfer','Asche-Kröte','Feuerfalter','Magma-Salamander'],['Axolotl-Krieger','Panzer-Hummer','Krabben-Speerwerfer','Stechmücke','Seeschlangen-König'],['Maulwurf','Gürteltier','Stachelschwein','Geier','Felsgolem'],['Lemming','Walross','Schneeaffe','Schnee-Eule','Frost-Mammut'],['Springmaus','Bison','Kobra-Krieger','Sturmfalke','Sandwurm'],['Goldkäfer','Tempelwächter-Schildkröte','Ibis-Priester','Sonnenfalter','Sonnen-Phönix'],['Sumpfspinne','Sumpfbestie','Krähen-Schamane','Schattenfledermaus','Schattenhydra']];
 const ENR=[['\ud83c\udfc3','Läufer','Schnell und in Massen. Flächen-Fähigkeiten räumen sie weg.'],['\ud83d\udee1\ufe0f','Brecher','Viel Leben, haut auf den Wall. Einzelziel-Fähigkeiten und Türme helfen.'],['\ud83c\udff9','Werfer','Greift aus der Ferne an. Geh nah ran oder lass Türme schießen.'],['\ud83e\udebd','Flieger','Fliegt über den Wall. Blitz- und Windtürme treffen ihn gut.']];
 const isBossLv=l=>l===5||l===10;
@@ -651,7 +652,7 @@ function bpLevelDrop(ch,lvl){
 function viewTuerme(v){bpEnsure();const own=Object.keys(S.bp).length;
   v.innerHTML=`<div class="card stack" style="margin-bottom:8px"><div class="row"><b class="grow">Baupläne ${own}/${BPD.length}</b><span class="sm num" style="color:var(--gold)">+${fmt(bpKK())} KK</span></div><span class="sm muted">Im Kampf kannst du nur Türme bauen, deren Bauplan du hast. Jeder Stern: +15 % Turmschaden und mehr Kampfkraft. Doppelte Baupläne werden zu 6 \ud83e\udde9 Fragmenten.</span></div>
    ${[['Türme',BPD.filter(d=>!d[0].startsWith('g_'))],['Gebäude',BPD.filter(d=>d[0].startsWith('g_'))]].map(([tt,L])=>`<h2 class="sec" style="margin-top:6px">${tt}</h2><div class="fgrid">${L.map(d=>{const b=S.bp[d[0]],q=BPQ[d[3]];const need=b&&b.st<5?BP_STAR[b.st]:0;
-     return `<button class="fcard ${b?'':'off'}" data-t="${d[0]}"><div class="ficon" style="--qc:${q[1]};background:radial-gradient(circle at 50% 35%,#2b3367,#121630)"><img src="${bpImg(d[0])}" style="width:100%;height:100%;object-fit:contain" alt=""></div><b>${d[1]}</b><span style="color:${q[1]};font-weight:900">${q[0]}</span>${b?`<span class="stars" style="font-size:12px">${'★'.repeat(b.st)}${'☆'.repeat(5-b.st)}</span><div class="fbar"><i style="width:${b.st<5?Math.min(100,b.fr/need*100):100}%"></i><span>${b.st<5?b.fr+'/'+need+' \ud83e\udde9':'max'}</span></div>`:'<span>Noch nicht im Team</span>'}</button>`;}).join('')}</div>`).join('')}`;
+     return `<button class="fcard ${b?'':'bpLocked'}" data-t="${d[0]}"><div class="ficon" style="--qc:${q[1]};background:radial-gradient(circle at 50% 35%,#2b3367,#121630)"><img src="${bpImg(d[0])}" class="bpArt" alt="">${b?'':GameIcon('lock',20)}</div><b>${d[1]}</b><span style="color:${q[1]};font-weight:900">${q[0]}</span>${b?`<span class="stars" style="font-size:12px">${'★'.repeat(b.st)}${'☆'.repeat(5-b.st)}</span><div class="fbar"><i style="width:${b.st<5?Math.min(100,b.fr/need*100):100}%"></i><span>${b.st<5?b.fr+'/'+need+' \ud83e\udde9':'max'}</span></div>`:'<span>Noch nicht im Team</span>'}</button>`;}).join('')}</div>`).join('')}`;
   v.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>bpDetail(x.dataset.t));}
 function bpDetail(k){const d=bpOf(k),b=S.bp[k],q=BPQ[d[3]];
   const isB=k.startsWith('g_');const src=isB?'Von Anfang an gebaut · Fragmente aus der Bauplan-Ziehung':d[3]==='gew'?'Startbauplan':d[3]==='ung'?'Boss in Level 5 jeder Welt, Bauplan-Ziehung':d[3]==='epi'?'Welt-Truhe (Level 10), Bauplan-Ziehung':d[3]==='leg'?'Bauplan-Ziehung (alle 50 Züge garantiert), Fragment-Shop':'Turm-Event (alle 50 Event-Züge freie Wahl)';
@@ -1086,7 +1087,7 @@ function rescue(){
 }
 const forestLines=[
   'Die Käfer sind am Tor. Hilf mir!',
-  'Pip klopft am Tor. Sein Licht ist aus!',
+  'Klopft am Tor. Sein Licht ist aus!',
   'Zwei Kräfte, ein Element. Versuch es!',
   'Flügel über den Bäumen! Schau nach oben.',
   'Die Spur führt zum Bambushain.',
@@ -1320,7 +1321,7 @@ function viewHome(v){
       ${S.ch>8?'<button id="lumiGuide" aria-label="Lumis Heimkehr"><i class="pipLight lumi"></i></button>':''}<button id="pipGuide" aria-label="Pips Tipp"><i class="pipLight"></i></button><button id="friend" aria-label="${h.n} · Meine Helden" style="--shine:${el.c}"><img src="${heroArt(S.main)}" alt="${h.n}"><span class="hcBadge">Helden ›</span></button></div>
 <div class="pv-top hd"><button class="wtag" id="sagaOpen">${ELEM[chName(S.ch)[2]].g} Welt ${S.ch} · Chronik ${sagaProgress().total?'✦':'›'}</button><div class="wtitle">${chName(S.ch)[1]}</div>
    <button class="lvpath" data-m="karte">${Array.from({length:lvPer(S.ch)},(_,i)=>{const L=i+1,b=isBossLv(L);return `<i class="${L<S.lvl?'ok':L===S.lvl?'cur':''} ${b?'boss':''}">${L<S.lvl?'✓':b?'\ud83d\udc79':L}</i>`;}).join('<u></u>')}</button></div>
-       <div class="pv-bottom"><span class="forestLine">${storyLine}</span><button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"\ud83d\udc79 Boss":"\u2694\ufe0f Start"):"3D lädt …"}</span><span class="bs-c">\u26a15</span></button>${goal}<button class="tag sm en-open">${isBossLv(S.lvl)?'\ud83d\udc79 Boss-Level: '+chInfo(S.ch)[3]:'\ud83d\udc3e '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · \ud83d\udd25 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
+       <div class="pv-bottom"><span class="forestLine">${S.ch===1&&S.lvl===2?'Pip · ':''}${storyLine}</span><button class="btn big-start" id="enter" ${window.BE3D&&BE3D.ready?"":"style=\"filter:grayscale(.6)\""}><span class="bs-t">${window.BE3D&&BE3D.ready?(isBossLv(S.lvl)?"\ud83d\udc79 Boss":"\u2694\ufe0f Start"):"3D lädt …"}</span><span class="bs-c">\u26a15</span></button>${goal}<button class="tag sm en-open">${isBossLv(S.lvl)?'\ud83d\udc79 Boss-Level: '+chInfo(S.ch)[3]:'\ud83d\udc3e '+chInfo(S.ch)[4]+' & Co. · '+chInfo(S.ch)[5]} <b>›</b></button><span class="tag sm num">${(()=>{const r=reqKK(S.ch,S.lvl),k=stats().kk,q=k/r;return `<span style="color:${q>=1?'var(--leaf)':q>=.8?'var(--gold)':'var(--danger)'}">Empfohlen ${fmt(r)} KK</span>`;})()}${spiritOf()?' · \ud83d\udd25 Kampfgeist +'+Math.round(spiritOf()*100)+' %':''}</span></div>
      </div>
      <div class="quick">
        <button class="qbtn" id="soloHero"><span class="g"><img class="ii" src="${heroArt(S.main)}" alt=""></span>Held</button>
@@ -1540,8 +1541,9 @@ function compDetail(k,upgraded=false){cEnsure();const d=COMPS[k],st=S.compOwn[k]
    <div class="fbar hd-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i><span class="num">${need?fr+' / '+need+' \ud83e\udde9 Fragmente':'Max. Sterne'}</span></div>
    <button class="btn gold" id="cdUp" style="width:100%" ${compCan(k)?'':'disabled'}>${st>=HMAX?'Maximal':'\u2b06\ufe0f Aufwerten auf '+(st+1)+'★'}</button>
    <div class="row" style="gap:6px">${[0,1].map(i=>`<button class="btn small grow ${slot===i?'gold':''}" data-sl="${i}">${slot===i?'✓ fliegt auf Platz '+(i+1):'Auf Platz '+(i+1)}</button>`).join('')}</div>
-   <p class="sm muted" style="margin:0;text-align:center">Jeder Stern: +10 % Werte und +10 max. Level. Doppelte ${RAR[d.rar].n}e werden zu ${cDup(k)} Fragmenten + ${CDUPE} Essenz. Nach 5 goldenen Sternen werden sie lila, nach 10 rot.</p>`:`<section class="card stack"><b>Fundort</b><span>${d.src||'Helden &amp; Begleiter · Begleiter-Ziehung'}</span>${d.src?'':'<button class="btn gold" id="findComp">Zu den Ziehungen</button>'}</section>`}</div>`,
+   <p class="sm muted" style="margin:0;text-align:center">Jeder Stern: +10 % Werte und +10 max. Level. Doppelte ${RAR[d.rar].n}e werden zu ${cDup(k)} Fragmenten + ${CDUPE} Essenz. Nach 5 goldenen Sternen werden sie lila, nach 10 rot.</p>`:`<section class="card stack"><b>Fundort</b><span>${d.src||'Helden &amp; Begleiter · Begleiter-Ziehung'}</span>${k==='eule'&&available('events')?'<button class="btn gold" id="findOwl">Zum Funken-Shop</button>':d.src?'':'<button class="btn gold" id="findComp">Zu den Ziehungen</button>'}</section>`}</div>`,
   b=>{compPortrait(b.querySelector('#cdCv'),k);const q=x=>b.querySelector(x);
+    if(q('#findOwl'))q('#findOwl').onclick=()=>{closeModal();S.pev.tab='shop';openPay();};
     if(q('#findComp'))q('#findComp').onclick=()=>{summonHero='begl';closeModal();S.tab='zieh';render();};
     if(q('#cdW'))q('#cdW').onclick=()=>{S.cwish[d.rar]=S.cwish[d.rar]===k?null:k;saveGame();toast(S.cwish[d.rar]?d.n+' ist dein '+RAR[d.rar].n+'-Wunsch':'Wunsch entfernt');render();compDetail(k);};
     if(q('#cdUp'))q('#cdUp').onclick=()=>{if(!b.isConnected||!compCan(k))return;compStar(k);saveGame();render();compDetail(k,true);};
@@ -1772,7 +1774,7 @@ function pickG2(k){if(k==='veh'&&S.extra.veh==='Gewitterwolke')S.glCloud=true;co
 }
 // Feste Gruppen- und Etappen-IDs aus den alten Spielständen beibehalten.
 const BOOK_GROUPS=[
-  {name:'Helden',keys:Object.keys(HEROES),label:k=>HEROES[k].n,owns:k=>!!S.owned[k],ticket:'ticketsH',ticketName:'Helden-Ticket',art:k=>`<canvas width="96" height="96" data-bh="${k}"></canvas>`},
+  {name:'Helden',keys:launchKeys,label:k=>HEROES[k].n,owns:k=>!!S.owned[k],ticket:'ticketsH',ticketName:'Helden-Ticket',art:k=>`<canvas width="96" height="96" data-bh="${k}"></canvas>`},
   {name:'Begleiter',keys:Object.keys(COMPS),label:k=>COMPS[k].n,owns:k=>!!S.compOwn[k],ticket:'ticketsB',ticketName:'Begleiter-Ticket',art:k=>`<canvas width="96" height="96" data-bc="${k}"></canvas>`},
   {name:'Fähigkeiten',keys:FAEH.map(f=>f[0]),label:k=>faOf(k)[1],owns:k=>!!S.fa[k],ticket:'faT',ticketName:'Fähigkeiten-Ticket',art:k=>`<img src="img/ab_${k}.webp" alt="" loading="lazy">`}
 ];
@@ -1912,7 +1914,7 @@ const ODDS={held:'Basis-Held 94 % · Episch 6 % · alle 100 Züge Episch garanti
 const ZART={held:['h_panda','h_gorilla','h_loewe'],begl:['c_lichtfee','c_drache','c_phoenix'],fa:['ab_kette','ab_meteor','ab_nova'],waffe:['i_staff2','i_staff1','i_staff3'],bau:['t_bambus','t_kanone','t_schuss'],baue:['t_eis','t_feuer','t_schatten']};
 let summonHero='held',summonGear='waffe';
 function viewZieh(v){
-  bpEnsure();zlEnsure();const zi=(f,x='')=>`<img class="zico" src="${({ticket:'img/icons/item_hero_ticket.webp',scroll:'img/icons/item_skill_ticket.webp',gem:'img/icons/curr_diamond.webp'})[f]||'img/i_'+f+'.webp'}" alt="" style="${x}">`;const P=[['held','Helden-Ziehung','ticketsH',zi('ticket')],['begl','Begleiter-Ziehung','ticketsB',zi('ticket','filter:hue-rotate(80deg) saturate(1.2)')],['fa','Fähigkeiten-Ziehung','faT',zi('scroll')],['waffe','Waffen-Ziehung','dia',zi('gem')],['bau','Bauplan-Ziehung','ticketsBP',zi('blueprint')],['baue','Turm-Event · Mythische Türme','bpEvT',zi('cards')]].filter(([k])=>k!=='baue'&&available(k==='begl'?k:['waffe','bau'].includes(k)?'ausr':'zieh'));
+  bpEnsure();zlEnsure();const zi=(f,x='')=>`<img class="zico" src="${({ticket:GameIcons.source('hero-ticket'),scroll:'img/icons/item_skill_ticket.webp',gem:'img/icons/curr_diamond.webp'})[f]||'img/i_'+f+'.webp'}" alt="" style="${x}">`;const P=[['held','Helden-Ziehung','ticketsH',zi('ticket')],['begl','Begleiter-Ziehung','ticketsB',zi('ticket','filter:hue-rotate(80deg) saturate(1.2)')],['fa','Fähigkeiten-Ziehung','faT',zi('scroll')],['waffe','Waffen-Ziehung','dia',zi('gem')],['bau','Bauplan-Ziehung','ticketsBP',zi('blueprint')],['baue','Turm-Event · Mythische Türme','bpEvT',zi('cards')]].filter(([k])=>k!=='baue'&&available(k==='begl'?k:['waffe','bau'].includes(k)?'ausr':'zieh'));
   const groups=[['held','begl'],['fa'],['waffe','bau']];
   const banners=groups.map(ids=>{
     const options=P.filter(p=>ids.includes(p[0]));
@@ -1931,7 +1933,7 @@ function viewZieh(v){
     return `<button class="zbtn ${n===10?'gold':'blue'}" data-p="${p[0]}" data-n="${n}" ${have(p)<tickets||S.dia<gems?'data-low="1"':''}
       aria-label="${n}× ziehen für ${tickets} Tickets und ${gems} Diamanten"><b>${n}× ziehen</b><small class="num">${parts.join(' + ')}</small></button>`;
   };
-  v.innerHTML=`${available('ausr')&&S.bpChoices?`<button class="btn gold" id="bpClaim">Mythischen Turm wählen · ${available('ausr')&&S.bpChoices}</button>`:''}<div class="stack" style="gap:16px">${banners.map(({options,active:p})=>`<div class="pcard bn bn-${p[0]}"><div class="bn-art">${(ZART[p[0]]||[]).map((a,i)=>`<img src="img/${a}.webp" alt="" style="--i:${i}">`).join('')}</div>
+  v.innerHTML=`${available('ausr')&&S.bpChoices?`<button class="btn gold" id="bpClaim">Mythischen Turm wählen · ${available('ausr')&&S.bpChoices}</button>`:''}<div class="stack drawBanners" style="gap:16px">${banners.map(({options,active:p})=>`<div class="pcard bn bn-${p[0]}"><div class="bn-art">${(ZART[p[0]]||[]).map((a,i)=>`<img src="img/${a}.webp" alt="" style="--i:${i}">`).join('')}</div>
     <div class="bn-t">${options.length===1?p[1]:p[0]==='held'||p[0]==='begl'?'Helden & Begleiter':'Ausrüstung & Baupläne'}</div>
     ${options.length>1?`<div class="poolSwitch">${options.map(([k])=>`<button data-pool="${k}" aria-pressed="${k===p[0]}">${({held:'Helden',begl:'Begleiter',waffe:'Waffen',bau:'Baupläne'})[k]}</button>`).join('')}</div>`:''}<div class="bn-info"><span class="bn-have">${p[3]} <b class="num">${fmt(have(p))}</b></span>${lvChip(p)}<small class="num">${pityTx(p)}</small></div>
     <div class="bn-btns">${[1,10].map(n=>price(p,n)).join('')}</div></div>`).join('')}</div>`;
@@ -2243,11 +2245,11 @@ const MODALS={
   loginHome(){MODALS.login('',()=>{});},
 
   gegner(w){const cw=(S.ch-1)%8;if(w==null)w=cw;const open=i=>S.ch>8||i<=cw;
-    const seg=`<div class="bookCount">Wächter ${Math.min(8,S.ch-1)}/8 · Begegnungen ${visitCount()}/8</div><div class="en-w">${WINFO.map((x,i)=>`<button aria-label="${open(i)?x[1]:'Welt '+(i+1)+' gesperrt'}" aria-pressed="${i===w}" data-gw="${i}" class="${i===w?'on':''} ${open(i)?'':'lock'}" style="--ec:${ELEM[x[2]].c}">${open(i)?`<img alt="" src="img/e_${WMOD3[i][4]}.webp">${i<S.ch-1?'<i>✓</i>':''}`:'\ud83d\udd12'}</button>`).join('')}</div>`;
+    const seg=`<div class="bookCount">Wächter ${Math.min(8,S.ch-1)}/8 · Begegnungen ${visitCount()}/8</div><div class="en-w">${WINFO.map((x,i)=>`<button aria-label="${open(i)?x[1]:'Welt '+(i+1)+' gesperrt'}" aria-pressed="${i===w}" data-gw="${i}" class="${i===w?'on':''} ${open(i)?'':'lock'}" style="--ec:${ELEM[x[2]].c}">${open(i)?`<img alt="" src="${enemyArt(WMOD3[i][4])}">${i<S.ch-1?'<i>✓</i>':''}`:'\ud83d\udd12'}</button>`).join('')}</div>`;
     const W=WINFO[w],m=WMOD3[w],nm=ENN[w],B=BOSSES[W[2]];let body;
     if(!open(w))body=`<div class="card sm muted" style="text-align:center">Erreiche Welt ${w+1}, um diese Gegner zu sehen.</div>`;
     else body=`<div class="en-h"><b>${W[1]}</b><span class="sm muted">${ELEM[W[2]].g} ${ELEM[W[2]].n} · ${W[5]}</span></div>
-      <div class="en-boss" style="--ec:${ELEM[W[2]].c}"><img src="img/e_${m[4]}.webp" alt=""><div><span class="en-tag">${S.ch>w+1?'✓ Besiegt':'Wächter · '+(w+1)+'-10'}</span><b>${nm[4]}</b><small>${B?B[2]:''}</small></div></div>
+      <div class="en-boss" style="--ec:${ELEM[W[2]].c}"><img src="${enemyArt(m[4])}" alt=""><div><span class="en-tag">${S.ch>w+1?'✓ Besiegt':'Wächter · '+(w+1)+'-10'}</span><b>${nm[4]}</b><small>${B?B[2]:''}</small></div></div>
       ${fieldNotes(w)}<div class="en-mv">${(BOSS_MOVES[W[2]]||[]).map((x,i)=>`<div class="${i===2?'late':''}"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div><p class="sm muted en-mvn">In Level 5 zeigt der Boss nur seinen ersten Angriff, in Level 10 alle.</p>
       <div class="en-g">${[0,1,2,3].map(i=>`<div class="en-c"><img src="img/e_${m[i]}.webp" alt=""><b>${nm[i]}</b><span class="en-tag">${ENR[i][0]} ${ENR[i][1]}</span><small>${ENR[i][2]}</small></div>`).join('')}</div>`;
     modal('Wächter & Gegner',seg+body,el=>el.querySelectorAll('[data-gw]').forEach(b=>b.onclick=()=>MODALS.gegner(+b.dataset.gw)));},
@@ -2371,7 +2373,7 @@ const MODALS={
    calendar();staTick();
    const om=offlineMin(),mx=offlineHours(),{gold,ham,tk}=patrolReward(om,S.patrolMinutes);
    const free=S.quickUsed===0;
-   const R=[['img/icons/curr_gold.webp',fmt(gold),'Gold'],['img/icons/item_skill_ticket.webp',tk,RewardModal.counted('Fähigkeiten-Tickets',tk)],[GameIcons.source('hammer'),ham,RewardModal.counted('Schmiedehammer',Number(ham))]];
+   const R=[['img/icons/curr_gold.webp',fmt(gold),'Gold'],['img/icons/item_skill_ticket.webp',tk,RewardModal.counted('Fähigkeiten-Tickets',tk)],[GameIcons.source('hammer'),ham,RewardModal.counted('Schmiedehämmer',ham)]];
    popup('Offline-Belohnung',`<div class="off-top"><div class="off-chest"><img src="img/icons/chest_gold.webp" alt=""><i></i></div><div class="off-time"><small>Dein Trupp hat gesammelt</small><b class="num">${Math.floor(om/60)} Std ${om%60} Min</b><div class="bar gold"><i style="width:${Math.min(100,om/(mx*60)*100)}%"></i></div><small>Speicher voll nach ${mx} Std${S.priv?'':' · 24 Std mit Privilegienpass'}</small></div></div>
     <div class="off-rw">${R.map(r=>`<div><img src="${r[0]}" alt=""><b class="num">+${r[1]}</b><small>${r[2]}</small></div>`).join('')}</div>
     <div class="off-btns"><button class="btn ${om?'gold':'off-empty'}" id="claim" ${om?'':'disabled'}>${om?'Abholen':'Nichts abzuholen'}</button><button class="btn blue" id="quick">Schnell-Patrouille<small>2 Std · ${free?'Heute gratis':'10 Ausdauer'}</small></button></div>`,b=>{
@@ -2418,7 +2420,7 @@ const MODALS={
         ['crystal','Tiefenkristalle',S.crystals,'Episch','Für permanente Verbesserungen in der Mine.'],
         ['element-core','Elementkerne',S.kerne,'Selten','Zum Stärken der Elemente im Totem-Hain.'],
         ['bomb','Bomben (Mine)',S.mine.bombs,'Episch','Räumen mehrere Felder in der Mine.'],
-        ['drill','Bohrer (Mine)',S.mine.drills,'Episch','Zum Bohren in der Mine.'],...(S.pev.hammerShards?[['fragment','Donnerhammer-Splitter',S.pev.hammerShards,'Episch','Gesammelte Splitter aus der Donnerschmiede.']]:[])
+        ['drill','Bohrer (Mine)',S.mine.drills,'Episch','Zum Bohren in der Mine.'],...(S.pev.hammerShards?[['thunder-hammer','Donnerhammer-Splitter',S.pev.hammerShards,'Episch','Gesammelte Splitter aus der Donnerschmiede.']]:[])
       ],
       tru:[
         ['treasure-chest','Gold-Truhe',B.truheG,'Legendär','Enthält Gold. Öffne sie, um den Inhalt zu erhalten.','G'],
@@ -2501,7 +2503,14 @@ const MODALS={
       b.querySelectorAll('[data-sp]').forEach(x=>x.onclick=()=>collect('p'+x.dataset.sp));
     });},
   fund(seg,bind){
-    const F=S.fund,steps=[[3,500],[5,800],[8,1200],[10,1600],[15,2500],[20,3500]],total=steps.reduce((a,x)=>a+x[1],0);
+    const F=S.fund,steps=[[1,500],[2,800],[3,1200],[4,1600],[5,2500],[6,3500]],total=steps.reduce((a,x)=>a+x[1],0);
+    // Einmalige Migration nach Prämienrang. Die alten Schlüssel 3 und 5 sind mehrdeutig.
+    if(!F.sixWorlds){
+      const previous=F.claimed||{};
+      F.claimed={};
+      [3,5,8,10,15,20].forEach((world,i)=>{if(previous[world])F.claimed[i+1]=1;});
+      F.sixWorlds=true;saveGame();
+    }
     const g=()=>{const reached=steps.filter(x=>S.ch>x[0]).length;
       return `<section class="s3-scene s3-passes"><article class="s3-pass-card"><div class="s3-pass-banner blue"><div><span class="s3-kicker">Welt-Meilensteine</span><h2>Wachstumsfonds</h2><b>${numDE(total)} Diamanten insgesamt</b></div>${GameIcon('diamond-vault',78)}</div><div class="s3-pass-progress"><div class="s3-meter"><i style="width:${reached/steps.length*100}%"></i></div><div class="s3-fund-marks">${steps.map(x=>`<span class="${S.ch>x[0]?'reached':''}">${GameIcon(S.ch>x[0]?'success':'diamond',22)}<small>${x[0]}</small></span>`).join('')}</div><small>${reached}/${steps.length} Welt-Meilensteine erreicht</small></div><div class="s3-pass-action">${F.bought?'<span class="s3-active">Aktiv</span>':'<button class="btn gold" id="fBuy">9,99 €</button>'}</div></article>
       <div class="s3-fund-list">${steps.map(([chapter,value])=>{const ok=S.ch>chapter,cl=F.claimed[chapter];return `<div class="s3-fund-step ${cl?'claimed':ok?'reached':''}">${GameIcon(cl?'success':'diamond',36)}<div><b>Welt ${chapter} geschafft</b><small>${numDE(value)} Diamanten</small></div><button class="btn small gold" data-fc="${chapter}" ${!F.bought||!ok||cl?'disabled':''}>${cl?'✓ Abgeholt':!ok?'Offen':!F.bought?'Pass nötig':'Abholen'}</button></div>`;}).join('')}</div><div class="s3-note">Testversion: Es wird kein Geld abgebucht.</div></section>`;};
@@ -2614,7 +2623,7 @@ const MODALS={
         return `<article class="s3-platform ${now?'current':'future'} ${boss?'boss-floor':''} ${milestone?'treasure-floor':''}" ${now?'id="s3CurrentFloor"':''}><div class="s3-floor-pin">${GameIcon(milestone?'treasure-chest':boss?'boss':now?'swords':'tower',35)}</div>
           <div class="s3-floor-body"><div class="s3-floor-title"><h3>Etage ${n}</h3><span>${now?'Aktuell':milestone?'Schatz-Meilenstein':boss?'Boss':'Gesperrt'}</span></div>
           <div class="s3-floor-reward">${GameIcon(r[0],23)}<span>${r[1]}</span></div>
-          ${now?`<div class="s3-enemy-preview"><img src="img/e_${WMOD3[w][k]}.webp" alt=""><div><small>${big?'Boss':'Gegner-Vorschau'} · ${big?4:3} Wellen</small><b>${ENN[w][k]}</b><span>Empfohlen: <strong>${numDE(need)} KK</strong></span><span class="${kk>=need?'good':'warn'}">Deine KK: ${numDE(kk)}</span></div></div><button class="btn gold s3-wide" id="tFight">${GameIcon('swords',23)} Herausfordern</button>`:''}</div></article>`;
+          ${now?`<div class="s3-enemy-preview"><img src="${enemyArt(WMOD3[w][k])}" alt=""><div><small>${big?'Boss':'Gegner-Vorschau'} · ${big?4:3} Wellen</small><b>${ENN[w][k]}</b><span>Empfohlen: <strong>${numDE(need)} KK</strong></span><span class="${kk>=need?'good':'warn'}">Deine KK: ${numDE(kk)}</span></div></div><button class="btn gold s3-wide" id="tFight">${GameIcon('swords',23)} Herausfordern</button>`:''}</div></article>`;
       }).join('');
       return `<section class="s3-scene s3-tower"><div class="s3-board-head"><span class="s3-kicker">Dein Aufstieg</span><h2>${numDE(Math.max(T.best||0,T.floor))} Etagen bezwungen</h2><small>Jede 5. Etage ein Boss · jede 10. ein Schatz</small></div><div class="s3-tower-track">${path}${T.floor>0?`<div class="s3-platform passed"><div class="s3-floor-pin">${GameIcon('success',28)}</div><div class="s3-floor-body"><b>Etage ${T.floor}</b><small>Geschafft</small></div></div>`:''}</div><div class="s3-note">Belohnungen sind einmalig. Du kannst jede Etage ohne Versuchslimit erneut angehen.</div></section>`;
     };
@@ -2643,7 +2652,7 @@ const MODALS={
     const pins=points.map(([x,y],i)=>{
       const n=base+i+1,c=chName(n),state=n<S.ch?'done':n===S.ch?'cur':'lock';
       return `<button class="wnode ${state}" data-wn="${n}" aria-pressed="${n===S.ch}" style="left:${x}%;top:${y}px;--ec:${ELEM[c[2]].c}">
-        <span class="wm"><img src="img/e_${WMOD3[i][4]}.webp" alt=""></span><b>${c[1]}</b>
+        <span class="wm"><img src="${enemyArt(WMOD3[i][4])}" alt=""></span><b>${c[1]}</b>
         <small>${n<S.ch?'Geschafft':n===S.ch?'Level '+S.lvl+' / '+lvPer(n):'\ud83d\udd12 Welt '+(i+1)}</small>
       </button>`;
     }).join('');
@@ -2674,7 +2683,7 @@ const MODALS={
   },
   weltboss(){const el=wbToday(),E=ELEM[el],W=S.wb;
 
-   const g=()=>`<div class="card stack" style="box-shadow:inset 0 0 0 3px ${E.c}"><div class="row"><img class="worldGolem" width="82" height="82" src="img/e_golem.webp" alt=""><div class="grow"><b class="disp" style="font-size:20px">${WB_NAMES[el]}</b><div class="sm muted">${E.g} Element ${E.n} · jeden Tag ein anderes Element</div></div></div>
+   const g=()=>`<div class="card stack" style="box-shadow:inset 0 0 0 3px ${E.c}"><div class="row"><img class="worldGolem" width="82" height="82" src="${enemyArt(WMOD3[WB_ELS.indexOf(el)][4])}" alt="${WB_NAMES[el]}"><div class="grow"><b class="disp" style="font-size:20px">${WB_NAMES[el]}</b><div class="sm muted">${E.g} Element ${E.n} · jeden Tag ein anderes Element</div></div></div>
      <span class="sm">Je Kampf mindestens 40 Diamanten. Es zählt die höchste erreichte Stufe. 2 Minuten, so viel Schaden wie möglich. Der Boss ist unbesiegbar und nutzt seine eigenen Angriffe. Mit der Zeit wird er stärker. Seine Helfer kommen in immer größeren Schüben und geben EP für neue Fähigkeiten.</span>
      <div class="row"><span class="grow sm muted">Versuche heute</span><b class="num">${W.tries} / 3</b></div><div class="row"><span class="grow sm muted">Dein Bestwert</span><b class="num">${fmt(W.best)}</b></div>
      <div class="row" style="gap:8px">${W.tries>0?'<button class="btn gold" id="go">Angreifen</button>':''}<button class="btn small blue" id="ad">${S.adFree?'+1 Versuch (werbefrei)':'\ud83d\udcfa Werbung: +1 Versuch'}</button></div></div>
@@ -2964,8 +2973,9 @@ function dailyGo(t){const tab=k=>{closeModal();S.tab=k;render();};
   else if(/Patrouille/i.test(t))MODALS.offline();else if(/Weltboss/i.test(t))MODALS.weltboss();else if(/Dungeon/i.test(t))MODALS.dun();else if(/Zieh|Ticket/i.test(t))tab('zieh');else tab('home');}
 function icoOf(e,n){
   if(n?.startsWith('Mandrill-Fragment'))return '<img class="shardPortrait" src="'+heroArt('orang',0)+'" alt="">';
+  if(/Helden-Ticket/.test(n))return GameIcon('hero-ticket',32);
   if(/Essenz/.test(n))return GameIcon('essence');
-  const key=/^(?:\d+ )?Helden-Ticket/.test(n||'')?'hero-ticket':/Bohrer/.test(n||'')?'drill':/Schmiedestein/.test(n||'')?'smith-stone':/Elementkern/.test(n||'')?'element-core':/Juwelen-Truhe/.test(n||'')?'diamond-chest':/Gold-Truhe/.test(n||'')?'treasure-chest':GameIcons.keyFor(e);
+  const key=/Bohrer/.test(n||'')?'drill':/Schmiedestein/.test(n||'')?'smith-stone':/Elementkern/.test(n||'')?'element-core':/Juwelen-Truhe/.test(n||'')?'diamond-chest':/Gold-Truhe/.test(n||'')?'treasure-chest':GameIcons.keyFor(e);
   return key?GameIcon(key):`<i>${GameIcons.plain(e)}</i>`;
 }
 function feedDrop(tx){if(!ENABLE_V2_MODES)return;S.serverFeed.unshift({id:'d'+Date.now(),who:(pName()+' (du)'),tx,v:10,drop:1});}
@@ -3358,6 +3368,8 @@ const EV_POOL=[['\ud83c\udf9f\ufe0f','Helden-Ticket','#4aa8ff',.18,()=>S.tickets
 function pickWahl(n){modal('\ud83d\udc51 Wahlheld',`<p class="sm muted" style="margin-top:0">160 Züge in diesem Event: such dir einen mythischen Helden aus allen bisherigen Heldenevents aus.</p><div class="heroes">${HERO_MYTH.map(k=>`<button class="hcard" data-w="${k}" style="--rc:#ff5a5a"><canvas width="128" height="128"></canvas><span>${HEROES[k].n}</span><span class="stars">${ELEM[HEROES[k].el].g} ${S.owned[k]?'+40 \ud83e\udde9':'neu'}</span></button>`).join('')}</div>`,b=>{b.querySelectorAll('[data-w]').forEach(x=>{portrait(x.querySelector('canvas'),x.dataset.w);x.onclick=()=>{const k=x.dataset.w;heroGive(k,40);closeModal();toast('Wahlheld: '+HEROES[k].n+'!');feedDrop('hat sich im Heldenevent den mythischen '+HEROES[k].n+' als Wahlheld geholt! Geschenk für den Server');if(n>1)pickWahl(n-1);else renderEvent();};});});}
 const PE_PITY=100,PE_MS=[[10,'\ud83d\udc8e','200 Diamanten'],[20,'\ud83d\udd29','Schmiedesteine ×30'],[40,GameIcon('essence',36),'Essenz ×60'],[60,'\ud83d\udca0','Juwelen-Truhe'],[80,'\ud83d\uddbc\ufe0f','Rahmen „Schmiedemeister“']];
 const PE_SHOP=[ [GameIcon('thunder-hammer'),'Donnerhammer-Splitter ×10',150,5],['\ud83c\udf20','Mythischer Begleiter „Sternenfunke“',900,1],['\ud83d\udc09','Reittier-Essenz ×30',120,3],['\ud83e\udebd','Epische Flügel „Funkenschwingen“',500,1],['\ud83d\uddbc\ufe0f','Rahmen „Funkenschmied“',300,1],['\ud83d\udca0','Juwel Topas Stufe 3',150,3],['\ud83d\udd29','Schmiedesteine ×20',60,10]];
+// Den Eintrag anhängen, damit vorhandene Kauflimits ihre Indizes behalten.
+PE_SHOP.push(['<img src="img/c_eule.webp" width="32" height="32" alt="">','Sturmeule',450,1]);
 const PE_POOL=[['\ud83d\udd29','Schmiedesteine ×5','#5ccf6c',.24,()=>S.stones+=5],[GameIcon('essence'),'Essenz ×10','#4aa8ff',.18,()=>S.essenz+=10],['\ud83d\udc8e','50 Diamanten','#4aa8ff',.14,()=>S.dia+=50],['\ud83d\udcdc','Fähigkeiten-Ticket ×2','#4aa8ff',.14,()=>S.faT+=2], [GameIcon('thunder-hammer'),'Donnerhammer-Splitter ×2','#b47dff',.14,()=>S.pev.hammerShards=(S.pev.hammerShards||0)+2],['\ud83d\udca0','Juwel Rubin','#b47dff',.08,()=>S.gems.Rubin++],['\u2734\ufe0f','Funken ×20','#ff9d3a',.08,()=>S.pev.coins+=20]];
 // Den aufrufenden Dialog beim Zurückgehen wiederherstellen, auch nach einem Reiterwechsel.
 function showMenuScreen(id){
@@ -3508,7 +3520,7 @@ function chooseVillageFragments(price){
 }
 const villageRewards={3:chooseVillageFragments,0:()=>S.hammers+=10,1:()=>S.mine.picks+=10,2:()=>S.mine.bombs+=2,4:()=>S.essenz+=40};
 const stormRewards={4:()=>S.faT+=5,5:()=>S.stones+=20};
-const sparkRewards={0:()=>S.pev.hammerShards=(S.pev.hammerShards||0)+10,1:()=>compGive('sternfunke'),6:()=>S.stones+=20};
+const sparkRewards={0:()=>S.pev.hammerShards=(S.pev.hammerShards||0)+10,1:()=>compGive('sternfunke'),6:()=>S.stones+=20,7:()=>compGive('eule')};
 function renderArena(){cancelAnimationFrame(arRAF);const A=arenaEnsure(),el=$('#eventScr');el.style.background='radial-gradient(120% 70% at 50% 0%,#3b2a6a 0%,#1a1438 60%,#0d0a20 100%)';
   const L=leagueOf(A.pts),Li=LEAGUES.indexOf(L),next=LEAGUES[Li+1];let body='';
   const ready=LEAGUES.filter(arenaClaimable).length;
