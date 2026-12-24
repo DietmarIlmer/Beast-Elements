@@ -134,3 +134,14 @@
  #meta #phone .vaultArt.twin img.game-icon{--gi-size:39px!important;left:14px;top:0}
  #meta #phone .vaultArt.twin img:last-child{left:-3px;top:14px}
 }
+
+#meta #phone #view[data-tab=zieh]>.drawBanners{padding-block-start:16px;flex-shrink:0}
+#meta #phone #view[data-tab=zieh]>.menuBar{margin-bottom:0!important}
+#meta #phone #view[data-tab=zieh] .bn .bn-t{margin-top:12px!important;line-height:1.25}
+#meta #phone #view .fcard[data-t] .ficon{display:grid!important;place-items:center;position:relative;width:58px;height:58px;overflow:visible}
+#meta #phone #view .fcard[data-t] .bpArt{display:block;width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
+#meta #phone #view .bpLocked .bpArt{filter:saturate(.24) brightness(.8)!important}
+#meta #phone #view .bpLocked .ficon{background:radial-gradient(#537068,#162b28)!important}
+#meta #phone #view .bpLocked .ficon .game-icon{position:absolute;right:-4px;bottom:-3px;background:#102720;border:1px solid #eac57b;border-radius:50%;padding:2px;width:22px!important;height:22px!important}
+#meta #phone .worldGolem{background:radial-gradient(#59766b,#122d27);border-radius:16px;border:1px solid #bf985c;padding:3px;filter:brightness(1.22)}
+#meta #phone .off-rw small{white-space:normal!important;overflow-wrap:anywhere;line-height:1.2}

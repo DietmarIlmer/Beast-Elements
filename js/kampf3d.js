@@ -266,14 +266,21 @@ function buildGround(){const Wd=W();if(worldG)releaseLandscape(worldG);
     const ov=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:WI===4?0x2a3a55:0x0c1a10,transparent:true,opacity:WI===4?.22:.3,depthWrite:false}));ov.rotation.x=-Math.PI/2;ov.position.y=.012;G.add(ov);
     // Leuchtende Randlinie innen
     const rl=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(per.filter((_,i)=>i%10===0).map(([x,z])=>{const [nx,nz]=nrm(x,z);return new THREE.Vector3(x-nx*.12,.03,z-nz*.12);}),true),240,.05,4,true),new THREE.MeshBasicMaterial({color:0xfff1c0,transparent:true,opacity:.35,depthWrite:false}));G.add(rl);
-    // Portal, aus dem die Gegner kommen
-    const ec=({blitz:0xffe45c,feuer:0xff6a1a,wasser:0x4fc3ff,erde:0x8bd36a,eis:0x9fe8ff,wind:0x9fffd8,licht:0xffe9a0,schatten:0xb46bff})[Wd.el]||0x9a6aff;
-    const P=new THREE.Group();P.position.set(0,0,SPAWN_Z-.9);
-    const hole=new THREE.Mesh(new THREE.CircleGeometry(1.75,40),new THREE.MeshBasicMaterial({color:0x06030f,transparent:true,opacity:.7,depthWrite:false}));hole.rotation.x=-Math.PI/2;hole.position.y=.02;P.add(hole);
-    const mk=(r0,r1,op)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,48,1,0,Math.PI*1.6),new THREE.MeshBasicMaterial({color:ec,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=.04;P.add(m);return m;};
-    const r1=mk(1.45,1.75,.8),r2=mk(.8,1.05,.6);
-    const gl=new THREE.Mesh(new THREE.PlaneGeometry(4.2,3.4),new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})(),color:ec,transparent:true,opacity:.45,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.set(0,1.6,-.6);P.add(gl);
-    G.add(P);PORTAL={P,r1,r2,gl,ec};}
+    // Drei versetzte Nebelschichten direkt zwischen den Felsen der Höhle.
+    const P=new THREE.Group();P.name='Höhlenportal';P.position.set(0,1.14,ARN.z0+.25);
+    const mist=mkTex(ctx=>{
+      const glow=ctx.createRadialGradient(32,32,1,32,32,32);
+      glow.addColorStop(0,'#fff');glow.addColorStop(.55,'#ffffff95');glow.addColorStop(1,'#ffffff00');
+      ctx.fillStyle=glow;ctx.fillRect(0,0,64,64);
+    });
+    const plane=new THREE.PlaneGeometry(3.55,3.05);
+    const layers=[0x160d2b,0x8544ce,0xffcb70].map((color,i)=>{
+      const m=new THREE.Mesh(plane,new THREE.MeshBasicMaterial({map:mist,color,transparent:true,opacity:[.9,.26,.06][i],
+        depthWrite:false,blending:i?THREE.AdditiveBlending:THREE.NormalBlending}));
+      m.position.set(0,-i*.18,i*.28);m.scale.setScalar(1-i*.17);m.rotation.x=-.24-i*.22;
+      m.renderOrder=i;P.add(m);return m;
+    });
+    G.add(P);PORTAL={P,layers,pulse:0,ec:0xffcb70};}
   const rockG=new THREE.DodecahedronGeometry(.4,0);
   for(let i=0;i<14;i++){const r=new THREE.Mesh(rockG,rockM);{const [x,z]=outPos(1.4,9);r.position.set(x,.15,z);}r.scale.setScalar(rnd(.5,1.2));r.rotation.set(rnd(0,3),rnd(0,3),0);r.castShadow=true;G.add(r);}
 }
@@ -1186,7 +1193,7 @@ function registerEnemy(e,model){
       e.shell.traverse(n=>{n.geometry?.dispose();n.material?.dispose();});
       e.shell=null;
     }
-    e.health?.remove();e.shade.removeFromParent();e.badge?.remove();
+    e.health?.remove();e.shade.removeFromParent();e.badges?.forEach(b=>b.remove());
     if(model)model.release();
     else for(const child of e.g.children){
       if(child.isMesh&&child.material!==wingM&&child.material!==crownGold)child.material.dispose();
@@ -1654,23 +1661,32 @@ function comboBadge(el){
 }
 const iceGeo=new THREE.OctahedronGeometry(.55),iceMat=new THREE.MeshPhongMaterial({color:0x68e3ff,emissive:0x1c719f,transparent:true,opacity:.73,flatShading:true,depthWrite:false});
 // GDD 4. In CSS-Pixeln an die projizierte Oberkante der Lebensleiste binden.
-function showStatus(e,key){
-  if(e.symbol===key)return;
-  e.symbol=key;
-  if(!key){e.badge?.remove();e.badge=null;return;}
-  if(!e.badge){
-    e.badge=document.createElement('span');
-    e.badge.className='markBadge';
-    $('#app').appendChild(e.badge);
+const markNames={erde:'Erde',wasser:'Nass',feuer:'Brennend',eis:'Gefroren',blitz:'Elektrisiert',wind:'Wind',licht:'Licht',schatten:'Schatten'};
+function syncMarks(e){
+  if(!e.marks?.size&&!e.frost&&!e.badges?.size)return;
+  const badges=e.badges??=new Map();
+  for(const [key,badge] of badges){
+    if(e.marks?.has(key)||(key==='eis'&&e.frost>0))continue;
+    badge.remove();badges.delete(key);
   }
-  e.badge.innerHTML=GameIcon(elements[key],15);
+  function ensure(key){
+    if(badges.has(key))return;
+    const badge=document.createElement('span');
+    badge.className='markBadge';badge.setAttribute('role','img');
+    badge.setAttribute('aria-label',markNames[key]);
+    badge.innerHTML=GameIcon(elements[key],16);
+    $('#app').appendChild(badge);badges.set(key,badge);
+  }
+  if(e.marks)for(const key of e.marks.keys())ensure(key);
+  if(e.frost>0)ensure('eis');
 }
 const markPoint=new THREE.Vector3();
 function placeBadges(){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   for(const e of enemies){
-    const b=e.badge,bar=e.health;
-    if(!b&&!bar)continue;
+    syncMarks(e);
+    const badges=e.badges,bar=e.health;
+    if(!badges?.size&&!bar)continue;
     const project=object=>{
       markPoint.setFromMatrixPosition(object.matrixWorld).project(camera);
       return Math.max(Math.abs(markPoint.x),Math.abs(markPoint.y),Math.abs(markPoint.z))<=1;
@@ -1685,11 +1701,19 @@ function placeBadges(){
         bar.firstChild.style.transform='scaleX('+clamp(e.hp/e.max,0,1)+')';
       }
     }
-    if(!b)continue;
-    b.hidden=hide;if(hide)continue;
-    b.style.transform='translate('+(x-9)+'px,'+(y-21)+'px)';
-    const left=e.frost>0?e.frost/2:(e.marks?.get(e.symbol)||0)/5;
-    b.style.setProperty('--left',Math.ceil(left*100)+'%');
+    if(!badges?.size)continue;
+    // Bei mehreren Marken zuerst beide Seiten der Leiste nutzen.
+    let right=x+20,left=x-40,center=clamp(x-badges.size*11,0,w-badges.size*22);
+    for(const [key,b] of badges){
+      b.hidden=hide;if(hide)continue;
+      let bx;
+      if(!bar){bx=center;center+=22;}
+      else if(right+20<=w&&(left<0||right-x<=x-left-20)){bx=right;right+=22;}
+      else{bx=left;left-=22;}
+      b.style.transform='translate('+bx+'px,'+clamp(y-8,0,h-20)+'px)';
+      const duration=key==='eis'&&e.frost>0?e.frost/2:(e.marks?.get(key)||0)/5;
+      b.style.setProperty('--left',Math.ceil(duration*100)+'%');
+    }
   }
 }
 function freezeTarget(e){
@@ -1702,15 +1726,13 @@ function freezeTarget(e){
     }
     e.g.add(e.ice);
   }
-  e.ice.visible=true;showStatus(e,'eis');
+  e.ice.visible=true;
 }
 function tickMarks(e,dt){
   if(e.marks)for(const [el,time] of e.marks){
     if(time<=dt)e.marks.delete(el);else e.marks.set(el,time-dt);
   }
   if(e.frost>0){e.frost=Math.max(0,e.frost-dt);e.ice.visible=e.frost>0;}
-  if(e.frost>0)showStatus(e,'eis');
-  else if(e.marks||e.symbol)showStatus(e,e.marks?.keys().next().value);
 }
 function applyMark(e,el){
   if(!elements[el])return;
@@ -1720,7 +1742,7 @@ function applyMark(e,el){
     if(!pair)continue;
     marks.delete(other);marks.delete(el);triggerChain(e,pair);return;
   }
-  marks.set(el,5);if(!e.frost)showStatus(e,el);
+  marks.set(el,5);
 }
 function triggerChain(e,[a,b,title,col,key]){
   const p=e.g.position.clone().setY(0),origin=epos(e);
@@ -2343,8 +2365,18 @@ function gateAnim(dt){const gt=WALL.obj&&WALL.obj.userData&&WALL.obj.userData.ga
   const want=wallUp()&&hero.dead<=0&&Math.abs(p.x)<2.4&&Math.abs(p.z-WALL_Z)<2.3?1:0,u=gt.userData,was=u.open;u.open+=(want-u.open)*Math.min(1,dt*(want?7:3.5));
   if(was<.05&&u.open>=.05)emit(new THREE.Vector3(0,.3,WALL_Z),{n:6,col:0xc9a26a,spd:1.6,life:.5,size:.5,end:1.6,add:false,op:.6,drag:4});
   for(const [piv,sd] of u.doors)piv.rotation.y=-sd*u.open*1.5;}
-function portalAnim(dt){moveRim();if(!PORTAL)return;PORTAL.r1.rotation.z+=dt*1.4;PORTAL.r2.rotation.z-=dt*2.2;PORTAL.gl.material.opacity=.32+Math.sin(T*2.5)*.12;
-  if(Math.random()<dt*(phase==='kampf'?10:3))emit(new THREE.Vector3(rnd(-1.4,1.4),.2,PORTAL.P.position.z+rnd(-1,1)),{n:1,col:PORTAL.ec,spd:.3,life:1.1,size:.28,end:.05,lift:2.2});}
+function portalAnim(dt){
+  moveRim();
+  if(!PORTAL||WB)return;
+  const [base,mist,gold]=PORTAL.layers;
+  const still=reduced.matches;
+  PORTAL.pulse=phase==='kampf'?Math.max(0,PORTAL.pulse-dt):0;
+  const flash=still?0:Math.sin(Math.PI*PORTAL.pulse);
+  mist.position.x=still?0:.10*Math.sin(T*1.3);
+  mist.material.opacity=.26+flash*.35;
+  gold.material.opacity=.06+flash*.54;
+  gold.position.y=base.position.y-.36+(still?0:.06*Math.sin(T*2));
+}
 
 // Goldmine (Platzhalter aus Grundformen, falls das Modell nicht lädt)
 function mkMine(lv){const g=new THREE.Group();const wood=toon(0x8a5a32),dark=toon(0x2a1c12),goldM=toon(0xffc93a,{emissive:0x553300}),stone=toon(0x8d8a80);
@@ -2617,7 +2649,7 @@ function startBau(){
   MK.forEach(u=>{u.hp=u.max;u.dead=0;u.g.visible=true;});
   if(firstChapter()&&!wave&&CUR.l===1)toast('Turm für Schaden oder Mine für mehr Gold?',2600);
   else if(firstChapter()&&!wave&&CUR.l===5)toast('Bambus-Speere treffen eine ganze Reihe!',2600);
-  else toast((wave?'Welle '+wave+' geschafft! ':'')+'\ud83c\udfd7\ufe0f Bauphase · +'+(li+mi)+' Baugold (Lager '+li+(mi?', Minen '+mi:'')+')',2200);
+  else toast((wave?'Welle '+wave+' geschafft! ':'')+'Bauphase · +'+(li+mi)+' Baugold (Lager '+li+(mi?', Minen '+mi:'')+')',2200);
   if(autoBau)later(()=>{
     if(phase!=='bau'||!autoBau||state!=='play')return;
     autoBuildAll();fightT=firstBuild()?6:3;
@@ -2756,7 +2788,7 @@ function drawBau(){
     const line=(kind==='tot'?'+':'')+(lv&&lv<3?value(lv)+' → ':'')+value(next)+unit;
     const action=lv===3?'Maximum':(lv?'Ausbauen':'Bauen')+'<br>'+GameIcon('build-gold',23)+' '+cost;
     return '<button class="blueprint" data-k="'+k+'" '+(lv===3||gold<cost?'disabled':'')+'>'+
-      GameIcon(elements[k]||art[kind],46)+'<span><b>'+(tower?.n||title[kind])+'</b><small>'+line+'</small></span><strong>'+action+'</strong></button>';
+      (tower?towerArt(k,46):GameIcon(art[kind],46))+'<span><b>'+(tower?.n||title[kind])+'</b><small>'+line+'</small></span><strong>'+action+'</strong></button>';
   }).join('')||'<p>Noch kein Bauplan vorhanden.</p>';
   box.scrollTop=0;
   box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
@@ -2767,9 +2799,12 @@ function drawBau(){
 
 $('#bauX').onclick=closeBau;
 // Bauvorlage vor dem Kampf
-function drawBV(){$('#bvC').innerHTML=TOWERS.map((s,j)=>{const k=vorlage[j];return `<button class="tc" style="--c:${hexOf(Q[TW[k].q].c)}" data-i="${j}"><small>Turmplatz ${j+1} · ${s.x<0?'links':'rechts'} ${s.need<3?'vorne':'hinten'}${s.need>1?' · ab Lager '+s.need:''}</small>${qTag(TW[k].q)}<b>${GameIcon(elements[k]||"tower",34)}</b>${TW[k].n}<small>antippen zum Wechseln</small></button>`;}).join('');
+function towerArt(k,size){
+  return '<img class="towerArt" width="'+size+'" height="'+size+'" src="img/t_'+k+'.webp" alt="">';
+}
+function drawBV(){$('#bvC').innerHTML=TOWERS.map((s,j)=>{const k=vorlage[j];return `<button class="tc" style="--c:${hexOf(Q[TW[k].q].c)}" data-i="${j}"><small>Turmplatz ${j+1} · ${s.x<0?'links':'rechts'} ${s.need<3?'vorne':'hinten'}${s.need>1?' · ab Lager '+s.need:''}</small>${qTag(TW[k].q)}${towerArt(k,62)}<strong>${TW[k].n}</strong><small>antippen zum Wechseln</small></button>`;}).join('');
   $('#bvC').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const j=+b.dataset.i;{const O=twOwned();vorlage[j]=O[(O.indexOf(vorlage[j])+1)%O.length];}saveV();drawBV();});
-  $('#bvP').innerHTML=GameIcon(plan==='wirt'?'build-gold':'tower',22)+' Reihenfolge: '+(plan==='wirt'?'Wirtschaft':'Türme')+' zuerst';
+  $('#bvP').innerHTML=GameIcon(plan==='wirt'?'build-gold':'tower',32)+' Reihenfolge: '+(plan==='wirt'?'Wirtschaft':'Türme')+' zuerst';
   $('#bvA').textContent=autoBau?'Auto-Bau: an':'Auto-Bau: aus (manuell)';$('#bvA').classList.toggle('on',autoBau);}
 const autoLbl=()=>{$('#autoBtn').textContent=autoBau?'Auto-Bau an':'Auto-Bau aus';$('#autoBtn').classList.toggle('on',autoBau);};
 $('#bvBtn').onclick=()=>{if(!automationUnlocked()||state!=='play'||!devMode&&(phase!=='bau'||WB))return;closeDev();state='build';fightT=0;drawBV();$('#bv').style.display='flex';};
@@ -3003,6 +3038,7 @@ function leadGroup(){
 }
 function nextWave(){
   wave++;SX('wave');spawnQ=[];
+  if(PORTAL&&!WB)PORTAL.pulse=1;
   const w=WAVES[wave-1];
   for(let i=0;i<w.length;i+=2){
     const c=w[i];let n=w[i+1];
