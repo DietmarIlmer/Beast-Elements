@@ -62,3 +62,30 @@
 #app #titanTrack small{position:relative;height:16px}
 #app #titanTrack small b{position:absolute;transform:translateX(-50%)}
 #app #titanTrack small b:last-child{transform:translateX(-100%)}
+
+/* GDD 9 – rechte Daumenspalte und feste, getrennte Bosszeilen */
+#app .tbtns :is(#quitBtn,#spd,#autoF){box-sizing:border-box;width:46px!important;min-width:46px!important;height:46px!important;flex:none}
+#app[data-phase=kampf] .tbtns{flex-basis:46px;gap:9px;margin-right:max(3px,env(safe-area-inset-right))}
+#app .tbtns #spd{font-size:14px}
+#app .enemyLife{position:absolute;left:0;top:0;width:34px;height:5px;border-radius:4px;background:#1a1021;box-shadow:0 0 0 1px #0e1018bb;pointer-events:none;overflow:hidden}
+#app .enemyLife i{display:block;width:100%;height:100%;transform-origin:left;background:linear-gradient(#c9ff80,#48cd71)}
+#app:has(#lvup[style*="flex"]) :is(.enemyLife,#dmg){visibility:hidden}
+#app #dmg b.combatStatus{font:800 12px Nunito,sans-serif;color:#c4f7ff;background:#0d2438cc;padding:3px 7px;border-radius:10px;-webkit-text-stroke:0;white-space:nowrap}
+#app #dmg b.chain{border:2px solid #0b111c;box-shadow:0 0 9px currentColor,inset 0 0 0 1px #ffffff38;text-shadow:0 2px 2px #110f20}
+#app #dmg b.cr{font-size:21px}
+#app #dmg b.hv{font-size:18px}
+#app #lvC .lc.st .tx{overflow:visible;padding:0 2px;text-align:center;white-space:normal}
+#app #lvC .lc .ic .statSculpt{object-fit:contain;filter:drop-shadow(0 3px 2px #4f201052)}
+body.wb #app .tbtns{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px}
+body.wb #app .hud{padding-right:calc(72px + env(safe-area-inset-right))}
+body.wb #app .lchips{width:30%;min-width:78px}
+body.wb #app #wave{padding:5px 6px;font-size:13px;font-variant-numeric:tabular-nums}
+body.wb #app #wave img{max-width:16px;max-height:16px}
+body.wb #app:has(#titanTrack:not([hidden])) :is(#kills,#sups3){display:none}
+body.wb #app :is(#titanTrack,#bossLife,#toast){box-sizing:border-box;left:12px;right:calc(74px + env(safe-area-inset-right));width:auto;max-width:none;transform:none;margin:0;text-align:center;pointer-events:none}
+body.wb #app #titanTrack{top:calc(94px + env(safe-area-inset-top));height:38px;padding:6px 12px}
+body.wb #app #titanTrack small b{white-space:nowrap}
+body.wb #app #bossLife{top:calc(139px + env(safe-area-inset-top));height:26px;line-height:17px}
+body.wb #app #bossLife b{font-size:13px;white-space:nowrap}
+body.wb #app #toast{top:calc(173px + env(safe-area-inset-top));padding:5px 8px;line-height:1.25;font-size:13px;white-space:normal}
+body.wb #app #slots{top:calc(181px + env(safe-area-inset-top))}
