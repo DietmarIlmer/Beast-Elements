@@ -38,7 +38,7 @@ def test(b, height):
         assert src.count(old)==1
         if name=='kampf3d':
             src += '\nwindow.rules={applyMark,tickMarks,bossPhase};'
-        p.route('**/js/'+name+'.js*',lambda route,body=src.replace(old,new):
+        p.route('**/js/'+name+'.js*',lambda route,request,body=src.replace(old,new):
                 route.fulfill(body=body,content_type='application/javascript'))
     try:
         p.goto(url, wait_until='domcontentloaded')
