@@ -1,0 +1,41 @@
+name: Modellvorschau
+on:
+  push:
+    branches: [codex/portrait-preview]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright==1.51.0
+      - shell: python
+        run: |
+          import sys,base64,shutil
+          from pathlib import Path
+          sys.path.insert(0,'werkzeuge')
+          from schnelltest import server,sync_playwright,WEBGL
+          f=Path('js/kampf3d.js')
+          s=f.read_text().replace('canvas,antialias:true','canvas,alpha:true,antialias:true').replace('ps.background=new THREE.Color(0xff00ff);','ps.background=null;').replace("renderer.domElement.toDataURL('image/png')","renderer.domElement.toDataURL('image/webp',.96)")
+          f.write_text(s)
+          srv,url=server()
+          dst=Path('preview')
+          dst.mkdir()
+          for f in [Path('img/e_golem.webp'),*Path('img').glob('t_*.webp')]:shutil.copy(f,dst)
+          with sync_playwright() as pw:
+              p=pw.chromium.launch(channel='chrome',args=WEBGL).new_page()
+              p.goto(url,wait_until='domcontentloaded')
+              p.wait_for_function('window.BE3D?.ready',timeout=120000)
+              for i in [3]:
+                  data=p.evaluate("i=>__g.portraitEnemy(i,'boss',{ry:.37})",i)
+                  print(data[:30])
+                  (dst/'boss.webp').write_bytes(base64.b64decode(data.split(',')[1]))
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview
+          path: preview
+          retention-days: 1
