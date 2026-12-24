@@ -1,0 +1,22 @@
+name: Kernkampf und Moduswechsel
+on:
+  push:
+    branches: [codex/core-transitions]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kampf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          node --check js/menues.js
+          node --input-type=module --check < js/kampf3d.js
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -u werkzeuge/kernkampf.py
+      - run: python3 -u werkzeuge/mobile_stability.py
+      - run: python3 -u werkzeuge/schnelltest.py
