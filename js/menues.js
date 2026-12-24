@@ -1921,9 +1921,9 @@ function viewZieh(v){
     const active=options.find(p=>p[0]===summonHero||p[0]===summonGear)||options[0];
     return {options,active};
   }).filter(b=>b.active);
-  const lvChip=p=>{if(p[0]==='fa'){const i=faLv(),o=FA_LV[i],nx=FA_LV[i+1];return `<button class="zl zl-btn" data-o="fa"><span class="zl-lv">Lv ${i+1}</span><div class="zl-bar"><i style="width:${nx?(S.pz.fa-o[0])/(nx[0]-o[0])*100:100}%"></i><span class="num">${nx?numDE(S.pz.fa)+'/'+numDE(nx[0]):'MAX'}</span></div><span class="zl-i">ⓘ</span></button>`;}
-    if(ZPITY[p[0]]){const z=zlInfo(p[0]);return `<button class="zl zl-btn" data-o="${p[0]}"><span class="zl-lv">Lv ${z.lv}</span><div class="zl-bar"><i style="width:${z.cur/z.need*100}%"></i><span class="num">${numDE(z.cur)}/${numDE(z.need)}</span></div><span class="zl-i">ⓘ</span></button>`;}
-    return `<button class="zl zl-btn" data-o="${p[0]}"><span class="zl-lv">Chancen</span><span class="zl-i">ⓘ</span></button>`;};
+  const lvChip=p=>{if(p[0]==='fa'){const i=faLv(),o=FA_LV[i],nx=FA_LV[i+1];return `<button class="zl zl-btn" title="Ziehungsinfos und Chancen" data-o="fa"><span class="zl-lv">Lv ${i+1}</span><div class="zl-bar"><i style="width:${nx?(S.pz.fa-o[0])/(nx[0]-o[0])*100:100}%"></i><span class="num">${nx?numDE(S.pz.fa)+'/'+numDE(nx[0]):'MAX'}</span></div><span class="zl-i" style="font:italic 900 16px/20px Georgia,serif" aria-hidden="true">i</span></button>`;}
+    if(ZPITY[p[0]]){const z=zlInfo(p[0]);return `<button class="zl zl-btn" title="Ziehungsinfos und Chancen" data-o="${p[0]}"><span class="zl-lv">Lv ${z.lv}</span><div class="zl-bar"><i style="width:${z.cur/z.need*100}%"></i><span class="num">${numDE(z.cur)}/${numDE(z.need)}</span></div><span class="zl-i" style="font:italic 900 16px/20px Georgia,serif" aria-hidden="true">i</span></button>`;}
+    return `<button class="zl zl-btn" title="Ziehungsinfos und Chancen" data-o="${p[0]}"><span class="zl-lv">Chancen</span><span class="zl-i" style="font:italic 900 16px/20px Georgia,serif" aria-hidden="true">i</span></button>`;};
   const pityTx=p=>{if(p[0]==='fa'){const o=faOdds();return `\ud83d\udd35 ${pctDE(o[1])} · \ud83d\udfe3 ${pctDE(o[2])} · \ud83d\udd34 ${pctDE(o[3])}`;}if(ZPITY[p[0]])return `<span>${numDE(ZPITY[p[0]][0]-S.pity2[p[0]])}×</span> bis ${ZPITY[p[0]][1]} garantiert`;const P2=PITY[p[0]],c=S.pz[P2[2]]%P2[0];return `<span>${P2[0]-c}×</span> bis ${P2[1]}`;};
   const have=p=>S[p[2]]||0;
   const price=(p,n)=>{

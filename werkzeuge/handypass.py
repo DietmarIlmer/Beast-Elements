@@ -38,6 +38,7 @@ with sync_playwright() as pw:
           go('zieh')
         }""")
         snap('ziehen')
+        check('Infozeichen',"document.querySelectorAll('.zl-i').length===3&&[...document.querySelectorAll('.zl-i')].every(i=>i.textContent==='i'&&i.offsetWidth>=20)")
         gap=run("q('.bn-t').getBoundingClientRect().top-q('#view .menuBar').getBoundingClientRect().bottom")
         print('Abstand',gap)
         if gap<8:errors.append('Header')
