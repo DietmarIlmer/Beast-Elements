@@ -2,7 +2,7 @@
 
 Beast Elements ist ein Handyspiel im Hochformat, das im Browser läuft: statisches HTML, CSS und JavaScript mit three.js r160 (lokal in `lib/`). Kein Build-Schritt, kein Server-Code.
 
-**Zuerst lesen:** `README_FUER_CHATGPT.md` (Aufbau, Starten, was noch fehlt), dann `doku/CODE_KARTE.md` (alle Abschnitte mit Zeilennummern). Das Spielkonzept steht in `doku/Spielkonzept.md`.
+**Zuerst lesen:** `README_FUER_CHATGPT.md` (Aufbau, Starten, was noch fehlt), dann `doku/CODE_KARTE.md` (alle Abschnitte mit Zeilennummern). Für Gestaltung und Spielmechanik gilt ausschließlich [GDD.md](GDD.md). Ältere Konzept- und Übergabetexte dienen nur als Archiv.
 
 **Veröffentlichung:** Jeder Stand auf `main` geht über GitHub Pages sofort live. Änderungen deshalb als Pull Request; nur getestete Stände mergen.
 
