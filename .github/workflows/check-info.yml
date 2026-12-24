@@ -1,0 +1,67 @@
+name: Livecheck Ziehungen
+on:
+  push:
+    branches: [codex/live-check-hand90i]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright==1.51.0
+      - shell: python
+        run: |
+          import time,sys
+          from pathlib import Path
+          sys.path.insert(0,'werkzeuge')
+          from schnelltest import sync_playwright,WEBGL
+          url='https://birdshipproductions.com/Beast-Elements/'
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(channel='chrome',args=WEBGL)
+              p=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+              errors=[];bad=[];responses={}
+              def response(r):
+                  responses[r.url]=r
+                  if r.status>=400:bad.append((r.status,r.url))
+              p.on('response',response)
+              p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+              p.on('pageerror',lambda e:errors.append(str(e)))
+              for i in range(28):
+                  if 'hand90i' in p.request.get(url).text():break
+                  time.sleep(8)
+              p.goto(url,wait_until='domcontentloaded')
+              p.wait_for_function('window.BEMETA&&window.BE3D?.ready',timeout=120000)
+              p.evaluate("""()=>{
+                window.c=s=>document.querySelector(s)?.click()
+                c('#picks .pick:nth-child(3)');c('#pickGo');c('#tSkip');c('#scrim');
+                Object.assign(BEMETA.S,{tab:'zieh',ch:5,lvl:2,lv:25});BEMETA.render()
+              }""")
+              p.wait_for_timeout(900)
+              icons=p.locator('.zl-i')
+              print('LIVE',p.url,icons.all_text_contents(),flush=True)
+              p.screenshot(path='ziehen.png')
+              assert icons.all_text_contents()==['i']*3
+              assert responses[url+'js/menues.js?v=hand90i'].body()==Path('js/menues.js').read_bytes()
+              for i in range(3):
+                  icons.nth(i).scroll_into_view_if_needed()
+                  p.wait_for_timeout(350)
+                  icons.nth(i).locator('..').screenshot(path=f'info-{i}.png')
+                  icons.nth(i).tap()
+                  p.locator('#scrim').wait_for(state='visible')
+                  p.evaluate("c('#scrim')")
+                  p.wait_for_timeout(450)
+              print('RESULT',len(responses),'responses, errors:',errors,'HTTP:',bad,flush=True)
+              assert not errors and not bad
+              b.close()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-ziehen
+          path: |
+            ziehen.png
+            info-*.png
+          retention-days: 3
