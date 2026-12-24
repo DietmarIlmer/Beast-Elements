@@ -1,0 +1,83 @@
+name: Pages Livecheck 390 x 844
+on:
+  push:
+    branches: [codex/live-check-89]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright==1.51.0
+      - shell: python
+        run: |
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          from urllib.parse import urlparse
+          import time
+          url='https://dietmarilmer.github.io/Beast-Elements/'
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(channel='chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+           p=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+           p.set_default_timeout(90000)
+           errors=[]; bad=[]; files={}
+           def response(r):
+              if r.status>=400:bad.append([r.status,r.url]);print('HTTP',r.status,r.url)
+              if r.url.startswith(url): files[urlparse(r.url).path.split('/Beast-Elements/')[-1]]=r
+           p.on('response',response)
+           p.on('pageerror',lambda e: errors.append(str(e)))
+           p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+           for i in range(12):
+              r=p.request.get(url+'?release=0076d87c&check='+str(i))
+              print('Pages',r.status)
+              if r.ok and 'glut01' in r.text():break
+              time.sleep(10)
+           assert r.ok and 'glut01' in r.text()
+           try:
+              p.goto(url,wait_until='domcontentloaded')
+              p.wait_for_function('window.BEMETA')
+              run=p.evaluate
+              run("""()=>{
+                window.c=s=>document.querySelector(s)?.click();
+                c('#picks .pick:nth-child(3)');c('#pickGo');c('#tSkip');c('#scrim');
+                const S=BEMETA.S;
+                Object.assign(S,{tab:'home',ch:5,lvl:1,lv:25});
+                Object.assign(S.guild.boss,{tries:2,el:'feuer'});
+                BEMETA.render();BEMETA.MODALS.dun();
+              }""")
+              p.wait_for_function("document.querySelectorAll('.dn-ban img').length===3 && [...document.querySelectorAll('.dn-ban img')].every(i=>i.naturalWidth)")
+              print('Dungeon',run("[...document.querySelectorAll('.dn-ban img')].map(i=>[i.src,i.naturalWidth])"))
+              p.wait_for_function('window.BE3D?.ready')
+              run("""()=>{c('#scrim');BEMETA.S.tab='gilde';BEMETA.render();c('.spot[data-k=boss]')}""")
+              p.locator('#campFight').tap()
+              p.wait_for_function("document.body.classList.contains('wb')&&__g.ready&&__g.st==='choose'")
+              run("()=>{window.__hold=window.__noAnim=true}")
+              p.locator('#lvC .lc').first.tap()
+              run("__g.sim(.3)")
+              print('HUD',run("['#quitBtn','#spd','#autoF'].map(s=>[document.querySelector(s).offsetWidth,document.querySelector(s).offsetHeight])"))
+              found=run("""async()=>{
+                const found={};
+                for(let j=0;j<60&&Object.keys(found).length<2;j++){
+                  __g.offer(false);
+                  for(const img of document.querySelectorAll('#lvC .statSculpt')){
+                    await img.decode();
+                    found[img.closest('.lc').querySelector('.rib').textContent]=[img.naturalWidth,img.src.startsWith('data:image/png')];
+                  }
+                  c('#lvC .lc');
+                }
+                return found
+              }""")
+              print('Icons',found)
+              assert all(found.get(n)==[144,True] for n in ('Flinke Füße','Mehr Leben'))
+              p.wait_for_timeout(1500)
+              for f in ('battle.css','lodge.css','js/game-icons.js','js/menues.js','js/kampf3d.js'):
+                  assert files[f].body()==Path(f).read_bytes(),f
+              print('Live-Dateien stimmen mit main überein')
+           finally:
+              print('Ergebnis',len(files),'Ressourcen',errors[:6],bad[:6])
+           assert not errors and not bad
+           b.close()
