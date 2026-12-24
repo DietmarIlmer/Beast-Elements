@@ -116,7 +116,37 @@ const HM={schimpanse:['schimpanse','Schimpanse'],luchs:['panda','Roter Panda'],o
 const SIG3={schimpanse:'kette',panda:'meteor',ente:'flut',erdmann:'hagel',pinguin:'zapfen',hase:'pfeil',lamm:'sonne',waschbaer:'dolch',mandrill:'spatz',luchs:'ring',otter:'strahl',wildschwein:'stoss',polarfuchs:'nova',fennek:'klinge',hirsch:'lanze',wolf:'schwarm',
   gorilla:'kette',loewe:'meteor',krokodil:'flut',nashorn:'hagel',eisbaer:'nova',drache:'klinge',tiger:'sonne',werwolf:'schwarm'};
 Object.keys(HEROES).forEach(k=>{const m=HM[k];if(!m)return;HEROES[k].n=m[1];HEROES[k].m3=m[0];HEROES[k].sig=SIG3[m[0]];});
-const HERO_BASE=Object.keys(HEROES).filter(k=>!HEROES[k].rar&&!HEROES[k].later),HERO_EPIC=Object.keys(HEROES).filter(k=>HEROES[k].rar===3),HERO_MYTH=Object.keys(HEROES).filter(k=>HEROES[k].rar===5);
+// GDD 3: Schlüssel sind historische Speicher-IDs.
+const launchHeroes={
+  schimpanse:{signature:'Blitzwurf',source:'Startwahl oder Heldenbanner',quote:'Wer fängt den ersten Funken?'},
+  luchs:{signature:'Feuerpfote',source:'Startwahl oder Heldenbanner',quote:'Pfoten weg von meinem Lager!'},
+  otter:{signature:'Wasserstrahl',source:'Startwahl oder Heldenbanner',quote:'Alle unter meine Flügel!'},
+  erdmann:{signature:'Erdbeben',source:'Rettung · Welt 1',quote:'Ich spüre sie unter uns.'},
+  pinguin:{signature:'Blizzard',source:'Rettung · Welt 2',quote:'Immer schön der Reihe nach.'},
+  hase:{signature:'Wirbelsturm',source:'Rettung · Welt 3',quote:'Wetten, ich bin zuerst am Tor?'},
+  orang:{signature:'Donnerfaust',source:'7. Login-Tag',quote:'Jetzt zählt der richtige Augenblick.'},
+  gorilla:{signature:'Weltgewitter',source:'Weltfinale 4–6 · Wahl',quote:'Hinter mir seid ihr sicher.'},
+  loewe:{signature:'Flammensprung',source:'Turm 10 oder Heldenbanner',quote:'Den da hinten übernehme ich.'},
+  tiger:{signature:'Sonnenfeuer',source:'Weltfinale 4–6 · Wahl',quote:'Hier endet euer Vormarsch.'},
+  biber:{signature:'Dammbau',source:'Turm 20 oder Heldenbanner',quote:'Ein Ast fehlt mir noch!'},
+  nilpferd:{signature:'Kieferschnapp',source:'Weltfinale 4–6 · Wahl',quote:'Ich lasse erst los, wenn Pip durch ist.'},
+};
+const launchKeys=Object.keys(launchHeroes);
+const rescueWorld={erdmann:1,pinguin:2,hase:3};
+const towerGift={loewe:10,biber:20};
+function launchReady(k){
+  if(S.owned[k])return false;
+  if(rescueWorld[k])return S.ch>rescueWorld[k];
+  if(towerGift[k])return Math.max(S.tower.floor,S.tower.best||0)>=towerGift[k];
+  return HERO_MYTH.includes(k)&&Math.min(3,S.ch-4)>(S.launchChoices||0);
+}
+function launchGift(k){
+  if(!launchReady(k))return;
+  const before=rewardSnapshot();
+  if(HERO_MYTH.includes(k))S.launchChoices=(S.launchChoices||0)+1;
+  heroGive(k);closeModal();saveGame();render();showRewards(before,'Neuer Held');
+}
+const HERO_BASE=launchKeys.filter(k=>!HEROES[k].rar&&!HEROES[k].later),HERO_EPIC=launchKeys.filter(k=>HEROES[k].rar===3),HERO_MYTH=launchKeys.filter(k=>HEROES[k].rar===5);
 const COMPS={
   fliege:{n:'Fliege',c:'#7fd0a0',rar:0,fam:'ins',el:'erde',st:[['atk',3]],g:['',[['aspd',3]]]},
   marien:{n:'Marienkäfer',c:'#ff4a4a',rar:0,fam:'ins',el:'erde',st:[['hp',3]],g:['',[['ls',1.5]]]},
@@ -148,6 +178,7 @@ const COMPS={
 const CSTN={atk:'ATK',hp:'HP',crit:'Krit',critDmg:'Krit-Schaden',boss:'Bossschaden',aspd:'Tempo',ls:'Lebensraub',tower:'Turmschaden',dodge:'Ausweichen',stun:'Betäubung',combo:'Kombo'};
 const CFAM={ins:['\ud83e\udd8b','Insekten',[['aspd',6]]],vog:['\ud83e\udeb6','Vögel',[['critDmg',15]]],fab:['\u2728','Fabelwesen',[['atk',5],['hp',5]]]};
 const cNum=v=>numDE(v,1);
+
 function cTxt(L,m){m=m||1;return L.map(([k,v])=>(CSTN[k]||((ELEM[k]?ELEM[k].n:k)+'schaden'))+' +'+cNum(v*m)+' %').join(' · ');}
 Object.keys(COMPS).forEach(k=>{COMPS[k].b=cTxt(COMPS[k].st);});
 const COMP_BY=r=>Object.keys(COMPS).filter(k=>COMPS[k].rar===r&&!COMPS[k].src);
@@ -203,7 +234,7 @@ function bondCard(){
   const [a,b,name,action]=d,active=!!duoOf();
   return `<div class="card bondCard"><b>${name} · ${active?'Duo aktiv':HEROES[b].n+' als Partner'}</b>
     <div><img src="${heroArt(a)}" alt="${HEROES[a].n}"><img src="${heroArt(b)}" alt="${HEROES[b].n}">
-    <span>${active?action+' · +50 % direkter Superangriff-Schaden in der Story':S.owned[b]?'Wähle '+HEROES[b].n+' als Unterstützer für die gemeinsamen Superangriff.':'Sammle '+HEROES[b].n+' für die gemeinsamen Superangriff.'}</span></div>
+    <span>${active?action+' · +50 % direkter Superangriff-Schaden in der Story':S.owned[b]?'Wähle '+HEROES[b].n+' als Unterstützer für den gemeinsamen Superangriff.':'Sammle '+HEROES[b].n+' für den gemeinsamen Superangriff.'}</span></div>
     ${active?'<small>Die beiden kämpfen zusammen.</small>':''}</div>`;
 }
 
@@ -214,6 +245,7 @@ const GEMS=[['Rubin','ATK','#ff4d5e'],['Saphir','HP','#3d7bff'],['Smaragd','Krit
 
 // Musterwerte aus v136 bleiben für lokale Tests verfügbar.
 const S={
+  launchChoices:0,
   name:'Spieler',renames:0,starterReady:false,bpChoices:0,quickUsed:0,patrolMinutes:0,sagaCount:0,sagaDay:0,
   starter:'schimpanse', main:'schimpanse', owned:{schimpanse:1,erdmann:1,pinguin:1}, sup:[null,null,null],
   gold:18450, dia:1260, sta:45, staMax:70, lv:12, ch:1, lvl:1, sp:34, ticketsH:3, ticketsB:2, hammers:12, marks:23, pity:57, eventPity:12,
@@ -400,7 +432,9 @@ function drawComp(c,k,x,y,s,t,i){const d=COMPS[k];c.save();c.translate(x,y);c.sc
   c.fillStyle='#fff';circ(c,-2.2,-1,1.8);circ(c,2.2,-1,1.8);c.fillStyle='#111';circ(c,-2,-.8,1);circ(c,2.4,-.8,1);c.restore();}
 function drawComps(c,pos,t){S.comp.forEach((k,i)=>{if(!k)return;const ox=[-24,24,0][i],oy=[0,0,-16][i];drawComp(c,k,pos.x+ox+Math.cos(t*1.5+i*2)*4,pos.y-48+oy+Math.sin(t*3+i)*4,9,t,i);});}
 const CIMG={gluehw:1,fliege:1,marien:1,biene:1,falter:1,glutmotte:1,frostfalter:1,nachtfalter:1,schwaermer:1,libelle:1,funkenkaefer:1,mooskaefer:1,kolibri:1,falke:1,eule:1,donnervogel:1,phoenix:1,fledermaus:1,drache:1,sternfunke:1,mooswichtel:1,windgeist:1,lichtfee:1,quallenfee:1,schneegeist:1,'krähe':'kraehe'},CIMC={};
-function compPortrait(cv,k){if(CIMG[k]){const c=cv.getContext('2d');const draw=im=>{c.clearRect(0,0,cv.width,cv.height);c.drawImage(im,0,0,cv.width,cv.height);};let im=CIMC[k];if(!im){im=CIMC[k]=new Image();im.src='img/c_'+(typeof CIMG[k]==='string'?CIMG[k]:k)+'.webp';}if(im.complete&&im.naturalWidth)draw(im);else im.addEventListener('load',()=>draw(im),{once:true});return;}compPortrait0(cv,k);}
+function compPortrait(cv,k){if(CIMG[k]){const c=cv.getContext('2d');const draw=im=>{c.clearRect(0,0,cv.width,cv.height);const fit=Math.min(cv.width/im.naturalWidth,cv.height/im.naturalHeight);
+    const w=im.naturalWidth*fit,h=im.naturalHeight*fit;
+    c.drawImage(im,(cv.width-w)/2,(cv.height-h)/2,w,h);};let im=CIMC[k];if(!im){im=CIMC[k]=new Image();im.src='img/c_'+(typeof CIMG[k]==='string'?CIMG[k]:k)+'.webp';}if(im.complete&&im.naturalWidth)draw(im);else im.addEventListener('load',()=>draw(im),{once:true});return;}compPortrait0(cv,k);}
 function compPortrait0(cv,k){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);drawComp(c,k,cv.width/2,cv.height/2,cv.width/3.2,0.4,0);}
 function circ(c,x,y,r){c.beginPath();c.arc(x,y,r,0,7);c.fill();}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
@@ -511,6 +545,7 @@ let MST=[],DISPM=null,PENDM=null,CURT=null,NOPUSH=0;
 function popup(title,html,mount){leaveToastScope();closeModal();const r=$('#modalRoot');r.innerHTML=`<div class="scrim pop-scrim" id="scrim"><div class="popw" role="dialog" aria-label="${title}"><div class="pop-rings"><i></i><i></i><i></i><i></i></div><h3 class="pop-t">${title}</h3><div class="pop-b" id="mbody">${html}</div></div><div class="pop-hint">Zum Schließen auf eine freie Stelle tippen</div></div>`;if(window.SFX)SFX.open();$('#scrim').onclick=e=>{if(e.target.id==='scrim'||e.target.classList.contains('pop-hint'))closeModal();};if(mount)mount($('#mbody'));}
 function closeModal(){if($('#scrim'))leaveToastScope();$('#modalRoot').innerHTML='';SUB=null;MST=[];DISPM=null;CURT=null;syncSceneCounters();}
 function modalBack(){
+  syncSceneCounters();
   if(!MST.length){closeModal();return;}
   const {show,y}=MST.pop();
   NOPUSH=1;
@@ -582,7 +617,7 @@ function bpPull(ev,n,approved=0){
     });
     return;
   }
-  const before=rewardSnapshot();S[tk]-=tickets;S.dia-=gems;
+  S[tk]-=tickets;S.dia-=gems;
   const out=[];let choose=false;
   zlEnsure();for(let i=0;i<n;i++){const pk=ev?'bauEv':'bau';S.pz[pk]++;let k;
     if(ev){if(S.pz[pk]%50===0){choose=true;continue;}k=bpRoll(ev);}else{const g=zlStep('bau');k=g?'jade':bpRoll(false);if(k==='jade')zlHit('bau');}
@@ -590,7 +625,7 @@ function bpPull(ev,n,approved=0){
   S.lastPull=out.map(o=>`<div style="--qc:${o[2]}"><span class="g">${o[0]}</span><span>${o[1]}</span></div>`).join('');
   if(choose)S.bpChoices++;
   pullRefresh();
-  if(out.length)showReveal(out,choose,before);
+  if(out.length)showReveal(out,choose);
   else if(choose)bpChoose();}
 function bpChoose(){if(!S.bpChoices)return;modal('\ud83c\udf1f Wahl-Bauplan',`<p class="sm muted" style="margin-top:0">Wähle einen mythischen Element-Turm. Offene Wahlen: ${S.bpChoices}</p><div class="fgrid">${BP_MYT.map(k=>{const d=bpOf(k);return `<button class="fcard" data-c="${k}"><div class="ficon" style="--qc:${BPQ.myt[1]};background:#1a2a3a"><img src="${bpImg(k)}" style="width:100%;height:100%;object-fit:contain"></div><b>${d[1]}</b><span>${S.bp[k]?'★'+S.bp[k].st+' · +6 \ud83e\udde9':'neu'}</span></button>`;}).join('')}</div>`,
   b=>b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{if(!x.isConnected||!S.bpChoices)return;
@@ -611,7 +646,7 @@ function bpLevelDrop(ch,lvl){
 function viewTuerme(v){bpEnsure();const own=Object.keys(S.bp).length;
   v.innerHTML=`<div class="card stack" style="margin-bottom:8px"><div class="row"><b class="grow">Baupläne ${own}/${BPD.length}</b><span class="sm num" style="color:var(--gold)">+${fmt(bpKK())} KK</span></div><span class="sm muted">Im Kampf kannst du nur Türme bauen, deren Bauplan du hast. Jeder Stern: +15 % Turmschaden und mehr Kampfkraft. Doppelte Baupläne werden zu 6 \ud83e\udde9 Fragmenten.</span></div>
    ${[['Türme',BPD.filter(d=>!d[0].startsWith('g_'))],['Gebäude',BPD.filter(d=>d[0].startsWith('g_'))]].map(([tt,L])=>`<h2 class="sec" style="margin-top:6px">${tt}</h2><div class="fgrid">${L.map(d=>{const b=S.bp[d[0]],q=BPQ[d[3]];const need=b&&b.st<5?BP_STAR[b.st]:0;
-     return `<button class="fcard ${b?'':'off'}" data-t="${d[0]}"><div class="ficon" style="--qc:${q[1]};background:radial-gradient(circle at 50% 35%,#2b3367,#121630)"><img src="${bpImg(d[0])}" style="width:100%;height:100%;object-fit:contain" alt=""></div><b>${d[1]}</b><span style="color:${q[1]};font-weight:900">${q[0]}</span>${b?`<span class="stars" style="font-size:12px">${'★'.repeat(b.st)}${'☆'.repeat(5-b.st)}</span><div class="fbar"><i style="width:${b.st<5?Math.min(100,b.fr/need*100):100}%"></i><span>${b.st<5?b.fr+'/'+need+' \ud83e\udde9':'max'}</span></div>`:'<span>noch nicht gezogen</span>'}</button>`;}).join('')}</div>`).join('')}`;
+     return `<button class="fcard ${b?'':'off'}" data-t="${d[0]}"><div class="ficon" style="--qc:${q[1]};background:radial-gradient(circle at 50% 35%,#2b3367,#121630)"><img src="${bpImg(d[0])}" style="width:100%;height:100%;object-fit:contain" alt=""></div><b>${d[1]}</b><span style="color:${q[1]};font-weight:900">${q[0]}</span>${b?`<span class="stars" style="font-size:12px">${'★'.repeat(b.st)}${'☆'.repeat(5-b.st)}</span><div class="fbar"><i style="width:${b.st<5?Math.min(100,b.fr/need*100):100}%"></i><span>${b.st<5?b.fr+'/'+need+' \ud83e\udde9':'max'}</span></div>`:'<span>Noch nicht im Team</span>'}</button>`;}).join('')}</div>`).join('')}`;
   v.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>bpDetail(x.dataset.t));}
 function bpDetail(k){const d=bpOf(k),b=S.bp[k],q=BPQ[d[3]];
   const isB=k.startsWith('g_');const src=isB?'Von Anfang an gebaut · Fragmente aus der Bauplan-Ziehung':d[3]==='gew'?'Startbauplan':d[3]==='ung'?'Boss in Level 5 jeder Welt, Bauplan-Ziehung':d[3]==='epi'?'Welt-Truhe (Level 10), Bauplan-Ziehung':d[3]==='leg'?'Bauplan-Ziehung (alle 50 Züge garantiert), Fragment-Shop':'Turm-Event (alle 50 Event-Züge freie Wahl)';
@@ -778,10 +813,12 @@ function destinations(v,key,rows,open){
     '<span><b>'+label+'</b><small>'+detail+'</small></span></button>').join('')+'</div>';
   v.querySelectorAll('.spot').forEach(b=>b.onclick=()=>open(b.dataset.k));
 }
+// GDD 6/7: Alle drei Ansichten lesen dasselbe Guthaben.
+const crystalCount=()=>numDE(S.crystals);
 function viewUnter(v){
   destinations(v,'untergrund',[
     ['mine','Mine','Tiefe '+fmt(S.mine.depth)+' m',20],
-    ['staerke','Totem-Hain',fmt(S.crystals)+' Tiefenkristalle',81]
+    ['staerke','Totem-Hain',crystalCount()+' Tiefenkristalle',81]
   ],k=>{
     if(k==='mine')MODALS.mine();
     else{TOT_OPEN=null;openSub('Totem-Hain',viewStaerke);}
@@ -796,10 +833,13 @@ function openGuildSection(gt){
   openSub(GUILD_SECTIONS[gt],w=>{S.gtab=gt;campStation(w,gt);});
 }
 function syncSceneCounters(){
-  const mine=document.querySelector('#view .sc-untergrund [data-k=mine] small');
+  const mine=$('#view [data-k=mine] small');
+  const balance=$('#view [data-k=staerke] small');
+  if(balance)balance.textContent=crystalCount()+' Tiefenkristalle';
+  for(const node of document.querySelectorAll('.mine-balance b,.th-top span:first-child b'))node.textContent=crystalCount();
   if(mine){
     mine.textContent='Tiefe '+fmt(S.mine.depth)+' m';
-    document.querySelector('#view .sc-untergrund [data-k=staerke] small').textContent=fmt(S.crystals)+' Tiefenkristalle';
+
   }
 
   const guild=document.querySelector('#view .sc-gilde .sc-top span');
@@ -815,7 +855,7 @@ function gbAttack(){
   guildBattlePending=true;let started=false;
   const st=stats(),h=heroOf(),el=GB.el;
   closeModal();$('#meta').classList.add('off');
-  BE3D.boss({mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),el,w:WB_ELS.indexOf(el),name:'Urzeit-Titan Stufe '+GB.lv,t:60,msg:'60 Sekunden für deinen Rekord!',hero:h.m3||'schimpanse',st,fa:faForBattle(),weaponRar:S.weapon.rar,
+  BE3D.boss({mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),el,w:WB_ELS.indexOf(el),milestones:bossSteps,name:'Urzeit-Titan Stufe '+GB.lv,t:60,msg:'60 Sekunden für deinen Rekord!',hero:h.m3||'schimpanse',st,fa:faForBattle(),weaponRar:S.weapon.rar,
     onStart:()=>{
       if(started)return true;
       calendar();if(GB!==S.guild.boss||GB.tries<1)return false;
@@ -925,7 +965,7 @@ function digFx(rects,kinds,mode,hitR){const L=fxLayer();const RM=matchMedia('(pr
   IMP?setTimeout(rest,IMP):rest();}
 function lootFx(out,r){const L=fxLayer();out.slice(0,3).forEach((t,i)=>{const d=document.createElement('div');d.textContent=t;d.style.cssText=`position:absolute;left:${r.left+r.width/2}px;top:${r.top}px;transform:translateX(-50%);white-space:nowrap;font:900 13px Nunito,sans-serif;color:#fff;padding:3px 10px;border-radius:10px;background:linear-gradient(180deg,#36419a,#1d2460);box-shadow:0 0 0 2px #0a0c28,0 0 0 4px #ffc93a`;L.appendChild(d);
   d.animate([{transform:'translate(-50%,10px) scale(.5)',opacity:0},{transform:'translate(-50%,-26px) scale(1.1)',opacity:1,offset:.25},{transform:'translate(-50%,-40px) scale(1)',opacity:1,offset:.75},{transform:'translate(-50%,-70px) scale(.9)',opacity:0}],{duration:1500,delay:i*180,easing:'ease-out',fill:'backwards'}).onfinish=()=>d.remove();});}
-/* Patrouille: Gold pro Minute wächst mit dem Kapitel (wie die Level-Truhen: +15 % je Kapitel) */
+/* Patrouille: Gold pro Minute wächst mit dem Welt (wie die Level-Truhen: +15 % je Welt) */
 const patGold=()=>38*(1+(S.ch-1)*.15);
 const offlineHours=()=>S.priv?24:12;
 function offlineMin(){return Math.max(0,Math.min(offlineHours()*60,Math.floor((Date.now()-S.offline)/60000)));}
@@ -976,7 +1016,7 @@ function syncRewardDots(){
     if(show)slots--;
   }
 }
-const achievementRows=()=>[['a','100 Story-Gegner besiegen',S.storyKills,100,'Kampf'],['b','Kapitel 3 abschließen',S.ch>3?1:0,1,'Story'],['c','5 Helden sammeln',Object.keys(S.owned).length,5,'Sammlung'],['d','Mine: 200 m tief',S.mine.depth,200,'Mine'],['e','Spielerlevel 15',S.lv,15,'Level'],['g','50 Teile schmieden',S.forgedItems,50,'Ausrüstung'],['h','Weltboss: 50k Schaden',Math.max(S.wb.best,S.wb.record||0),50000,'Weltboss']].filter(([k])=>k==='d'?available('mine'):k!=='h'||available('weltboss'));
+const achievementRows=()=>[['a','100 Story-Gegner besiegen',S.storyKills,100,'Kampf'],['b','Welt 3 abschließen',S.ch>3?1:0,1,'Story'],['c','5 Helden sammeln',Object.keys(S.owned).length,5,'Sammlung'],['d','Mine: 200 m tief',S.mine.depth,200,'Mine'],['e','Spielerlevel 15',S.lv,15,'Level'],['g','50 Teile schmieden',S.forgedItems,50,'Ausrüstung'],['h','Weltboss: 50k Schaden',Math.max(S.wb.best,S.wb.record||0),50000,'Weltboss']].filter(([k])=>k==='d'?available('mine'):k!=='h'||available('weltboss'));
 
 function weekVisible(i){return i===4?available('mine'):i!==2||available('weltboss');}
 function dayVisible(i){return i===2?available('mine'):![6,8].includes(i)||available('modi');}
@@ -1064,7 +1104,7 @@ const travelLines=[forestLines,forgeLines,
   ['Drei Laternen sind erloschen.','Folge den blauen Funken.','Hier ist der erste Docht.','Eine Laterne leuchtet wieder!','Zwei Augen im Wasser …','Die zweite Flamme brennt!','Die letzte Laterne fehlt.','Drei Schatten, ein Körper.','Die Hydra bewacht das Licht.','Lumi ist in der Laterne! Hilf ihr!']
 ];
 const finales=['','Das Schmiedefeuer lodert wieder!','Der Steg ist wieder frei!','Die Brücke hält!','Die Tür ist frei!','Die Mühle dreht sich!','Die Sonnenuhr läuft wieder!','Alle drei Laternen leuchten!'];
-// Die acht Trophäen gehören zum ersten Durchlauf. Der Kapitelstand genügt als Nachweis.
+// Die acht Trophäen gehören zum ersten Durchlauf. Der Weltstand genügt als Nachweis.
 const relics=[
   ['Donnertrommel','Pip, das kleinste Glühwürmchen der Lichtung, hat sein Licht verloren. Seitdem klopft es nachts am Tor. Wer antwortet aus dem Dschungel?',
    'Donnerkong legt die Trommel vor Pip. „Ich habe dich gehört. Wir alle haben dich gehört.“ Auf dem Fell glimmt der Abdruck eines Hammers.'],
@@ -1086,7 +1126,7 @@ const relics=[
 function relicIcon(i){
   return `<i class="relicIcon" aria-hidden="true" style="background-position:${i%4*100/3}% ${i<4?0:100}%"></i>`;
 }
-// Erstbegegnung und Folgetrophäen werden auch für alte Kapitelstände anerkannt.
+// Erstbegegnung und Folgetrophäen werden auch für alte Weltstände anerkannt.
 function sagaProgress(){
   const count=Math.min(S.ch-1,relics.length);
   const daily=S.sagaDay!==S.calendarDay&&S.dailies[0][1]>0?5:0;
@@ -1377,19 +1417,22 @@ function previewRank(b,k,i){
 }
 function heroDetail(k,unlocked=false,gain=null){zlEnsure();const h=HEROES[k],st=S.owned[k]||0,fr=S.hfr[k]||0,need=st&&st<HMAX?HSTAR[st]:0;
   modal(h.n,`<div class="hdet" style="--rc:${RAR[h.rar||1].c}">${gain!==null?`<div class="starWin">★ ${st-1} → ${st} Sterne${gain>0?' · +'+fmt(gain)+' KK':''}${unlocked?' · Neue Form!':''}</div>`:''}<div class="hd-img ${unlocked?'formUp':''}"><img src="${heroArt(k)}" alt="${h.n}"></div>
+   ${launchHeroes[k]?`<div class="launchIntro"><b>${launchHeroes[k].signature}</b> · ${launchHeroes[k].source}<p>„${launchHeroes[k].quote}“</p>
+   ${launchReady(k)?`<button class="btn gold" id="launchGift">${HERO_MYTH.includes(k)?'Weltwahl für '+h.n+' einlösen':h.n+' abholen'}</button>`:''}</div>`:''}
    ${st?formPreview(k)+formPanel(k):''}
-   <div class="hd-st">${st?starHtml(st,'big'):'<span class="muted">noch nicht gezogen</span>'}</div>
+   <div class="hd-st">${st?starHtml(st,'big'):'<span class="muted">Noch nicht im Team</span>'}</div>
    <div class="sm muted" style="text-align:center">${ELEM[h.el].g} ${ELEM[h.el].n} · <span style="color:${RAR[h.rar||1].c}">${RAR[h.rar||1].n}</span> · Passive: ${h.pas}</div>
    ${st?`<div class="fbar hd-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i><span class="num">${need?fr+' / '+need+' \ud83e\udde9 Fragmente':'Max. Sterne'}</span></div>
    <div class="sm" style="text-align:center">Jeder Stern: <b>+4 % ATK und HP</b> wenn er kämpft · +0,3 % HP für das ganze Team</div>
    <button class="btn gold" id="hdUp" style="width:100%" ${heroCan(k)?'':'disabled'}>${st>=HMAX?'Maximal':'\u2b06\ufe0f Aufwerten auf '+(st+1)+'★'}</button>
    <p class="sm muted" style="margin:0;text-align:center">Doppelte Helden aus Ziehungen werden zu ${HDUP} Fragmenten. Nach 5 goldenen Sternen werden sie lila, nach 10 rot.</p>`:''}</div>`,
   b=>{
+    const gift=b.querySelector('#launchGift');if(gift)gift.onclick=()=>launchGift(k);
     if(st)previewRank(b,k,formRank(k));
     b.querySelectorAll('[data-form]').forEach(x=>x.onclick=()=>previewRank(b,k,+x.dataset.form));
     const u=b.querySelector('#hdUp');if(u)u.onclick=()=>{if(!u.isConnected||!heroCan(k))return;const before=formRank(k),kk=stats().kk;heroStar(k);render();heroDetail(k,formRank(k)>before,stats().kk-kk);};});}
 function viewHeld(v){
-  const st=stats(); const supTxt=['5 %','4 %','3 %'], lock=[null,'Kapitel 8','Level 50'];
+  const st=stats(); const supTxt=['5 %','4 %','3 %'], lock=[null,'Welt 8','Level 50'];
   v.innerHTML=`   <div class="heroHall">
      <header><b>${heroOf().n}</b><span>${ELEM[heroOf().el].g} ${rankNames[formRank(S.main)]} · ${S.owned[S.main]} ★</span></header>
      <div class="hallStage">
@@ -1426,11 +1469,17 @@ function viewHeld(v){
 
   v.querySelectorAll('[data-sup]').forEach(b=>{const i=+b.dataset.sup;const cv=b.querySelector('canvas');if(cv)portrait(cv,S.sup[i],'#29368c');b.onclick=()=>pickSup(i);});
   $('#slMain').onclick=()=>pickMain();
-  const hs=$('#heroes');Object.keys(HEROES).forEach(k=>{const h=HEROES[k],own=S.owned[k];const d=document.createElement('div');d.className='hcard'+(own?'':' off');d.style.setProperty('--rc',RAR[h.rar||1].c);
+  const hs=$('#heroes');[...launchKeys,...Object.keys(HEROES).filter(k=>!launchHeroes[k])].forEach(k=>{const h=HEROES[k],own=S.owned[k];const d=document.createElement('div');d.className='hcard'+(own?'':' off');d.style.setProperty('--rc',RAR[h.rar||1].c);
     const need=own&&own<HMAX?HSTAR[own]:0,fr=(S.hfr||{})[k]||0;
-    d.innerHTML=`<canvas width="128" height="128"></canvas>${heroCan(k)?'<span class="h-up">▲</span>':''}<span>${h.n}</span>${own?starHtml(own)+`<span class="h-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i></span>`:`<span class="stars">\ud83d\udd12 ${h.later?'Demnächst':h.rar===5?'Zurzeit nicht verfügbar':h.rar?'Ziehung':'Story'}</span>`}`;
-    d.onclick=()=>heroDetail(k);if(heroCan(k))d.classList.add('can');const later=!own&&(h.later||h.rar===5);
-    (later?$('#upcoming .heroes'):hs).appendChild(d);portrait(d.querySelector('canvas'),k);});
+    const info=launchHeroes[k];
+    d.dataset.hero=k;
+    d.innerHTML=`<canvas width="128" height="128"></canvas>${heroCan(k)?'<span class="h-up">▲</span>':''}<b>${h.n}</b>
+      ${own?starHtml(own)+`<span class="h-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i></span>`:''}
+      ${info?`<small>${ELEM[h.el].n} · ${info.signature}</small><small>${info.source}</small><q>${info.quote}</q>${launchReady(k)?'<strong>Abholbereit</strong>':''}`:own?'Im Besitz':'Demnächst'}`;
+    d.tabIndex=0;d.setAttribute('role','button');
+    d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.click();}};
+    d.onclick=()=>heroDetail(k);if(heroCan(k))d.classList.add('can');
+    (info?hs:$('#upcoming .heroes')).appendChild(d);portrait(d.querySelector('canvas'),k);});
   const pending=$('#upcoming .heroes').childElementCount;
   $('#upcoming').hidden=!pending;$('#upcoming summary').textContent='Kommende Helden ('+pending+')';
   $('#pull').onclick=()=>{summonHero='held';document.querySelector('#modalRoot .scrim')&&closeModal();document.querySelector('[data-tab=zieh]').click();};
@@ -1467,9 +1516,9 @@ function compRoll(){const g=zlStep('begl'),o=zlOdds('begl'),r=Math.random()*100,
   const rr=ep?3:r<o.ep+o.se?2:r<o.ep+o.se+o.un?1:0;cEnsure();const w=S.cwish[rr];const k=w&&COMPS[w]&&Math.random()<CWISH?w:pick(COMP_BY(rr));return [k,g,compGive(k)];}
 function compDetail(k,upgraded=false){cEnsure();const d=COMPS[k],st=S.compOwn[k]||0,fr=S.cfr[k]||0,need=st&&st<HMAX?HSTAR[st]:0,lv=S.clv[k]||1,mx=cMax(k),rc=RAR[d.rar].c,slot=S.comp.indexOf(k);
   modal(d.n,`<div class="hdet" style="--rc:${rc}"><div class="hd-img ${upgraded?'formUp':''}"><canvas width="360" height="360" id="cdCv" style="width:96%;height:96%;animation:icbob 3s ease-in-out infinite"></canvas></div>
-   <div class="hd-st">${st?starHtml(st,'big'):'<span class="muted">noch nicht gezogen</span>'}</div>
+   <div class="hd-st">${st?starHtml(st,'big'):'<span class="muted">Noch nicht im Team</span>'}</div>
    <div class="sm muted" style="text-align:center"><span style="color:${rc}">${RAR[d.rar].n}</span>${d.src?' · '+d.src:''}${st?' · Level <b class="num" style="color:var(--ink)">'+lv+' / '+mx+'</b>':''}</div>
-   <div class="cd-b"><span class="sm muted">Werte</span><b>${st?compB(k):d.b}</b>${st&&(st<HMAX||lv<mx)?`<span class="sm muted">nächstes Level: ${compB(k,cMulF(st,Math.min(lv+1,mx)))}</span>`:''}</div>
+   <div class="cd-b"><span class="sm muted">Werte</span><b>${st?compB(k):percentLabel(d.b)}</b>${st&&(st<HMAX||lv<mx)?`<span class="sm muted">nächstes Level: ${compB(k,cMulF(st,Math.min(lv+1,mx)))}</span>`:''}</div>
    <div class="cd-g ${st&&cGabeOn(k)?'on':''}"><span class="sm"><b>Gabe</b> · ${st<3?'\ud83d\udd12 ab 3★':cGabeOn(k)?'\u2705 aktiv':'\u23f8\ufe0f inaktiv'}</span><b>${cTxt(d.g[1],st>=3?cGM(st):1)}</b><span class="sm muted">${CCOND[d.g[0]]}${d.g[0]==='el'||d.g[0]==='wel'?' ('+ELEM[d.el].g+' '+ELEM[d.el].n+')':''} · ab 3★, jeder weitere Stern +10 %</span></div>
    <div class="sm muted" style="text-align:center">${CFAM[d.fam][0]} Familie ${CFAM[d.fam][1]} · 2 gleiche: ${cTxt(CFAM[d.fam][2])} · 3 gleiche: doppelt</div>
    ${d.rar===2||d.rar===3?`<button class="btn small ${S.cwish[d.rar]===k?'gold':''}" id="cdW" style="width:100%">${S.cwish[d.rar]===k?'\u2b50 Dein '+RAR[d.rar].n+'-Wunsch':'☆ Als '+RAR[d.rar].n+'-Wunsch setzen'}</button><p class="sm muted" style="margin:-4px 0 0;text-align:center">Ziehst du einen ${RAR[d.rar].n}en Begleiter, ist es zu ${Math.round(CWISH*100)} % dein Wunsch.</p>`:''}
@@ -1790,7 +1839,7 @@ function viewBuch(v){
 let TOT_OPEN=null,TOT_FX=null;
 function viewStaerke(v){
   const els=Object.keys(ELEM);
-  v.innerHTML=`<div class="thain"><div class="th-top"><span><img src="img/icons/curr_depth_crystal.webp" alt=""><b class="num">${fmt(S.crystals)}</b></span><b class="th-t">Totem-Hain</b><span>\u269b\ufe0f <b class="num">${S.kerne}</b></span></div>
+  v.innerHTML=`<div class="thain"><div class="th-top"><span><img src="img/icons/curr_depth_crystal.webp" alt=""><b class="num">${crystalCount()}</b></span><b class="th-t">Totem-Hain</b><span>\u269b\ufe0f <b class="num">${S.kerne}</b></span></div>
    <div class="th-grid">${els.map((k,i)=>{const lv=S.statues[k],ma=S.mastery[k],c=10+lv*5;return `<button class="totem${TOT_FX===k?' tup':''}" data-tk="${k}" aria-label="${ELEM[k].n}-Totem" style="--ec:${ELEM[k].c};--d:${(i*-.45).toFixed(2)}s"><i class="t-aura" style="opacity:${Math.min(1,.3+lv*.07).toFixed(2)}"></i><img src="img/i_t_${k}.webp" alt="" draggable="false"><span class="t-pl"><b>${ELEM[k].n}</b><span class="num">Stufe ${lv}</span></span>${S.crystals>=c?'<i class="tcan">▲</i>':''}${ma?`<span class="t-ma num">★${ma}</span>`:''}</button>`;}).join('')}</div>
    <p class="th-hint">Tippe ein Totem an</p></div>`;
   const open=k=>{TOT_OPEN=k;const lv=S.statues[k],ma=S.mastery[k],c=10+lv*5,cm=5+ma*3,E=ELEM[k];
@@ -1827,13 +1876,13 @@ function viewBegl(v){
    <div class="wishList"><b>Wunschliste</b><div class="wishSlots">${[2,3].map(r=>{const k=S.cwish[r],c=COMPS[k];return `<button class="wishSlot" data-wish="${r}" style="--rc:${RAR[r].c}">${c?'<img src="' +wishArt(k)+'" alt="">':'<span class="wishPlus">+</span>'}<span><small>${RAR[r].n}</small><b>${c?c.n:'Wunsch-Slot'}</b></span></button>`;}).join('')}</div></div><div class="row" style="margin:10px 0 4px"><span class="grow sm muted">Begleiter-Tickets: <b class="num" style="color:var(--ink)">${S.ticketsB}</b><br>${GameIcon('essence',20)} Essenz: <b class="num" style="color:var(--ink)">${S.essenz}</b></span><button class="btn small blue" id="cpull">\ud83c\udfab Zu den Ziehungen</button></div>
    <h2 class="sec" style="margin-top:10px">Sammlung</h2><div class="comps" id="call"></div>`;
   cEnsure();const cs=$('#comps');[0,1,2].forEach(i=>{const d=document.createElement('button');const k=S.comp[i];
-    if(i===2){d.className='cslot locked';d.innerHTML='\ud83d\udd12<span>Kapitel 7</span>';cs.appendChild(d);return;}
+    if(i===2){d.className='cslot locked';d.innerHTML='\ud83d\udd12<span>Welt 7</span>';cs.appendChild(d);return;}
     d.className='cslot';if(k){d.style.setProperty('--rc',RAR[COMPS[k].rar].c);d.innerHTML=`<canvas width="112" height="112"></canvas><b>${COMPS[k].n}</b>${starHtml(S.compOwn[k])}<span class="muted">Lv ${S.clv[k]||1}<br>${compLines(k)}</span>`;}
     else d.innerHTML='<span class="add" style="font-size:24px;color:var(--muted)">+</span><span class="muted">Begleiter wählen</span>';
     d.onclick=()=>pickComp(i);cs.appendChild(d);if(k)compPortrait(d.querySelector('canvas'),k);});
   v.querySelectorAll('[data-wish]').forEach(x=>x.onclick=()=>wishPicker(+x.dataset.wish));
   $('#cpull').onclick=()=>{summonHero='begl';closeModal&&document.querySelector('#modalRoot .scrim')&&closeModal();document.querySelector('[data-tab=zieh]').click();};
-  const ca=$('#call');Object.keys(COMPS).sort((a,b)=>(!!S.compOwn[b]-!!S.compOwn[a])||COMPS[b].rar-COMPS[a].rar).forEach(k=>{const d=document.createElement('button');d.className='cslot';const own=S.compOwn[k];d.style.setProperty('--rc',own?RAR[COMPS[k].rar].c:'#3c4479');if(!own)d.classList.add('notOwned');const need=own&&own<HMAX?HSTAR[own]:0,fr=S.cfr[k]||0;d.innerHTML=`<canvas width="112" height="112"></canvas>${compCan(k)?'<span class="h-up">▲</span>':''}<b>${COMPS[k].n}</b><span style="color:${RAR[COMPS[k].rar].c};font-size:10px">${RAR[COMPS[k].rar].n}${COMPS[k].src?' · '+COMPS[k].src:''}</span>${own?starHtml(own)+`<span class="h-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i></span>`:''}<span class="muted">${own?'Lv '+(S.clv[k]||1):'\ud83d\udd12'}<br>${own?compLines(k):COMPS[k].b.replaceAll(' · ','<br>')}</span>`;if(compCan(k))d.classList.add('can');d.style.cursor='pointer';d.onclick=()=>compDetail(k);ca.appendChild(d);compPortrait(d.querySelector('canvas'),k);});
+  const ca=$('#call');Object.keys(COMPS).sort((a,b)=>(!!S.compOwn[b]-!!S.compOwn[a])||COMPS[b].rar-COMPS[a].rar).forEach(k=>{const d=document.createElement('button');d.className='cslot';const own=S.compOwn[k];d.style.setProperty('--rc',own?RAR[COMPS[k].rar].c:'#3c4479');if(!own)d.classList.add('notOwned');const need=own&&own<HMAX?HSTAR[own]:0,fr=S.cfr[k]||0;d.innerHTML=`<canvas width="112" height="112"></canvas>${compCan(k)?'<span class="h-up">▲</span>':''}<b>${COMPS[k].n}</b><span style="color:${RAR[COMPS[k].rar].c};font-size:10px">${RAR[COMPS[k].rar].n}${COMPS[k].src?' · '+COMPS[k].src:''}</span>${own?starHtml(own)+`<span class="h-fr"><i style="width:${need?Math.min(100,fr/need*100):100}%"></i></span>`:''}<span class="muted">${own?'Lv '+(S.clv[k]||1):'\ud83d\udd12'}<br>${own?compLines(k):percentLabel(COMPS[k].b).replaceAll(' · ','<br>')}</span>`;if(compCan(k))d.classList.add('can');d.style.cursor='pointer';d.onclick=()=>compDetail(k);ca.appendChild(d);compPortrait(d.querySelector('canvas'),k);});
 }
 function viewJuwel(v){
   const tot=Object.values(S.gemLv).reduce((a,b)=>a+b,0);
@@ -1901,7 +1950,7 @@ function pullRefresh(){
   saveGame();render();
   if(!S.bpChoices)$('#view').scrollTop=y;
 }
-function showReveal(out,choice=false,before=null){
+function showReveal(out,choice=false){
   if(!out.length)return;
   const rank=o=>Math.max(0,RAR.findIndex(r=>r.c===o[2]));
   const score=o=>rank(o)*2+Number(/neu!/i.test(o[1]));
@@ -1923,7 +1972,7 @@ function showReveal(out,choice=false,before=null){
     d.dataset.element=guest?.el||'';
     d.dataset.rank=rank(o);
     d.style.setProperty('--accent',guest?ELEM[guest.el].c:o[2]);
-    const quote=guest&&(greetings[guest.m3]||heroTales[guest.m3]?.[1]);
+    const quote=guest&&(launchHeroes[o[4]]?.quote||greetings[guest.m3]||heroTales[guest.m3]?.[1]);
     const motes=Array.from({length:rare?16:8},(_,i)=>
       `<i style="--turn:${i*137}deg;--delay:${i%5*.08}s"></i>`).join('');
     const st=guest&&S.owned[o[4]],fr=guest&&S.hfr[o[4]]||0;
@@ -1939,6 +1988,7 @@ function showReveal(out,choice=false,before=null){
     next.focus({preventScroll:true});
   }
   function list(){
+    clearTimeout(timer);
     d.classList.add('allPrizes');
     const fresh=out.filter(o=>/neu!/i.test(o[1])).length;
     stage.innerHTML=`<h3>${choice?'Turmwahl frei!':out.length+' Funde'}</h3>
@@ -1953,9 +2003,10 @@ function showReveal(out,choice=false,before=null){
     next.onclick=finish;
   }
   function finish(){
+    if(!d.isConnected)return;
+    clearTimeout(timer);
     d.remove();
-    const next=()=>{if(S.bpChoices&&choice)bpChoose();};
-    if(!before||!showRewards(before,'Deine Ziehung',{emblem:'star-glow',onClose:next}))next();
+    if(S.bpChoices&&choice)bpChoose();
   }
   function highlight(){
     clearTimeout(timer);
@@ -1982,7 +2033,7 @@ function openBagChest(kind){
   const left=S.bag[key];saveGame();
   showRewards(before,gold?'Gold-Truhe geöffnet':'Juwelen-Truhe geöffnet',{doneId:'chestDone',doneLabel:'Zum Beutel',sound:'chest',onClose:()=>MODALS.beutel(),actions:left?[{id:'nextChest',label:'Nächste öffnen ('+left+')',run:()=>openBagChest(kind)}]:[]});
 }
-function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind==='baue')return bpPull(kind==='baue',n);const out=[],before=rewardSnapshot();
+function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind==='baue')return bpPull(kind==='baue',n);const out=[];
   const cost={held:'ticketsH',begl:'ticketsB',fa:'faT'}[kind];
   if(kind==='waffe'){if(S.dia<150*n){toast('Nicht genug Diamanten.');return;}S.dia-=150*n;}
   else{if(S[cost]<n){toast('Nicht genug Tickets.');return;}S[cost]-=n;}
@@ -2001,7 +2052,7 @@ function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind=
     }}
   }
   if(kind==='fa'&&faLv()>lv0)toast('Ziehungslevel '+(faLv()+1)+'! Bessere Chancen auf Lila und Rot.');
-  pullRefresh();showReveal(out,false,before);
+  pullRefresh();showReveal(out);
 }
 function viewFa(v){
   v.innerHTML='<div id="skillList"></div>';
@@ -2297,7 +2348,7 @@ const MODALS={
    calendar();staTick();
    const om=offlineMin(),mx=offlineHours(),{gold,ham,tk}=patrolReward(om,S.patrolMinutes);
    const free=S.quickUsed===0;
-   const R=[['img/icons/curr_gold.webp',fmt(gold),'Gold'],['img/icons/item_skill_ticket.webp',tk,RewardModal.counted('Fähigkeiten-Tickets',tk)],[GameIcons.source('hammer'),ham,RewardModal.counted('Schmiedehammer',ham)]];
+   const R=[['img/icons/curr_gold.webp',fmt(gold),'Gold'],['img/icons/item_skill_ticket.webp',tk,RewardModal.counted('Fähigkeiten-Tickets',tk)],[GameIcons.source('hammer'),ham,RewardModal.counted('Schmiedehämmer',Number(ham))]];
    popup('Offline-Belohnung',`<div class="off-top"><div class="off-chest"><img src="img/icons/chest_gold.webp" alt=""><i></i></div><div class="off-time"><small>Dein Trupp hat gesammelt</small><b class="num">${Math.floor(om/60)} Std ${om%60} Min</b><div class="bar gold"><i style="width:${Math.min(100,om/(mx*60)*100)}%"></i></div><small>Speicher voll nach ${mx} Std${S.priv?'':' · 24 Std mit Privilegienpass'}</small></div></div>
     <div class="off-rw">${R.map(r=>`<div><img src="${r[0]}" alt=""><b class="num">+${r[1]}</b><small>${r[2]}</small></div>`).join('')}</div>
     <div class="off-btns"><button class="btn ${om?'gold':'off-empty'}" id="claim" ${om?'':'disabled'}>${om?'Abholen':'Nichts abzuholen'}</button><button class="btn blue" id="quick">Schnell-Patrouille<small>2 Std · ${free?'Heute gratis':'10 Ausdauer'}</small></button></div>`,b=>{
@@ -2375,7 +2426,7 @@ const MODALS={
      <h2 class="sec" style="margin-top:12px">Aufstellung</h2><div class="row" style="justify-content:center;gap:8px">${[S.main,...S.sup].map((k,i)=>k?`<canvas data-pa="${k}" width="${i?80:120}" height="${i?80:120}" style="width:${i?44:64}px;height:${i?44:64}px;border-radius:50%;box-shadow:0 0 0 3px #b07a2a"></canvas>`:'').join('')}</div>
      <div class="sm muted" style="text-align:center;margin-top:10px">Lokaler Spielstand</div>`,b=>{bookProfile(b);portrait(b.querySelector('#pfCv'),S.main,'#36449e');b.querySelectorAll('[data-pa]').forEach(c=>portrait(c,c.dataset.pa,'#29368c'));b.querySelectorAll('[data-pm]').forEach(x=>x.onclick=()=>MODALS[x.dataset.pm]());b.querySelector('#pfRen').onclick=()=>MODALS.rename();});},
   rename(){const cost=S.renames?200:0;modal('Umbenennen',`<div class="card stack" style="text-align:center"><span class="sm">${cost?'Jede weitere Namensänderung kostet <b>\ud83d\udc8e 200</b>.':'Die erste Namensänderung ist <b>gratis</b>. Danach kostet sie \ud83d\udc8e 200.'}</span><input id="rnIn" maxlength="14" value="${pName()}" style="font:800 18px var(--font-b);text-align:center;padding:10px;border-radius:12px;border:2px solid #c9a674;background:#fffaf0;color:#3e2610"><button class="btn gold" id="rnGo">${cost?'\ud83d\udc8e 200 · ':''}Name übernehmen</button></div>`,b=>{const i=b.querySelector('#rnIn');i.focus();i.select();b.querySelector('#rnGo').onclick=()=>{const v=i.value.trim().replace(/[<>&"']/g,'');if(v.length<3){toast('Mindestens 3 Zeichen');return;}if(v===pName()){modalBack();return;}if(cost&&S.dia<cost){toast('Nicht genug Diamanten');return;}if(cost)S.dia-=cost;S.name=v;S.renames++;saveGame();refreshTop();toast('Du heißt jetzt '+v);modalBack();};});},
-  epinfo(){modal('EP-Quellen',`<div class="stack">${[['\u26a1','Ausdauer (Story & Schnell-Patrouille)',epSta()+' EP pro Ausdauer'],['\ud83d\uddfa\ufe0f','Kapitel zum ersten Mal geschafft','100 EP × Kapitel'],['\ud83d\udccb','Tägliche Ziele','20 EP je Aufgabe'],['\ud83d\udc32','Weltboss-Versuch','30 EP'],['\ud83d\uddfc','Neue Turm-Etage','25 EP'],['\u26cf\ufe0f','Alle 10 m Minentiefe','50 EP'],['\ud83c\udfdf\ufe0f','Dungeon-Lauf','10 EP'],['\ud83d\udee1\ufe0f','Tagesboss','30 EP'],['\ud83d\udcd6','Wissensrolle','+2.000 EP']].map(x=>`<div class="card row"><span style="font-size:22px">${x[0]}</span><span class="grow">${x[1]}</span><b class="num sm">${x[2]}</b></div>`).join('')}</div>`);},
+  epinfo(){modal('EP-Quellen',`<div class="stack">${[['\u26a1','Ausdauer (Story & Schnell-Patrouille)',epSta()+' EP pro Ausdauer'],['\ud83d\uddfa\ufe0f','Welt zum ersten Mal geschafft','100 EP × Welt'],['\ud83d\udccb','Tägliche Ziele','20 EP je Aufgabe'],['\ud83d\udc32','Weltboss-Versuch','30 EP'],['\ud83d\uddfc','Neue Turm-Etage','25 EP'],['\u26cf\ufe0f','Alle 10 m Minentiefe','50 EP'],['\ud83c\udfdf\ufe0f','Dungeon-Lauf','10 EP'],['\ud83d\udee1\ufe0f','Tagesboss','30 EP'],['\ud83d\udcd6','Wissensrolle','+2.000 EP']].map(x=>`<div class="card row"><span style="font-size:22px">${x[0]}</span><span class="grow">${x[1]}</span><b class="num sm">${x[2]}</b></div>`).join('')}</div>`);},
   code(){modal('Geschenk-Code',`<p class="sm muted" style="margin-top:0">Gib deinen Geschenk-Code ein.</p><div class="row" style="gap:8px"><input id="cIn" aria-label="Code" placeholder="Code eingeben" style="flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid #3c4479;border-radius:12px;padding:10px;color:var(--ink);font:inherit;text-transform:uppercase"><button class="btn small gold" id="cGo">Einlösen</button></div><p class="sm muted">Zum Testen: BEAST2026 oder DSCHUNGEL</p>`,b=>{b.querySelector('#cGo').onclick=()=>{const c=b.querySelector('#cIn').value.trim().toUpperCase();const C={BEAST2026:[300,'300 Diamanten',()=>S.dia+=300],DSCHUNGEL:[0,'5 Helden-Tickets',()=>S.ticketsH+=5]};
      if(!C[c]){toast('Code ungültig oder abgelaufen.');return;}if(S.code.used[c]){toast('Diesen Code hast du schon eingelöst.');return;}const before=rewardSnapshot();S.code.used[c]=1;C[c][2]();closeModal();showRewards(before,'Geschenk-Code eingelöst');};});},
   konto(){modal('Spielstand',`<div class="card stack"><b>Nur in diesem Browser</b>
@@ -2429,8 +2480,8 @@ const MODALS={
   fund(seg,bind){
     const F=S.fund,steps=[[3,500],[5,800],[8,1200],[10,1600],[15,2500],[20,3500]],total=steps.reduce((a,x)=>a+x[1],0);
     const g=()=>{const reached=steps.filter(x=>S.ch>x[0]).length;
-      return `<section class="s3-scene s3-passes"><article class="s3-pass-card"><div class="s3-pass-banner blue"><div><span class="s3-kicker">Kapitel-Meilensteine</span><h2>Wachstumsfonds</h2><b>${numDE(total)} Diamanten insgesamt</b></div>${GameIcon('diamond-vault',78)}</div><div class="s3-pass-progress"><div class="s3-meter"><i style="width:${reached/steps.length*100}%"></i></div><div class="s3-fund-marks">${steps.map(x=>`<span class="${S.ch>x[0]?'reached':''}">${GameIcon(S.ch>x[0]?'success':'diamond',22)}<small>${x[0]}</small></span>`).join('')}</div><small>${reached}/${steps.length} Kapitel-Meilensteine erreicht</small></div><div class="s3-pass-action">${F.bought?'<span class="s3-active">Aktiv</span>':'<button class="btn gold" id="fBuy">9,99 €</button>'}</div></article>
-      <div class="s3-fund-list">${steps.map(([chapter,value])=>{const ok=S.ch>chapter,cl=F.claimed[chapter];return `<div class="s3-fund-step ${cl?'claimed':ok?'reached':''}">${GameIcon(cl?'success':'diamond',36)}<div><b>Kapitel ${chapter} geschafft</b><small>${numDE(value)} Diamanten</small></div><button class="btn small gold" data-fc="${chapter}" ${!F.bought||!ok||cl?'disabled':''}>${cl?'✓ Abgeholt':!ok?'Offen':!F.bought?'Pass nötig':'Abholen'}</button></div>`;}).join('')}</div><div class="s3-note">Testversion: Es wird kein Geld abgebucht.</div></section>`;};
+      return `<section class="s3-scene s3-passes"><article class="s3-pass-card"><div class="s3-pass-banner blue"><div><span class="s3-kicker">Welt-Meilensteine</span><h2>Wachstumsfonds</h2><b>${numDE(total)} Diamanten insgesamt</b></div>${GameIcon('diamond-vault',78)}</div><div class="s3-pass-progress"><div class="s3-meter"><i style="width:${reached/steps.length*100}%"></i></div><div class="s3-fund-marks">${steps.map(x=>`<span class="${S.ch>x[0]?'reached':''}">${GameIcon(S.ch>x[0]?'success':'diamond',22)}<small>${x[0]}</small></span>`).join('')}</div><small>${reached}/${steps.length} Welt-Meilensteine erreicht</small></div><div class="s3-pass-action">${F.bought?'<span class="s3-active">Aktiv</span>':'<button class="btn gold" id="fBuy">9,99 €</button>'}</div></article>
+      <div class="s3-fund-list">${steps.map(([chapter,value])=>{const ok=S.ch>chapter,cl=F.claimed[chapter];return `<div class="s3-fund-step ${cl?'claimed':ok?'reached':''}">${GameIcon(cl?'success':'diamond',36)}<div><b>Welt ${chapter} geschafft</b><small>${numDE(value)} Diamanten</small></div><button class="btn small gold" data-fc="${chapter}" ${!F.bought||!ok||cl?'disabled':''}>${cl?'✓ Abgeholt':!ok?'Offen':!F.bought?'Pass nötig':'Abholen'}</button></div>`;}).join('')}</div><div class="s3-note">Testversion: Es wird kein Geld abgebucht.</div></section>`;};
     modal('Pässe',seg+g(),function m(b){bind(b);const rr=()=>{saveGame();refreshTop();b.innerHTML=seg+g();m(b);};const fb=b.querySelector('#fBuy');if(fb)fb.onclick=()=>{if(!b.isConnected||F.bought)return;F.bought=true;rr();toast('Testpass freigeschaltet');};
       b.querySelectorAll('[data-fc]').forEach(x=>x.onclick=()=>{const step=steps.find(y=>y[0]===+x.dataset.fc);if(!b.isConnected||!step||!F.bought||S.ch<=step[0]||F.claimed[step[0]])return;const before=rewardSnapshot();F.claimed[step[0]]=1;S.dia+=step[1];rr();showRewards(before,'Wachstumsfonds');});
     });},
@@ -2500,7 +2551,7 @@ const MODALS={
 
     ${t('pay','\ud83d\udd28','Schmiede-Event: Donnerschmiede','Mythische Waffen, Reittiere, Flügel','Tag '+S.pev.day+'/6')}
 
-    ${t('startp','\ud83c\udf81','Startpakete',available('startp')?'3 Tage je eine Belohnung':'\ud83d\udd12 nach Kapitel 3',available('startp')?'3T':'–')}</div>`,b=>b.querySelectorAll('[data-ev]').forEach(x=>x.onclick=()=>{const k=x.dataset.ev;if(k==='pay')fromMenu('events',openPay);else MODALS[k]();}));},
+    ${t('startp','\ud83c\udf81','Startpakete',available('startp')?'3 Tage je eine Belohnung':'\ud83d\udd12 nach Welt 3',available('startp')?'3T':'–')}</div>`,b=>b.querySelectorAll('[data-ev]').forEach(x=>x.onclick=()=>{const k=x.dataset.ev;if(k==='pay')fromMenu('events',openPay);else MODALS[k]();}));},
   modi(){
     modal('Abenteuer','<div id="modiv"></div>');
     destinations($('#modiv'),'modi',[
@@ -2529,7 +2580,12 @@ const MODALS={
      b.querySelectorAll('[data-ds]').forEach(x=>x.onclick=()=>{const k=x.dataset.ds;if(!x.isConnected||D[k][1]<1||D[k][0]<1)return;const before=rewardSnapshot();D[k][1]--;dq(8);addPxp(10,true);give(k,D[k][0]);b.innerHTML=g();m(b);showRewards(before,'Dungeon-Beute');});});},
   turm(){const T=S.tower;
     window.BE3D?.previewWorld?.(T.floor%8,heroOf().m3);
-    const rew=f=>f%50===0?['crown','500 Diamanten + 10 Elementkerne + 2 Gold-Truhen']:f%10===0?['treasure-chest','200 Diamanten + 10 Elementkerne + Gold-Truhe']:f%5===0?['ability-scroll','5 Fähigkeiten-Tickets']:['gold-coins',numDE(1500*f)+' Gold'];
+    const baseReward=f=>f%50===0?['crown','500 Diamanten + 10 Elementkerne + 2 Gold-Truhen']:f%10===0?['treasure-chest','200 Diamanten + 10 Elementkerne + Gold-Truhe']:f%5===0?['ability-scroll','5 Fähigkeiten-Tickets']:['gold-coins',numDE(1500*f)+' Gold'];
+    const rew=f=>{
+      const r=baseReward(f),hero=Object.keys(towerGift).find(k=>towerGift[k]===f);
+      if(hero&&!S.owned[hero])r[1]+=' · '+HEROES[hero].n+' im Heldenraster';
+      return r;
+    };
     const g=()=>{const f=T.floor+1,need=Math.round(8000*Math.pow(1.12,T.floor)),w=(f-1)%8,big=f%5===0,k=big?4:1,kk=stats().kk;
       const path=Array.from({length:5},(_,i)=>f+4-i).map(n=>{const r=rew(n),boss=n%5===0,milestone=n%10===0,now=n===f;
         return `<article class="s3-platform ${now?'current':'future'} ${boss?'boss-floor':''} ${milestone?'treasure-floor':''}" ${now?'id="s3CurrentFloor"':''}><div class="s3-floor-pin">${GameIcon(milestone?'treasure-chest':boss?'boss':now?'swords':'tower',35)}</div>
@@ -2571,7 +2627,7 @@ const MODALS={
     modal('Weltkarte · Runde '+(round+1),`
       <div id="mapFocus" aria-live="polite"></div>
       <div class="wpath journey"><svg viewBox="0 0 100 992" preserveAspectRatio="none" aria-hidden="true">${route}</svg>${pins}</div>
-      <details class="mapGuide"><summary>Truhen und Kapitel</summary>
+      <details class="mapGuide"><summary>Truhen und Welt</summary>
         <p>In Level 5 und 10 wartet der Wächter. Nach acht Welten beginnt eine schwierigere Runde.</p>
         <p>Schaffe die halbe Strecke für die erste Truhe, erreiche die letzte Welle für die zweite und gewinne für die dritte. Jede Truhe gibt es einmal pro Level.</p>
         <div class="map">${Array.from({length:Math.max(15,S.ch+6)},(_,i)=>{
@@ -2595,8 +2651,8 @@ const MODALS={
   },
   weltboss(){const el=wbToday(),E=ELEM[el],W=S.wb;
 
-   const g=()=>`<div class="card stack" style="box-shadow:inset 0 0 0 3px ${E.c}"><div class="row"><span style="font-size:36px">\ud83d\udc32</span><div class="grow"><b class="disp" style="font-size:20px">${WB_NAMES[el]}</b><div class="sm muted">${E.g} Element ${E.n} · jeden Tag ein anderes Element</div></div></div>
-     <span class="sm">Je Kampf mindestens 40 Diamanten. Es zählt die höchste erreichte Stufe. 2 Minuten, so viel Schaden wie möglich. Der Boss ist unbesiegbar und nutzt seine eigenen Angriffe (siehe Gegner-Übersicht); mit der Zeit wird er stärker. Seine Helfer kommen in immer größeren Schüben und geben EP für neue Fähigkeiten.</span>
+   const g=()=>`<div class="card stack" style="box-shadow:inset 0 0 0 3px ${E.c}"><div class="row"><img class="worldGolem" width="82" height="82" src="img/e_golem.webp" alt=""><div class="grow"><b class="disp" style="font-size:20px">${WB_NAMES[el]}</b><div class="sm muted">${E.g} Element ${E.n} · jeden Tag ein anderes Element</div></div></div>
+     <span class="sm">Je Kampf mindestens 40 Diamanten. Es zählt die höchste erreichte Stufe. 2 Minuten, so viel Schaden wie möglich. Der Boss ist unbesiegbar und nutzt seine eigenen Angriffe. Mit der Zeit wird er stärker. Seine Helfer kommen in immer größeren Schüben und geben EP für neue Fähigkeiten.</span>
      <div class="row"><span class="grow sm muted">Versuche heute</span><b class="num">${W.tries} / 3</b></div><div class="row"><span class="grow sm muted">Dein Bestwert</span><b class="num">${fmt(W.best)}</b></div>
      <div class="row" style="gap:8px">${W.tries>0?'<button class="btn gold" id="go">Angreifen</button>':''}<button class="btn small blue" id="ad">${S.adFree?'+1 Versuch (werbefrei)':'\ud83d\udcfa Werbung: +1 Versuch'}</button></div></div>
     ${milestones(W.best)}`;
@@ -2606,7 +2662,7 @@ const MODALS={
      b.querySelector('#ad').onclick=()=>{if(S.adFree){W.tries++;b.innerHTML=g();m(b);return;}let n=3;b.innerHTML=`<div class="card" style="text-align:center"><b class="disp" style="font-size:20px">Werbung</b><p class="muted num" id="adc">Video läuft … ${n}</p></div>`;const iv=setInterval(()=>{n--;const a=document.getElementById('adc');if(a)a.textContent='Video läuft … '+n;if(n<=0){clearInterval(iv);W.tries++;toast('+1 Versuch');b.innerHTML=g();m(b);}},600);};
    });},
   begl(){ft('begl');openSub('Begleiter',w=>viewBegl(w));},
-  startp(){if(!available('startp')){toast('Startpakete gibt es nach Kapitel 3.');return;}const c=document.createElement('div');const p=[['0,99 €','Startpaket 1','Kleiner Begleiter (Glühwürmchen)','Diamanten + Hämmer','Helden-Tickets'],['4,99 €','Startpaket 2','Stufe-2-Held deines Elements: '+(S.starter==='schimpanse'?'Orang-Utan':S.starter==='luchs'?'Luchs':'Biber'),'Fragmente für den nächsten Stern','Epische Element-Waffe'],['9,99 €','Startpaket 3','Exklusives Kostüm mit Werten','Epische Rüstung + Schmiedesteine','Seltenes Fahrzeug']];
+  startp(){if(!available('startp')){toast('Startpakete gibt es nach Welt 3.');return;}const c=document.createElement('div');const p=[['0,99 €','Startpaket 1','Kleiner Begleiter (Glühwürmchen)','Diamanten + Hämmer','Helden-Tickets'],['4,99 €','Startpaket 2','Stufe-2-Held deines Elements: '+(S.starter==='schimpanse'?'Orang-Utan':S.starter==='luchs'?'Luchs':'Biber'),'Fragmente für den nächsten Stern','Epische Element-Waffe'],['9,99 €','Startpaket 3','Exklusives Kostüm mit Werten','Epische Rüstung + Schmiedesteine','Seltenes Fahrzeug']];
     c.innerHTML=`<p class="sm muted" style="margin:0 2px 8px">Nach dem Kauf gibt es 3 Tage lang je eine Belohnung.</p><div class="stack">${p.map((x,i)=>`<div class="card stack" style="box-shadow:inset 0 0 0 2px ${['#5ccf6c','#b47dff','#ff9d3a'][i]}"><div class="row"><b class="grow disp" style="font-size:18px">${x[1]}</b><button class="btn small gold" data-buy>${x[0]}</button></div>${[2,3,4].map(j=>`<div class="row sm"><span class="tag num">Tag ${j-1}</span><span class="grow">${x[j]}</span></div>`).join('')}</div>`).join('')}</div>`;
     c.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>toast('Käufe sind in dieser Testversion noch nicht verfügbar.'));modal('Startpakete',c.innerHTML,b=>b.querySelectorAll('[data-buy]').forEach(x=>x.onclick=()=>toast('Käufe sind in dieser Testversion noch nicht verfügbar.')));},
 
@@ -2754,7 +2810,7 @@ const MODALS={
     <div class="mshaft"><div class="mruler">${[0,1,2,3,4].map(r=>`<span>${fmt(M.depth+r)} m</span>`).join('')}</div><div class="mgrid">${M.grid.map((c,i)=>`<button class="mc r${i/5|0} ${c.open?'open':c.t==='stein'?'stone':'dirt'} ${canDig(i)&&!M.mode?'can':''} ${!c.open&&c.t==='stein'&&c.hp<2?'cracked':''} ${c.open&&i>=5&&M.grid[i-5].open?'':'mtop'}" data-i="${i}" aria-label="Feld">${c.open?'':IC[c.t]}</button>`).join('')}</div></div>
     <div class="items"><button class="item ${M.mode==='bomb'?'on':''}" data-it="bomb"><img src="img/icons/tool_bomb.webp" alt=""><span>Bombe ×${M.bombs}<br><span class="sm muted">räumt 3×3</span></span></button><button class="item ${M.mode==='drill'?'on':''}" data-it="drill"><img src="img/icons/tool_drill.webp" alt=""><span>Bohrer ×${M.drills}<br><span class="sm muted">5 Felder senkrecht</span></span></button></div>
     ${M.mode?'<div class="mine-mode" role="status">Tippe auf ein Feld, um das Item einzusetzen.</div>':''}
-    <div class="mine-balance num" role="status"><img src="img/icons/curr_depth_crystal.webp" alt=""> <span>Tiefenkristalle</span><b>${fmt(S.crystals)}</b></div>
+    <div class="mine-balance num" role="status"><img src="img/icons/curr_depth_crystal.webp" alt=""> <span>Tiefenkristalle</span><b>${crystalCount()}</b></div>
     <details class="card" id="mineUp"><summary>Spitzhacken & Lager verbessern</summary>${upgrades()}</details>
     <p class="sm muted">Grabe nach unten: nur Felder neben offenen sind erreichbar (gelber Rand). Erreichst du die unterste Reihe, rutscht alles eine Reihe hoch. Bomben und Bohrer sind im Beutel unter Material sichtbar; einsetzen kannst du sie in der Mine. Tiefenkristalle brauchst du für Totems und Minen-Upgrades.</p>`;
    modal('Mine',g(),function m(b){
@@ -3020,8 +3076,8 @@ function spawn(type){
   const w=B.wave;let hp=type==='b'?950:type==='e'?160*Math.pow(1.3,w-1):30*Math.pow(1.33,w-1);
   const dm=B.dm||1;hp*=dm;const ar=areaEl(),AE=AREA_EN[ar]||AREA_EN.blitz,BO=BOSSES[ar]||BOSSES.blitz,cb=type==='b'&&S.lvl===lvPer(S.ch);if(cb)hp*=1.5;
   B.enemies.push({x:rnd(110,250),y:-20,type,hp,max:hp,r:type==='b'?24:type==='e'?15:9,spd:type==='b'?17:type==='e'?22:26+w*2,dmg:(type==='b'?28:type==='e'?14:7)*Math.sqrt(dm),
-    col:type==='b'?'#5a2a6e':type==='e'?'#6a3fb0':'#3f7f3a',hi:type==='b'?'#d58cff':type==='e'?'#c7a3ff':'#9ee38a',leg:type==='b'?'#2a1233':'#253',ph:Math.random()*6,flash:0,atkT:0,gold:type==='b'?60:type==='e'?20:5,trait:type==='n'?AE[3]:null,mech:type==='b'?BO[1]:null,mT:3,bn:type==='b'?BO[0]+(cb?' · Kapitel-Boss':''):null,chapterBoss:cb});
-  const ne=B.enemies[B.enemies.length-1];if(type==='n'){ne.col=AE[1];ne.hi=AE[2];}if(type==='b'){toast('\ud83d\udc79 '+BO[0]+(cb?' (Kapitel-Boss)':'')+': '+BO[2]);}
+    col:type==='b'?'#5a2a6e':type==='e'?'#6a3fb0':'#3f7f3a',hi:type==='b'?'#d58cff':type==='e'?'#c7a3ff':'#9ee38a',leg:type==='b'?'#2a1233':'#253',ph:Math.random()*6,flash:0,atkT:0,gold:type==='b'?60:type==='e'?20:5,trait:type==='n'?AE[3]:null,mech:type==='b'?BO[1]:null,mT:3,bn:type==='b'?BO[0]+(cb?' · Welt-Boss':''):null,chapterBoss:cb});
+  const ne=B.enemies[B.enemies.length-1];if(type==='n'){ne.col=AE[1];ne.hi=AE[2];}if(type==='b'){toast('\ud83d\udc79 '+BO[0]+(cb?' (Welt-Boss)':'')+': '+BO[2]);}
 }
 function dmgEnemy(e,d,crit){if(e.hidden>0)return;if(e.shield>0)d*=.2;if(e.trait==='armor')d*=.7;if(e.isBoss)B.dmgTotal+=d;e.hp-=d;e.flash=.12;B.fl.push({x:e.x+rnd(-6,6),y:e.y-e.r-6,t:.8,s:crit?'\ud83d\udca5'+Math.round(d):Math.round(d),c:crit?'#ffe45c':'#fff',big:crit});
   if(B.hero)B.hero.ult=Math.min(100,B.hero.ult+2.2);
@@ -3084,7 +3140,7 @@ function showFaChoice(opts){opts=opts||faOptions();B.opts=opts;const used=S.rero
   const html=opts.map(u=>{if(u.startsWith('fa:')){const k=u.slice(3),fd=faOf(k),f=S.fa[k],lv=B.fs[k]||0;const tag=heroOf().sig===k?' · <span style="color:var(--gold)">Signatur</span>':fd[2]===heroOf().el?' · Element +15 %':'';return `<button class="up" data-u="${u}" style="box-shadow:inset 0 0 0 2px ${QUAL[f.q][1]}"><span class="g">${fd[3]}</span><span><b>${fd[1]} ${lv?'Stufe '+lv+' → '+(lv+1):'(neu)'}</b><small>${fd[5]} · ${fd[4]} · <span style="color:${QUAL[f.q][1]}">${QUAL[f.q][0]} ${'★'.repeat(f.st)}</span>${tag}</small></span></button>`;}
     const g=UPS0.find(x=>x[0]===u);return `<button class="up" data-u="${u}"><span class="g">${g[1]}</span><span><b>${g[2]}</b><small>${g[3]}</small></span></button>`;}).join('');
   $('#bOver').innerHTML=`<div class="over"><div class="ocard"><span class="tag" style="align-self:center">Level-up! · Fähigkeiten ${Object.keys(B.fs).length}/4</span><h3>Wähle eine Fähigkeit</h3><div class="ups">${html}</div>
-   <div class="rr"><button class="btn small blue" id="reroll" ${used>=3?'disabled':''}>\ud83d\udd04 Neu würfeln ${S.adFree?'':'\ud83d\udcfa'}</button><span class="sm muted num">${3-used}/3 in Kapitel ${S.ch}${S.adFree?' · ohne Werbung':''}</span></div></div></div>`;
+   <div class="rr"><button class="btn small blue" id="reroll" ${used>=3?'disabled':''}>\ud83d\udd04 Neu würfeln ${S.adFree?'':'\ud83d\udcfa'}</button><span class="sm muted num">${3-used}/3 in Welt ${S.ch}${S.adFree?' · ohne Werbung':''}</span></div></div></div>`;
   $('#bOver').querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>applyUp(x.dataset.u));
   $('#reroll').onclick=()=>{if((S.rerolls[S.ch]||0)>=3)return;S.rerolls[S.ch]=(S.rerolls[S.ch]||0)+1;
     if(S.adFree){showFaChoice(faOptions());return;}let n=3;$('#bOver').innerHTML=`<div class="over"><div class="ocard"><h3>Werbung</h3><p class="muted num" id="adc">Video läuft … ${n}</p><span class="sm muted">Mit der Werbefrei-Karte entfällt das</span></div></div>`;
@@ -3270,9 +3326,9 @@ const EV_PITY=80;
 const EV_SHOP=[['\ud83e\udd8d','Gorilla-Fragmente ×10',120,5],['\ud83e\udebd','Rückenschmuck „Gewitterschwingen“',600,1],['\ud83d\uddbc\ufe0f','Rahmen „Donnerkrone“',300,1],['\ud83d\udc8e','Juwel Topas Stufe 3',150,3],['\ud83c\udf9f\ufe0f','Fähigkeiten-Tickets ×5',80,10],['\ud83d\udd29','Schmiedesteine ×20',60,10]];
 const EV_POOL=[['\ud83c\udf9f\ufe0f','Helden-Ticket','#4aa8ff',.18,()=>S.ticketsH++],['\ud83d\udc1d','Begleiter-Ticket','#4aa8ff',.14,()=>S.ticketsB++],['\ud83d\udcdc','Fähigkeiten-Ticket ×2','#4aa8ff',.16,()=>S.faT+=2],['\ud83d\udc8e','50 Diamanten','#4aa8ff',.12,()=>S.dia+=50],['\ud83d\udd29','Schmiedesteine ×5','#5ccf6c',.14,()=>S.stones+=5],['\ud83e\udde9','Gorilla-Fragmente ×3','#b47dff',.12,()=>{}],['\ud83d\udca0','Juwel Rubin','#b47dff',.08,()=>S.gems.Rubin++],['\ud83c\udf29\ufe0f','Sturmmünzen ×20','#ff9d3a',.06,()=>S.ev.coins+=20]];
 function pickWahl(n){modal('\ud83d\udc51 Wahlheld',`<p class="sm muted" style="margin-top:0">160 Züge in diesem Event: such dir einen mythischen Helden aus allen bisherigen Heldenevents aus.</p><div class="heroes">${HERO_MYTH.map(k=>`<button class="hcard" data-w="${k}" style="--rc:#ff5a5a"><canvas width="128" height="128"></canvas><span>${HEROES[k].n}</span><span class="stars">${ELEM[HEROES[k].el].g} ${S.owned[k]?'+40 \ud83e\udde9':'neu'}</span></button>`).join('')}</div>`,b=>{b.querySelectorAll('[data-w]').forEach(x=>{portrait(x.querySelector('canvas'),x.dataset.w);x.onclick=()=>{const k=x.dataset.w;heroGive(k,40);closeModal();toast('Wahlheld: '+HEROES[k].n+'!');feedDrop('hat sich im Heldenevent den mythischen '+HEROES[k].n+' als Wahlheld geholt! Geschenk für den Server');if(n>1)pickWahl(n-1);else renderEvent();};});});}
-const PE_PITY=100,PE_MS=[[10,'\ud83d\udc8e','200 Diamanten'],[20,'\ud83d\udd29','Schmiedesteine ×30'],[40,'\u2728','Essenz ×60'],[60,'\ud83d\udca0','Juwelen-Truhe'],[80,'\ud83d\uddbc\ufe0f','Rahmen „Schmiedemeister“']];
+const PE_PITY=100,PE_MS=[[10,'\ud83d\udc8e','200 Diamanten'],[20,'\ud83d\udd29','Schmiedesteine ×30'],[40,GameIcon('essence',36),'Essenz ×60'],[60,'\ud83d\udca0','Juwelen-Truhe'],[80,'\ud83d\uddbc\ufe0f','Rahmen „Schmiedemeister“']];
 const PE_SHOP=[ [GameIcon('thunder-hammer'),'Donnerhammer-Splitter ×10',150,5],['\ud83c\udf20','Mythischer Begleiter „Sternenfunke“',900,1],['\ud83d\udc09','Reittier-Essenz ×30',120,3],['\ud83e\udebd','Epische Flügel „Funkenschwingen“',500,1],['\ud83d\uddbc\ufe0f','Rahmen „Funkenschmied“',300,1],['\ud83d\udca0','Juwel Topas Stufe 3',150,3],['\ud83d\udd29','Schmiedesteine ×20',60,10]];
-const PE_POOL=[['\ud83d\udd29','Schmiedesteine ×5','#5ccf6c',.24,()=>S.stones+=5],['\u2728','Essenz ×10','#4aa8ff',.18,()=>S.essenz+=10],['\ud83d\udc8e','50 Diamanten','#4aa8ff',.14,()=>S.dia+=50],['\ud83d\udcdc','Fähigkeiten-Ticket ×2','#4aa8ff',.14,()=>S.faT+=2], [GameIcon('thunder-hammer'),'Donnerhammer-Splitter ×2','#b47dff',.14,()=>S.pev.hammerShards=(S.pev.hammerShards||0)+2],['\ud83d\udca0','Juwel Rubin','#b47dff',.08,()=>S.gems.Rubin++],['\u2734\ufe0f','Funken ×20','#ff9d3a',.08,()=>S.pev.coins+=20]];
+const PE_POOL=[['\ud83d\udd29','Schmiedesteine ×5','#5ccf6c',.24,()=>S.stones+=5],[GameIcon('essence'),'Essenz ×10','#4aa8ff',.18,()=>S.essenz+=10],['\ud83d\udc8e','50 Diamanten','#4aa8ff',.14,()=>S.dia+=50],['\ud83d\udcdc','Fähigkeiten-Ticket ×2','#4aa8ff',.14,()=>S.faT+=2], [GameIcon('thunder-hammer'),'Donnerhammer-Splitter ×2','#b47dff',.14,()=>S.pev.hammerShards=(S.pev.hammerShards||0)+2],['\ud83d\udca0','Juwel Rubin','#b47dff',.08,()=>S.gems.Rubin++],['\u2734\ufe0f','Funken ×20','#ff9d3a',.08,()=>S.pev.coins+=20]];
 // Den aufrufenden Dialog beim Zurückgehen wiederherstellen, auch nach einem Reiterwechsel.
 function showMenuScreen(id){
   leaveToastScope();
@@ -3608,7 +3664,7 @@ function villageChange(change){
 function villageLight(hour){
   return hour<6||hour>=20?'night':hour<9?'dawn':hour>=17?'dusk':'day';
 }
-// Der Heimweg folgt dem Kapitelstand, auch auf älteren Profilen.
+// Der Heimweg folgt dem Weltstand, auch auf älteren Profilen.
 const homeTalk=[
   ['Pip','Ich klopfe dreimal. Klopfst du zurück?','Nur zweimal. Den dritten Schlag machen wir zusammen.'],
   ['Pip','Warum liegt die Trommel vor meiner Tür?','Damit wir dich auch hören, wenn es donnert.'],
@@ -3837,7 +3893,7 @@ function endBattle(win,quit){
   const chestRow=`<div class="row" style="justify-content:center;gap:10px;font-size:30px">${[0,1,2].map(i=>`<span style="${i<got?'':'filter:grayscale(1);opacity:.35'}" title="${CHR[i][1]}">\ud83c\udf81</span>`).join('')}</div><span class="sm muted">${newC?'+'+newC+' neue Truhe'+(newC>1?'n':'')+': '+CHR.slice(prev,got).map(c=>c[0]+' '+c[1]).join(' · '):got?'Diese Truhen hast du schon':'Erreiche Welle 3 für die erste Truhe'}</span>`;
   if(win)ft('win');let chUp=0;if(!win)S.spirit[key]=(S.spirit[key]||0)+1;
   if(win){delete S.spirit[key];const g=1800+S.lvl*150;S.gold+=g;S.faT+=2;S.lvl++;if(S.lvl>lvPer(S.ch)){S.lvl=1;S.ch++;chUp=1;addPxp(100*(S.ch-1),true);}dq(0);
-    html=`<div class="over"><div class="ocard"><h3 style="color:var(--gold)">Sieg!</h3><span class="sm muted">Boss besiegt · Level geschafft</span>${chestRow}<div class="card stack" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+2</b></div><div class="row"><span class="grow">Spieler-EP beim Start</span><b class="num">+${5*epSta()}</b></div>${chUp?`<div class="row"><span class="grow">Kapitel geschafft: Bonus-EP</span><b class="num">+${100*(S.ch-1)}</b></div>`:''}<div class="row"><span class="grow">Patrouille-Rate</span><b class="num" style="color:var(--leaf)">▲ höher</b></div></div><button class="btn gold" id="ovOk">Weiter</button></div></div>`;}
+    html=`<div class="over"><div class="ocard"><h3 style="color:var(--gold)">Sieg!</h3><span class="sm muted">Boss besiegt · Level geschafft</span>${chestRow}<div class="card stack" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+2</b></div><div class="row"><span class="grow">Spieler-EP beim Start</span><b class="num">+${5*epSta()}</b></div>${chUp?`<div class="row"><span class="grow">Welt geschafft: Bonus-EP</span><b class="num">+${100*(S.ch-1)}</b></div>`:''}<div class="row"><span class="grow">Patrouille-Rate</span><b class="num" style="color:var(--leaf)">▲ höher</b></div></div><button class="btn gold" id="ovOk">Weiter</button></div></div>`;}
   else html=`<div class="over"><div class="ocard"><h3 style="color:var(--danger)">Lager gefallen</h3><span class="sm muted">Welle ${wv} erreicht · die 5 Ausdauer haben trotzdem ${5*epSta()} Spieler-EP gebracht.</span><span class="sm" style="color:var(--gold)">\ud83d\udd25 Kampfgeist: beim nächsten Versuch +${Math.round(spiritOf()*100)} % ATK und HP (max. +30 %)</span>${chestRow}<span class="sm muted">Was kann ich verbessern?</span><div class="card stack sm" style="text-align:left"><span>• Rüstung aufwerten und Juwelen einsetzen</span><span>• Baue früher eine Goldmine und 2 Türme an den Weg</span><span>• Ein Unterstützer-Held bringt +10 % Werte</span></div><button class="btn" id="ovOk">Zurück</button></div></div>`;
   $('#bOver').innerHTML=html;$('#ovOk').onclick=()=>{cancelAnimationFrame(raf);B=null;$('#battle').classList.add('hidden');$('#bOver').innerHTML='';render();if(newC||win)showRewards(beforeBattle,'Level '+key+' · Beute');};
 }

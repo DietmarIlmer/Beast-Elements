@@ -193,7 +193,7 @@ I('log','Holz','\ud83e\udeb5',log());
 I('monkey','Affe','\ud83d\udc12',animal('monkey','brown','paper'));
 I('fragment','Fragment','\ud83e\udde9',puzzle());
 I('star-glow','Sternenglanz','\ud83c\udf1f',star()+gleam(53,12,7,'white')+gleam(6,43,6,'white'));
-I('star','Stern','\u2b50',star());
+I('star','Stern','\u2b50 \u2605',star());
 I('infinity','Unbegrenzt','\u267e',P('M5 32Q5 13 22 17 35 19 43 39 51 51 58 34 61 23 48 21 36 21 23 43 4 57 5 32Z','none','#52331f',11)+L('M5 32Q5 13 22 17 35 19 43 39 51 51 58 34 61 23 48 21 36 21 23 43 4 57 5 32Z','url(#gold)',7,1));
 I('crystal','Tiefenkristall','\ud83d\udd2e',crystal());
 I('fox','Fuchs','\ud83e\udd8a',animal('fox','fire','white'));
@@ -402,6 +402,7 @@ const artwork = {
   "bulb": "ui_tip",
   "dice": "ui_dice",
   "fast-forward": "ui_speed",
+  "boot": "ui_speed",
   "camp": "ui_camp_hp",
   "cosmetic-aura": "cosmetic_element_aura",
   "cosmetic-gold": "cosmetic_gold_glow",
