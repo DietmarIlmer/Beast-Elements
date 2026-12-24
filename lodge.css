@@ -21,7 +21,7 @@
  border-radius:12px;min-height:42px;box-shadow:inset 0 1px 2px #ffffff18;text-shadow:0 1px 2px #000
 }
 #meta #phone :is(.weaponElements,.poolSwitch) button[aria-pressed=true]{border:2px solid #ffdb70!important;box-shadow:inset 0 0 12px #f4bb283d,0 0 6px #ffd95750}
-#meta .labGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#meta .labGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
 #meta .labGrid article{display:grid;justify-items:center;gap:3px;text-align:center;padding:9px 3px;background:radial-gradient(ellipse at top,#285549,#102823);border:1px solid #b78e53;border-radius:14px;color:#fff4db}
 #meta .labGrid span,#meta .labGrid small{font:700 12px/1.35 var(--font-b);color:#d2ece3}
 #meta .labGrid .btn{width:85%;margin-top:4px}
@@ -51,4 +51,38 @@
  #meta #phone .bn .bn-info small{color:#fff6ce!important}
  #meta #phone .labGrid span strong{color:#ffdc81!important}
  #meta #phone .expedition span strong{color:#2a1805!important}
+}
+
+/* GDD 3, 6, 9 · Lesbarkeit und stabile Portraitseitenverhältnisse */
+@layer emerald {
+ #meta #phone .s3-inventory .chestBag .bag-it.chest,
+ #meta #phone .chestBag .s3-item-detail{
+  background:#17322c!important;color:#f7f2e4!important;opacity:1!important;filter:none!important
+ }
+ #meta #phone .chestBag .bag-it.chest{border:1px solid #aa874e!important;box-shadow:inset 0 2px 2px #ffffff12,0 3px 6px #0005!important}
+ #meta #phone .chestBag .s3-item-detail :is(b,small){color:#f7f2e4!important;text-shadow:none!important}
+ #meta #phone:has(#scrim[data-motion],#eventScr:not(.hidden)) #topAva{visibility:hidden!important}
+ #meta #phone :is(#eventScr,.sheet)>.menuBar{background:#102e28!important}
+ #meta #phone .bn-fa .zl-bar{margin-inline-start:6px;min-width:60px}
+ #meta #phone #heroes{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #meta #phone #heroes .hcard{height:auto;opacity:1!important;padding:8px!important;gap:5px!important;text-align:center;line-height:1.25;color:#f7f2e4!important}
+ #meta #phone #heroes .hcard.off canvas{opacity:.7;filter:saturate(.6)}
+ #meta #phone .hcard :is(q,small),#meta #phone .launchIntro p{font:700 12px/1.3 var(--font-b);color:#cde4da!important;quotes:"„" "“"}
+ #meta #phone #heroes .hcard small,#meta #phone #heroes .hcard q{font-size:12px!important;line-height:1.28!important}
+ #meta #phone .hst i img.game-icon{width:1em!important;height:1em!important}
+ #meta #phone .hst i.off img{filter:grayscale(1) brightness(.46)!important}
+ #meta #phone .hst i[style*="#c06bff"] img{filter:hue-rotate(235deg)!important}
+ #meta #phone .hst i[style*="#ff4d4d"] img{filter:hue-rotate(-48deg)!important}
+ #meta #phone .hcard strong,#meta #phone .launchIntro{color:#ffda80!important;text-align:center}
+ #meta #phone .launchIntro p{margin:5px}
+ #meta #phone .bondCard img,#meta #phone .up canvas,#meta #phone .squad canvas,
+ #meta #phone .cslot canvas,#meta #phone .resultBuddy img,#meta #phone #cdCv,
+ #meta #phone .worldGolem,#app #sups3 img{
+  flex:none!important;aspect-ratio:1;object-fit:contain!important;height:auto!important;max-width:100%
+ }
+ #meta #phone .bondCard img{width:46px}
+ #meta #phone .bondCard span{min-width:0}
+ #meta #phone #cdCv{width:auto!important;height:92%!important}
+ #meta #phone .worldGolem{width:82px}
+ #meta #phone .off-rw small{font-size:clamp(9px,2.52vw,11px)!important;white-space:nowrap}
 }

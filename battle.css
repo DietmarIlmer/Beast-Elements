@@ -44,3 +44,21 @@
 #app:has(#lvup[style*="flex"]) :is(#toast,.skills,#bossLife){visibility:hidden}
 #app #toast{background:linear-gradient(#1b493d,#0c211f)!important;color:#ffedc5!important;border:1px solid #deb862;box-shadow:0 4px 12px #07191555!important}
 #app .blueprint .game-icon{vertical-align:middle}
+
+/* GDD 4/5: feste Bildschirmgröße unabhängig von Modell und Perspektive */
+#app .markBadge{position:absolute;top:0;left:0;z-index:2;pointer-events:none;width:18px;height:18px;border-radius:50%;background:conic-gradient(#ffe69b var(--left),#0b2728aa 0);box-shadow:0 1px 3px #000b}
+#app .markBadge img{position:absolute;inset:1.5px;width:15px;height:15px;border-radius:50%;background:#102834;object-fit:contain}
+#app #lvOwn{margin-bottom:20px}
+#app #lvC .chainBadge{font-size:11px;line-height:1.25;box-shadow:0 0 11px #47ffce88!important;padding:5px 3px}
+#app:has(#lvup[style*="flex"]) :is(#kills,#titanTrack,.markBadge){visibility:hidden}
+#app #titanTrack{position:absolute;top:calc(124px + env(safe-area-inset-top));left:18%;width:64%;border-radius:11px;background:#081e21ee;padding:6px 9px;color:#ffe099;pointer-events:none;text-align:center;z-index:3}
+#app #titanTrack div{height:6px;border-radius:6px;background:linear-gradient(to right,#ffe48b var(--fill),#42635c 0);position:relative}
+#app #titanTrack i{position:absolute;height:10px;width:2px;top:-2px;background:#ffedc3}
+#app #titanTrack small{display:flex;justify-content:space-between;font:800 12px/1.3 Nunito,sans-serif;margin-top:3px}
+#app #titanTrack .earned{color:#81ffcd}
+#app #lvC .stars img.game-icon{height:14px!important;width:14px!important}
+#app #lvC .stars>img{filter:grayscale(1) brightness(.65)}
+#app #lvC .stars>i img{filter:drop-shadow(0 0 3px #ffd65a)}
+#app #titanTrack small{position:relative;height:16px}
+#app #titanTrack small b{position:absolute;transform:translateX(-50%)}
+#app #titanTrack small b:last-child{transform:translateX(-100%)}
