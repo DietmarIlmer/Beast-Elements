@@ -4054,6 +4054,16 @@ function currentSave(){
   }
   return false;
 }
+function warnSave(text){
+  if(!saveWarning){
+    saveWarning=document.createElement('div');
+    saveWarning.id='saveWarning';
+    saveWarning.setAttribute('role','alert');
+    // Außerhalb des Menüs: sichtbar im 3D-Kampf und ohne Layoutsprung.
+    document.body.appendChild(saveWarning);
+  }
+  saveWarning.textContent=text;
+}
 function saveGame(){
   if(!S.starterReady||saveBlocked)return;
   try{
@@ -4064,15 +4074,7 @@ function saveGame(){
     knownSave=data;
     if(saveWarning){saveWarning.remove();saveWarning=null;}
   }catch(e){
-    // Eine kurze Meldung kann hinter einem Dialog oder im Kampf unbemerkt bleiben.
-    if(!saveWarning){
-      saveWarning=document.createElement('div');
-      saveWarning.id='saveWarning';
-      saveWarning.setAttribute('role','alert');
-      saveWarning.textContent='Nicht gespeichert · Browserspeicher prüfen';
-      $('#phone').prepend(saveWarning);
-      toast('Speichern fehlgeschlagen. Prüfe deinen Browserspeicher.');
-    }
+    warnSave('Nicht gespeichert · Browserspeicher prüfen');
   }
 }
 function checkSave(){
@@ -4108,7 +4110,7 @@ function loadGame(){try{knownSave=localStorage.getItem(SAVE_KEY);if(!knownSave)r
     // alte Fähigkeiten-Schlüssel übernehmen
     const MAPK={welle:'flut',schild:'nova',puls:'stoss'};Object.keys(S.fa).forEach(k=>{if(MAPK[k]){S.fa[MAPK[k]]=S.fa[k];delete S.fa[k];}if(!faOf(k)&&!MAPK[k])delete S.fa[k];});return true;}catch(e){
     saveBlocked=true;
-    setTimeout(()=>toast('Spielstand nicht lesbar. Speichern zum Schutz deaktiviert.'),500);
+    warnSave('Spielstand nicht lesbar · Speichern zum Schutz deaktiviert');
     return false;
   }}
 setInterval(saveGame,4000);addEventListener('pagehide',saveGame);addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});

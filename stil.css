@@ -13,8 +13,12 @@ html,body{margin:0;height:100%;background:#0a0e28;color:var(--ink);font-family:N
   color:#fff3d4;text-align:center;box-shadow:0 0 0 4px #362115,0 12px 30px #130a1477
 }
 #saveWarning{
-  flex:none;position:relative;z-index:2;padding:5px 8px;text-align:center;
-  font-size:13px;font-weight:900;color:#fff4d8;background:#842d20;border-bottom:2px solid #ffc96a
+  position:fixed;z-index:9999;left:50%;transform:translateX(-50%);
+  bottom:calc(76px + env(safe-area-inset-bottom, 0px));
+  box-sizing:border-box;width:min(calc(100% - 24px),480px);
+  padding:8px 12px;text-align:center;pointer-events:none;
+  font-size:13px;font-weight:900;line-height:1.35;color:#fff4d8;background:#842d20;
+  border:1px solid #ffc96a;border-radius:12px;box-shadow:0 3px 12px #0009
 }
 #saveConflict::backdrop{background:#090c21bd}
 #saveConflict img{width:62px;height:62px;object-fit:contain}
