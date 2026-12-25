@@ -3377,8 +3377,10 @@ function enemiesUpdate(dt,T){if(WB&&state==='play')wbTick(dt);
     if(m.t<=0){markHit(m,hp);releaseMesh(m.o);releaseMesh(m.r);marks.splice(i,1);}}
   telesUpdate(dt,hp);updateDodgeHint(hp);hazardsUpdate(dt,hp);
   eshotsUpdate(dt);
+  // Ein Gegner, der mit seinem letzten Durchbruch das Lager zerstört,
+  // darf weder die nächste Bauphase noch einen Sieg auslösen (GDD 5).
+  if(base.hp<=0&&state==='play'&&!lab){lose();return;}
   if(!lab&&!WB&&!spawnQ.length&&!enemies.length&&state==='play'&&phase==='kampf'){if(wave<WAVES.length){startBau();}else win();}
-  if(base.hp<=0&&state==='play'&&!lab)lose();
 }
 // Blitzkugel: weißer Kern, gelber Schein, Funkenschweif, kleiner Bogen
 function fireBolt(from,t){const el=heroEl(),g=new THREE.Group();const core=spr(el==='blitz',TEX[KIT[el].tex]);core.material.color.set(0xffffff);core.scale.setScalar(.42);const halo=spr(true);halo.material.color.set(ELC[heroEl()]);halo.scale.setScalar(1.25);halo.material.opacity=.85;core.material.opacity=1;core.position.set(0,0,0);halo.position.set(0,0,0);g.add(halo,core);g.position.copy(from);scene.add(g);

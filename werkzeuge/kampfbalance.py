@@ -1,0 +1,225 @@
+"""Kampfstichprobe GDD 5/7/9, keine manipulierten Treffer oder Siege.
+
+Die Profile entstehen wie in gratisfortschritt.py. Nur dort sind Siege
+vorgegeben. Danach kommen sie in neue Browser-Kontexte und spielen echte
+Story-Kämpfe mit den eingebauten Auto-Funktionen. Die Kampfzeit ist die
+Simulationszeit bei 30 Schritten/s und ohne menschliche Kartenwahlzeit.
+Der isolierte Durchbruchstest setzt genau einen Grenzzustand des Lagers.
+"""
+import json
+from pathlib import Path
+from gratisfortschritt import SETUP
+from schnelltest import browser, server, sync_playwright
+
+
+PROBE = """
+let balanceRng=12345,balanceTime=0;
+window.balanceProbe={
+  tick(seconds){
+    const original=Math.random;
+    Math.random=()=>{balanceRng=(Math.imul(balanceRng,1664525)+1013904223)>>>0;return balanceRng/4294967296};
+    try{
+      for(let i=0;i<seconds*30;i++){
+        if(state==='win'||state==='lose'||state==='menu')break;
+        if(state==='choose'){
+          const buttons=Array.from(document.querySelectorAll('#lvC .lc'));
+          if(!buttons.length)throw Error('Keine Karte angeboten');
+          const partner=buttons.find(b=>b.querySelector('.chainBadge'));
+          if(picks<2&&partner)partner.click();
+          else buttons[autoScore(activeOffer)].click();
+          continue;
+        }
+        if(state==='play'){
+          if(phase==='bau'){
+            if(!autoBau)document.querySelector('#autoBtn').click();
+            document.querySelector('#fightB').click();
+          }
+          if(phase==='kampf'&&!autoF)document.querySelector('#autoF').click();
+        }
+        step(1/30);balanceTime+=1/30;
+      }
+    }finally{Math.random=original}
+    return this.report();
+  },
+  report(){
+    return {state,phase,wave,waves:WAVES.length,kills,chains,base:Math.max(0,base.hp)/base.max,
+      seconds:Math.round(balanceTime),owned:{...own},enemies:enemies.filter(e=>e.hp>0).length,
+      queue:spawnQ.length,heroHP:hero.hp/hero.max};
+  },
+  fatalLeak(last){
+    if(phase!=='bau'||state!=='play')throw Error('Kein Story-Start');
+    // Ein regulärer letzter Flieger erreicht das Lager bei genau 6 HP.
+    // Es gibt keinen Schadensmultiplikator und keinen künstlichen Aufruf
+    // der Ergebnisfunktionen. Dieser Grenzfall betrifft auch normale Läufer.
+    startKampf();
+    wave=last?WAVES.length:1;
+    spawnQ.length=0;
+    const e=makeBug('flieger');
+    e.g.position.set(0,1.4,Z_BASE-.001);
+    base.hp=6;
+    step(1/30);
+    return this.report();
+  }
+};
+"""
+
+
+def page(b, errors):
+    p=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,
+                 timezone_id='Europe/Vienna',reduced_motion='reduce')
+    p.on('pageerror',lambda e: errors.append(str(e)))
+    p.on('console',lambda m: errors.append(m.text) if m.type=='error' else None)
+    p.on('response',lambda r: errors.append((r.status,r.url)) if r.status>=400 else None)
+    return p
+
+
+def ready(p, url):
+    p.goto(url,wait_until='domcontentloaded')
+    p.wait_for_function('window.BEMETA&&window.BE3D?.ready',timeout=120000)
+
+
+def profiles(b, url):
+    snapshots=[]
+    # Frühe GDD-KK aus der einfachen Route und spätere aus dem erweiterten
+    # Vergleich. Neu erzeugen, damit die Profile mit der Ressourcenkurve
+    # des gerade getesteten Commits übereinstimmen.
+    for seed,days in [(None,[1,7,90]),(20261225,[30,56,90])]:
+        errors=[]
+        p=page(b,errors)
+        try:
+            p.add_init_script("window.now=Date.UTC(2026,0,1,5);Date.now=()=>window.now;window.routeSeed="+
+                              ('null' if seed is None else str(seed)))
+            ready(p,url)
+            p.evaluate("""()=>{
+              const q=s=>document.querySelector(s);
+              q('#picks .pick').click();q('#pickGo').click();q('#tSkip')?.click();q('#scrim')?.click();
+            }""")
+            p.evaluate(SETUP)
+            for day in range(1,max(days)+1):
+                p.evaluate('d=>dayRun(d)',day)
+                if day in days:
+                    save=p.evaluate("JSON.parse(localStorage.be_meta_v1)")
+                    snapshots.append((day,seed,save))
+        finally:
+            p.context.close()
+        assert not errors,errors
+    return snapshots
+
+
+def open_profile(b,url,save,errors):
+    p=page(b,errors)
+    source=(Path(__file__).resolve().parents[1]/'js/kampf3d.js').read_text()
+    p.route('**/js/kampf3d.js*',lambda route:route.fulfill(body=source+'\n'+PROBE,
+                        content_type='application/javascript'))
+    p.add_init_script("window.__hold=window.__noAnim=true;"
+                      "Date.now=()=>"+str(save['lastSeen'])+";"
+                      "localStorage.setItem('be_meta_v1',"+json.dumps(json.dumps(save))+");")
+    ready(p,url)
+    p.evaluate("""()=>{
+      RewardModal.cancel();document.querySelector('#scrim')?.click();
+      BEMETA.S.tab='home';BEMETA.render();
+    }""")
+    return p
+
+
+def start(p):
+    p.locator('#enter').tap()
+    p.wait_for_function("BE3D.playing&&__g.ready&&__g.phase==='bau'",timeout=120000)
+
+
+def finished(p):
+    p.wait_for_function("!BE3D.playing&&__g.st==='menu'",timeout=20000)
+    assert p.evaluate("!document.body.matches('.wb,.story')&&!document.querySelector('#winFx')")
+
+
+def battle(p,day,seed):
+    before=p.evaluate("""()=>{
+      const s=BEMETA.S;return {ch:s.ch,lvl:s.lvl,sta:s.sta,kills:s.storyKills,kk:BEMETA.stats().kk,
+        recommended:BEMETA.reqKK(s.ch,s.lvl),complete:s.storyComplete,gold:s.gold}
+    }""")
+    start(p)
+    for _ in range(24):
+        result=p.evaluate('balanceProbe.tick(15)')
+        if result['state'] in ('win','lose'):
+            break
+    outcome=result['state']
+    if outcome not in ('win','lose'):
+        # Ein nicht beendeter Versuch ist ein Messbefund, kein Erfolg.
+        outcome='Zeitlimit'
+        p.locator('#quitBtn').tap()
+    finished(p)
+    after=p.evaluate("""()=>{
+      const s=BEMETA.S,a=JSON.parse(localStorage.be_meta_v1);
+      return {ch:s.ch,lvl:s.lvl,sta:s.sta,kills:s.storyKills,complete:s.storyComplete,gold:s.gold,
+        saved:['ch','lvl','sta','gold','storyKills','storyComplete'].every(k=>s[k]===a[k]),
+        results:document.querySelectorAll('#resOver').length}
+    }""")
+    assert after['saved'] and after['sta']==before['sta']-5
+    assert after['results']==(0 if outcome=='Zeitlimit' else 1)
+    if outcome=='win':
+        assert result['base']>0 and result['wave']==result['waves'] and not result['enemies'] and not result['queue']
+        assert after['kills']==before['kills']+result['kills']
+        if before['ch']==6 and before['lvl']==10:
+            assert after['complete'] and after['ch']==6 and after['lvl']==10
+        else:
+            assert (after['ch'],after['lvl'])==(
+                (before['ch']+1,1) if before['lvl']==10 else (before['ch'],before['lvl']+1))
+        assert after['gold']>=before['gold']+1800+150*before['lvl']
+    else:
+        assert (after['ch'],after['lvl'])==(before['ch'],before['lvl'])
+        if outcome=='lose':
+            assert result['base']==0
+    print('Kampf',day,'Route',('Basis' if seed is None else 'Vergleich'),before,'Ergebnis',outcome,result)
+    # Diese Kombinationen haben in den Stichproben gewonnen.
+    # Bei einer Regression darf der Test nicht stillschweigend grün bleiben.
+    if (seed is None and day in (1,7)) or (seed is not None and day in (30,56,90)):
+        assert outcome=='win' and result['chains']>0,(day,seed,result)
+
+
+def leaks(p):
+    for last in [False,True]:
+        start(p)
+        before=p.evaluate("[BEMETA.S.ch,BEMETA.S.lvl]")
+        res=p.evaluate('last=>balanceProbe.fatalLeak(last)',last)
+        assert res['state']=='lose' and res['phase']=='kampf' and res['base']==0,res
+        finished(p)
+        assert p.evaluate("""prev=>{
+          const s=BEMETA.S,a=JSON.parse(localStorage.be_meta_v1);
+          return s.ch===prev[0]&&s.lvl===prev[1]&&a.ch===s.ch&&a.lvl===s.lvl&&
+            !document.querySelector('#resOver .storyPrize');
+        }""",before)
+        print('Tödlicher letzter Durchbruch',('Finalwelle' if last else 'Zwischenwelle'),'Niederlage, kein Fortschritt')
+        p.evaluate("RewardModal.cancel();document.querySelector('#ovOk')?.click();document.querySelector('#scrim')?.click();BEMETA.render()")
+
+
+def check(b,url):
+    snapshots=profiles(b,url)
+    errors=[]
+    p=open_profile(b,url,snapshots[0][2],errors)
+    try:
+        leaks(p)
+    finally:
+        p.context.close()
+    assert not errors,errors
+    for day,seed,save in snapshots:
+        errors=[]
+        p=open_profile(b,url,save,errors)
+        try:
+            battle(p,day,seed)
+        finally:
+            print('Browserfehler',errors[:10])
+            p.context.close()
+        assert not errors,errors
+
+
+if __name__=='__main__':
+    srv,url=server()
+    try:
+        with sync_playwright() as pw:
+            b=browser(pw)
+            try:
+                check(b,url)
+            finally:
+                b.close()
+    finally:
+        srv.shutdown()
