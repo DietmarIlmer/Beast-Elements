@@ -19,7 +19,7 @@ def check(b,url):
     for day,seed,save in route:
         w,l,lo,hi=targets[day]
         assert (save['ch'],save['lvl'])==(w,l),(day,save['ch'],save['lvl'])
-        assert not save['priv'] and not save['adFree'] and not save['inf'] and not save['season']['prem']
+        assert not save['priv'] and not save['adFree'] and not save.get('inf',False) and not save['season']['prem']
         errors=[]
         p=open_profile(b,url,save,errors)
         try:
