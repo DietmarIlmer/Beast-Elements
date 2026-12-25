@@ -210,8 +210,14 @@ function faQEff(k){const n=faOf(k)[1];return [['Selten','Im Kampf '+n+' freischa
 function faSEff(k){const fd=faOf(k),n=fd[1],E=ELEM[fd[2]].n;return [[1,n+'-Schaden +10 %',0],[2,n+' '+FA_2[fd[2]],1],[3,n+'-Schaden +10 %',0],[4,'Abklingzeit von '+n+' −15 %',1],[5,n+'-Schaden +15 % · alle '+E+'-Fähigkeiten +10 %',1]];}
 const FA_LV=[[0,70,25,5],[40,68,26,6],[100,66,27,7],[200,64,28,8],[350,62,29,9],[550,60,30,10],[800,58,31,11],[1100,56,32,12],[1500,54,33,13],[2000,52,34,14],[2700,48,36,16],[3600,46,37,17],[4800,44,38,18],[6300,42,39,19],[8200,40,40,20],[10500,38,41,21],[13500,36,42,22],[17500,34,43,23],[23000,32,44,24],[30000,30,45,25]];
 const faLv=()=>{let i=0;FA_LV.forEach((l,j)=>{if(S.pz.fa>=l[0])i=j;});return i;};
-const faOdds=()=>FA_LV[faLv()];
-function faRollQ(){const o=faOdds(),r=Math.random()*100;return r<o[3]?2:r<o[3]+o[2]?1:0;}
+
+function faRollQ(){
+  const o=drawOdds('fa'),r=Math.random()*100;
+  const q=r<o.my?2:r<o.my+o.ep?1:0;
+  S.pz.fa++;
+  S.pity2.fa=q>=1?0:S.pity2.fa+1;
+  return q;
+}
 function faLvHtml(){const i=faLv(),o=FA_LV[i],nx=FA_LV[i+1];return `<div class="card stack" style="margin-bottom:8px"><div class="row"><b class="grow">Ziehungslevel ${i+1}/${FA_LV.length} <span class="sm" style="color:var(--leaf)">+${i} % Fähigkeiten-Schaden</span></b><span class="sm num">\ud83d\udd35 ${o[1]} % · \ud83d\udfe3 ${o[2]} % · \ud83d\udd34 ${o[3]} %</span></div>${nx?`<div class="bar gold"><i style="width:${(S.pz.fa-o[0])/(nx[0]-o[0])*100}%"></i></div><span class="sm muted num">${S.pz.fa}/${nx[0]} Ziehungen bis Level ${i+2} (dann \ud83d\udd34 ${nx[3]} %)</span>`:'<span class="sm muted">Maximales Level erreicht</span>'}</div>`;}
 const DUOS=[['schimpanse','otter','Gewitterregen','Blitze und 30 % Heilung'],['luchs','hase','Feuersturm','Feuerregen mit Windstößen'],['pinguin','erdmann','Gletscherbruch','Alle Gegner kurz eingefroren'],['otter','pinguin','Tsunami','Flutwelle, die Gegner verlangsamt'],['erdmann','luchs','Vulkan','Glühende Felsen auf alle Gegner'],['hase','schimpanse','Donnersturm','Sturm mit Kettenblitzen']];
 const duoOf=()=>DUOS.find(d=>d[0]===S.main&&S.owned[d[1]]&&S.sup.includes(d[1]));
@@ -245,7 +251,7 @@ const GEMS=[['Rubin','ATK','#ff4d5e'],['Saphir','HP','#3d7bff'],['Smaragd','Krit
 
 // Musterwerte aus v136 bleiben für lokale Tests verfügbar.
 const S={
-  launchChoices:0,storyComplete:false,
+  launchChoices:0,storyComplete:false,pity2:null,
   name:'Spieler',renames:0,starterReady:false,bpChoices:0,quickUsed:0,patrolMinutes:0,sagaCount:0,sagaDay:0,
   starter:'schimpanse', main:'schimpanse', owned:{schimpanse:1,erdmann:1,pinguin:1}, sup:[null,null,null],
   gold:18450, dia:1260, sta:45, staMax:70, lv:12, ch:1, lvl:1, sp:34, ticketsH:3, ticketsB:2, hammers:12, marks:23, pity:57, eventPity:12,
@@ -630,7 +636,7 @@ function bpCanStar(k){const b=S.bp[k];return b&&b.st<5&&b.fr>=BP_STAR[b.st];}
 function bpStar(k){const b=S.bp[k];if(!bpCanStar(k))return;b.fr-=BP_STAR[b.st];b.st++;toast(bpOf(k)[1]+' ★'+b.st+'! '+(k.startsWith('g_')?'Gebäude stärker':'Schaden +15 %')+', mehr Kampfkraft');render();}
 const bpImg=k=>'img/'+(BLDIMG[k]||'t_'+k)+'.webp';
 // Ziehungen: normal (Tickets) und Event (nur hier gibt es Mythisch)
-function bpRoll(ev){const r=Math.random()*100;if(ev){if(r<.5)return pick(BP_MYT);if(r<14)return 'jade';if(r<44)return 'kanone';return 'bambus';}const o=zlOdds('bau');if(r<o.le)return 'jade';if(r<o.le+o.ep)return 'kanone';return Math.random()<.45?pick(BPBLD):'bambus';}
+function bpRoll(ev,odds){const r=Math.random()*100;if(ev){if(r<.5)return pick(BP_MYT);if(r<14)return 'jade';if(r<44)return 'kanone';return 'bambus';}const o=odds||zlOdds('bau');if(r<o.le)return 'jade';if(r<o.le+o.ep)return 'kanone';return Math.random()<.45?pick(BPBLD):'bambus';}
 function bpPrice(ev,n){
   const tk=ev?'bpEvT':'ticketsBP',tickets=Math.min(S[tk],n);
   return {tk,tickets,gems:(n-tickets)*(ev?200:120)};
@@ -644,14 +650,18 @@ function bpPull(ev,n,approved=0){
       <span>${tickets} Tickets + ${gems} Diamanten</span>
       <small>Danach bleiben ${S.dia-gems} Diamanten.</small></div>
       <button class="btn gold" id="bpPay">Für ${gems} \ud83d\udc8e ziehen</button>`,body=>{
-      body.querySelector('#bpPay').onclick=()=>{closeModal();bpPull(ev,n,gems);};
+      const pay=body.querySelector('#bpPay');
+      pay.onclick=()=>{
+        if(!pay.isConnected||pay.disabled||$('#reveal'))return;
+        pay.disabled=true;closeModal();bpPull(ev,n,gems);
+      };
     });
     return;
   }
   S[tk]-=tickets;S.dia-=gems;
   const out=[];let choose=false;
   zlEnsure();for(let i=0;i<n;i++){const pk=ev?'bauEv':'bau';S.pz[pk]++;let k;
-    if(ev){if(S.pz[pk]%50===0){choose=true;continue;}k=bpRoll(ev);}else{const g=zlStep('bau');k=g?'jade':bpRoll(false);if(k==='jade')zlHit('bau');}
+    if(ev){if(S.pz[pk]%50===0){choose=true;continue;}k=bpRoll(ev);}else{const odds=drawOdds('bau');zlStep('bau');k=bpRoll(false,odds);if(k==='jade')zlHit('bau');}
     const d=bpOf(k),nw=bpGive(k);out.push([d[2],d[1]+(nw?' neu!':' +6 \ud83e\udde9'),BPQ[d[3]][1],bpImg(k)]);}
   S.lastPull=out.map(o=>`<div style="--qc:${o[2]}"><span class="g">${o[0]}</span><span>${o[1]}</span></div>`).join('');
   if(choose)S.bpChoices++;
@@ -1418,7 +1428,18 @@ function bush(c,x,y,r,t){c.fillStyle='#1f5a33';circ(c,x,y,r);c.fillStyle='#2b7a4
 
 /* Ziehungslevel (alle Ziehungen), Garantie-Zähler, Helden-Fragmente & Sterne bis 15 */
 const ZL_KINDS={held:'Helden',begl:'Begleiter',waffe:'Waffen',bau:'Bauplan'};
-function zlEnsure(){if(!S.zl)S.zl={held:S.pz.held||0,begl:S.pz.begl||0,waffe:S.pz.waffe||0,bau:S.pz.bau||0};if(!S.pity2){S.pity2={held:(S.pz.hP||0)%100,begl:(S.pz.bP||0)%100,waffe:(S.pz.wP||0)%100,bau:(S.pz.bau||0)%50};}if(!S.hfr)S.hfr={};}
+function zlEnsure(){
+  S.zl??={held:S.pz.held||0,begl:S.pz.begl||0,waffe:S.pz.waffe||0,bau:S.pz.bau||0};
+  S.hfr??={};
+  // Nur fehlende Zähler ergänzen. Alte Profile kennen für Fähigkeiten
+  // nur die Summe der Züge. Bis zu neun davon zugunsten des Spielers anrechnen.
+  const pity=S.pity2??={};
+  pity.held??=(S.pz.hP||0)%100;
+  pity.begl??=(S.pz.bP||0)%100;
+  pity.waffe??=(S.pz.wP||0)%100;
+  pity.bau??=(S.pz.bau||0)%50;
+  pity.fa??=Math.min(S.pz.fa||0,9);
+}
 const zlNeed=L=>Math.round(20*Math.pow(1.22,L-1));
 function zlInfo(k){zlEnsure();let n=S.zl[k]||0,L=1;while(n>=zlNeed(L)){n-=zlNeed(L);L++;}return {lv:L,cur:n,need:zlNeed(L)};}
 function zlOdds(k,Lv){const L=(Lv||zlInfo(k).lv)-1;const m=(a,b,c)=>+Math.min(c,a+b*L).toFixed(2);
@@ -1426,7 +1447,36 @@ function zlOdds(k,Lv){const L=(Lv||zlInfo(k).lv)-1;const m=(a,b,c)=>+Math.min(c,
   if(k==='begl'){const ep=m(1,.25,6),se=m(12,1,30);return {ep,se,un:30,ge:+(100-ep-se-30).toFixed(2)};}
   if(k==='waffe'){const le=m(.8,.2,5),ep=m(3,.6,15),se=m(12,1.2,35);return {le,ep,se,un:+(100-le-ep-se).toFixed(2),ge:0};}
   if(k==='bau'){const le=m(3,.35,10),ep=m(25,.8,40);return {le,ep,un:+(100-le-ep).toFixed(2)};}}
-const ZPITY={held:[100,'Episch-Held'],begl:[100,'Episch-Begleiter'],waffe:[100,'Epische Waffe'],bau:[50,'Legendär-Bauplan']};
+const ZPITY={held:[100,'Episch'],begl:[100,'Episch'],fa:[10,'Episch'],waffe:[100,'Episch'],bau:[50,'Legendär']};
+const drawsLeft=k=>Math.max(1,ZPITY[k][0]-S.pity2[k]);
+// Die im Banner gezeigte Stufe gilt für diesen Zug. Stufenanstiege
+// wirken erst beim nächsten Zug, auch mitten in einer Zehnerziehung.
+function drawOdds(k,level){
+  const current=k==='fa'?faLv()+1:zlInfo(k).lv;
+  const guaranteed=(!level||level===current)&&drawsLeft(k)===1;
+  if(k==='fa'){
+    const [,se,ep,my]=FA_LV[(level||current)-1];
+    return guaranteed?{se:0,ep:100-my,my}:{se,ep,my};
+  }
+  const odds=zlOdds(k,level||current);
+  if(!guaranteed)return odds;
+  if(k==='bau')return {le:100,ep:0,un:0};
+  return {...odds,ge:0,un:0,se:0,ep:+(100-(odds.le||0)).toFixed(2)};
+}
+function bannerRules(k){
+  const o=drawOdds(k),left=drawsLeft(k);
+  const chance=k==='bau'?o.le:o.ep+(o.le||o.my||0);
+  const rule={
+    held:'Duplikat · '+HDUP+' Fragmente',
+    begl:'Duplikat · '+CDUPR.slice(0,4).join('/')+' Fragmente und '+CDUPE+' Essenz',
+    fa:'Gleich oder schwächer · 10/30/100 Fragmente',
+    waffe:'Gleich oder schwächer · Bauplan oder 6 Fragmente, dazu 3 Schmiedesteine',
+    bau:'Duplikat · 6 Fragmente'
+  }[k];
+  return `<small class="drawOdds">${ZPITY[k][1]}${k==='bau'?'':' oder besser'} · ${pctDE(chance)}<br>
+    <span>${left===1?'Jetzt garantiert':'Garantiert in max. '+left+' Zügen'}</span></small>
+    <small class="drawDuplicate">${rule}</small>`;
+}
 function zlStep(k){const a=zlInfo(k).lv;S.zl[k]++;S.pity2[k]++;const b=zlInfo(k).lv;if(b>a)setTimeout(()=>toast('\u2b06\ufe0f '+ZL_KINDS[k]+'-Ziehungslevel '+b+'! Bessere Chancen.'),400);return S.pity2[k]>=ZPITY[k][0];}
 const zlHit=k=>{S.pity2[k]=0;};
 function zlHtml(k){const z=zlInfo(k),P=ZPITY[k];return `<div class="zl"><span class="zl-lv">Lv ${z.lv}</span><div class="zl-bar"><i style="width:${z.cur/z.need*100}%"></i><span class="num">${numDE(z.cur)}/${numDE(z.need)}</span></div></div><small class="num" style="color:var(--gold)">${P[1]} garantiert in ${P[0]-S.pity2[k]} Zügen</small>`;}
@@ -1554,7 +1604,7 @@ function compGive(k,fr){cEnsure();if(!S.compOwn[k]){S.compOwn[k]=1;S.clv[k]=1;re
 function compStar(k){if(!compCan(k))return;S.cfr[k]-=HSTAR[S.compOwn[k]];S.compOwn[k]++;if(window.SFX&&SFX.reward)SFX.reward();toast(COMPS[k].n+' → '+S.compOwn[k]+'★!');}
 function compLv(k,n){cEnsure();let d=0;while(d<n&&S.clv[k]<cMax(k)&&S.essenz>=cCost(S.clv[k])){S.essenz-=cCost(S.clv[k]);S.clv[k]++;d++;}
   if(!d)toast(S.clv[k]>=cMax(k)?'Max. Level – erst einen Stern aufwerten.':'Nicht genug Essenz.');return d;}
-function compRoll(){const g=zlStep('begl'),o=zlOdds('begl'),r=Math.random()*100,ep=g||r<o.ep;if(ep)zlHit('begl');
+function compRoll(){const o=drawOdds('begl'),g=zlStep('begl'),r=Math.random()*100,ep=g||r<o.ep;if(ep)zlHit('begl');
   const rr=ep?3:r<o.ep+o.se?2:r<o.ep+o.se+o.un?1:0;cEnsure();const w=S.cwish[rr];const k=w&&COMPS[w]&&Math.random()<CWISH?w:pick(COMP_BY(rr));return [k,g,compGive(k)];}
 function compDetail(k,upgraded=false){cEnsure();const d=COMPS[k],st=S.compOwn[k]||0,fr=S.cfr[k]||0,need=st&&st<HMAX?HSTAR[st]:0,lv=S.clv[k]||1,mx=cMax(k),rc=RAR[d.rar].c,slot=S.comp.indexOf(k);
   modal(d.n,`<div class="hdet" style="--rc:${rc}"><div class="hd-img ${upgraded?'formUp':''}"><canvas width="360" height="360" id="cdCv" style="width:96%;height:96%;animation:icbob 3s ease-in-out infinite"></canvas></div>
@@ -1937,7 +1987,7 @@ function viewJuwel(v){
   const gm=$('#gems');GEMS.forEach(([n,stat,col])=>{const d=document.createElement('div');d.className='gem';d.innerHTML=`${jewel(n)}<b>${n}</b><span class="muted">${stat}</span><span class="num">Stufe ${S.gemLv[n]} · ×${S.gems[n]}</span>`;gm.appendChild(d);});
   $('#merge').onclick=()=>{let m=0;GEMS.forEach(([n])=>{while(S.gems[n]>=3){S.gems[n]-=2;S.gemLv[n]++;m++;}});toast(m?m+' Verschmelzung'+(m>1?'en':'')+'! Resonanz steigt.':'Noch keine 3 gleichen Juwelen.');render();};
 }
-const PITY={held:[100,'Episch-Held garantiert','hP'],begl:[100,'Episch-Begleiter garantiert','bP'],waffe:[100,'Epische Waffe garantiert','wP'],bau:[50,'Legendär garantiert','bau'],baue:[50,'mythischer Wahl-Turm','bauEv']};
+
 const ZART={held:['luchs','loewe','biber'].map(k=>'h_'+HEROES[k].m3),begl:['c_lichtfee','c_drache','c_phoenix'],fa:['ab_kette','ab_meteor','ab_nova'],waffe:['i_staff2','i_staff1','i_staff3'],bau:['t_bambus','t_kanone','t_schuss'],baue:['t_eis','t_feuer','t_schatten']};
 let summonHero='held',summonGear='waffe';
 function viewZieh(v){
@@ -1948,10 +1998,10 @@ function viewZieh(v){
     const active=options.find(p=>p[0]===summonHero||p[0]===summonGear)||options[0];
     return {options,active};
   }).filter(b=>b.active);
-  const lvChip=p=>{if(p[0]==='fa'){const i=faLv(),o=FA_LV[i],nx=FA_LV[i+1];return `<button class="zl zl-btn" title="Ziehungsinfos und Chancen" data-o="fa"><span class="zl-lv">Lv ${i+1}</span><div class="zl-bar"><i style="width:${nx?(S.pz.fa-o[0])/(nx[0]-o[0])*100:100}%"></i><span class="num">${nx?numDE(S.pz.fa)+'/'+numDE(nx[0]):'MAX'}</span></div><span class="zl-i" style="font:italic 900 16px/20px Georgia,serif" aria-hidden="true">i</span></button>`;}
-    if(ZPITY[p[0]]){const z=zlInfo(p[0]);return `<button class="zl zl-btn" title="Ziehungsinfos und Chancen" data-o="${p[0]}"><span class="zl-lv">Lv ${z.lv}</span><div class="zl-bar"><i style="width:${z.cur/z.need*100}%"></i><span class="num">${numDE(z.cur)}/${numDE(z.need)}</span></div><span class="zl-i" style="font:italic 900 16px/20px Georgia,serif" aria-hidden="true">i</span></button>`;}
-    return `<button class="zl zl-btn" title="Ziehungsinfos und Chancen" data-o="${p[0]}"><span class="zl-lv">Chancen</span><span class="zl-i" style="font:italic 900 16px/20px Georgia,serif" aria-hidden="true">i</span></button>`;};
-  const pityTx=p=>{if(p[0]==='fa'){const o=faOdds();return `\ud83d\udd35 ${pctDE(o[1])} · \ud83d\udfe3 ${pctDE(o[2])} · \ud83d\udd34 ${pctDE(o[3])}`;}if(ZPITY[p[0]])return `<span>${numDE(ZPITY[p[0]][0]-S.pity2[p[0]])}×</span> bis ${ZPITY[p[0]][1]} garantiert`;const P2=PITY[p[0]],c=S.pz[P2[2]]%P2[0];return `<span>${P2[0]-c}×</span> bis ${P2[1]}`;};
+  const lvChip=p=>{if(p[0]==='fa'){const i=faLv(),o=FA_LV[i],nx=FA_LV[i+1];return `<button class="zl zl-btn" title="Ziehungsinfos und Chancen" aria-label="Ziehungsinfos und Chancen" data-o="fa"><span class="zl-lv">Lv ${i+1}</span><div class="zl-bar"><i style="width:${nx?(S.pz.fa-o[0])/(nx[0]-o[0])*100:100}%"></i><span class="num">${nx?numDE(S.pz.fa)+'/'+numDE(nx[0]):'MAX'}</span></div><span class="zl-i" style="font:italic 900 16px/20px Georgia,serif" aria-hidden="true">i</span></button>`;}
+    if(ZPITY[p[0]]){const z=zlInfo(p[0]);return `<button class="zl zl-btn" title="Ziehungsinfos und Chancen" aria-label="Ziehungsinfos und Chancen" data-o="${p[0]}"><span class="zl-lv">Lv ${z.lv}</span><div class="zl-bar"><i style="width:${z.cur/z.need*100}%"></i><span class="num">${numDE(z.cur)}/${numDE(z.need)}</span></div><span class="zl-i" style="font:italic 900 16px/20px Georgia,serif" aria-hidden="true">i</span></button>`;}
+    return `<button class="zl zl-btn" title="Ziehungsinfos und Chancen" aria-label="Ziehungsinfos und Chancen" data-o="${p[0]}"><span class="zl-lv">Chancen</span><span class="zl-i" style="font:italic 900 16px/20px Georgia,serif" aria-hidden="true">i</span></button>`;};
+
   const have=p=>S[p[2]]||0;
   const price=(p,n)=>{
     const plan=p[0]==='bau'||p[0]==='baue';
@@ -1962,7 +2012,7 @@ function viewZieh(v){
   };
   v.innerHTML=`${available('ausr')&&S.bpChoices?`<button class="btn gold" id="bpClaim">Mythischen Turm wählen · ${available('ausr')&&S.bpChoices}</button>`:''}<div class="stack drawBanners" style="gap:16px">${banners.map(({options,active:p})=>`<div class="pcard bn bn-${p[0]}"><div class="bn-art">${(ZART[p[0]]||[]).map((a,i)=>`<img src="img/${a}.webp" alt="" style="--i:${i}">`).join('')}</div>
     <div class="bn-t">${options.length===1?p[1]:p[0]==='held'||p[0]==='begl'?'Helden & Begleiter':'Ausrüstung & Baupläne'}</div>
-    ${options.length>1?`<div class="poolSwitch">${options.map(([k])=>`<button data-pool="${k}" aria-pressed="${k===p[0]}">${({held:'Helden',begl:'Begleiter',waffe:'Waffen',bau:'Baupläne'})[k]}</button>`).join('')}</div>`:''}<div class="bn-info"><span class="bn-have">${p[3]} <b class="num">${fmt(have(p))}</b></span>${lvChip(p)}<small class="num">${pityTx(p)}</small></div>
+    ${options.length>1?`<div class="poolSwitch">${options.map(([k])=>`<button data-pool="${k}" aria-pressed="${k===p[0]}">${({held:'Helden',begl:'Begleiter',waffe:'Waffen',bau:'Baupläne'})[k]}</button>`).join('')}</div>`:''}<div class="bn-info"><span class="bn-have">${p[3]} <b class="num">${fmt(have(p))}</b></span>${lvChip(p)}${bannerRules(p[0])}</div>
     <div class="bn-btns">${[1,10].map(n=>price(p,n)).join('')}</div></div>`).join('')}</div>`;
   if(available('ausr')&&S.bpChoices)v.querySelector('#bpClaim').onclick=bpChoose;
 
@@ -1980,13 +2030,13 @@ function zlChances(k,Lv){zlEnsure();const cur=k==='fa'?faLv()+1:ZPITY[k]?zlInfo(
   const tier=(n,c,p,imgs)=>`<div class="zc-t" style="--qc:${c}"><div class="zc-h"><b>${n}</b><span class="num">${String(p).replace('.',',')} %</span></div>${imgs&&imgs.length?pool(imgs):''}</div>`;
   const hImg=k=>'img/h_'+(HEROES[k].m3||'schimpanse')+'.webp',cImg=k=>CIMG[k]?'img/c_'+(CIMG[k]===1?k:CIMG[k])+'.webp':null;
   let body='',note='';
-  if(k==='fa'){const o=FA_LV[Lv-1],all=FAEH.map(f=>'img/ab_'+f[0]+'.webp');body=tier('Selten',QUAL[0][1],o[1],all)+tier('Episch',QUAL[1][1],o[2],all)+tier('Mythisch',QUAL[2][1],o[3],all);note=`Jedes Level gibt zusätzlich +1 % Fähigkeiten-Schaden. Level ${Lv} ab ${o[0]} Ziehungen. Doppelte werden zu Fragmenten (Selten 10 · Episch 30 · Mythisch 100).`;}
-  else if(k==='held'){const o=zlOdds('held',Lv);body=tier('Basis-Held',RAR[1].c,(100-o.ep).toFixed(2),HERO_BASE.map(hImg))+tier('Episch',RAR[3].c,o.ep,HERO_EPIC.map(hImg));note=`Episch garantiert nach ${ZPITY.held[0]} Zügen ohne Episch. Doppelte Helden = ${HDUP} Fragmente. Gorilla, Löwe und Krokodil erhältst du über die Weltwahl nach 4-10, 5-10 und 6-10.`;}
-  else if(k==='begl'){const o=zlOdds('begl',Lv),im=r=>COMP_BY(r).map(cImg).filter(Boolean);body=tier('Gewöhnlich',RAR[0].c,o.ge,im(0))+tier('Ungewöhnlich',RAR[1].c,o.un,im(1))+tier('Selten',RAR[2].c,o.se,im(2))+tier('Episch',RAR[3].c,o.ep,im(3));note=`Episch garantiert nach ${ZPITY.begl[0]} Zügen ohne Episch. Wunschliste: Ist ein Seltener oder Epischer gezogen, ist es zu 50 % dein Wunsch. Doppelte = Fragmente + ${CDUPE} Essenz.`;}
-  else if(k==='waffe'){const o=zlOdds('waffe',Lv);body=tier('Gewöhnlich',RAR[0].c,o.ge)+tier('Ungewöhnlich',RAR[1].c,o.un)+tier('Selten',RAR[2].c,o.se)+tier('Episch',RAR[3].c,o.ep)+tier('Legendär',RAR[4].c,o.le);note=`Episch garantiert nach ${ZPITY.waffe[0]} Zügen ohne Episch. Bei gleicher oder niedrigerer Qualität erhältst du einen Turmbauplan oder 6 Fragmente nach den Bauplan-Chancen und 3 Schmiedesteine extra.`;}
-  else if(k==='bau'){const o=zlOdds('bau',Lv);body=tier('Ungewöhnlich · Bambus-Speerturm',RAR[1].c,(o.un*.55).toFixed(2),['img/t_bambus.webp'])+tier('Ungewöhnlich · Gebäude-Fragmente',RAR[1].c,(o.un*.45).toFixed(2),BPBLD.map(bpImg))+tier('Episch · Kanonenturm',RAR[3].c,o.ep,['img/t_kanone.webp'])+tier('Legendär · Jadeturm',RAR[4].c,o.le,['img/t_jade.webp']);note=`Legendär garantiert alle ${ZPITY.bau[0]} Züge. Ein Duplikat gibt 6 Fragmente für Sterne.`;}
+  if(k==='fa'){const o=drawOdds('fa',Lv),all=FAEH.map(f=>'img/ab_'+f[0]+'.webp');body=tier('Selten',QUAL[0][1],o.se,all)+tier('Episch',QUAL[1][1],o.ep,all)+tier('Mythisch',QUAL[2][1],o.my,all);note=`Jedes Level gibt zusätzlich +1 % Fähigkeiten-Schaden. Level ${Lv} ab ${FA_LV[Lv-1][0]} Ziehungen. Spätestens nach 10 Zügen episch oder besser. Gleiche oder schwächere Funde werden zu Fragmenten (Selten 10 · Episch 30 · Mythisch 100).`;}
+  else if(k==='held'){const o=drawOdds('held',Lv);body=tier('Basis-Held',RAR[1].c,(100-o.ep).toFixed(2),HERO_BASE.map(hImg))+tier('Episch',RAR[3].c,o.ep,HERO_EPIC.map(hImg));note=`Episch garantiert nach ${ZPITY.held[0]} Zügen ohne Episch. Doppelte Helden = ${HDUP} Fragmente. Gorilla, Löwe und Krokodil erhältst du über die Weltwahl nach 4-10, 5-10 und 6-10.`;}
+  else if(k==='begl'){const o=drawOdds('begl',Lv),im=r=>COMP_BY(r).map(cImg).filter(Boolean);body=tier('Gewöhnlich',RAR[0].c,o.ge,im(0))+tier('Ungewöhnlich',RAR[1].c,o.un,im(1))+tier('Selten',RAR[2].c,o.se,im(2))+tier('Episch',RAR[3].c,o.ep,im(3));note=`Episch garantiert nach ${ZPITY.begl[0]} Zügen ohne Episch. Wunschliste: Ist ein Seltener oder Epischer gezogen, ist es zu 50 % dein Wunsch. Duplikate geben je nach Seltenheit ${CDUPR.slice(0,4).join("/")} Fragmente und ${CDUPE} Essenz.`;}
+  else if(k==='waffe'){const o=drawOdds('waffe',Lv);body=tier('Gewöhnlich',RAR[0].c,o.ge)+tier('Ungewöhnlich',RAR[1].c,o.un)+tier('Selten',RAR[2].c,o.se)+tier('Episch',RAR[3].c,o.ep)+tier('Legendär',RAR[4].c,o.le);note=`Episch garantiert nach ${ZPITY.waffe[0]} Zügen ohne Episch. Bei gleicher oder niedrigerer Qualität erhältst du einen Turmbauplan oder 6 Fragmente nach den Bauplan-Chancen und 3 Schmiedesteine extra. Beim Garantiezug ist der Ersatz mindestens episch.`;}
+  else if(k==='bau'){const o=drawOdds('bau',Lv);body=tier('Ungewöhnlich · Bambus-Speerturm',RAR[1].c,(o.un*.55).toFixed(2),['img/t_bambus.webp'])+tier('Ungewöhnlich · Gebäude-Fragmente',RAR[1].c,(o.un*.45).toFixed(2),BPBLD.map(bpImg))+tier('Episch · Kanonenturm',RAR[3].c,o.ep,['img/t_kanone.webp'])+tier('Legendär · Jadeturm',RAR[4].c,o.le,['img/t_jade.webp']);note=`Spätestens nach ${ZPITY.bau[0]} Zügen legendär. Ein Duplikat gibt 6 Fragmente für Sterne.`;}
   else {body=tier('Mythischer Element-Turm',RAR[5].c,'0.5',['blitz','feuer','wasser','erde','eis','wind','licht','schatten'].map(e=>'img/t_'+e+'.webp'))+tier('Legendär · Jadeturm',RAR[4].c,'13.5',['img/t_jade.webp'])+tier('Episch · Kanonenturm',RAR[3].c,30,['img/t_kanone.webp'])+tier('Ungewöhnlich · Bambus',RAR[1].c,56,['img/t_bambus.webp']);note='Alle 50 Züge ein mythischer Turm deiner Wahl. Event-Tickets bleiben fürs nächste Event erhalten.';}
-  modal('Chancen-Übersicht',`<div class="zc-lv">${maxL>1?`<button class="zc-a" data-l="${Lv-1}" ${Lv<=1?'disabled':''}>‹</button>`:''}<b>${maxL>1?'Lv '+Lv:''}${Lv===cur&&maxL>1?' <small>(dein Level)</small>':''}</b>${maxL>1?`<button class="zc-a" data-l="${Lv+1}" ${Lv>=maxL?'disabled':''}>›</button>`:''}</div>${body}<p class="sm muted" style="margin:10px 2px 0">${note}</p>${maxL>1?'<p class="sm muted" style="margin:6px 2px 0">Mit jeder Ziehung steigt das Ziehungslevel, und die Chancen werden besser.</p>':''}`,b=>b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>zlChances(k,+x.dataset.l)));}
+  modal('Chancen-Übersicht',`<div class="zc-lv">${maxL>1?`<button class="zc-a" data-l="${Lv-1}" ${Lv<=1?'disabled':''}>‹</button>`:''}<b>${maxL>1?'Lv '+Lv:''}${Lv===cur&&maxL>1?' <small>(nächster Zug)</small>':''}</b>${maxL>1?`<button class="zc-a" data-l="${Lv+1}" ${Lv>=maxL?'disabled':''}>›</button>`:''}</div>${body}<p class="sm muted" style="margin:10px 2px 0">${note}</p>${maxL>1?'<p class="sm muted" style="margin:6px 2px 0">Mit jeder Ziehung steigt das Ziehungslevel, und die Chancen werden besser.</p>':''}`,b=>b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>zlChances(k,+x.dataset.l)));}
 // Ein Ergebnis wird einmal verbucht. Die Inszenierung ändert nur die Anzeige.
 function pullRefresh(){
   const y=$('#view').scrollTop;
@@ -2083,13 +2133,16 @@ function doPull(kind,n){if($('#reveal'))return;zlEnsure();if(kind==='bau'||kind=
   if(kind==='held')ft('pull');
   const lv0=faLv();
   for(let i=0;i<n;i++){
-    const pity=k=>{const P2=PITY[k];S.pz[P2[2]]++;return S.pz[P2[2]]%P2[0]===0;};
-    if(kind==='held'){const g=zlStep('held');const ep=g||Math.random()*100<zlOdds('held').ep;if(ep)zlHit('held');const k=pick(ep?HERO_EPIC:HERO_BASE);
+
+    if(kind==='held'){const o=drawOdds('held'),g=zlStep('held');const ep=g||Math.random()*100<o.ep;if(ep)zlHit('held');const k=pick(ep?HERO_EPIC:HERO_BASE);
       const hi=heroArt(k);if(heroGive(k)){out.push([g?'\u2b50':'\ud83d\udc3e',HEROES[k].n+' neu!',RAR[HEROES[k].rar||1].c,hi,k]);}else{out.push([g?'\u2b50':'\ud83e\udde9',HEROES[k].n+' +'+HDUP+' \ud83e\udde9',RAR[HEROES[k].rar||1].c,hi,k]);}}
     if(kind==='begl'){const [k,g,nw]=compRoll();out.push([g?'\u2b50':'\u2728',nw?COMPS[k].n+' neu!':COMPS[k].n+' +'+cDup(k)+' \ud83e\udde9 · +'+CDUPE+' Essenz',RAR[COMPS[k].rar].c,CIMG[k]?'img/c_'+(CIMG[k]===1?k:CIMG[k])+'.webp':null]);}
-    if(kind==='fa'){S.pz.fa++;const q=faRollQ(),fd=pick(FAEH),k=fd[0],f=S.fa[k];let t;if(!f){S.fa[k]={q,st:0,fr:0};t='Neu!';}else if(q>f.q){f.q=q;t='Qualität ↑';}else{f.fr+=QUAL[q][3];t='Fragment ×'+QUAL[q][3];}out.push([fd[3],fd[1]+' · '+t,QUAL[q][1],'img/ab_'+k+'.webp']);}
-    if(kind==='waffe'){const g=zlStep('waffe'),o=zlOdds('waffe'),r=Math.random()*100;let rar=r<o.le?4:r<o.le+o.ep?3:r<o.le+o.ep+o.se?2:1;if(g)rar=Math.max(3,rar);if(rar>=3)zlHit('waffe');if(rar>S.weapon.rar){S.weapon.rar=rar;S.weapon.n=pick(['Donnerstab','Sturmzepter','Funkenstab']);out.push(['\ud83e\ude84',S.weapon.n+' · Neu!',RAR[rar].c,'img/i_staff'+rar+'.webp']);}else{
-      const k=bpRoll(false),d=bpOf(k),fresh=bpGive(k);
+    if(kind==='fa'){const q=faRollQ(),fd=pick(FAEH),k=fd[0],f=S.fa[k];let t;if(!f){S.fa[k]={q,st:0,fr:0};t='Neu!';}else if(q>f.q){f.q=q;t='Qualität ↑';}else{f.fr+=QUAL[q][3];t='Fragment ×'+QUAL[q][3];}out.push([fd[3],fd[1]+' · '+t,QUAL[q][1],'img/ab_'+k+'.webp']);}
+    if(kind==='waffe'){const o=drawOdds('waffe'),g=zlStep('waffe'),r=Math.random()*100;let rar=r<o.le?4:r<o.le+o.ep?3:r<o.le+o.ep+o.se?2:1;if(rar>=3)zlHit('waffe');if(rar>S.weapon.rar){S.weapon.rar=rar;S.weapon.n=pick(['Donnerstab','Sturmzepter','Funkenstab']);out.push(['\ud83e\ude84',S.weapon.n+' · Neu!',RAR[rar].c,'img/i_staff'+rar+'.webp']);}else{
+      // Der Ersatz zählt nicht als Planzug und verändert dessen Garantie nicht.
+      const rolled=bpRoll(false);
+      const k=g&&!['epi','leg','myt'].includes(bpOf(rolled)[3])?'kanone':rolled;
+      const d=bpOf(k),fresh=bpGive(k);
       S.stones+=3;
       out.push([d[2],d[1]+(fresh?' neu!':' +6 Fragmente')+' · +3 Schmiedesteine',BPQ[d[3]][1],bpImg(k)]);
     }}
