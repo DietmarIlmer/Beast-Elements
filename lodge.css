@@ -169,3 +169,16 @@
 #meta :is(.hallStage, #turnHero, #dollCv, .hcStage) {touch-action:pan-y!important}
 #meta #phone #view[data-tab=home] #enter {animation:none!important}
 #meta #phone.story-toast #view[data-tab=home] .forestLine {opacity:0}
+
+/* Chancen und Duplikatregel wachsen mit der Schrift. Die Kosten folgen im Fluss. */
+#meta #phone .drawBanners .bn-btns {
+  position:relative; inset:auto; margin:10px; grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#meta #phone .drawBanners .bn-art {bottom:42px}
+#meta #phone .drawBanners .bn-info small {
+  white-space:normal; font:800 12px/1.3 var(--font-b); overflow-wrap:anywhere;
+}
+#meta #phone .drawBanners .drawDuplicate {
+  border-top:1px solid #bc965966; padding-top:5px;
+}
+#meta #phone .drawBanners :is(.poolSwitch button,.zl-btn,.zbtn) {min-height:44px!important}
