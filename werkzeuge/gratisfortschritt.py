@@ -6,14 +6,16 @@ bis zur empfohlenen KK, übrige Versuche per Blitz. Keine Ziehungen, Videos,
 Käufe oder geschenkten Ressourcen. Nur die Kampfergebnisse sind vorgegeben.
 Zwei Vergleichsprofile verwenden außerdem erwirtschaftete Tickets, Diamanten,
 Schmiedehämmer, Partner, Bauplanfragmente und Turmetagen. Der Würfelgenerator
-für Ziehungen und Schmiede ist je Profil reproduzierbar.
+für Ziehungen und Schmiede ist je Profil reproduzierbar. Die mittlere Route
+setzt ab Tag 7 täglich höchstens einen Hammer ein, zieht nur wöchentlich
+und versucht nur wöchentlich eine erwirtschaftete Turmetage.
 """
 from pathlib import Path
 from schnelltest import browser, server, sync_playwright
 
 SETUP = """()=>{
   window.__noAnim=window.__hold=true;
-  const seed=window.routeSeed, expanded=seed!==null;
+  const seed=window.routeSeed, expanded=seed!==null,middle=window.middleRoute===true;
   let rng=seed;
   function randomAction(fn){
     const original=Math.random;
@@ -136,9 +138,9 @@ SETUP = """()=>{
     if(n)pull('waffe',n);
     page('home');
   }
-  function gear(){
+  function gear(limit=3){
     S.asub='ruest';page('ausr');
-    for(let i=0;i<3&&S.hammers>0&&S.stash.length<30;i++){
+    for(let i=0;i<limit&&S.hammers>0&&S.stash.length<30;i++){
       const before=S.hammers;
       randomAction(()=>tap('#forge'));
       const it=S.pendingForge,old=S.gear[it.slot],kk=stats().kk;
@@ -253,14 +255,14 @@ SETUP = """()=>{
       if(session===2){
         if(day===7){window.now+=300000;patrol(5)}
         if(expanded){
-          gear();
-          if(day===1||day%7===0||day===90){
+          if(!middle||day>=7)gear(middle?1:3);
+          if((!middle&&day===1)||day%7===0||day===90){
             drawWeekly(day);
             heroes();
             plans();
             companions();
           }
-          tower();
+          if(!middle||day%7===0)tower();
         }
         upgrade();
         if(S.ch>=4)research();
