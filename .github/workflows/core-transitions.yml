@@ -1,14 +1,14 @@
 name: Kernkampf und Moduswechsel
 on:
   push:
-    branches: [codex/core-transitions, codex/six-finales, codex/launch-paths, codex/draw-guarantees, codex/free-progression]
+    branches: [codex/core-transitions, codex/six-finales, codex/launch-paths, codex/draw-guarantees, codex/free-progression, codex/free-progression-comparison]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   kampf:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:

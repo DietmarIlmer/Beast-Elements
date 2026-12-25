@@ -633,7 +633,7 @@ function bpEnsure(){if(!S.bp)S.bp={schuss:{st:1,fr:0}};BPBLD.forEach(k=>{if(!S.b
 function bpGive(k,fr){bpEnsure();const b=S.bp[k];if(b){b.fr+=fr||6;return false;}S.bp[k]={st:1,fr:0};return true;}
 function bpKK(){bpEnsure();return Object.keys(S.bp).reduce((a,k)=>{const d=bpOf(k);return d?a+BPQ[d[3]][2]*(k.startsWith('g_')?S.bp[k].st-1:S.bp[k].st)*350:a;},0);}
 function bpCanStar(k){const b=S.bp[k];return b&&b.st<5&&b.fr>=BP_STAR[b.st];}
-function bpStar(k){const b=S.bp[k];if(!bpCanStar(k))return;b.fr-=BP_STAR[b.st];b.st++;toast(bpOf(k)[1]+' ★'+b.st+'! '+(k.startsWith('g_')?'Gebäude stärker':'Schaden +15 %')+', mehr Kampfkraft');render();}
+function bpStar(k){const b=S.bp[k];if(!bpCanStar(k))return;b.fr-=BP_STAR[b.st];b.st++;saveGame();toast(bpOf(k)[1]+' ★'+b.st+'! '+(k.startsWith('g_')?'Gebäude stärker':'Schaden +15 %')+', mehr Kampfkraft');render();}
 const bpImg=k=>'img/'+(BLDIMG[k]||'t_'+k)+'.webp';
 // Ziehungen: normal (Tickets) und Event (nur hier gibt es Mythisch)
 function bpRoll(ev,odds){const r=Math.random()*100;if(ev){if(r<.5)return pick(BP_MYT);if(r<14)return 'jade';if(r<44)return 'kanone';return 'bambus';}const o=odds||zlOdds('bau');if(r<o.le)return 'jade';if(r<o.le+o.ep)return 'kanone';return Math.random()<.45?pick(BPBLD):'bambus';}
@@ -694,7 +694,7 @@ function bpDetail(k){const d=bpOf(k),b=S.bp[k],q=BPQ[d[3]];
   modal(d[1],`<div class="card stack" style="text-align:center;box-shadow:inset 0 0 0 2px ${q[1]}"><img src="${bpImg(k)}" style="width:150px;height:150px;object-fit:contain;margin:0 auto"><b style="color:${q[1]}">${q[0]}</b><span class="sm">${d[2]} ${d[4]}</span>${b?`<span class="stars" style="font-size:20px">${'★'.repeat(b.st)}${'☆'.repeat(5-b.st)}</span><span class="sm muted">${isB?d[4].replace('je Stern','')+' · jetzt +'+Math.round((b.st-1)*({g_lager:5,g_mine:8,g_wall:12,g_kas:10,g_tot:3}[k]))+' %':'Turmschaden +'+(b.st-1)*15+' %'} · +${fmt(q[2]*b.st*350)} KK</span>`:'<span class="sm muted">Noch nicht freigeschaltet</span>'}</div>
     <div class="card stack" style="margin-top:8px"><span class="sm"><b>Woher:</b> ${src}</span><span class="sm muted">Stern 2/3/4/5 kosten 6/12/24/48 Fragmente. Ein doppelter Bauplan gibt 6 Fragmente.</span></div>
     ${b&&b.st<5?`<button class="btn ${bpCanStar(k)?'gold':''}" id="bpUp" style="width:100%;margin-top:10px" ${bpCanStar(k)?'':'disabled'}>\u2b50 Stern ${b.st+1} · ${b.fr}/${BP_STAR[b.st]} \ud83e\udde9</button>`:''}`,
-    m=>{const u=m.querySelector('#bpUp');if(u)u.onclick=()=>{bpStar(k);closeModal();bpDetail(k);};});}
+    m=>{const u=m.querySelector('#bpUp');if(u)u.onclick=()=>{if(!u.isConnected||!bpCanStar(k))return;bpStar(k);closeModal();bpDetail(k);};});}
 function bpForBattle(){bpEnsure();const o={};Object.keys(S.bp).forEach(k=>o[k]={st:S.bp[k].st});return o;}
 function addPxp(n,inline=false){S.pxp+=n;let up=0;while(S.pxp>=pxpNeed()){S.pxp-=pxpNeed();S.lv++;up++;S.dia+=50;S.ticketsH++;}
   if(inline)return up;
@@ -1588,7 +1588,7 @@ function verst(){const st=stats();return [['Spielerlevel '+S.lv,'+'+fmt(trainEq(
 function pickSup(i){
   const keys=Object.keys(S.owned).filter(k=>k!==S.main);
   modal('Unterstützer wählen',`<p class="sm muted" style="margin-top:0">Platz ${i+1} gibt +${SUPPORT_PCT[i]} % ATK und HP sowie die halbe Passive.</p><ul class="list">${keys.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" style="width:44px;height:44px;border-radius:50%"></canvas><span>${HEROES[k].n} ${starHtml(S.owned[k])}<small>${DUOS.find(d=>d[0]===S.main&&d[1]===k)?'Duo möglich · ':''}${ELEM[HEROES[k].el].g} ${ELEM[HEROES[k].el].n} · Passive: ${HEROES[k].pas} (abgeschwächt)</small></span></button></li>`).join('')}<li><button class="up" style="width:100%" data-k=""><span class="g">✕</span><span>Platz leeren</span></button></li></ul>`,
-  b=>{b.querySelectorAll('[data-k]').forEach(x=>{const k=x.dataset.k;const cv=x.querySelector('canvas');if(cv)portrait(cv,k,'#29368c');x.onclick=()=>{S.sup=S.sup.map(s=>s===k?null:s);S.sup[i]=k||null;closeModal();toast(k?HEROES[k].n+' unterstützt jetzt':'Platz geleert');render();};});});
+  b=>{b.querySelectorAll('[data-k]').forEach(x=>{const k=x.dataset.k;const cv=x.querySelector('canvas');if(cv)portrait(cv,k,'#29368c');x.onclick=()=>{if(!x.isConnected)return;S.sup=S.sup.map(s=>s===k?null:s);S.sup[i]=k||null;saveGame();closeModal();toast(k?HEROES[k].n+' unterstützt jetzt':'Platz geleert');render();};});});
 }
 /* ---------- Begleiter: Sterne (Fragmente) + Level (Essenz) ---------- */
 const CDUP=10,CDUPE=5,CDUPR=[10,15,25,90,200,300],CWISH=.5;const cDup=k=>CDUPR[COMPS[k].rar];
@@ -1646,7 +1646,7 @@ function pickComp(i){
 function pickMain(){
   const keys=Object.keys(S.owned);
   modal('Hauptheld wählen',`<ul class="list">${keys.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" style="width:44px;height:44px;border-radius:50%"></canvas><span>${HEROES[k].n}<small>${ELEM[HEROES[k].el].g} ${ELEM[HEROES[k].el].n} · ${launchHeroes[k]?.signature||HEROES[k].sk.join(', ')}</small></span></button></li>`).join('')}</ul>`,
-  b=>{b.querySelectorAll('[data-k]').forEach(x=>{const k=x.dataset.k;portrait(x.querySelector('canvas'),k,'#29368c');x.onclick=()=>{S.main=k;S.sup=S.sup.map(s=>s===k?null:s);closeModal();render();};});});
+  b=>{b.querySelectorAll('[data-k]').forEach(x=>{const k=x.dataset.k;portrait(x.querySelector('canvas'),k,'#29368c');x.onclick=()=>{if(!x.isConnected)return;S.main=k;S.sup=S.sup.map(s=>s===k?null:s);saveGame();closeModal();render();};});});
 }
 
 function viewAusrHub(v){
