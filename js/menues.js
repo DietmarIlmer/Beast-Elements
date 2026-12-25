@@ -921,7 +921,7 @@ function gbEnd(r){
   if(!r.quit){
     const G=S.guild,dmg=Math.round(r.dmg),before=rewardSnapshot();
     G.boss.personal=Math.max(G.boss.personal,dmg);
-    G.coins+=40;G.xp+=20;S.dia+=bossPrize(dmg);addPxp(30,true);saveGame();
+    G.coins+=40;G.xp+=20;updateCampLevel(G);S.dia+=bossPrize(dmg);addPxp(30,true);saveGame();
     render();openGuildSection('boss');showRewards(before,'Urzeit-Titan · '+fmt(dmg)+' Schaden');
   }else{render();openGuildSection('boss');}
 }
@@ -960,7 +960,7 @@ function campStation(v,gtab){
     if(calendar()){saveGame();campStation(v,gtab);return;}
     const i=+b.dataset.camp,t=tasks[i];
     if(!b.isConnected||G.campClaims[i]||t[1]<t[2])return;
-    const before=rewardSnapshot();G.campClaims[i]=true;G.coins+=60;G.xp+=25;
+    const before=rewardSnapshot();G.campClaims[i]=true;G.coins+=60;G.xp+=25;updateCampLevel(G);
     saveGame();render();showRewards(before,'Lager-Auftrag');
   });
   v.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{
@@ -978,7 +978,11 @@ function campStation(v,gtab){
   });
 }
 
-function viewGilde(v){const G=S.guild;G.lv=Math.max(1,GL.filter(l=>G.xp>=l[0]).length);
+// Ältere Profile können eine höhere Lagerstufe als die aktuelle EP-Kurve haben.
+function updateCampLevel(G){
+  G.lv=Math.max(G.lv||1,GL.filter(l=>G.xp>=l[0]).length);
+}
+function viewGilde(v){const G=S.guild;updateCampLevel(G);
   sceneView(v,'gilde','sc_gilde.webp',{},openGuildSection,
 
   `<div class="sc-top"><b>\ud83e\udd81 Dschungelkrone</b><span>Lagerstufe ${G.lv} · \ud83e\ude99 ${fmt(G.coins)}</span></div>`);}
@@ -1015,11 +1019,15 @@ function digFx(rects,kinds,mode,hitR){const L=fxLayer();const RM=matchMedia('(pr
 function lootFx(out,r){const L=fxLayer();out.slice(0,3).forEach((t,i)=>{const d=document.createElement('div');d.textContent=t;d.style.cssText=`position:absolute;left:${r.left+r.width/2}px;top:${r.top}px;transform:translateX(-50%);white-space:nowrap;font:900 13px Nunito,sans-serif;color:#fff;padding:3px 10px;border-radius:10px;background:linear-gradient(180deg,#36419a,#1d2460);box-shadow:0 0 0 2px #0a0c28,0 0 0 4px #ffc93a`;L.appendChild(d);
   d.animate([{transform:'translate(-50%,10px) scale(.5)',opacity:0},{transform:'translate(-50%,-26px) scale(1.1)',opacity:1,offset:.25},{transform:'translate(-50%,-40px) scale(1)',opacity:1,offset:.75},{transform:'translate(-50%,-70px) scale(.9)',opacity:0}],{duration:1500,delay:i*180,easing:'ease-out',fill:'backwards'}).onfinish=()=>d.remove();});}
 /* Patrouille: Gold pro Minute wächst mit dem Welt (wie die Level-Truhen: +15 % je Welt) */
-const patGold=()=>38*(1+(S.ch-1)*.15);
+// Prozentfaktoren ganzzahlig multiplizieren, erst den Endbetrag runden.
+// Welt 2, fünf Minuten: 218,5 Gold müssen 219 ergeben.
+function patrolGold(minutes,world,search){
+  return Math.round(38*minutes*(100+15*(world-1))*(100+2*search)/10000);
+}
 const offlineHours=()=>S.priv?24:12;
 function offlineMin(){return Math.max(0,Math.min(offlineHours()*60,Math.floor((Date.now()-S.offline)/60000)));}
 function patrolReward(minutes,carry=0){
-  return {gold:Math.round(minutes*patGold()*(1+.02*S.guild.tech.beute)),ham:Math.floor((minutes+carry%20)/20),tk:Math.floor((minutes+carry)/60)};
+  return {gold:patrolGold(minutes,S.ch,S.guild.tech.beute),ham:Math.floor((minutes+carry%20)/20),tk:Math.floor((minutes+carry)/60)};
 }
 function grantPatrol({gold,ham,tk}){
   S.gold+=gold;S.hammers+=ham;S.faT+=tk;
