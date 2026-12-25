@@ -83,7 +83,7 @@ def profiles(b, url):
     # Frühe GDD-KK aus der einfachen Route und spätere aus dem erweiterten
     # Vergleich. Neu erzeugen, damit die Profile mit der Ressourcenkurve
     # des gerade getesteten Commits übereinstimmen.
-    for seed,days in [(None,[1,7]),(20261225,[30,90])]:
+    for seed,days in [(None,[1,7,90]),(20261225,[30,56,90])]:
         errors=[]
         p=page(b,errors)
         try:
@@ -99,7 +99,7 @@ def profiles(b, url):
                 p.evaluate('d=>dayRun(d)',day)
                 if day in days:
                     save=p.evaluate("JSON.parse(localStorage.be_meta_v1)")
-                    snapshots.append((day,save))
+                    snapshots.append((day,seed,save))
         finally:
             p.context.close()
         assert not errors,errors
@@ -132,7 +132,7 @@ def finished(p):
     assert p.evaluate("!document.body.matches('.wb,.story')&&!document.querySelector('#winFx')")
 
 
-def battle(p,day):
+def battle(p,day,seed):
     before=p.evaluate("""()=>{
       const s=BEMETA.S;return {ch:s.ch,lvl:s.lvl,sta:s.sta,kills:s.storyKills,kk:BEMETA.stats().kk,
         recommended:BEMETA.reqKK(s.ch,s.lvl),complete:s.storyComplete,gold:s.gold}
@@ -169,7 +169,11 @@ def battle(p,day):
         assert (after['ch'],after['lvl'])==(before['ch'],before['lvl'])
         if outcome=='lose':
             assert result['base']==0
-    print('Kampf',day,before,'Ergebnis',outcome,result)
+    print('Kampf',day,'Route',('Basis' if seed is None else 'Vergleich'),before,'Ergebnis',outcome,result)
+    # Diese vier Kombinationen haben auf der ersten Stichprobe gewonnen.
+    # Bei einer Regression darf der Test nicht stillschweigend grün bleiben.
+    if (seed is None and day in (1,7)) or (seed is not None and day in (30,90)):
+        assert outcome=='win' and result['chains']>0,(day,seed,result)
 
 
 def leaks(p):
@@ -191,17 +195,17 @@ def leaks(p):
 def check(b,url):
     snapshots=profiles(b,url)
     errors=[]
-    p=open_profile(b,url,snapshots[0][1],errors)
+    p=open_profile(b,url,snapshots[0][2],errors)
     try:
         leaks(p)
     finally:
         p.context.close()
     assert not errors,errors
-    for day,save in snapshots:
+    for day,seed,save in snapshots:
         errors=[]
         p=open_profile(b,url,save,errors)
         try:
-            battle(p,day)
+            battle(p,day,seed)
         finally:
             print('Browserfehler',errors[:10])
             p.context.close()
