@@ -8,7 +8,6 @@ selben Browser. Keine Beschleunigung der 3D-Simulation.
 from copy import deepcopy
 from datetime import datetime, timezone
 import json
-import sys
 from schnelltest import browser, server, sync_playwright
 
 KEY = 'be_meta_v1'
@@ -124,6 +123,21 @@ def fresh(b, url, size, errors, quota=False):
             assert state(p)['gold']==prev['gold']+13 and not p.locator('#saveWarning').count()
             print('Schreibfehler im Kampf: Hinweis sichtbar, alter Stand erhalten, erneuter Save OK')
         quit_story(p)
+        if quota:
+            # Der Hinweis ist ein Overlay und verändert auch das Home-Layout nicht.
+            box=p.locator('#enter').bounding_box()
+            p.evaluate("""()=>{
+              Storage.prototype.setItem=function(k,v){
+                if(k==='be_meta_v1')throw new DOMException('Test: Speicher voll','QuotaExceededError');
+                return originalSet.call(this,k,v);
+              };
+              BEMETA.saveGame();
+            }""")
+            assert p.locator('#saveWarning').is_visible()
+            assert p.locator('#enter').bounding_box()==box
+            p.evaluate("Storage.prototype.setItem=originalSet;BEMETA.saveGame()")
+            assert not p.locator('#saveWarning').count()
+            print('Speicherwarnung auf Home: Startbutton ohne Layoutsprung')
         result=state(p)
         assert result['sta']==before['sta']-10
         assert result['dia']==before['dia']+100 and result['login']['claimed']['1']==1
