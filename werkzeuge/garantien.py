@@ -57,9 +57,14 @@ def test(p,url):
                 !!b.querySelector('.drawOdds').textContent.includes('%'),
                 b.querySelector('.drawDuplicate').innerText.includes('Fragmente'),
                 [...b.querySelectorAll('button')].every(x=>x.offsetHeight>=44&&x.offsetWidth>=44),
-                b.scrollWidth<=b.clientWidth+1];
+                // Das dekorative Artwork darf am Kartenrand angeschnitten werden.
+                ...[...b.querySelectorAll('.bn-info,.bn-t,.drawOdds,.drawDuplicate,button,.zbtn small')].map(x=>{
+                  const r=x.getBoundingClientRect();
+                  return r.left>=card.left-1&&r.right<=card.right+1&&x.scrollWidth<=x.clientWidth+1
+                    ?true:x.className+' '+[r.left,r.right,x.scrollWidth,x.clientWidth].join('/');
+                })];
             }""",k)
-            assert all(state),(width,k,state)
+            assert all(v is True for v in state),(width,k,state)
         print(width,'px – Kosten, Chancen, Duplikatregeln und Touchflächen')
     p.set_viewport_size(dict(width=390,height=844))
     for k,limit in POOLS.items():
