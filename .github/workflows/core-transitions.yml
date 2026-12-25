@@ -1,7 +1,7 @@
 name: Kernkampf und Moduswechsel
 on:
   push:
-    branches: [codex/core-transitions, codex/six-finales, codex/launch-paths, codex/draw-guarantees, codex/free-progression, codex/free-progression-comparison, codex/combat-balance]
+    branches: [codex/core-transitions, codex/six-finales, codex/launch-paths, codex/draw-guarantees, codex/free-progression, codex/free-progression-comparison, codex/combat-balance, codex/device-save-checks]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,3 +33,25 @@ jobs:
           persist-credentials: false
       - run: python3 -m pip install playwright==1.51.0
       - run: python3 -u werkzeuge/kampfbalance.py
+  geraete:
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [360x740, 430x932]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -u werkzeuge/mobile_stability.py ${{ matrix.size }}
+  speicher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -u werkzeuge/geraete_spielstaende.py
