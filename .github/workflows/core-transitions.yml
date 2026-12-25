@@ -1,7 +1,7 @@
 name: Kernkampf und Moduswechsel
 on:
   push:
-    branches: [codex/core-transitions, codex/six-finales, codex/launch-paths, codex/draw-guarantees, codex/free-progression, codex/free-progression-comparison, codex/combat-balance, codex/device-save-checks]
+    branches: [main, codex/core-transitions, codex/six-finales, codex/launch-paths, codex/draw-guarantees, codex/free-progression, codex/free-progression-comparison, codex/combat-balance, codex/device-save-checks]
   workflow_dispatch:
 permissions:
   contents: read

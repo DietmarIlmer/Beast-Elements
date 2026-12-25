@@ -140,7 +140,11 @@ def fresh(b, url, size, errors, quota=False):
             print('Speicherwarnung auf Home: Startbutton ohne Layoutsprung')
         result=state(p)
         assert result['sta']==before['sta']-10
-        assert result['dia']==before['dia']+100 and result['login']['claimed']['1']==1
+        # Story-Eintritt gibt Spieler-EP; reguläre Levelaufstiege bringen je 50
+        # Diamanten und ein Helden-Ticket. Nicht mit doppelter Login-Buchung verwechseln.
+        ups=result['lv']-before['lv']
+        assert result['dia']==before['dia']+100+50*ups, (result['dia'],before['dia'],ups)
+        assert result['ticketsH']==before['ticketsH']+ups and result['login']['claimed']['1']==1
         p.reload(wait_until='domcontentloaded')
         ready(p)
         assert state(p)['sta']==result['sta'] and state(p)['pxp']==result['pxp']
@@ -216,6 +220,7 @@ def unreadable(b,url,errors):
         # nicht überschreiben. Nur ein isolierter Test, kein echtes Profil.
         p.locator('#pickGo').tap()
         p.evaluate('BEMETA.saveGame()')
+        p.wait_for_timeout(4500)  # auch nach Autosave und Ende der Toast-Dauer
         assert p.evaluate("localStorage.getItem('be_meta_v1')")==raw
         assert p.locator('#saveWarning').is_visible()
         print('Unlesbarer Stand: Originalbytes geschützt und dauerhafter Hinweis sichtbar')
