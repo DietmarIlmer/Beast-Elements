@@ -170,9 +170,9 @@ def battle(p,day,seed):
         if outcome=='lose':
             assert result['base']==0
     print('Kampf',day,'Route',('Basis' if seed is None else 'Vergleich'),before,'Ergebnis',outcome,result)
-    # Diese vier Kombinationen haben auf der ersten Stichprobe gewonnen.
+    # Diese Kombinationen haben in den Stichproben gewonnen.
     # Bei einer Regression darf der Test nicht stillschweigend grün bleiben.
-    if (seed is None and day in (1,7)) or (seed is not None and day in (30,90)):
+    if (seed is None and day in (1,7)) or (seed is not None and day in (30,56,90)):
         assert outcome=='win' and result['chains']>0,(day,seed,result)
 
 
@@ -181,7 +181,7 @@ def leaks(p):
         start(p)
         before=p.evaluate("[BEMETA.S.ch,BEMETA.S.lvl]")
         res=p.evaluate('last=>balanceProbe.fatalLeak(last)',last)
-        assert res['state']=='lose' and res['base']==0,res
+        assert res['state']=='lose' and res['phase']=='kampf' and res['base']==0,res
         finished(p)
         assert p.evaluate("""prev=>{
           const s=BEMETA.S,a=JSON.parse(localStorage.be_meta_v1);
