@@ -78,17 +78,20 @@ def ready(p, url):
     p.wait_for_function('window.BEMETA&&window.BE3D?.ready',timeout=120000)
 
 
-def profiles(b, url):
+def profiles(b, url, routes=None):
     snapshots=[]
     # Frühe GDD-KK aus der einfachen Route und spätere aus dem erweiterten
     # Vergleich. Neu erzeugen, damit die Profile mit der Ressourcenkurve
     # des gerade getesteten Commits übereinstimmen.
-    for seed,days in [(None,[1,7,90]),(20261225,[30,56,90])]:
+    if routes is None:
+        routes=[(None,[1,7,90],False),(20261225,[30,56,90],False)]
+    for seed,days,middle in routes:
         errors=[]
         p=page(b,errors)
         try:
             p.add_init_script("window.now=Date.UTC(2026,0,1,5);Date.now=()=>window.now;window.routeSeed="+
-                              ('null' if seed is None else str(seed)))
+                              ('null' if seed is None else str(seed))+
+                              ';window.middleRoute='+('true' if middle else 'false'))
             ready(p,url)
             p.evaluate("""()=>{
               const q=s=>document.querySelector(s);
@@ -96,10 +99,18 @@ def profiles(b, url):
             }""")
             p.evaluate(SETUP)
             for day in range(1,max(days)+1):
-                p.evaluate('d=>dayRun(d)',day)
+                state=p.evaluate('d=>dayRun(d)',day)
                 if day in days:
+                    if middle:
+                        print('Mittlere Route – Tag',day,'Welt, Level, KK, Spielerlevel, Gold, Steine, Goldsuche, Mandrill, Finale, Lager, Turm',state)
                     save=p.evaluate("JSON.parse(localStorage.be_meta_v1)")
                     snapshots.append((day,seed,save))
+            if middle:
+                counts=p.evaluate('routeCounts()')
+                assert all(counts[k]>0 for k in ['forge','draw','support','main','plan','companion','tower']),counts
+                assert counts['forge']<=84 and counts['tower']<=12,counts
+                assert state[8] and state[9]>=2,state
+                print('Mittlere Route – reguläre Aktionen',counts)
         finally:
             p.context.close()
         assert not errors,errors
@@ -132,7 +143,7 @@ def finished(p):
     assert p.evaluate("!document.body.matches('.wb,.story')&&!document.querySelector('#winFx')")
 
 
-def battle(p,day,seed):
+def battle(p,day,seed,require_win=None):
     before=p.evaluate("""()=>{
       const s=BEMETA.S;return {ch:s.ch,lvl:s.lvl,sta:s.sta,kills:s.storyKills,kk:BEMETA.stats().kk,
         recommended:BEMETA.reqKK(s.ch,s.lvl),complete:s.storyComplete,gold:s.gold}
@@ -172,8 +183,11 @@ def battle(p,day,seed):
     print('Kampf',day,'Route',('Basis' if seed is None else 'Vergleich'),before,'Ergebnis',outcome,result)
     # Diese Kombinationen haben in den Stichproben gewonnen.
     # Bei einer Regression darf der Test nicht stillschweigend grün bleiben.
-    if (seed is None and day in (1,7)) or (seed is not None and day in (30,56,90)):
+    if require_win is None:
+        require_win=(seed is None and day in (1,7)) or (seed is not None and day in (30,56,90))
+    if require_win:
         assert outcome=='win' and result['chains']>0,(day,seed,result)
+    return outcome,before,result
 
 
 def leaks(p):
