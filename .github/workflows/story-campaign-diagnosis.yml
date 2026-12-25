@@ -1,0 +1,38 @@
+name: Story-Kampagnendiagnose (GDD 2–9)
+on:
+  push:
+    branches: [codex/story-campaign-diagnosis]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kampagne:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -u werkzeuge/kampagnendiagnose.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kampagnendiagnose
+          path: kampagnendiagnose/campaign.json
+  phase2-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          node --check js/menues.js
+          node --input-type=module --check < js/kampf3d.js
+          node --input-type=module --check < werkzeuge/kampagnendiagnose_probe.js
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -u werkzeuge/garantien.py
+      - run: python3 -u werkzeuge/fundorte.py
+      - run: python3 -u werkzeuge/weltfinale.py
+      - run: python3 -u werkzeuge/schnelltest.py
