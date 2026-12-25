@@ -1,7 +1,7 @@
 name: Kernkampf und Moduswechsel
 on:
   push:
-    branches: [codex/core-transitions, codex/six-finales]
+    branches: [codex/core-transitions, codex/six-finales, codex/launch-paths]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,7 @@ jobs:
           node --check js/menues.js
           node --input-type=module --check < js/kampf3d.js
       - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -u werkzeuge/fundorte.py
       - run: python3 -u werkzeuge/weltfinale.py
       - run: python3 -u werkzeuge/kernkampf.py
       - run: python3 -u werkzeuge/mobile_stability.py

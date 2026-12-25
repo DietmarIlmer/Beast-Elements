@@ -121,15 +121,15 @@ const launchHeroes={
   schimpanse:{signature:'Blitzwurf',source:'Startwahl oder Heldenbanner',quote:'Wer fängt den ersten Funken?'},
   luchs:{signature:'Feuerpfote',source:'Startwahl oder Heldenbanner',quote:'Pfoten weg von meinem Lager!'},
   otter:{signature:'Wasserstrahl',source:'Startwahl oder Heldenbanner',quote:'Alle unter meine Flügel!'},
-  erdmann:{signature:'Erdbeben',source:'Rettung · Welt 1',quote:'Ich spüre sie unter uns.'},
-  pinguin:{signature:'Blizzard',source:'Rettung · Welt 2',quote:'Immer schön der Reihe nach.'},
-  hase:{signature:'Wirbelsturm',source:'Rettung · Welt 3',quote:'Wetten, ich bin zuerst am Tor?'},
-  orang:{signature:'Donnerfaust',source:'7. Login-Tag',quote:'Jetzt zählt der richtige Augenblick.'},
-  gorilla:{signature:'Weltgewitter',source:'Weltfinale 4–6 · Wahl',quote:'Hinter mir seid ihr sicher.'},
-  loewe:{signature:'Flammensprung',source:'Turm 10 oder Heldenbanner',quote:'Den da hinten übernehme ich.'},
-  tiger:{signature:'Sonnenfeuer',source:'Weltfinale 4–6 · Wahl',quote:'Hier endet euer Vormarsch.'},
-  biber:{signature:'Dammbau',source:'Turm 20 oder Heldenbanner',quote:'Ein Ast fehlt mir noch!'},
-  nilpferd:{signature:'Kieferschnapp',source:'Weltfinale 4–6 · Wahl',quote:'Ich lasse erst los, wenn Pip durch ist.'},
+  erdmann:{signature:'Erdbeben',source:'Rettung nach 1-10 oder Heldenbanner',quote:'Ich spüre sie unter uns.'},
+  pinguin:{signature:'Blizzard',source:'Rettung nach 2-10 oder Heldenbanner',quote:'Immer schön der Reihe nach.'},
+  hase:{signature:'Wirbelsturm',source:'Rettung nach 3-10 oder Heldenbanner',quote:'Wetten, ich bin zuerst am Tor?'},
+  orang:{signature:'Donnerfaust',source:'7. Login-Tag oder Heldenbanner',quote:'Jetzt zählt der richtige Augenblick.'},
+  gorilla:{signature:'Weltgewitter',source:'Wahl nach 4-10, 5-10 oder 6-10',quote:'Hinter mir seid ihr sicher.'},
+  loewe:{signature:'Flammensprung',source:'Etage 10 oder Heldenbanner',quote:'Den da hinten übernehme ich.'},
+  tiger:{signature:'Sonnenfeuer',source:'Wahl nach 4-10, 5-10 oder 6-10',quote:'Hier endet euer Vormarsch.'},
+  biber:{signature:'Dammbau',source:'Etage 20 oder Heldenbanner',quote:'Ein Ast fehlt mir noch!'},
+  nilpferd:{signature:'Kieferschnapp',source:'Wahl nach 4-10, 5-10 oder 6-10',quote:'Ich lasse erst los, wenn Pip durch ist.'},
 };
 const launchKeys=Object.keys(launchHeroes);
 const rescueWorld={erdmann:1,pinguin:2,hase:3};
@@ -285,7 +285,7 @@ function newPlayer(){
     gear:SLOTS.map(()=>({rar:1,lvl:6,reforgeCount:0,bon:[],gems:[]})),
     weapon:{n:'Blitzstab',rar:1,lvl:10,reforgeCount:0,bon:['Blitzschaden +10 %'],gems:[]},
     extra:{wing:'',cost:'Standard',veh:'',frame:''},gear2:{wing:{lv:1,st:0},veh:{lv:1,st:0}},
-    tower:{floor:1,best:0},kerne:0,crystals:0,erz:0,
+    tower:{floor:0,best:0},kerne:0,crystals:0,erz:0,
     login:{day:1,claimed:{}},season:{lv:1,xp:0,prem:false,claimed:{}},giftsRecv:0
   });
   for(const obj of [S.pz,S.statues,S.mastery,S.gems,S.guild.tech])
@@ -1379,7 +1379,7 @@ function viewHome(v){
   v.querySelectorAll('[data-m]').forEach(b=>{
     const key=b.dataset.m;
     if(available(key))return;
-    if(!['modi','unter'].includes(key)){b.remove();return;}
+    if(!['modi','unter','events','begl'].includes(key)){b.remove();return;}
     previewMode(b,key);b.onclick=()=>lockedHint(key);
   });
   if(available('daily'))v.querySelector('[data-m="loginHome"]')?.remove();
@@ -1587,7 +1587,7 @@ function pickComp(i){
 }
 function pickMain(){
   const keys=Object.keys(S.owned);
-  modal('Hauptheld wählen',`<ul class="list">${keys.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" style="width:44px;height:44px;border-radius:50%"></canvas><span>${HEROES[k].n}<small>${ELEM[HEROES[k].el].g} ${ELEM[HEROES[k].el].n} · Fähigkeiten: ${HEROES[k].sk.join(', ')}</small></span></button></li>`).join('')}</ul>`,
+  modal('Hauptheld wählen',`<ul class="list">${keys.map(k=>`<li><button class="up" style="width:100%" data-k="${k}"><canvas width="80" height="80" style="width:44px;height:44px;border-radius:50%"></canvas><span>${HEROES[k].n}<small>${ELEM[HEROES[k].el].g} ${ELEM[HEROES[k].el].n} · ${launchHeroes[k]?.signature||HEROES[k].sk.join(', ')}</small></span></button></li>`).join('')}</ul>`,
   b=>{b.querySelectorAll('[data-k]').forEach(x=>{const k=x.dataset.k;portrait(x.querySelector('canvas'),k,'#29368c');x.onclick=()=>{S.main=k;S.sup=S.sup.map(s=>s===k?null:s);closeModal();render();};});});
 }
 
@@ -1938,8 +1938,7 @@ function viewJuwel(v){
   $('#merge').onclick=()=>{let m=0;GEMS.forEach(([n])=>{while(S.gems[n]>=3){S.gems[n]-=2;S.gemLv[n]++;m++;}});toast(m?m+' Verschmelzung'+(m>1?'en':'')+'! Resonanz steigt.':'Noch keine 3 gleichen Juwelen.');render();};
 }
 const PITY={held:[100,'Episch-Held garantiert','hP'],begl:[100,'Episch-Begleiter garantiert','bP'],waffe:[100,'Epische Waffe garantiert','wP'],bau:[50,'Legendär garantiert','bau'],baue:[50,'mythischer Wahl-Turm','bauEv']};
-const ODDS={held:'Basis-Held 94 % · Episch 6 % · alle 100 Züge Episch garantiert · Mythische Helden gibt es nur im Zurzeit nicht verfügbar',begl:'Gewöhnlich 40 % · Ungewöhnlich 30 % · Selten 25 % · Episch 5 % · alle 100 Züge Episch garantiert · Legendär und Mythisch nur aus Shops und Spezial-Event',waffe:'Ungewöhnlich 55 % · Selten 30 % · Episch 12 % · Legendär 3 % · alle 100 Züge Episch garantiert'};
-const ZART={held:['h_panda','h_gorilla','h_loewe'],begl:['c_lichtfee','c_drache','c_phoenix'],fa:['ab_kette','ab_meteor','ab_nova'],waffe:['i_staff2','i_staff1','i_staff3'],bau:['t_bambus','t_kanone','t_schuss'],baue:['t_eis','t_feuer','t_schatten']};
+const ZART={held:['luchs','loewe','biber'].map(k=>'h_'+HEROES[k].m3),begl:['c_lichtfee','c_drache','c_phoenix'],fa:['ab_kette','ab_meteor','ab_nova'],waffe:['i_staff2','i_staff1','i_staff3'],bau:['t_bambus','t_kanone','t_schuss'],baue:['t_eis','t_feuer','t_schatten']};
 let summonHero='held',summonGear='waffe';
 function viewZieh(v){
   bpEnsure();zlEnsure();const zi=(f,x='')=>`<img class="zico" src="${({ticket:GameIcons.source('hero-ticket'),scroll:'img/icons/item_skill_ticket.webp',gem:'img/icons/curr_diamond.webp'})[f]||'img/i_'+f+'.webp'}" alt="" style="${x}">`;const P=[['held','Helden-Ziehung','ticketsH',zi('ticket')],['begl','Begleiter-Ziehung','ticketsB',zi('ticket','filter:hue-rotate(80deg) saturate(1.2)')],['fa','Fähigkeiten-Ziehung','faT',zi('scroll')],['waffe','Waffen-Ziehung','dia',zi('gem')],['bau','Bauplan-Ziehung','ticketsBP',zi('blueprint')],['baue','Turm-Event · Mythische Türme','bpEvT',zi('cards')]].filter(([k])=>k!=='baue'&&available(k==='begl'?k:['waffe','bau'].includes(k)?'ausr':'zieh'));
@@ -1982,7 +1981,7 @@ function zlChances(k,Lv){zlEnsure();const cur=k==='fa'?faLv()+1:ZPITY[k]?zlInfo(
   const hImg=k=>'img/h_'+(HEROES[k].m3||'schimpanse')+'.webp',cImg=k=>CIMG[k]?'img/c_'+(CIMG[k]===1?k:CIMG[k])+'.webp':null;
   let body='',note='';
   if(k==='fa'){const o=FA_LV[Lv-1],all=FAEH.map(f=>'img/ab_'+f[0]+'.webp');body=tier('Selten',QUAL[0][1],o[1],all)+tier('Episch',QUAL[1][1],o[2],all)+tier('Mythisch',QUAL[2][1],o[3],all);note=`Jedes Level gibt zusätzlich +1 % Fähigkeiten-Schaden. Level ${Lv} ab ${o[0]} Ziehungen. Doppelte werden zu Fragmenten (Selten 10 · Episch 30 · Mythisch 100).`;}
-  else if(k==='held'){const o=zlOdds('held',Lv);body=tier('Basis-Held',RAR[1].c,(100-o.ep).toFixed(2),HERO_BASE.map(hImg))+tier('Episch',RAR[3].c,o.ep,HERO_EPIC.map(hImg));note=`Episch garantiert nach ${ZPITY.held[0]} Zügen ohne Episch. Doppelte Helden = ${HDUP} Fragmente.`;}
+  else if(k==='held'){const o=zlOdds('held',Lv);body=tier('Basis-Held',RAR[1].c,(100-o.ep).toFixed(2),HERO_BASE.map(hImg))+tier('Episch',RAR[3].c,o.ep,HERO_EPIC.map(hImg));note=`Episch garantiert nach ${ZPITY.held[0]} Zügen ohne Episch. Doppelte Helden = ${HDUP} Fragmente. Gorilla, Löwe und Krokodil erhältst du über die Weltwahl nach 4-10, 5-10 und 6-10.`;}
   else if(k==='begl'){const o=zlOdds('begl',Lv),im=r=>COMP_BY(r).map(cImg).filter(Boolean);body=tier('Gewöhnlich',RAR[0].c,o.ge,im(0))+tier('Ungewöhnlich',RAR[1].c,o.un,im(1))+tier('Selten',RAR[2].c,o.se,im(2))+tier('Episch',RAR[3].c,o.ep,im(3));note=`Episch garantiert nach ${ZPITY.begl[0]} Zügen ohne Episch. Wunschliste: Ist ein Seltener oder Epischer gezogen, ist es zu 50 % dein Wunsch. Doppelte = Fragmente + ${CDUPE} Essenz.`;}
   else if(k==='waffe'){const o=zlOdds('waffe',Lv);body=tier('Gewöhnlich',RAR[0].c,o.ge)+tier('Ungewöhnlich',RAR[1].c,o.un)+tier('Selten',RAR[2].c,o.se)+tier('Episch',RAR[3].c,o.ep)+tier('Legendär',RAR[4].c,o.le);note=`Episch garantiert nach ${ZPITY.waffe[0]} Zügen ohne Episch. Bei gleicher oder niedrigerer Qualität erhältst du einen Turmbauplan oder 6 Fragmente nach den Bauplan-Chancen und 3 Schmiedesteine extra.`;}
   else if(k==='bau'){const o=zlOdds('bau',Lv);body=tier('Ungewöhnlich · Bambus-Speerturm',RAR[1].c,(o.un*.55).toFixed(2),['img/t_bambus.webp'])+tier('Ungewöhnlich · Gebäude-Fragmente',RAR[1].c,(o.un*.45).toFixed(2),BPBLD.map(bpImg))+tier('Episch · Kanonenturm',RAR[3].c,o.ep,['img/t_kanone.webp'])+tier('Legendär · Jadeturm',RAR[4].c,o.le,['img/t_jade.webp']);note=`Legendär garantiert alle ${ZPITY.bau[0]} Züge. Ein Duplikat gibt 6 Fragmente für Sterne.`;}
@@ -2023,7 +2022,7 @@ function showReveal(out,choice=false){
     const goal=st&&st<HMAX?HSTAR[st]:0;
     stage.innerHTML=`<div class="arrival" aria-hidden="true">${motes}</div>
       <div class="spirit">${art(o)}</div>
-      ${guest?`<div class="arrivalName">${ELEM[guest.el].g} ${ELEM[guest.el].n} · ${faOf(guest.sig)?.[1]||guest.sk[1]}</div>`:''}
+      ${guest?`<div class="arrivalName">${ELEM[guest.el].g} ${ELEM[guest.el].n} · ${launchHeroes[o[4]]?.signature||faOf(guest.sig)?.[1]||guest.sk[1]}</div>`:''}
       <div class="spiritTitle"><b>${RAR[rank(o)].n}</b><h3>${line(o)}</h3>
       ${quote?`<p>„${quote}“</p>`:''}
       ${st?`<div class="starGoal">${goal?(fr>=goal?'Aufstieg bereit':fr+' / '+goal+' Fragmente')+' · '+(st+1)+' ★':'Maximale Sterne'}</div>`:''}</div>`;
@@ -3075,7 +3074,7 @@ function rankRows(rows){return `<ul class="list">${rows.map((r,i)=>r[1]===''?`<l
 /* ---------- Starterwahl ---------- */
 let chosen='schimpanse';
 function buildStarter(){const p=$('#picks');p.innerHTML='';['schimpanse','luchs','otter'].forEach(k=>{const h=HEROES[k],el=ELEM[h.el];const b=document.createElement('button');b.className='pick'+(k===chosen?' on':'');b.innerHTML=`<canvas width="192" height="192"></canvas><b>${h.n}</b><span class="el" style="background:${el.c}22;color:${el.c}">${el.g} ${el.n}</span>`;b.onclick=()=>{chosen=k;buildStarter();};p.appendChild(b);portrait(b.querySelector('canvas'),k,'#29368c');});
-  const h=HEROES[chosen];$('#pickInfo').textContent='Signatur-Fähigkeit: '+(faOf(h.sig)||['',''])[1]+' · Passive: '+h.pas;}
+  const h=HEROES[chosen];$('#pickInfo').textContent=launchHeroes[chosen].signature+' · Start mit '+faOf(h.sig)[1]+' · '+h.pas;}
 $('#pickGo').onclick=()=>{delete S.owned[S.starter];S.starter=chosen;S.main=chosen;S.owned[chosen]=Math.max(S.owned[chosen]||0,2);S.sup=S.sup.map(s=>s===chosen?null:s);
   S.weapon.el=HEROES[chosen].el;S.weapon.n=chosen==='schimpanse'?'Blitzstab':chosen==='luchs'?'Flammenstab':'Wasserstab';S.fa={};const sg=HEROES[chosen].sig;S.fa[sg]={q:1,st:0,fr:0};['kette','meteor','zapfen','pfeil','hagel'].filter(k=>k!==sg).slice(0,3).forEach(k=>S.fa[k]={q:0,st:0,fr:0});S.weapon.bon[0]=ELEM[HEROES[chosen].el].n+'schaden +10 %';$('#starter').classList.add('hidden');S.tab='home';S.tut=1;S.starterReady=true;mq();saveGame();render();coach();};
 function closeCoach(){
