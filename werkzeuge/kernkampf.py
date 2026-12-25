@@ -63,7 +63,6 @@ def check(p):
       tap('#picks .pick:nth-child(3)');tap('#pickGo');q('#tSkip')?.click();q('#scrim')?.click();
       window.S=BEMETA.S;window.saved=()=>JSON.parse(localStorage.be_meta_v1);
       Object.assign(S,{tab:'home',ch:2,lvl:2,lv:25,sta:40});
-      S.tower.floor=0;S.tower.best=0;
       window.__hold=window.__noAnim=true;
       BEMETA.render();tap('#enter');
     }""")
