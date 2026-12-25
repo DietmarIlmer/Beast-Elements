@@ -1,6 +1,6 @@
 """Mobile Abnahme mit nativen Chrome-Gesten und isolierten Testprofilen."""
 from pathlib import Path
-import shutil
+import shutil, sys
 from schnelltest import server, sync_playwright, WEBGL
 
 srv, url = server()
@@ -23,8 +23,9 @@ def swipe(p, dx, dy):
     p.wait_for_timeout(350)
 
 
-def test(b, height):
-    p = b.new_page(viewport=dict(width=390,height=height), is_mobile=True,has_touch=True)
+def test(b, width, height):
+    size=f'{width}x{height}'
+    p = b.new_page(viewport=dict(width=width,height=height), is_mobile=True,has_touch=True)
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
@@ -54,7 +55,7 @@ def test(b, height):
         p.wait_for_timeout(2500)
         p.wait_for_selector('#toastRoot:empty',state='attached')
         before=run('boxes()')
-        print(height,'Home',before)
+        print(size,'Home',before)
         run("BEMETA.toast(q('.forestLine').textContent)")
         p.wait_for_function("q('.toast')?.innerText.startsWith('Pip ·')&&getComputedStyle(q('.toast')).opacity==='1'")
         current = run('boxes()')
@@ -62,7 +63,7 @@ def test(b, height):
         assert current == before
         assert run("getComputedStyle(q('.forestLine')).opacity==='0'")
         assert run("q('#toastRoot').getBoundingClientRect().bottom<=q('#nav').getBoundingClientRect().top+1")
-        p.screenshot(path=str(out/f'pip{height}.png'))
+        p.screenshot(path=str(out/f'pip{size}.png'))
         p.wait_for_selector('#toastRoot:empty',state='attached')
         current = run('boxes()')
         print('Vergleich',current)
@@ -75,11 +76,11 @@ def test(b, height):
         print('Scroll',run('v.scrollTop'),run('yaw()-angle'))
         assert run('v.scrollTop>0 && yaw()===angle')
         print(run("['#view','#view>.menuBar','.slot.sup'].map(s=>q(s)?.getBoundingClientRect().toJSON())"))
-        p.screenshot(path=str(out/f'held{height}.png'))
+        p.screenshot(path=str(out/f'held{size}.png'))
         assert run("""()=>{
           const r=v.getBoundingClientRect(), h=q('#view>.menuBar'), t=h.getBoundingClientRect();
           console.log(t.top,r.top);
-          return t.top===r.top && [40,195,350].every(x=>h.contains(document.elementFromPoint(x,r.top+1))
+          return t.top===r.top && [.1,.5,.9].map(k=>r.left+r.width*k).every(x=>h.contains(document.elementFromPoint(x,r.top+1))
             && !v.contains(document.elementFromPoint(x,r.top-1))) &&
             [...document.querySelectorAll('.slot.sup')].every(el=>{
               const a=el.getBoundingClientRect();return a.top>=t.bottom && a.bottom<=r.bottom});
@@ -89,13 +90,20 @@ def test(b, height):
         swipe(p,95,2)
         print('Drehung',run('yaw()-angle'))
         assert run('yaw()-angle>0.8 && v.scrollTop===0')
-        if height==844:
-            run("()=>{Object.assign(S,{tab:'home',ch:1,lvl:6});BEMETA.render();c('#enter')}")
-            p.wait_for_function("window.__g&&__g.ready&&__g.phase==='bau'&&BE3D.playing")
+        run("()=>{Object.assign(S,{tab:'home',ch:1,lvl:6});BEMETA.render();c('#enter')}")
+        p.wait_for_function("window.__g&&__g.ready&&__g.phase==='bau'&&BE3D.playing")
+        run("window.__hold=window.__noAnim=true;if(__g.st==='choose')c('#lvC .lc');__g.startKampf()")
+        hud=run("""()=>['#quitBtn','#spd','#autoF'].map(s=>{
+          const el=q(s),r=el.getBoundingClientRect();return [s,r.x,r.y,r.width,r.height,
+            !el.hidden&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight]
+        })""")
+        print(size,'Kampf-HUD',hud)
+        assert all(w>=44 and h>=44 and inside for _,x,y,w,h,inside in hud),hud
+        assert all(y2>=y1+h1+8 or x2>=x1+w1+8
+                   for (_,x1,y1,w1,h1,_),(_,x2,y2,_,_,_) in zip(hud,hud[1:])),hud
+        if (width,height)==(390,844):
             assert run("""()=>{
-              window.__hold=window.__noAnim=true;
-              if(__g.st==='choose')c('#lvC .lc');
-              __g.startKampf();__g.sim(1.7);
+              __g.sim(1.7);
               const e=__g.E[0],{applyMark,tickMarks,bossPhase}=rules;
               e.hp=e.max=100000;
               if([.701,.7,.351,.35].map(bossPhase).join()!=='0,1,1,2')return false;
@@ -114,14 +122,16 @@ def test(b, height):
             print('10 Reaktionen, Ablauf und Bossphasen OK')
     finally:
         print('Fehler',errors)
-        p.screenshot(path=str(out/f'ende{height}.png'))
+        p.screenshot(path=str(out/f'ende{size}.png'))
         p.close()
     assert not errors
 
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which('google-chrome'),args=WEBGL)
-    for height in [680,844]:
-        test(browser,height)
+    sizes=[tuple(map(int,s.split('x'))) for s in sys.argv[1:]] or [(390,680),(390,844)]
+    for width,height in sizes:
+        test(browser,width,height)
     browser.close()
 srv.shutdown()
+
