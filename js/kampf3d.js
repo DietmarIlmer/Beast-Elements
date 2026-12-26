@@ -1687,14 +1687,19 @@ function buildArena(){if(ARENA)leaveArena();const Wd=W(),G=new THREE.Group();
     for(let i=0;i<13000;i++){
       c.fillStyle=i%2?'#86412235':'#fff3c54a';c.fillRect(random()*512,random()*512,1+random()*2,1);
     }
-    const geo=new THREE.DodecahedronGeometry(1),mats=[0xb96c42,0xd89855,0x965437,0xf2bc70].map(v=>toon(v));
-    for(let i=0;i<144;i++){
+    const geo=new THREE.DodecahedronGeometry(1),colors=[0xb96c42,0xd89855,0x965437,0xf2bc70].map(v=>new THREE.Color(v));
+    const rocks=new THREE.InstancedMesh(geo,toon(0xffffff),144),rock=new THREE.Object3D();
+    rocks.name='Sturmsteppe';rocks.castShadow=true;
+    for(let i=0;i<rocks.count;i++){
       const rim=i<84,a=i*2.4,r=rim?ARR+.6+random():ARR*(.62+.37*random());
-      const rock=new THREE.Mesh(geo,mats[i%4]),size=rim?.65+random()*.8:.07+random()*.18;
+      const size=rim?.65+random()*.8:.07+random()*.18;
       rock.position.set(Math.sin(a)*r,0,Math.cos(a)*r);
       rock.scale.set(size*1.35,size*(Math.cos(a)>.45?.34:.6+random()),size);
-      rock.rotation.y=a;rock.castShadow=true;G.add(rock);
+      rock.rotation.y=a;rock.updateMatrix();
+      rocks.setMatrixAt(i,rock.matrix);
+      rocks.setColorAt(i,colors[i%4]);
     }
+    G.add(rocks);
   }else if(volcanic)volcano(G,c);else arenaInlay(c,Wd);
   const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
   const fl=new THREE.Mesh(new THREE.CircleGeometry(ARR,96),volcanic?new THREE.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0xff8a50,emissiveIntensity:.42,roughness:.95}):mkMat({map:tex,gradientMap:gradTex}));fl.rotation.x=-Math.PI/2;fl.position.y=.02;fl.receiveShadow=true;G.add(fl);
