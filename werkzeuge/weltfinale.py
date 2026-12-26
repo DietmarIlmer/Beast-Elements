@@ -51,13 +51,17 @@ def check(p, url):
     init()
     run("""()=>{
       tap('#picks .pick:nth-child(3)');tap('#pickGo');q('#tSkip')?.click();q('#scrim')?.click();
-      Object.assign(S,{tab:'home',lv:25,sta:65,forestFriend:'team'});
+      Object.assign(S,{tab:'home',lv:65,sta:65,forestFriend:'team'});
       S.compOwn.fliege=1;
     }""")
 
     def fight():
         run("tap('#enter')")
         p.wait_for_function("BE3D.playing&&__g.ready&&__g.phase==='bau'",timeout=90000)
+        # Die letzte Welle wird für den Speicher-/Belohnungstest isoliert.
+        # Mit demselben Baugold wie bei Story-Eintritt echte Verteidigung bauen.
+        run("__g.buildAt(0,'schuss');__g.buildAt(6,'wall');__g.buildAt(6,'wall')")
+        p.wait_for_function("__g.BP[0].obj&&__g.BP[6].obj",timeout=60000)
         guardian=run('finale()')
         p.wait_for_function("!BE3D.playing&&q('#resOver .storyPrize')")
         run('RewardModal.cancel()')

@@ -978,7 +978,7 @@ const bossPhase=fr=>fr<=.35?2:fr<=.70?1:0;
 // Wächterskill tatsächlich abwickeln. Schaden bleibt bis auf die jeweilige
 // Schwelle möglich; es gibt keinen unsichtbaren Sprung über eine Phase.
 function finaleReady(e){
-  return e.finalPulseDone===e.bph&&e.finalMove===e.bph&&e.bActionT<=0&&!e.bz&&!teles.some(o=>o.src===e);
+  return e.finalPulseDone===e.bph&&e.finalMove===e.bph&&(e.finalPhaseAge||0)>=8.4&&e.bActionT<=0&&!e.bz&&!teles.some(o=>o.src===e);
 }
 function finaleDamage(e,d){
   const floor=e.bph===0?Math.floor(e.max*.70):e.bph===1?Math.floor(e.max*.35):finaleReady(e)?0:1;
@@ -993,10 +993,10 @@ function finalePulse(e){
   e.finalPulse=ph;e.finalPulseT=6;
   bossSay(e,name+'!');toast('Phase '+(ph+1)+' · '+name+' · Ausweichen!',1400);
   tele({k:'circ',p:q,r:2.15,T:1.35,src:e,edge:col,hit(inn,o){
-    if(inn)hurtHero(bossD(2.15));
+    if(inn)hurtHero(bossD(2.55));
     ring(q,2.4,col);SX(e.el);
     pool(q,2.15,3.8,col,{bind:e,rim:0xffe9ad,op:.46,pcol:[col,0xffffff],
-      tick(inside){if(inside)hurtHero(bossD(.36));}});
+      tick(inside){if(inside)hurtHero(bossD(.48));}});
     e.finalPulseDone=ph;
   }});
   e.bActionT=1.55;e.bT=1.6;
@@ -1009,7 +1009,7 @@ function finaleSiege(e,dt){
   e.siegeT=1.55;const q=new THREE.Vector3(0,0,Z_BASE);
   bossSay(e,'Lagerangriff!');
   tele({k:'circ',p:q,r:2.8,T:1.15,src:e,siege:true,edge:0xff6a4a,hit(){
-    if(hero.dead>0&&e.hp>0){hitCamp(46+WI*5);ring(q,2.8,0xff6a4a);}
+    if(hero.dead>0&&e.hp>0){hitCamp(66+WI*5);ring(q,2.8,0xff6a4a);}
   }});
 }
 function bossAI(e,dt,dh){const K=e.kit;
@@ -1019,7 +1019,7 @@ function bossAI(e,dt,dh){const K=e.kit;
   if(e.hp<=0)return;if(hero.dead>0){if(finalBoss(e))finaleSiege(e,dt);return;}
   // Das Halten der Animation endet bei Serienangriffen oft vor dem letzten
   // angekündigten Treffer. Phasen erst nach Ende der ganzen Angriffsfamilie wechseln.
-  e.bActionT=Math.max(0,(e.bActionT||0)-dt);
+  e.bActionT=Math.max(0,(e.bActionT||0)-dt);if(finalBoss(e))e.finalPhaseAge=(e.finalPhaseAge||0)+dt;
   const inactive=e.bz||e.stunT>0||e.under||(e.worm&&e.wst!=='up');
   if(!e.mini){
     const fr=e.wb&&WB?Math.max(0,WB.t)/(WB.t0||(WB.t0=Math.max(1,WB.t))):e.hp/e.max;
@@ -1031,7 +1031,7 @@ function bossAI(e,dt,dh){const K=e.kit;
     if(e.bNext>e.bph&&(!finalBoss(e)||finaleReady(e))){
       if(!safe||e.bPhaseWait>0){if(!inactive)e.bT=Math.max(0,e.bT-dt);return;}
       // Nie Phase 2 überspringen, auch nicht bei einem besonders starken Treffer.
-      const ph=++e.bph;
+      const ph=++e.bph;e.finalPhaseAge=0;
       bossStage(e);try{K.phase&&K.phase(e,ph);}catch(err){console.warn(err);}
       // Zwischen zwei Phasenreaktionen mindestens eine Sekunde ohne neue Warnfläche.
       e.bPhaseWait=1;e.bT=Math.max(e.bT,1.3);return;
@@ -1276,10 +1276,10 @@ function applyWorld(e){const M=WMOD[WI],t=e.type;e.el=W().el;e.nm=W().nm[t==='el
   let hp=e.hp*M.hp*LVM();e.spd*=M.spd;e.dmg=Math.round(e.dmg*M.dmg*LVM());
   if(tdStory()){
     // Brecher und Elite erreichen die Verteidigung auch gegen einzelne Standardtreffer.
-    const late=WI*.10+CUR.l*.025;
-    hp*=t==='boss'?(CUR.l===9?tdBalance.bossHp:1.35):t==='brecher'||t==='elite'?1.30+late:1.12+late;
-    if(t==='normal'&&tdObjective(e))e.spd*=1.08+WI*.025;
-    if(t==='brecher'||t==='elite')e.spd*=1.10+WI*.025;
+    const late=WI*.14+CUR.l*.035;
+    hp*=t==='boss'?(CUR.l===9?tdBalance.bossHp:1.35):t==='brecher'||t==='elite'?1.45+late:1.21+late;
+    if(t==='normal'&&tdObjective(e))e.spd*=1.20+WI*.03;
+    if(t==='brecher'||t==='elite')e.spd*=1.18+WI*.03;
   }
   if(t==='boss'&&CUR.l===4){hp*=.7;e.s0*=.8;e.r*=.8;e.g.scale.setScalar(e.s0);}   // Level 5: kleinerer Boss
   if(WI===1&&t==='normal')e.spd*=1.25;if(WI===1&&(t==='brecher'||t==='elite'))e.wallMul=4;
@@ -1307,7 +1307,7 @@ function wormUpdate(e,dt,dh,es){const p=e.g.position,hp=hero.obj.position;e.wt-=
   if(dh<9)e.g.rotation.y=Math.atan2(hp.x-p.x,hp.z-p.z);
   if(e.atk<=0&&!(e.stunT>0)){if(hero.dead<=0&&dh<e.r+2.4){e.atk=1.3;hurtHero(e.dmg);eSwing(e);}
     else if(wallUp()&&Math.abs(p.z-WALL_Z)<3.6){e.atk=1.3;hitWall(e.dmg*e.wallMul);eSwing(e);}
-    else if(p.z>Z_BASE-4.5){e.atk=1.3;base.hp-=6;eSwing(e);}}
+    else if(p.z>Z_BASE-4.5){e.atk=1.3;if(tdStory())hitCamp(finalBoss(e)?24:12);else base.hp-=6;eSwing(e);}}
   if(e.wt<=0){e.wst='sink';e.wt=.7;}}
 function underMove(e,dt,es,dh){const p=e.g.position;p.z+=e.spd*1.25*es*dt;p.x+=Math.sin(T*1.1+e.ph)*.4*dt;e.g.visible=false;
   if(Math.random()<dt*8)emit(new THREE.Vector3(p.x+rnd(-.2,.2),.15,p.z),{n:1,col:[0x8a6a45,0x6a5030],spd:1,life:.5,size:.35,end:1.2,add:false,op:.8,drag:3,lift:.6});
@@ -1367,7 +1367,7 @@ function flyUpdate(e,dt,es,T){const p=e.g.position;
   if(WB&&hero.obj&&hero.dead<=0){const h=hero.obj.position,dx=h.x-p.x,dz=h.z-p.z,d=Math.hypot(dx,dz)||1;if(d>1.1){p.x+=dx/d*e.spd*es*dt;p.z+=dz/d*e.spd*es*dt;}else if(e.atk<=0){e.atk=1.2;hurtHero(e.dmg);}e.g.rotation.y=Math.atan2(dx,dz);}
   else{p.z+=e.spd*es*dt;p.x+=Math.sin(T*1.3+e.ph)*.5*es*dt;e.g.rotation.y=0;}p.y=1.4+Math.sin(T*3+e.ph)*.15;
   e.wings.forEach((w,i)=>w.rotation.y=(i?-1:1)*Math.sin(T*40+e.ph)*.5);
-  if(!WB&&p.z>=Z_BASE){e.hp=0;e.leaked=1;base.hp-=6;toast('Ein Flieger hat das Lager erreicht!',1000);}}
+  if(!WB&&p.z>=Z_BASE){e.hp=0;e.leaked=1;if(tdStory())hitCamp(12+WI*2);else base.hp-=6;toast('Ein Flieger hat das Lager erreicht!',1000);}}
 
 /* ---------- Effekte ---------- */
 const boltM=new THREE.MeshBasicMaterial({color:0xffe45c});
@@ -1694,8 +1694,8 @@ const csv=(k,d=0)=>{const c=CS();return c?c[k]||d:d;};
 // GDD 4/5/7: permanente Werte und KK bleiben unverändert. Nur der
 // Kampf gegen die sechs Story-Welten hat getrennte Schadenskanäle.
 const tdStory=()=>!!(STORY?.ch>=1&&STORY.ch<=6&&!WB&&!ARENA&&!lab);
-const tdBalance={hero:.55,basic:.72,tower:1.26,reaction:2.4,range:10.8,bossHp:4.4};
-const tdPower=()=>tdStory()?Math.max(.60,Math.min(1.18,Math.pow(STORY.st.kk/STORY.req,.82))):1;
+const tdBalance={hero:.40,basic:.72,tower:5.2,reaction:2.0,range:11.5,bossHp:7.5};
+const tdPower=()=>tdStory()?Math.max(.20,Math.min(1.18,Math.pow(STORY.st.kk/STORY.req,1.3+WI*.55))):1;
 const tdObjective=e=>tdStory()&&(e.type==='brecher'||e.type==='elite'||(e.type==='normal'&&e.ph<4.2));
 const finalBoss=e=>tdStory()&&CUR.l===9&&e?.type==='boss'&&!e.mini&&!!e.kit;
 const pwD=()=>STORY?(STORY.powA||STORY.pow):PROG[WI];
@@ -3436,7 +3436,7 @@ function enemiesUpdate(dt,T){if(WB&&state==='play')wbTick(dt);
     else{p.z+=e.spd*es*dt;p.x+=Math.sin(T*.8+e.ph)*.3*es*dt;e.g.rotation.y=0;
       if(p.z>=Z_BASE){
         if(finalBoss(e)){p.z=Z_BASE-.2;if(e.atk<=0){e.atk=1.2;hitCamp(36+WI*4);eSwing(e);}}
-        else{e.hp=0;e.leaked=1;if(!WB)base.hp-=e.type==='boss'?40:e.type==='elite'?12:6;toast('Ein Gegner hat das Lager erreicht!',1000);}
+        else{e.hp=0;e.leaked=1;if(!WB){if(tdStory())hitCamp(e.type==='boss'?50:e.type==='elite'||e.type==='brecher'?22+WI*3:12+WI*2);else base.hp-=e.type==='boss'?40:e.type==='elite'?12:6;}toast('Ein Gegner hat das Lager erreicht!',1000);}
       }}
     if(!WB&&!lab&&!e.fly&&!e.dying)arClamp(p,Math.min(.6,e.r*.5));
     // Boss-Mechanik: rote Kreise
