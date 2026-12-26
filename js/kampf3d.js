@@ -797,6 +797,10 @@ function groundDanger(x,z,m,fromX,fromZ){
 }
 const _dd=new THREE.Vector3();
 function dodgeDir(p){if(!teles.length&&!hazards.length&&!fields.length&&!marks.length)return null;if(!dangerAt(p.x,p.z))return null;const hx=hero.dx||0,hz=hero.dz||0;
+  if(tdStory()){
+    const risk=teles.filter(o=>finalBoss(o.src)&&!o.siege&&teleIn(o,p.x,p.z,.25)).sort((a,b)=>a.t-b.t)[0];
+    const exit=risk&&escapeHint(p,risk);if(exit)return {x:exit.x,z:exit.z};
+  }
   for(let r=1;r<=7;r++){let best=null,bc=-9;for(let i=0;i<12;i++){const a=i*Math.PI/6,sx=Math.sin(a),sz=Math.cos(a),x=p.x+sx*r,z=p.z+sz*r;_dd.set(x,0,z);fieldFix(_dd,.45);if(Math.hypot(_dd.x-x,_dd.z-z)>.05)continue;
       if(!WB&&!lab&&wallUp()&&(p.z-WALL_Z)*(z-WALL_Z)<0)continue;if(dangerAt(x,z,.6))continue;const c=sx*hx+sz*hz;if(c>bc){bc=c;best={x:sx,z:sz};}}
     if(best)return best;}
@@ -1009,7 +1013,7 @@ function finaleSiege(e,dt){
   e.siegeT=1.55;const q=new THREE.Vector3(0,0,Z_BASE);
   bossSay(e,'Lagerangriff!');
   tele({k:'circ',p:q,r:2.8,T:1.15,src:e,siege:true,edge:0xff6a4a,hit(){
-    if(hero.dead>0&&e.hp>0){hitCamp(66+WI*5);ring(q,2.8,0xff6a4a);}
+    if(hero.dead>0&&e.hp>0){hitCamp(66+WI*5+(WI>=2?28:0));ring(q,2.8,0xff6a4a);}
   }});
 }
 function bossAI(e,dt,dh){const K=e.kit;
@@ -1276,7 +1280,7 @@ function applyWorld(e){const M=WMOD[WI],t=e.type;e.el=W().el;e.nm=W().nm[t==='el
   let hp=e.hp*M.hp*LVM();e.spd*=M.spd;e.dmg=Math.round(e.dmg*M.dmg*LVM());
   if(tdStory()){
     // Brecher und Elite erreichen die Verteidigung auch gegen einzelne Standardtreffer.
-    const late=WI*.14+CUR.l*.035;
+    const late=WI*.14+CUR.l*.035+Math.max(0,WI-3)*.10;
     hp*=t==='boss'?(CUR.l===9?tdBalance.bossHp:1.35):t==='brecher'||t==='elite'?1.45+late:1.21+late;
     if(t==='normal'&&tdObjective(e))e.spd*=1.20+WI*.03;
     if(t==='brecher'||t==='elite')e.spd*=1.18+WI*.03;
@@ -1694,9 +1698,11 @@ const csv=(k,d=0)=>{const c=CS();return c?c[k]||d:d;};
 // GDD 4/5/7: permanente Werte und KK bleiben unverändert. Nur der
 // Kampf gegen die sechs Story-Welten hat getrennte Schadenskanäle.
 const tdStory=()=>!!(STORY?.ch>=1&&STORY.ch<=6&&!WB&&!ARENA&&!lab);
-const tdBalance={hero:.40,basic:.72,tower:5.2,reaction:2.0,range:11.5,bossHp:7.5};
-const tdPower=()=>tdStory()?Math.max(.20,Math.min(1.18,Math.pow(STORY.st.kk/STORY.req,1.3+WI*.55))):1;
-const tdObjective=e=>tdStory()&&(e.type==='brecher'||e.type==='elite'||(e.type==='normal'&&e.ph<4.2));
+const tdBalance={hero:.40,basic:.72,tower:7.0,reaction:2.0,range:11.5,bossHp:7.5};
+// Kein KK-Eintrittstor: unter der Empfehlung wächst die benötigte
+// Verteidigungsleistung in den letzten Welten kontinuierlich stärker.
+const tdPower=()=>tdStory()?Math.max(.12,Math.min(1.18,Math.pow(STORY.st.kk/STORY.req,1.3+WI*.55+Math.max(0,WI-2)*1.5))):1;
+const tdObjective=e=>tdStory()&&(e.type==='brecher'||e.type==='elite'||(e.type==='normal'&&e.ph<(WI>=3?5.1:4.2)));
 const finalBoss=e=>tdStory()&&CUR.l===9&&e?.type==='boss'&&!e.mini&&!!e.kit;
 const pwD=()=>STORY?(STORY.powA||STORY.pow):PROG[WI];
 const pwH=()=>STORY?(STORY.powH||STORY.pow):PROG[WI];
@@ -1848,8 +1854,8 @@ function triggerChain(e,[a,b,title,col,key]){
   }
 }
 
-function dmgEnemy(e,d,o={}){if(e.hp<=0)return;e.hurtT=0;if(e.lab&&lab&&lab.inv){hitPulse(e);return;}if(e.frost>0)d*=1.25;d*=pwD()/PROG[WI];if(e.markT>0)d*=1.2;if(e.vulnT>0)d*=1.5;if(e.armT>0)d*=.25;if(e.inv>0){hitPulse(e);return;}d*=PROG[WI];if(!o.tower)d*=totMul(hero.obj.position.x,hero.obj.position.z)*elemMul(heroEl(),W().el);if(e.under)return;if(tdStory())d*=tdPower()*(o.secondary?tdBalance.reaction:o.tower?tdBalance.tower:tdBalance.hero*(o.basic?tdBalance.basic:1));if(o.basic)d*=ST.dmg*(1+csv('elem',{})[heroEl()]||1);if(STORY&&STORY.cs){if(e.type==='boss'||e.type==='elite')d*=1+csv('boss');if(o.tower)d*=1+csv('tower');}const cr=o.crit||!o.noCrit&&Math.random()<.15+ST.crit+(o.tower?0:csv('crit'));if(cr&&!o.crit)d*=2+csv('critDmg');
-  if(STORY&&STORY.cs&&!o.tower){if(o.basic&&Math.random()<csv('stun')&&e.type!=='boss'){e.stunT=Math.max(e.stunT||0,.8);}const ls=csv('ls');if(ls>0&&hero.dead<=0)hero.hp=Math.min(hero.max,hero.hp+d*ls/Math.max(1,pwD())*.6);}d=Math.round(d*rnd(.9,1.1));if(finalBoss(e)){d=finaleDamage(e,d);if(d<=0){hitPulse(e);return;}}e.hp-=d;if(WB&&e.wb){WB.dmg+=d;e.hp=e.max;}if(e.hp<=0&&e.kit&&e.kit.reborn&&!e.reborn2&&!e.mini)e.hp=1;hitPulse(e);e.sq=.28;if(!o.tower)hero.ult=Math.min(100,hero.ult+2*(CS()&&CS().wMatch&&CS().wRar>=5?1.3:1));
+function dmgEnemy(e,d,o={}){if(e.hp<=0)return;e.hurtT=0;if(e.lab&&lab&&lab.inv){hitPulse(e);return;}if(e.frost>0)d*=1.25;d*=pwD()/PROG[WI];if(e.markT>0)d*=1.2;if(e.vulnT>0)d*=1.5;if(e.armT>0)d*=.25;if(e.inv>0){hitPulse(e);return;}d*=PROG[WI];if(!o.tower)d*=totMul(hero.obj.position.x,hero.obj.position.z)*elemMul(heroEl(),W().el);if(e.under)return;if(tdStory())d*=tdPower()*(o.secondary?tdBalance.reaction:o.guard?1:o.tower?tdBalance.tower:tdBalance.hero*(o.basic?tdBalance.basic:1));if(o.basic)d*=ST.dmg*(1+csv('elem',{})[heroEl()]||1);if(STORY&&STORY.cs){if(e.type==='boss'||e.type==='elite')d*=1+csv('boss');if(o.tower)d*=1+csv('tower');}const cr=o.crit||!o.noCrit&&Math.random()<.15+ST.crit+(o.tower?0:csv('crit'));if(cr&&!o.crit)d*=2+csv('critDmg');
+  if(STORY&&STORY.cs&&!o.tower){if(o.basic&&Math.random()<csv('stun')&&e.type!=='boss'){e.stunT=Math.max(e.stunT||0,.8);}const ls=csv('ls');if(ls>0&&hero.dead<=0&&!finalBoss(e))hero.hp=Math.min(hero.max,hero.hp+d*ls/Math.max(1,pwD())*.6);}d=Math.round(d*rnd(.9,1.1));if(finalBoss(e)){d=finaleDamage(e,d);if(d<=0){hitPulse(e);return;}const ls=csv('ls');if(!o.tower&&ls>0&&hero.dead<=0)hero.hp=Math.min(hero.max,hero.hp+Math.min(e.hp,d)*ls/Math.max(1,pwD())*.6);}e.hp-=d;if(WB&&e.wb){WB.dmg+=d;e.hp=e.max;}if(e.hp<=0&&e.kit&&e.kit.reborn&&!e.reborn2&&!e.mini)e.hp=1;hitPulse(e);e.sq=.28;if(!o.tower)hero.ult=Math.min(100,hero.ult+2*(CS()&&CS().wMatch&&CS().wRar>=5?1.3:1));
   if(d>0){
     const el=o.basic?heroEl():o.element;
     reactToHit(e,el,o.dot);
@@ -1858,7 +1864,7 @@ function dmgEnemy(e,d,o={}){if(e.hp<=0)return;e.hurtT=0;if(e.lab&&lab&&lab.inv){
       if(e.type==='boss'&&!reduced.matches&&T>=(e.shakeAt||0)){kick(.075);e.shakeAt=T+.32;}
     }
   }
-  if(o.from&&e.type!=='boss'){const p=e.g.position,dx=p.x-o.from.x,dz=p.z-o.from.z,l=Math.hypot(dx,dz)||1;e.kb=new THREE.Vector3(dx/l,0,dz/l).multiplyScalar((o.kb||2.5)*(tdObjective(e)&&e.type!=='normal'?.45:1));}
+  if(o.from&&e.type!=='boss'){const p=e.g.position,dx=p.x-o.from.x,dz=p.z-o.from.z,l=Math.hypot(dx,dz)||1;e.kb=new THREE.Vector3(dx/l,0,dz/l).multiplyScalar((o.kb||2.5)*(tdObjective(e)?e.type==='normal'?(WI>=3?.7:1):.45:1));}
   if(!o.dot&&!o.tower&&(cr||o.heavy))impact(e,cr);
   if(!o.dot&&!o.tower)SX(cr?'crit':'hit');if(!o.dot||Math.random()<.5)enemyNumber(e,d,cr,o.heavy);}
 
@@ -2636,7 +2642,7 @@ function mkUpdate(dt){if(!KAS.lv)return;const lv=KAS.lv;MK.forEach((u,i)=>{const
   let gx,gz;if(tgt){gx=tgt.g.position.x;gz=tgt.g.position.z;}else{const a=i/Math.max(1,MK.length)*Math.PI*2+T*.3;gx=KAS.x+Math.cos(a)*1.3;gz=KAS.z+1+Math.sin(a)*.6;}
   const dx=gx-p.x,dz=gz-p.z,d=Math.hypot(dx,dz);const reach=tgt?tgt.r+.4:.1;
   if(d>reach){const sp=4.3*dt;p.x+=dx/d*Math.min(sp,d-reach);p.z+=dz/d*Math.min(sp,d-reach);p.y=Math.abs(Math.sin(T*14+u.ph))*.12;u.g.rotation.y=Math.atan2(dx,dz);}
-  else{p.y=0;if(tgt){u.g.rotation.y=Math.atan2(dx,dz);if(u.cd<=0){u.cd=.8;dmgEnemy(tgt,MK_DMG[lv-1]*(1+.1*(gS('kas')-1))*totMul(p.x,p.z),{tower:1,noCrit:1});slow(tgt,.5,.6);emit(epos(tgt),{n:3,col:0xffffff,spd:2,life:.2,size:.2,end:.1});u.g.position.y=.15;}}}
+  else{p.y=0;if(tgt){u.g.rotation.y=Math.atan2(dx,dz);if(u.cd<=0){u.cd=.8;dmgEnemy(tgt,MK_DMG[lv-1]*(1+.1*(gS('kas')-1))*totMul(p.x,p.z),{tower:1,noCrit:1,guard:1});slow(tgt,.5,.6);emit(epos(tgt),{n:3,col:0xffffff,spd:2,life:.2,size:.2,end:.1});u.g.position.y=.15;}}}
   u.g.children[0].material=u.flash>0?mkM.f:mkM.b;});}
 
 // Einkommen zu Beginn jeder Bauphase
@@ -2756,12 +2762,21 @@ function autoStep(){const W=plan==='wirt';const P=W?{mineN:0,tow1:-1,wallN:-.5,l
 // Türme schießen
 function twTop(s){return new THREE.Vector3(s.x,TW_H*TW_SC[s.lv-1]*(TW[s.type].top||.69),s.z+(s.type==='jade'?.25:0));}
 const twRange=s=>tdStory()?tdBalance.range:TW_RANGE;
+// Gleiche Ausgangswerte für Schuss und Baupanel; individuelle Zielmodifikatoren
+// (Rüstung, Krit, Elementmarken, Flächentreffer) kommen erst im Kampf dazu.
+function towerShotValue(k,s,lv){
+  const t=TW[k];return t.dmg*twStar(k)*TW_DMG[lv-1]*(k===heroEl()?1.15:1)*totMul(s.x,s.z)*elemMul(t.q==='myt'?k:null,W().el);
+}
+function towerShownValue(k,s,lv){
+  const d=towerShotValue(k,s,lv);
+  return tdStory()?d*pwD()*tdPower()*tdBalance.tower*(1+csv('tower')):d;
+}
 function twInR(s){return live().filter(e=>Math.hypot(e.g.position.x-s.x,e.g.position.z-s.z)<twRange(s)).sort((a,b)=>a.g.position.z<b.g.position.z?1:-1);}
 function beamOf(s){if(s.beam)return s.beam;const g=new THREE.Group();const core=new THREE.Mesh(cylG,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95}));const glow=new THREE.Mesh(cylG,new THREE.MeshBasicMaterial({color:0xffc040,transparent:true,opacity:.45,depthWrite:false,blending:THREE.AdditiveBlending}));g.add(core,glow);g.userData={core,glow};scene.add(g);return s.beam=g;}
 function beamUpdate(s){const b=s.beam;if(!b)return;const t=s.jt;if(phase!=='kampf'||s.type!=='jade'||!t||t.hp<=0||Math.hypot(t.g.position.x-s.x,t.g.position.z-s.z)>twRange(s)){b.visible=false;return;}
   b.visible=true;const a=twTop(s),q=epos(t);const L=a.distanceTo(q);const w=.04+.03*Math.min(2,s.ramp||0);
   [b.userData.core,b.userData.glow].forEach((m,i)=>{m.position.copy(a);m.lookAt(q);const r=i?w*3.2:w;m.scale.set(r*(1+Math.sin(T*40)*.15),r,L);});}
-function twShoot(s){const k=s.type,lv=s.lv,T0=TW[k];const top=twTop(s);
+function twShoot(s){const k=s.type,lv=s.lv;const top=twTop(s);
   const inR=twInR(s);if(!inR.length){s.jt=null;return false;}const t=inR[0];
   if(k!=='jade'||!s.jt){
     SX('tw');
@@ -2770,7 +2785,7 @@ function twShoot(s){const k=s.type,lv=s.lv,T0=TW[k];const top=twTop(s);
       emit(top,{tex:shape[k]||strikeTex,col:twCol(k),rot:T,life:.2,size:.45,end:.9+lv*.2});
     }
   }
-  const D=T0.dmg*twStar(k)*TW_DMG[lv-1]*(k===heroEl()?1.15:1)*totMul(s.x,s.z)*elemMul(T0.q==='myt'?k:null,W().el);const c=twCol(k);
+  const D=towerShotValue(k,s,lv);const c=twCol(k);
   if(k==='jade'){if(!s.jt||s.jt.hp<=0||!inR.includes(s.jt)){s.jt=t;s.ramp=0;}s.ramp=Math.min(2,(s.ramp||0)+.08);beamOf(s);dmgEnemy(s.jt,D*(1+s.ramp),{element:ELC[k]?k:undefined,tower:1,noCrit:1,dot:1});
     if(Math.random()<.5)emit(epos(s.jt),{n:2,col:[0xffd75a,0xffffff],spd:2.5,life:.25,size:.2,end:.05});return true;}
   emit(top,{n:1,col:0xffffff,spd:0,life:.1,size:1.2,end:1.4});emit(top,{n:4,col:c,spd:2.5,life:.3,size:.25,end:.1});
@@ -2847,7 +2862,7 @@ function drawBau(){
     const tower=TW[k];
     const value=n=>{
       if(!n)return 0;
-      if(tower)return Math.round(tower.dmg*twStar(k)*TW_DMG[n-1]*(k===heroEl()?1.15:1)*totMul(slot.x,slot.z)*elemMul(tower.q==='myt'?k:null,W().el));
+      if(tower)return Math.round(towerShownValue(k,slot,n));
       if(k==='L')return 100+50*(n-1);
       if(k==='wall')return Math.round(WALL_HP[n-1]*(1+.12*(gS('wall')-1)));
       if(k==='mine')return Math.round(MINE_INC[n-1]*(1+.08*(gS('mine')-1)));
@@ -2855,7 +2870,7 @@ function drawBau(){
       return Math.round(100*(TOT_B[n-1]+.03*(gS('tot')-1)));
     };
     const next=Math.min(lv+1,3);
-    const unit=tower?' Schaden · '+(tower.cd*TW_CD[next-1]).toLocaleString('de-DE',{maximumFractionDigits:2})+' s':
+    const unit=tower?' Schaden · '+(tower.cd*TW_CD[next-1]).toLocaleString('de-DE',{maximumFractionDigits:2})+' s · Reichw. '+twRange(slot).toLocaleString('de-DE'):
       {L:' HP · '+BP.filter(s=>s.need===next).length+' Plätze auf Stufe '+next,wall:' HP',mine:' Baugold / Runde',kas:' Wachen',tot:' % Schaden für Held, Türme und Begleiter im Kreis'}[kind];
     const line=(kind==='tot'?'+':'')+(lv&&lv<3?value(lv)+' → ':'')+value(next)+unit;
     const action=lv===3?'Maximum':(lv?'Ausbauen':'Bauen')+'<br>'+GameIcon('build-gold',23)+' '+cost;
@@ -4279,6 +4294,7 @@ const CP_SLOT=[[-.8,.9,-.25],[1.35,1.05,-.6],[.25,1.4,.38]];
 // Auto-Kampf: Spezial-Skill und Ultimate lösen selbst aus
 let ahT=0;function autoHero(dt){if(!autoF||state!=='play'||!hero.obj||hero.dead>0)return;if(!(phase==='kampf'||WB||ARENA))return;ahT-=dt;if(ahT>0)return;ahT=.35;
   const L=live();if(!L.length)return;const hp=hero.obj.position;const near=L.filter(e=>e.g.position.distanceTo(hp)<8).length;const boss=L.some(e=>e.type==='boss');
+  if(tdStory()&&L.some(finalBoss)&&(groundDanger(hp.x,hp.z,.45)||teles.some(o=>finalBoss(o.src)&&!o.siege&&teleIn(o,hp.x,hp.z,.65))))return;
   if(hero.ult>=100&&(near>=4||boss||L.length>=8)){ult();return;}
   if(hero.s1<=0&&near>=1)skill1();}
 function cpRemove(i){

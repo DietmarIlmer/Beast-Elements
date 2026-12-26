@@ -28,7 +28,7 @@ def instrument():
       ("dmgEnemy(e,e.burnD*.5,{noCrit:1,dot:1,element:'feuer',secondary:tdStory()&&e.burnOrigin==='reaction',tower:tdStory()&&e.burnOrigin==='tower'});",
        "dmgEnemy(e,e.burnD*.5,{noCrit:1,dot:1,element:'feuer',secondary:tdStory()&&e.burnOrigin==='reaction',tower:tdStory()&&e.burnOrigin==='tower',__diagSource:e.burnOrigin||'hero'});"),
       ("base.hp-=loss;SX('wall');", "diagBaseHit(loss);base.hp-=loss;SX('wall');"),
-      ("*totMul(p.x,p.z),{tower:1,noCrit:1});slow(tgt", "*totMul(p.x,p.z),{tower:1,noCrit:1,__diagSource:'guard'});slow(tgt"),
+      ("*totMul(p.x,p.z),{tower:1,noCrit:1,guard:1});slow(tgt", "*totMul(p.x,p.z),{tower:1,noCrit:1,guard:1,__diagSource:'guard'});slow(tgt"),
       ("if(!wallUp())return;SX('wall');wallHp-=d;", "if(!wallUp())return;diagWallHit(d);SX('wall');wallHp-=d;"),
       ("n=n/pwH();h.hp-=n;", "n=n/pwH();diagHeroHit(n);h.hp-=n;"),
       ("else base.hp-=6;eSwing(e);", "else{diagBaseHit(6);base.hp-=6;}eSwing(e);"),
