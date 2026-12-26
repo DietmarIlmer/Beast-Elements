@@ -14,7 +14,15 @@ from schnelltest import browser, server, sync_playwright
 
 PROBE = """
 let balanceRng=12345,balanceTime=0;
+const balancePlaced=new WeakMap();
 window.balanceProbe={
+  prepareBuild(){
+    if(state!=='play'||phase!=='bau')throw Error('Keine Story-Bauphase');
+    if(!autoBau)document.querySelector('#autoBtn').click();
+    else autoBuildAll();
+  },
+  buildReady(){return BP.every(s=>!s.lv||(s.obj&&balancePlaced.get(s)?.join() === [battleId,s.type,s.lv].join()));},
+  startBuild(){if(!this.buildReady())throw Error('Gebäude noch nicht geladen');document.querySelector('#fightB').click();},
   tick(seconds){
     const original=Math.random;
     Math.random=()=>{balanceRng=(Math.imul(balanceRng,1664525)+1013904223)>>>0;return balanceRng/4294967296};
@@ -30,10 +38,7 @@ window.balanceProbe={
           continue;
         }
         if(state==='play'){
-          if(phase==='bau'){
-            if(!autoBau)document.querySelector('#autoBtn').click();
-            document.querySelector('#fightB').click();
-          }
+          if(phase==='bau')break;
           if(phase==='kampf'&&!autoF)document.querySelector('#autoF').click();
         }
         step(1/30);balanceTime+=1/30;
@@ -49,8 +54,8 @@ window.balanceProbe={
   fatalLeak(last){
     if(phase!=='bau'||state!=='play')throw Error('Kein Story-Start');
     // Ein regulärer letzter Flieger erreicht das Lager bei genau 6 HP.
-    // Es gibt keinen Schadensmultiplikator und keinen künstlichen Aufruf
-    // der Ergebnisfunktionen. Dieser Grenzfall betrifft auch normale Läufer.
+    // Der echte Durchbruchschaden entscheidet, kein künstlicher Ergebnisaufruf.
+    // Dieser Grenzfall betrifft auch normale Läufer.
     startKampf();
     wave=last?WAVES.length:1;
     spawnQ.length=0;
@@ -120,6 +125,9 @@ def profiles(b, url, routes=None):
 def open_profile(b,url,save,errors):
     p=page(b,errors)
     source=(Path(__file__).resolve().parents[1]/'js/kampf3d.js').read_text()
+    anchor='s.obj=o;s.pad.add(o);s.plus.visible=false;'
+    assert source.count(anchor)==1
+    source=source.replace(anchor,anchor+'balancePlaced.set(s,[battleId,s.type,s.lv]);',1)
     p.route('**/js/kampf3d.js*',lambda route:route.fulfill(body=source+'\n'+PROBE,
                         content_type='application/javascript'))
     p.add_init_script("window.__hold=window.__noAnim=true;"
@@ -149,9 +157,14 @@ def battle(p,day,seed,require_win=None):
         recommended:BEMETA.reqKK(s.ch,s.lvl),complete:s.storyComplete,gold:s.gold}
     }""")
     start(p)
-    for _ in range(24):
+    result=p.evaluate('balanceProbe.report()')
+    for _ in range(80):
+        if result['state']=='play' and result['phase']=='bau':
+            p.evaluate('balanceProbe.prepareBuild()')
+            p.wait_for_function('balanceProbe.buildReady()',timeout=60000)
+            p.evaluate('balanceProbe.startBuild()')
         result=p.evaluate('balanceProbe.tick(15)')
-        if result['state'] in ('win','lose'):
+        if result['state'] in ('win','lose') or result['seconds']>=360:
             break
     outcome=result['state']
     if outcome not in ('win','lose'):
@@ -181,12 +194,18 @@ def battle(p,day,seed,require_win=None):
         if outcome=='lose':
             assert result['base']==0
     print('Kampf',day,'Route',('Basis' if seed is None else 'Vergleich'),before,'Ergebnis',outcome,result)
-    # Diese Kombinationen haben in den Stichproben gewonnen.
-    # Bei einer Regression darf der Test nicht stillschweigend grün bleiben.
+    # Frühe Story und kampffähige Gratis-Profile müssen weiterhin siegen.
+    # Der alte Tag-56-Sieg bei deutlich zu niedriger KK ist kein Balancing-Ziel.
     if require_win is None:
-        require_win=(seed is None and day in (1,7)) or (seed is not None and day in (30,56,90))
+        require_win=(seed is None and day in (1,7)) or (
+            seed is not None and (day in (30,90) or day==56 and before['kk']>=.90*before['recommended']))
+    assert outcome in ('win','lose'),(day,seed,result)
     if require_win:
         assert outcome=='win' and result['chains']>0,(day,seed,result)
+    if before['ch']>=5 and before['kk']<.80*before['recommended']:
+        # Der deutlich unterempfohlene Referenzkämpfer muss mit der normalen
+        # Auto-Strategie an echten Lager-HP scheitern, nicht am Zeitlimit.
+        assert outcome=='lose',(day,seed,before,result)
     return outcome,before,result
 
 
@@ -206,8 +225,31 @@ def leaks(p):
         p.evaluate("RewardModal.cancel();document.querySelector('#ovOk')?.click();document.querySelector('#scrim')?.click();BEMETA.render()")
 
 
+def template_check(b,url,save):
+    # Isoliertes UI-Fixture für freigeschaltete Baupläne, ausdrücklich nicht
+    # Teil der Gratis-Progression. Die echte Bauvorlage muss das passende
+    # Element am vorderen Turmplatz samt aktueller Grafik empfehlen.
+    fixture=json.loads(json.dumps(save))
+    for k in ('bambus','kanone','jade','wasser'):
+        fixture['bp'][k]={'st':1,'fr':0}
+    errors=[]
+    p=open_profile(b,url,fixture,errors)
+    try:
+        start(p)
+        p.locator('#bvBtn').tap()
+        card=p.locator('#bvC [data-i="1"]')
+        assert 'Wasserturm' in card.inner_text() and card.locator('img').get_attribute('src')=='img/t_wasser.webp'
+        assert 'Bambus' in p.locator('#bvC [data-i="0"]').inner_text()
+        assert 'Jade' in p.locator('#bvC [data-i="2"]').inner_text()
+        print('Bauvorlage: Bambus, Wasser-Partner vorne, Jade hinten; echte Turmgrafik')
+    finally:
+        p.context.close()
+    assert not errors,errors
+
+
 def check(b,url):
     snapshots=profiles(b,url)
+    template_check(b,url,snapshots[0][2])
     errors=[]
     p=open_profile(b,url,snapshots[0][2],errors)
     try:

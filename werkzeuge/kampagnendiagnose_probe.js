@@ -32,7 +32,7 @@ function diagBossStage(e,won){
   if(!diagData||!STORY?.ch||WB)return;
   if(!won)diagData.phases.push({mini:!!e.mini,phase:e.bph+1,hp:Math.round(e.hp/e.max*1000)/10,
     t:Math.round(diagData.seconds*10)/10});
-  else diagData.bossDefeated++;
+  else {diagData.bossDefeated++;if(!e.mini)diagData.finalBossEnd=Math.round(diagData.seconds*10)/10;}
 }
 function diagWarning(o){
   if(!diagData||!STORY?.ch||WB)return;
@@ -63,7 +63,7 @@ window.campaignProbe={
     diagRng=seed>>>0;
     const damage=()=>({hero:0,tower:0,guard:0,reaction:0});
     diagData={seconds:0,damage:damage(),bossDamage:damage(),phases:[],bossDefeated:0,
-      baseHits:0,baseLost:0,baseMin:1,wallHits:0,wallLost:0,wallMin:null,
+      finalBossEnd:null,baseHits:0,baseLost:0,baseMin:1,wallHits:0,wallLost:0,wallMin:null,
       heroHits:0,heroLost:0,heroMin:1,knockouts:0,warnings:0,warnResolved:0,warnInside:0,
       warningMin:null,hazards:0,stationary,stationStarted:false,stationSeconds:0,
       stationHeroMin:1,stationHits:0,stationKnockouts:0,cards:0,comboCards:0,

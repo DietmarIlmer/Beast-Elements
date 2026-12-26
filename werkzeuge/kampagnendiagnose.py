@@ -25,16 +25,15 @@ def instrument():
     src=(ROOT/'js/kampf3d.js').read_text()
     hooks=[
       ('e.hp-=d;if(WB&&e.wb)', 'diagDamage(e,d,o);e.hp-=d;if(WB&&e.wb)'),
-      ('function burn(e,dps,t){', "function burn(e,dps,t,origin='hero'){diagBurn(e,dps,origin);"),
-      ('burn(t,6,1.3);', "burn(t,6,1.3,'reaction');"),
-      ('burn(o,4*TW_DMG[lv-1],3);', "burn(o,4*TW_DMG[lv-1],3,'tower');"),
-      ("dmgEnemy(e,e.burnD*.5,{noCrit:1,dot:1,element:'feuer'});", "dmgEnemy(e,e.burnD*.5,{noCrit:1,dot:1,element:'feuer',__diagSource:e.__diagBurn||'hero'});"),
-      ("*totMul(p.x,p.z),{tower:1,noCrit:1});slow(tgt", "*totMul(p.x,p.z),{tower:1,noCrit:1,__diagSource:'guard'});slow(tgt"),
+      ("dmgEnemy(e,e.burnD*.5,{noCrit:1,dot:1,element:'feuer',secondary:tdStory()&&e.burnOrigin==='reaction',tower:tdStory()&&e.burnOrigin==='tower'});",
+       "dmgEnemy(e,e.burnD*.5,{noCrit:1,dot:1,element:'feuer',secondary:tdStory()&&e.burnOrigin==='reaction',tower:tdStory()&&e.burnOrigin==='tower',__diagSource:e.burnOrigin||'hero'});"),
+      ("base.hp-=loss;SX('wall');", "diagBaseHit(loss);base.hp-=loss;SX('wall');"),
+      ("*totMul(p.x,p.z),{tower:1,noCrit:1,guard:1});slow(tgt", "*totMul(p.x,p.z),{tower:1,noCrit:1,guard:1,__diagSource:'guard'});slow(tgt"),
       ("if(!wallUp())return;SX('wall');wallHp-=d;", "if(!wallUp())return;diagWallHit(d);SX('wall');wallHp-=d;"),
       ("n=n/pwH();h.hp-=n;", "n=n/pwH();diagHeroHit(n);h.hp-=n;"),
-      ("e.atk=1.3;base.hp-=6;", "e.atk=1.3;diagBaseHit(6);base.hp-=6;"),
-      ("e.leaked=1;base.hp-=6;", "e.leaked=1;diagBaseHit(6);base.hp-=6;"),
-      ("if(!WB)base.hp-=e.type==='boss'?40:e.type==='elite'?12:6;", "if(!WB){const loss=e.type==='boss'?40:e.type==='elite'?12:6;diagBaseHit(loss);base.hp-=loss;}"),
+      ("else base.hp-=6;eSwing(e);", "else{diagBaseHit(6);base.hp-=6;}eSwing(e);"),
+      ("else base.hp-=6;toast('Ein Flieger", "else{diagBaseHit(6);base.hp-=6;}toast('Ein Flieger"),
+      ("else base.hp-=e.type==='boss'?40:e.type==='elite'?12:6;", "else{const loss=e.type==='boss'?40:e.type==='elite'?12:6;diagBaseHit(loss);base.hp-=loss;}"),
       ("if(!STORY?.ch||WB||ARENA||lab||!e.kit)return;", "if(!STORY?.ch||WB||ARENA||lab||!e.kit)return;diagBossStage(e,won);"),
       ('teles.push(o);teleFill(o,0);', 'teles.push(o);diagWarning(o);teleFill(o,0);'),
       ('teles.splice(i,1);teleEnd(o);try{o.hit', 'teles.splice(i,1);teleEnd(o);diagWarnHit(o,hp);try{o.hit'),
@@ -181,10 +180,10 @@ def actual(p, selector, seed, stationary=False, side=False):
     result['load_seconds']=round(loaded,2)
     return result
 
-def story(p,day,attempt,stationary=False):
+def story(p,day,attempt,stationary=False,replay=0):
     before=state(p)
     w,l=before['ch'],before['lvl']
-    seed=12345+100*w+l+10000*(attempt-1)
+    seed=12345+100*w+l+10000*(attempt-1)+100000*replay
     result=actual(p,'#enter',seed,stationary=stationary)
     after=state(p)
     save=p.evaluate("campaignMeta.saved()")
@@ -207,7 +206,7 @@ def story(p,day,attempt,stationary=False):
         if result['state']=='lose': assert result['base']==0
     assert p.evaluate('campaignMeta.free()')
     row={'day':day,'level':f'{w}-{l}','attempt':attempt,'kk':before['kk'],'req':before['req'],
-         'kind':'stationary' if stationary else 'story',**result}
+         'kind':'stationary' if stationary else 'story','replay':replay,**result}
     print('FIGHT',json.dumps(row,ensure_ascii=False),flush=True)
     p.evaluate("campaignMeta.close();campaignMeta.page('home')")
     return row
@@ -393,9 +392,9 @@ def campaign(b,url,report):
             report['won']=len(wins)
             report['last_day']=day
             (OUT/'campaign.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
-        assert wins==[(w,l) for w in range(1,7) for l in range(1,11)],wins
-        assert state(p)['complete']
+        complete=wins==[(w,l) for w in range(1,7) for l in range(1,11)] and state(p)['complete']
         assert run("BEMETA.S.login.claimed[7]&&BEMETA.S.owned.orang&&campaignMeta.free()")
+        report['complete']=complete
         report['final']=state(p)
         report['draws']=run('window.campaignDraws')
         report['pity_triggers']=run('window.campaignPity')
@@ -408,22 +407,33 @@ def campaign(b,url,report):
     # Unveränderte Vor-Boss-Profile: Auto-Fahrt wurde in der Kampagne
     # gemessen, Gegenprobe ohne Ausweichen ab Boss-Spawn.
     for pos,(prior,day,attempt) in sorted(snapshots.items()):
-        errors=[]
-        p=attach(b,url,errors,prior)
-        try:
-            assert (state(p)['ch'],state(p)['lvl'])==pos
-            row=story(p,day,attempt,stationary=True)
-            assert row['stationStarted'],row
-            report['stress'].append(row)
-            assert not errors,errors
-        finally:
-            print('STRESS ERRORS',pos,errors[:20],flush=True)
-            p.context.close()
-        (OUT/'campaign.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+        # Reproduzierbar dieselbe Vor-Kampf-Profilkopie; eine Niederlage vor
+        # dem Boss-Spawn ist kein Stillsteh-Bosstest. Nur für diesen Fall
+        # wiederholen, alle Vorwellen-Niederlagen separat dokumentieren.
+        for replay in range(4):
+            errors=[]
+            p=attach(b,url,errors,prior)
+            try:
+                assert (state(p)['ch'],state(p)['lvl'])==pos
+                row=story(p,day,attempt,stationary=True,replay=replay)
+                started=row['stationStarted']
+                report['stress' if started else 'stressPreBoss'].append(row)
+                assert not errors,errors
+            finally:
+                print('STRESS ERRORS',pos,replay,errors[:20],flush=True)
+                p.context.close()
+            (OUT/'campaign.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+            if started:
+                break
+            assert row['state']=='lose',row
+            print('STRESS PRE-BOSS',pos,replay,'reguläre Niederlage, kein Boss-Test',flush=True)
+        else:
+            raise AssertionError(f'Kein gültiger Stillsteh-Bosstest für {pos}')
+    assert complete, f'Nur {len(wins)}/60 Story-Siege bis Tag 90'
 
 if __name__=='__main__':
     OUT.mkdir(exist_ok=True)
-    report={'story':[],'stress':[],'days':{},'won':0}
+    report={'story':[],'stress':[],'stressPreBoss':[],'days':{},'won':0}
     srv,url=server()
     try:
         with sync_playwright() as pw:

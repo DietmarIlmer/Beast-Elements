@@ -23,7 +23,11 @@ def check(b,url):
         errors=[]
         p=open_profile(b,url,save,errors)
         try:
-            outcome,before,result=battle(p,day,seed,require_win=True)
+            # Tag 56 war im Modell vorgegriffen und kann jetzt unter der
+            # empfohlenen KK tatsächlich scheitern. Tag 90 bleibt Pflichtsieg.
+            outcome,before,result=battle(p,day,seed,require_win=day!=56)
+            if day==56 and before['kk']>=before['recommended']:
+                assert outcome=='win',(before,result)
             if lo is not None:
                 print('Tag',day,'KK',before['kk'],'GDD-Ziel',lo,hi,
                       'im Korridor',lo<=before['kk']<=hi)

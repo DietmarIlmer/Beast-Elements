@@ -1,14 +1,14 @@
 name: Story-Kampagnendiagnose (GDD 2–9)
 on:
   push:
-    branches: [codex/story-campaign-diagnosis]
+    branches: [codex/story-campaign-diagnosis, codex/combat-td-rebalance]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   kampagne:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v6
         with:
@@ -35,4 +35,8 @@ jobs:
       - run: python3 -u werkzeuge/garantien.py
       - run: python3 -u werkzeuge/fundorte.py
       - run: python3 -u werkzeuge/weltfinale.py
+      - run: python3 -u werkzeuge/kernkampf.py
+      - run: python3 -u werkzeuge/kampfbalance.py
+      - run: python3 -u werkzeuge/mittelroute.py
+      - run: python3 -u werkzeuge/mobile_stability.py
       - run: python3 -u werkzeuge/schnelltest.py

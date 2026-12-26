@@ -2,25 +2,33 @@
 from pathlib import Path
 from schnelltest import browser, server, sync_playwright
 
-# Nur die letzte Welle spielen. Regulärer Spawn, Treffer, Kampfende und Speicherung.
+# Isolierter Speicher-/Belohnungstest: normale Bau- und Spawn-Wellen,
+# künstlich beschleunigte Treffer. Die Gratis-Kampagnendiagnose ist separat
+# und setzt ausdrücklich weder Kampfwerte noch Treffer.
 PROBE = """
-window.finale = ()=>{
-  wave=WAVES.length-1;
+const finalFixturePlaced=new WeakMap();
+window.fixtureReady=()=>BP.every(s=>!s.lv||(s.obj&&finalFixturePlaced.get(s)?.join() === [battleId,s.type,s.lv].join()));
+window.finaleBuild=()=>{
+  if(phase!=='bau'||state!=='play')throw Error('Keine Bauphase');
+  autoBuildAll();
+};
+window.finaleWave=()=>{
   startKampf();
-  if(!spawnQ.includes('boss'))throw Error('Kein Wächter vorgesehen');
-  spawnQ=spawnQ.filter(t=>t==='boss');
-  let guardian;
-  for(let i=0;i<400 && state!=='win';i++){
-    __g.sim(.1);
+  if(!autoF)document.querySelector('#autoF').click();
+  let guardian=null;
+  for(let i=0;i<18000;i++){
+    if(state==='win'||state==='lose'||state==='menu')break;
     if(kongShot){document.querySelector('#kongShot').click();continue;}
     if(state==='choose'){document.querySelector('#lvC .lc').click();continue;}
+    if(phase==='bau')break;
+    __g.sim(1/30);
     for(const e of enemies){
       if(e.type==='boss'&&!e.mini)guardian=W().m.boss;
       dmgEnemy(e,1e8,{noCrit:true});
     }
   }
-  if(state!=='win')throw Error('Finale hängt: '+JSON.stringify([state,__g.ens]));
-  return guardian;
+  if(state!=='win'&&(phase!=='bau'||state!=='play'))throw Error('Finale hängt: '+JSON.stringify([state,phase,__g.ens]));
+  return {state,guardian,wave};
 };
 """
 
@@ -36,6 +44,9 @@ SETUP = """()=>{
 
 def check(p, url):
     src = (Path(__file__).resolve().parents[1]/'js/kampf3d.js').read_text()
+    anchor='s.obj=o;s.pad.add(o);s.plus.visible=false;'
+    assert src.count(anchor)==1
+    src=src.replace(anchor,anchor+'finalFixturePlaced.set(s,[battleId,s.type,s.lv]);',1)
     p.route('**/js/kampf3d.js*', lambda route: route.fulfill(
         body=src+'\n'+PROBE, content_type='application/javascript'))
     p.goto(url, wait_until='domcontentloaded')
@@ -48,14 +59,24 @@ def check(p, url):
     init()
     run("""()=>{
       tap('#picks .pick:nth-child(3)');tap('#pickGo');q('#tSkip')?.click();q('#scrim')?.click();
-      Object.assign(S,{tab:'home',lv:25,sta:65,forestFriend:'team'});
+      Object.assign(S,{tab:'home',lv:65,sta:65,forestFriend:'team'});
       S.compOwn.fliege=1;
     }""")
 
     def fight():
         run("tap('#enter')")
         p.wait_for_function("BE3D.playing&&__g.ready&&__g.phase==='bau'",timeout=90000)
-        guardian=run('finale()')
+        guardian=None
+        for wave_index in range(8):
+            run('finaleBuild()')
+            p.wait_for_function("fixtureReady()",timeout=60000)
+            result=run('finaleWave()')
+            assert result['wave']==wave_index+1,result
+            guardian=result['guardian'] or guardian
+            if result['state']=='win':
+                break
+        else:
+            raise AssertionError('Kein Finale')
         p.wait_for_function("!BE3D.playing&&q('#resOver .storyPrize')")
         run('RewardModal.cancel()')
         return guardian
