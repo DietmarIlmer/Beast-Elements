@@ -219,7 +219,7 @@ function faRollQ(){
   return q;
 }
 function faLvHtml(){const i=faLv(),o=FA_LV[i],nx=FA_LV[i+1];return `<div class="card stack" style="margin-bottom:8px"><div class="row"><b class="grow">Ziehungslevel ${i+1}/${FA_LV.length} <span class="sm" style="color:var(--leaf)">+${i} % Fähigkeiten-Schaden</span></b><span class="sm num">\ud83d\udd35 ${o[1]} % · \ud83d\udfe3 ${o[2]} % · \ud83d\udd34 ${o[3]} %</span></div>${nx?`<div class="bar gold"><i style="width:${(S.pz.fa-o[0])/(nx[0]-o[0])*100}%"></i></div><span class="sm muted num">${S.pz.fa}/${nx[0]} Ziehungen bis Level ${i+2} (dann \ud83d\udd34 ${nx[3]} %)</span>`:'<span class="sm muted">Maximales Level erreicht</span>'}</div>`;}
-const DUOS=[['schimpanse','otter','Gewitterregen','Blitze und 30 % Heilung'],['luchs','hase','Feuersturm','Feuerregen mit Windstößen'],['pinguin','erdmann','Gletscherbruch','Alle Gegner kurz eingefroren'],['otter','pinguin','Tsunami','Flutwelle, die Gegner verlangsamt'],['erdmann','luchs','Vulkan','Glühende Felsen auf alle Gegner'],['hase','schimpanse','Donnersturm','Sturm mit Kettenblitzen']];
+const DUOS=[['schimpanse','otter','Gewitterregen','Blitze und 30 % Heilung'],['luchs','hase','Feuerregen','Feuerregen mit Windstößen'],['pinguin','erdmann','Gletscherbruch','Alle Gegner kurz eingefroren'],['otter','pinguin','Tsunami','Flutwelle, die Gegner verlangsamt'],['erdmann','luchs','Vulkan','Glühende Felsen auf alle Gegner'],['hase','schimpanse','Donnersturm','Sturm mit Kettenblitzen']];
 const duoOf=()=>DUOS.find(d=>d[0]===S.main&&S.owned[d[1]]&&S.sup.includes(d[1]));
 const duoTalk={
   schimpanse:['Was, wenn der Donner mich übertönt?','Dann klopfe ich mit dem Schnabel den Takt.'],
@@ -911,9 +911,11 @@ function gbAttack(){
 }
 
 const bossSteps=[15000,30000,65000];
-function milestones(score){
+const worldSteps=[...bossSteps,150000,350000,750000];
+const worldPrizes=[40,80,150,300,330,360,400];
+function milestones(score,world=false){
   return '<h2 class="sec">Persönliche Meilensteine</h2><ul class="list">'+
-    bossSteps.map((n,i)=>'<li class="card">'+(score>=n?'✓ ':'')+fmt(n)+' Schaden · '+[80,150,300][i]+' Diamanten'+goalBar(Math.min(n,score),n)+'</li>').join('')+'</ul>';
+    (world?worldSteps:bossSteps).map((n,i)=>'<li class="card">'+(score>=n?'✓ ':'')+fmt(n)+' Schaden · '+(world?worldPrizes[i+1]:[80,150,300][i])+' Diamanten'+goalBar(Math.min(n,score),n)+'</li>').join('')+'</ul>';
 }
 function bossPrize(dmg){return [40,80,150,300][bossSteps.filter(n=>dmg>=n).length];}
 function gbEnd(r){
@@ -2771,11 +2773,11 @@ const MODALS={
   },
   weltboss(){const el=wbToday(),E=ELEM[el],W=S.wb;
 
-   const g=()=>`<div class="card stack" style="box-shadow:inset 0 0 0 3px ${E.c}"><div class="row"><img class="worldGolem" width="82" height="82" src="${enemyArt(WMOD3[WB_ELS.indexOf(el)][4])}" alt="${WB_NAMES[el]}"><div class="grow"><b class="disp" style="font-size:20px">${WB_NAMES[el]}</b><div class="sm muted">${E.g} Element ${E.n} · jeden Tag ein anderes Element</div></div></div>
+   const g=()=>`<div class="card stack" style="box-shadow:inset 0 0 0 3px ${E.c}"><div class="row"><img class="worldGolem" loading="eager" decoding="sync" style="display:block!important;opacity:1!important;visibility:visible!important;object-fit:contain;flex:0 0 82px" width="82" height="82" src="${enemyArt(WMOD3[WB_ELS.indexOf(el)][4])}" alt="${WB_NAMES[el]}"><div class="grow"><b class="disp" style="font-size:20px">${WB_NAMES[el]}</b><div class="sm muted">${E.g} Element ${E.n} · jeden Tag ein anderes Element</div></div></div>
      <span class="sm">Je Kampf mindestens 40 Diamanten. Es zählt die höchste erreichte Stufe. 2 Minuten, so viel Schaden wie möglich. Der Boss ist unbesiegbar und nutzt seine eigenen Angriffe. Mit der Zeit wird er stärker. Seine Helfer kommen in immer größeren Schüben und geben EP für neue Fähigkeiten.</span>
      <div class="row"><span class="grow sm muted">Versuche heute</span><b class="num">${W.tries} / 3</b></div><div class="row"><span class="grow sm muted">Dein Bestwert</span><b class="num">${fmt(W.best)}</b></div>
      <div class="row" style="gap:8px">${W.tries>0?'<button class="btn gold" id="go">Angreifen</button>':''}<button class="btn small blue" id="ad">${S.adFree?'+1 Versuch (werbefrei)':'\ud83d\udcfa Werbung: +1 Versuch'}</button></div></div>
-    ${milestones(W.best)}`;
+    ${milestones(W.best,true)}`;
 
    modal('Weltboss',g(),function m(b){
      const go=b.querySelector('#go');if(go)go.onclick=()=>{closeModal();cancelAnimationFrame(pvRAF);startBoss();};
@@ -3919,7 +3921,7 @@ const WB_ELS=['blitz','feuer','wasser','erde','eis','wind','licht','schatten'];
 const WB_NAMES={blitz:'Ur-Donnerkong',feuer:'Ur-Salamander',wasser:'Ur-Seeschlange',erde:'Ur-Felsgolem',eis:'Ur-Mammut',wind:'Ur-Sandwurm',licht:'Ur-Phönix',schatten:'Ur-Hydra'};
 const wbToday=()=>window.__wbEl||WB_ELS[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%8];
 function startBoss(){calendar();if(!available('weltboss')||S.wb.tries<1)return;if(window.BE3D&&BE3D.ready){let started=false;const el=wbToday();const st=stats(),h=heroOf();const fa={};Object.keys(S.fa).forEach(k=>{if(faOf(k))fa[k]={q:S.fa[k].q,st:S.fa[k].st,mul:faPower(k)};});
-    $('#meta').classList.add('off');BE3D.boss({mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),el,w:WB_ELS.indexOf(el),name:WB_NAMES[el],hero:h.m3||'schimpanse',st,fa,weaponRar:S.weapon.rar,onStart:()=>{
+    $('#meta').classList.add('off');BE3D.boss({mountKey:XIMG[S.extra.veh]||null,cskin:csk(),sups:S.sup.filter(Boolean).map(k=>HEROES[k]&&HEROES[k].m3).filter(Boolean),cs:combatStats(),bp:bpForBattle(),el,w:WB_ELS.indexOf(el),worldSteps,name:WB_NAMES[el],hero:h.m3||'schimpanse',st,fa,weaponRar:S.weapon.rar,onStart:()=>{
       if(started)return true;
       calendar();if(S.wb.tries<1)return false;
       started=true;S.wb.tries--;saveGame();return true;
@@ -3931,7 +3933,7 @@ function wbEnd(r){
   const before=rewardSnapshot(),dmg=Math.round(r.dmg),record=dmg>S.wb.best;
   dq(6);week(2);addPxp(30,true);
   S.wb.best=Math.max(S.wb.best,dmg);S.wb.record=Math.max(S.wb.record,dmg);
-  S.dia+=bossPrize(dmg);S.kerne+=Math.max(3,Math.round(dmg/5000));
+  S.dia+=worldPrizes[worldSteps.filter(n=>dmg>=n).length];S.kerne+=Math.max(3,Math.round(dmg/5000));
   saveGame();render();
   showRewards(before,WB_NAMES[wbToday()],{
     subtitle:fmt(dmg)+' Schaden · '+(record?'Neuer Tagesrekord':'Bestwert heute '+fmt(S.wb.best)),
@@ -4233,7 +4235,7 @@ const victoryVoices={
   panda:{
     retry:'Die Glut war noch da. Du hast sie gesehen!',
     close:'Puh. Ich dachte schon, die Glut geht aus.',
-    safe:['Das Lager ist heil. Zeit für Tee!','Nicht mal die Decken sind angesengt!','Die Glut reicht noch bis morgen.','Siehst du den Rauch? Sie kochen schon!'],
+    safe:['Das Lager ist heil. Zeit für Tee!','Nicht mal die Pfoten sind angesengt!','Die Glut reicht noch bis morgen.','Siehst du den Rauch? Sie kochen schon!'],
     road:['Ein bisschen Ruß steht dir.','Meine Pfoten sind noch ganz warm.','Ich trag die Glut. Du zeigst den Weg.']
   },
   ente:{
@@ -4305,7 +4307,7 @@ function storyEnd(r){calendar();$('#meta').classList.remove('off');saveGame();
   const drop=win?bpLevelDrop(S.ch,S.lvl):'';
   let winGold=0,winFa=0,levelGain=r.entryLevels||0;
   if(win){delete S.spirit[key];const g=1800+S.lvl*150+(boss?1500:0);S.gold+=g;S.faT+=2+(boss?2:0);winGold=g;winFa=2+(boss?2:0);chUp=advanceStory();if(chUp){levelGain+=addPxp(100*chUp,true);}dq(0);
-    html=`<div class="over win storyPrize ${trophy?'chapterPrize':''}">${winDeco(chUp?40:boss?24:12)}<div class="ocard wcard"><div class="wbig">${chUp?'WELTSIEG!':boss?'BOSS-SIEG!':'SIEG!'}</div><div class="wsub">${chUp&&finales[chUp-1]||'Level '+key+' geschafft'}</div><span class="sm muted">${boss?'\ud83d\udc79 '+done[3]+' besiegt · ':''}${r.kills} Gegner · Lager ${Math.round(r.base*100)} % · Kettenreaktionen ${r.chains||0}</span>${buddy}${chestRow}<div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+${2+(boss?2:0)}</b></div><div class="row"><span class="grow">Spieler-EP beim Start</span><b class="num">+${r.entryXP??5*epSta()}</b></div>${drop?`<div class="row"><span class="grow planPrize ${chUp?'worldPlan':''}">${drop}</span></div>`:''}${levelGain?`<div class="levelGain"><b>★ Level ${S.lv-levelGain} → ${S.lv}</b> · +${50*levelGain} \ud83d\udc8e · +${levelGain} Helden-Ticket · +${levelGain} % ATK und HP${[10,15,20,25,35,40,50].includes(S.lv)?' · Neuer Modus!':''}${S.lv%10===0?' · Neuer Avatarrahmen!':''}</div>`:''}${chUp?`<div class="row"><span class="grow">Bonus-EP</span><b class="num">+${100*chUp}</b></div>${finale?'<div class="row"><span class="grow">Alle sechs Funken</span><b>Tor geöffnet</b></div>':`<div class="row"><span class="grow">Neue Welt</span><b>${chName(S.ch)[0]} ${chName(S.ch)[1]}</b></div>`}`:''}</div><div class="row wacts" style="gap:8px;justify-content:center">${chapterAction(key)?`<button class="btn small blue" id="chapterAct">${chapterAction(key)}</button>`:`<button class="btn small blue" id="ovAd" ${adWinLeft()?'':'disabled'}>${S.adFree?'\u2728':'\ud83d\udcfa'} Belohnung ×2 <small class="num">${adWinLeft()}/5</small></button>`}<button class="btn small" id="ovOk">Zurück</button></div><button class="btn gold wgo" id="ovNext">\u2694\ufe0f ${finale?'Finale wiederholen':'Nächstes Level'} <small style="font-size:13px">\u26a15</small></button></div></div>`;}
+    html=`<div class="over win storyPrize ${trophy?'chapterPrize':''}">${winDeco(chUp?40:boss?24:12)}<div class="ocard wcard"><div class="wbig">${chUp?'WELTSIEG!':boss?'BOSS-SIEG!':'SIEG!'}</div><div class="wsub">${chUp&&finales[chUp-1]||'Level '+key+' geschafft'}</div><span class="sm muted">${boss?'\ud83d\udc79 '+done[3]+' besiegt · ':''}${r.kills} Gegner · Lager ${Math.round(r.base*100)} % · Kettenreaktionen ${r.chains||0}</span>${buddy}${chestRow}<div class="card stack wrew" style="text-align:left"><div class="row"><span class="grow">Gold</span><b class="num">+${fmt(g)}</b></div><div class="row"><span class="grow">Fähigkeiten-Tickets</span><b class="num">+${2+(boss?2:0)}</b></div><div class="row"><span class="grow">Spieler-EP beim Start</span><b class="num">+${r.entryXP??5*epSta()}</b></div>${drop?`<div class="row"><span class="grow planPrize ${chUp?'worldPlan':''}">${drop}</span></div>`:''}${levelGain?`<div class="levelGain"><b>★ Level ${S.lv-levelGain} → ${S.lv}</b> · +${50*levelGain} \ud83d\udc8e · +${levelGain} Helden-Ticket · +${levelGain} % ATK und HP${[10,15,20,25,35,40,50].includes(S.lv)?' · Neuer Modus!':''}${S.lv%10===0?' · Neuer Avatarrahmen!':''}</div>`:''}${chUp?`<div class="row"><span class="grow">Bonus-EP</span><b class="num">+${100*chUp}</b></div>${finale?'<div class="row"><span class="grow">Alle sechs Funken</span><b>Tor geöffnet</b></div>':`<div class="row"><span class="grow">Neue Welt</span><b>${chName(S.ch)[0]} ${chName(S.ch)[1]}</b></div>`}`:''}</div><div class="row wacts" style="gap:8px;justify-content:center">${chapterAction(key)?`<button class="btn small blue" id="chapterAct">${chapterAction(key)}</button>`:`<button class="btn small blue" id="ovAd" ${adWinLeft()?'':'disabled'}>${S.adFree?'\u2728':'\ud83d\udcfa'} Basisbeute ×2 <small class="num">${adWinLeft()}/5</small></button>`}<button class="btn small" id="ovOk">Zurück</button></div><button class="btn gold wgo" id="ovNext">\u2694\ufe0f ${finale?'Finale wiederholen':'Nächstes Level'} <small style="font-size:13px">\u26a15</small></button></div></div>`;}
   else html=`<div class="over retry"><div class="ocard">
     <div class="retryBody">
       <h3>Lager gefallen</h3>
