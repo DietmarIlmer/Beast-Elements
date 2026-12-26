@@ -34,6 +34,8 @@ def metrics(data):
         'lost_at': [{'level': r['level'], 'day': r['day'], 'kk': r['kk'], 'req': r['req'], 'state': r['state']}
                     for r in fights if r['state'] != 'win'],
         'wall_hits': sum(r['wallHits'] > 0 for r in fights),
+        'late_rounds': sum(int(r['level'].split('-')[0]) >= 4 for r in fights),
+        'late_wall_hits': sum(int(r['level'].split('-')[0]) >= 4 and r['wallHits'] > 0 for r in fights),
         'base_hits': sum(r['baseHits'] > 0 for r in fights),
         'under_kk_losses': sum(r['state'] == 'lose' and r['kk'] < r['req'] for r in fights),
         'bosses': {k: {'duration': boss_duration(r),
@@ -45,8 +47,9 @@ def metrics(data):
                        'day': r['day'], 'round_seconds': r['seconds']}
                     for k, r in bosses.items()},
         'stress': {k: {'state': r['state'], 'kk': r['kk'], 'req': r['req'],
-                       'knockouts': r['stationKnockouts'], 'base': r['base']}
+                       'knockouts': r['stationKnockouts'], 'base': r['base'], 'started': r['stationStarted']}
                    for k, r in stress.items()},
+        'stress_pre_boss': len(data.get('stressPreBoss',[])),
         'errors': data['errors'],
     }
 
@@ -67,10 +70,11 @@ def acceptance(m):
             abs(b['phases'][1][1] - 70) <= .1 and abs(b['phases'][2][1] - 35) <= .1 and
             b['hazards'] >= 3 and b['warning_min'] is not None and b['warning_min'] >= .8
             for b in bosses),
-        'Stillstehen 0/6 (höchstens 1 bei ≥125 % KK)': len(m['stress']) == 6 and (
+        'Stillstehen 0/6 (höchstens 1 bei ≥125 % KK)': len(m['stress']) == 6 and all(r['started'] for r in m['stress'].values()) and (
             not stationary_wins or len(stationary_wins) == 1 and
             stationary_wins[0]['kk'] >= 1.25 * stationary_wins[0]['req']),
-        'Palisadendruck, echte Niederlage unter KK': m['wall_hits'] > 1 and m['under_kk_losses'] > 0,
+        'Palisadendruck (≥1/3 der Versuche in Welt 4–6), echte Niederlage unter KK':
+            m['late_rounds'] > 0 and 3*m['late_wall_hits'] >= m['late_rounds'] and m['under_kk_losses'] > 0,
     }
 
 

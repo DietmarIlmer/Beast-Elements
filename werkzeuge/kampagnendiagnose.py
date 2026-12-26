@@ -180,10 +180,10 @@ def actual(p, selector, seed, stationary=False, side=False):
     result['load_seconds']=round(loaded,2)
     return result
 
-def story(p,day,attempt,stationary=False):
+def story(p,day,attempt,stationary=False,replay=0):
     before=state(p)
     w,l=before['ch'],before['lvl']
-    seed=12345+100*w+l+10000*(attempt-1)
+    seed=12345+100*w+l+10000*(attempt-1)+100000*replay
     result=actual(p,'#enter',seed,stationary=stationary)
     after=state(p)
     save=p.evaluate("campaignMeta.saved()")
@@ -206,7 +206,7 @@ def story(p,day,attempt,stationary=False):
         if result['state']=='lose': assert result['base']==0
     assert p.evaluate('campaignMeta.free()')
     row={'day':day,'level':f'{w}-{l}','attempt':attempt,'kk':before['kk'],'req':before['req'],
-         'kind':'stationary' if stationary else 'story',**result}
+         'kind':'stationary' if stationary else 'story','replay':replay,**result}
     print('FIGHT',json.dumps(row,ensure_ascii=False),flush=True)
     p.evaluate("campaignMeta.close();campaignMeta.page('home')")
     return row
@@ -407,23 +407,33 @@ def campaign(b,url,report):
     # Unveränderte Vor-Boss-Profile: Auto-Fahrt wurde in der Kampagne
     # gemessen, Gegenprobe ohne Ausweichen ab Boss-Spawn.
     for pos,(prior,day,attempt) in sorted(snapshots.items()):
-        errors=[]
-        p=attach(b,url,errors,prior)
-        try:
-            assert (state(p)['ch'],state(p)['lvl'])==pos
-            row=story(p,day,attempt,stationary=True)
-            assert row['stationStarted'],row
-            report['stress'].append(row)
-            assert not errors,errors
-        finally:
-            print('STRESS ERRORS',pos,errors[:20],flush=True)
-            p.context.close()
-        (OUT/'campaign.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+        # Reproduzierbar dieselbe Vor-Kampf-Profilkopie; eine Niederlage vor
+        # dem Boss-Spawn ist kein Stillsteh-Bosstest. Nur für diesen Fall
+        # wiederholen, alle Vorwellen-Niederlagen separat dokumentieren.
+        for replay in range(4):
+            errors=[]
+            p=attach(b,url,errors,prior)
+            try:
+                assert (state(p)['ch'],state(p)['lvl'])==pos
+                row=story(p,day,attempt,stationary=True,replay=replay)
+                started=row['stationStarted']
+                report['stress' if started else 'stressPreBoss'].append(row)
+                assert not errors,errors
+            finally:
+                print('STRESS ERRORS',pos,replay,errors[:20],flush=True)
+                p.context.close()
+            (OUT/'campaign.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+            if started:
+                break
+            assert row['state']=='lose',row
+            print('STRESS PRE-BOSS',pos,replay,'reguläre Niederlage, kein Boss-Test',flush=True)
+        else:
+            raise AssertionError(f'Kein gültiger Stillsteh-Bosstest für {pos}')
     assert complete, f'Nur {len(wins)}/60 Story-Siege bis Tag 90'
 
 if __name__=='__main__':
     OUT.mkdir(exist_ok=True)
-    report={'story':[],'stress':[],'days':{},'won':0}
+    report={'story':[],'stress':[],'stressPreBoss':[],'days':{},'won':0}
     srv,url=server()
     try:
         with sync_playwright() as pw:

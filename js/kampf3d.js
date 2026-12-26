@@ -1280,7 +1280,7 @@ function applyWorld(e){const M=WMOD[WI],t=e.type;e.el=W().el;e.nm=W().nm[t==='el
   let hp=e.hp*M.hp*LVM();e.spd*=M.spd;e.dmg=Math.round(e.dmg*M.dmg*LVM());
   if(tdStory()){
     // Brecher und Elite erreichen die Verteidigung auch gegen einzelne Standardtreffer.
-    const late=WI*.14+CUR.l*.035+Math.max(0,WI-3)*.10;
+    const late=WI*.14+CUR.l*.035+Math.max(0,WI-3)*.18;
     hp*=t==='boss'?(CUR.l===9?tdBalance.bossHp:1.35):t==='brecher'||t==='elite'?1.45+late:1.21+late;
     if(t==='normal'&&tdObjective(e))e.spd*=1.20+WI*.03;
     if(t==='brecher'||t==='elite')e.spd*=1.18+WI*.03;
@@ -1698,10 +1698,10 @@ const csv=(k,d=0)=>{const c=CS();return c?c[k]||d:d;};
 // GDD 4/5/7: permanente Werte und KK bleiben unverändert. Nur der
 // Kampf gegen die sechs Story-Welten hat getrennte Schadenskanäle.
 const tdStory=()=>!!(STORY?.ch>=1&&STORY.ch<=6&&!WB&&!ARENA&&!lab);
-const tdBalance={hero:.40,basic:.72,tower:7.0,reaction:2.0,range:11.5,bossHp:7.5};
+const tdBalance={hero:.40,basic:.72,tower:7.7,reaction:2.0,range:11.5,bossHp:7.5};
 // Kein KK-Eintrittstor: unter der Empfehlung wächst die benötigte
 // Verteidigungsleistung in den letzten Welten kontinuierlich stärker.
-const tdPower=()=>tdStory()?Math.max(.12,Math.min(1.18,Math.pow(STORY.st.kk/STORY.req,1.3+WI*.55+Math.max(0,WI-2)*1.5))):1;
+const tdPower=()=>tdStory()?Math.max(.12,Math.min(1.18,Math.pow(STORY.st.kk/STORY.req,1.3+WI*.55+Math.max(0,WI-2)*1.5+Math.max(0,WI-3)*.95))):1;
 const tdObjective=e=>tdStory()&&(e.type==='brecher'||e.type==='elite'||(e.type==='normal'&&e.ph<(WI>=3?5.1:4.2)));
 const finalBoss=e=>tdStory()&&CUR.l===9&&e?.type==='boss'&&!e.mini&&!!e.kit;
 const pwD=()=>STORY?(STORY.powA||STORY.pow):PROG[WI];
@@ -2339,7 +2339,7 @@ let vorlage=[null,null,null,null],plan='wirt';
 function towerForSlot(j){
   const owned=twOwned(),saved=vorlage[j];if(saved&&owned.includes(saved))return saved;
   const buddy={blitz:'wasser',wasser:'blitz',feuer:'wind',wind:'feuer',erde:'feuer',eis:'wasser',licht:'schatten',schatten:'licht'}[heroEl()];
-  const order=[['bambus',buddy,'kanone','schuss','jade'],['kanone',buddy,'blitz','bambus','jade','schuss'],['jade',buddy,'kanone','bambus','schuss'],[buddy,'eis','wind','feuer','blitz','kanone','bambus','jade','schuss']][j];
+  const order=[['bambus',buddy,'kanone','schuss','jade'],[buddy,'kanone','blitz','bambus','jade','schuss'],['jade',buddy,'kanone','bambus','schuss'],[buddy,'eis','wind','feuer','blitz','kanone','bambus','jade','schuss']][j];
   return order.find(k=>owned.includes(k))||twFix(saved);
 }
 try{const v=JSON.parse(localStorage.getItem('be_vorlage')||'null');if(Array.isArray(v)&&v.length===TOWERS.length&&v.every(k=>k===null||TW[k]))vorlage=v;}catch(e){}
