@@ -106,3 +106,9 @@ body.wb #app #slots{top:calc(181px + env(safe-area-inset-top))}
 #app #bv .pill.on{background:#14674d}
 #app #bv h3 img,#app #bvP img{width:32px!important;height:32px!important}
 #app #bvC .tc:active{background:#295348!important;border-color:#ffe596!important}
+
+body #app #toast{z-index:10000!important}
+body.story #app #autoLbl{bottom:calc(6px + env(safe-area-inset-bottom))!important;pointer-events:none}
+body #app #slots .cmb{width:42px;padding:2px;gap:0;background:none;border:0;box-shadow:none}
+body #app #slots .cmb b{display:none}
+body #app #slots .cmb .duoIcons{display:flex;flex-direction:column;gap:2px}
