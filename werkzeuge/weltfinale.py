@@ -9,8 +9,11 @@ window.finale = ()=>{
   startKampf();
   if(!spawnQ.includes('boss'))throw Error('Kein Wächter vorgesehen');
   spawnQ=spawnQ.filter(t=>t==='boss');
+  // Der Speicher-/Belohnungstest beschleunigt weiterhin nur Treffer.
+  // Die neuen realen Phasen und Warnungen bleiben aktiv.
+  if(!autoF)document.querySelector('#autoF').click();
   let guardian;
-  for(let i=0;i<400 && state!=='win';i++){
+  for(let i=0;i<1200 && state!=='win';i++){
     __g.sim(.1);
     if(kongShot){document.querySelector('#kongShot').click();continue;}
     if(state==='choose'){document.querySelector('#lvC .lc').click();continue;}

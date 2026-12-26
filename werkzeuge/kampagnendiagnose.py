@@ -25,10 +25,9 @@ def instrument():
     src=(ROOT/'js/kampf3d.js').read_text()
     hooks=[
       ('e.hp-=d;if(WB&&e.wb)', 'diagDamage(e,d,o);e.hp-=d;if(WB&&e.wb)'),
-      ('function burn(e,dps,t){', "function burn(e,dps,t,origin='hero'){diagBurn(e,dps,origin);"),
-      ('burn(t,6,1.3);', "burn(t,6,1.3,'reaction');"),
-      ('burn(o,4*TW_DMG[lv-1],3);', "burn(o,4*TW_DMG[lv-1],3,'tower');"),
-      ("dmgEnemy(e,e.burnD*.5,{noCrit:1,dot:1,element:'feuer'});", "dmgEnemy(e,e.burnD*.5,{noCrit:1,dot:1,element:'feuer',__diagSource:e.__diagBurn||'hero'});"),
+      ("dmgEnemy(e,e.burnD*.5,{noCrit:1,dot:1,element:'feuer',secondary:tdStory()&&e.burnOrigin==='reaction',tower:tdStory()&&e.burnOrigin==='tower'});",
+       "dmgEnemy(e,e.burnD*.5,{noCrit:1,dot:1,element:'feuer',secondary:tdStory()&&e.burnOrigin==='reaction',tower:tdStory()&&e.burnOrigin==='tower',__diagSource:e.burnOrigin||'hero'});"),
+      ("base.hp-=loss;SX('wall');", "diagBaseHit(loss);base.hp-=loss;SX('wall');"),
       ("*totMul(p.x,p.z),{tower:1,noCrit:1});slow(tgt", "*totMul(p.x,p.z),{tower:1,noCrit:1,__diagSource:'guard'});slow(tgt"),
       ("if(!wallUp())return;SX('wall');wallHp-=d;", "if(!wallUp())return;diagWallHit(d);SX('wall');wallHp-=d;"),
       ("n=n/pwH();h.hp-=n;", "n=n/pwH();diagHeroHit(n);h.hp-=n;"),
@@ -393,9 +392,9 @@ def campaign(b,url,report):
             report['won']=len(wins)
             report['last_day']=day
             (OUT/'campaign.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
-        assert wins==[(w,l) for w in range(1,7) for l in range(1,11)],wins
-        assert state(p)['complete']
+        complete=wins==[(w,l) for w in range(1,7) for l in range(1,11)] and state(p)['complete']
         assert run("BEMETA.S.login.claimed[7]&&BEMETA.S.owned.orang&&campaignMeta.free()")
+        report['complete']=complete
         report['final']=state(p)
         report['draws']=run('window.campaignDraws')
         report['pity_triggers']=run('window.campaignPity')
@@ -420,6 +419,7 @@ def campaign(b,url,report):
             print('STRESS ERRORS',pos,errors[:20],flush=True)
             p.context.close()
         (OUT/'campaign.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    assert complete, f'Nur {len(wins)}/60 Story-Siege bis Tag 90'
 
 if __name__=='__main__':
     OUT.mkdir(exist_ok=True)
